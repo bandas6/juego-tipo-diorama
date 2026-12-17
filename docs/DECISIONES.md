@@ -29,6 +29,10 @@ Detalle en [`diseno/LANZAMIENTO.md`](diseno/LANZAMIENTO.md).
 del equipo), lo entiende alguien mayor sin explicación y la dificultad se
 ajusta con dos controles: el largo de la guía y el pulso.
 
+**Probado (17 dic 2026):** el dueño del proyecto lo probó en su celular con el
+[prototipo táctil](../prototipo/el-patio/) y el jalón se sintió bien con la
+sensibilidad al 100 %. Queda como punto de partida para el juego real.
+
 ## 4. Dirección visual: Rótulo de barrio (17 dic 2026)
 Se compararon maquetas de cuatro pantallas (inicio, ¡mecha!, mapa y editor)
 en tres versiones: Greda clara, Greda oscura y Rótulo de barrio.

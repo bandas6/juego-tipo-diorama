@@ -107,10 +107,11 @@ Verificado con un navegador automático (Chromium), en vertical a **360×800** y
   el letrero dentro del diorama.
 - También carga dentro del visor de artefactos de Claude.
 
+**Probado en el celular del dueño del proyecto (17 dic 2026):** el jalón para
+lanzar se sintió bien con la sensibilidad al 100 %.
+
 **Falta probar en un celular de verdad:**
 
-- Que el arrastre se sienta bien con el pulgar y que la sensibilidad de 100 %
-  sea un buen punto de partida.
 - Rendimiento del diorama en gama baja.
 - Vibración y sonido: el navegador de prueba no los reproduce.
 - Áreas seguras con muesca.
