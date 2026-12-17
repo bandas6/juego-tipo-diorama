@@ -1,0 +1,19 @@
+/* Diorama 3D hecho con CSS: cajas con caras reales y figuras planas que miran a la cámara. */
+.diorama{position:relative;width:100%;height:100%;perspective:1100px;perspective-origin:50% 30%;touch-action:none;user-select:none;-webkit-user-select:none}
+.diorama.quieto{touch-action:auto}
+.mundo{position:absolute;left:50%;top:50%;transform-style:preserve-3d;
+  transform:translate(-50%,-50%) rotateX(var(--rx)) rotateZ(var(--rz))}
+.mundo *{transform-style:preserve-3d}
+.caja{position:absolute}
+.cara{position:absolute;backface-visibility:visible;outline:1.5px solid rgba(20,20,20,.55);outline-offset:-1px}
+.figura{position:absolute;transform-origin:50% 100%;pointer-events:none}
+.figura svg{width:100%;height:100%;display:block;overflow:visible}
+.mundo .plano{position:absolute;pointer-events:none}
+.brillo{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,196,100,.55),rgba(255,170,70,.18) 55%,transparent)}
+.cuerda{position:absolute;transform-origin:50% 100%;pointer-events:none}
+.cuerda svg{width:100%;height:100%;display:block;overflow:visible}
+.foco{animation:titila 3.4s ease-in-out infinite}
+@keyframes titila{0%,100%{opacity:1}47%{opacity:.86}50%{opacity:1}}
+.diorama .letrero-3d{font:400 12px/1 var(--titulo);color:var(--rojo);background:var(--amarillo);border:2px solid var(--tinta);border-radius:4px;
+  display:grid;place-items:center;text-align:center;padding:1px 3px;white-space:nowrap;overflow:hidden}
+.giro-ayuda{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:16px;font-weight:900;color:var(--papel);opacity:.8;pointer-events:none;white-space:nowrap}
