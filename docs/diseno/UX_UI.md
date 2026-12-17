@@ -118,6 +118,10 @@ Abrir ─► Cancha de ejemplo ─► Primer lanzamiento guiado ─► Partida c
 
 ## 8. Identidad visual
 
+> **Decidido el 17 dic 2026: Rótulo de barrio** (ver `DECISIONES.md`, decisión 4).
+> Lo de abajo es la comparación inicial de paletas; A y B terminaron siendo
+> la misma dirección en modo claro y oscuro.
+
 **Estilo:** low-poly con colores planos e iluminación sencilla. Es bonito,
 barato de hacer y rinde en celulares de gama baja.
 

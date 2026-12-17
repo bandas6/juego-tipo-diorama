@@ -28,3 +28,38 @@ Detalle en [`diseno/LANZAMIENTO.md`](diseno/LANZAMIENTO.md).
 **Por qué:** es justo en cualquier celular (deslizar varía según la pantalla
 del equipo), lo entiende alguien mayor sin explicación y la dificultad se
 ajusta con dos controles: el largo de la guía y el pulso.
+
+## 4. Dirección visual: Rótulo de barrio (17 dic 2026)
+Se compararon maquetas de cuatro pantallas (inicio, ¡mecha!, mapa y editor)
+en tres versiones: Greda clara, Greda oscura y Rótulo de barrio.
+Maquetas (privadas, en Claude): https://claude.ai/artifact/EP1H5yNYuaEu7p8RP98QFV
+
+**Cómo es:** inspirada en los letreros pintados a mano de tiendas y canchas y
+en los colores de la chiva.
+- Letra de títulos: **Bungee** (letrero), en mayúsculas. Texto: **Nunito**
+  grueso, mínimo 16.
+- Formas: contorno negro de 3 px, sombra dura de 4 px sin difuminar
+  (calcomanía), etiquetas inclinadas de 4° a 8°, cenefa de triángulos.
+- Ilustración plana con contorno negro.
+- Voz: "¡A JUGAR!", "¡Uy! Te faltó poquito pa' la moñona".
+
+| Token | Color | Uso |
+|---|---|---|
+| tinta | `#141414` | contornos, sombras, texto |
+| papel | `#FFF4DC` | fondo |
+| papel oscuro | `#F7E3B5` | paneles, mapa |
+| rojo | `#D21F1B` | acción principal (texto blanco: 5,31:1) |
+| amarillo | `#FFC72C` | estado activo, marcador (texto negro: 11,81:1); nunca texto sobre claro |
+| azul | `#1C4FA0` | títulos de sección, puntaje (sobre papel: 7,19:1) |
+| verde | `#17804A` | etiquetas de lugar (texto blanco: 4,97:1) |
+| texto secundario | `#5A4636` | sobre papel: 8,13:1 |
+
+**Por qué:** refuerza lo que hace único al juego (lo local y lo real), se
+reconoce como colombiano a primera vista y se diferencia de otros juegos.
+Greda era más calmada pero más genérica.
+
+**Riesgo a vigilar:** con tantos contornos todo pide atención. La acción
+principal tiene que seguir siendo la única roja y grande de cada pantalla.
+
+**Pendiente:** un modo noche de Rótulo de barrio (la idea de los bombillos de
+Greda oscura se puede reutilizar).
