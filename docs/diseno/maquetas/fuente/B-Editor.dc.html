@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Noche de barrio: editor de la cancha</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #120E0B; color: #F4ECE3; font-family: Nunito, system-ui, sans-serif; font-size: 16px">
+<header style="padding: 52px 16px 0; display: flex; align-items: center; gap: 10px">
+<button aria-label="Deshacer" style="width: 48px; height: 48px; border-radius: 24px; border: 0; background: #1C1612; color: #F4ECE3; box-shadow: 0 6px 24px rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12"/></svg></button>
+<div style="flex: 1">
+<h1 style="margin: 0; font-size: 20px; font-weight: 800">Mi cancha</h1>
+<div style="font-size: 13px; color: #A8998B">Cancha El Bocín · 9 piezas</div>
+</div>
+<a href="B-Inicio.dc.html" style="height: 48px; padding: 0 20px; border-radius: 24px; background: #F2A33A; color: #1A1410; display: flex; align-items: center; font-weight: 800">Guardar</a>
+</header>
+<div role="group" aria-label="Vista" style="margin: 16px 20px 0; height: 44px; border-radius: 22px; background: #261E18; display: flex; padding: 4px; box-sizing: border-box">
+<button aria-pressed="true" style="flex: 1; border: 0; border-radius: 18px; background: #1C1612; color: #F4ECE3; font: inherit; font-weight: 800; font-size: 14px">Desde arriba</button>
+<button aria-pressed="false" style="flex: 1; border: 0; border-radius: 18px; background: transparent; color: #A8998B; font: inherit; font-weight: 700; font-size: 14px">Ver en 3D</button>
+</div>
+<div style="margin: 14px 20px 0; height: 420px; border-radius: 24px; overflow: hidden; background: #1C1612; position: relative; box-shadow: 0 6px 24px rgba(0,0,0,.5)">
+<svg aria-label="Plano de la cancha visto desde arriba" role="img" width="350" height="420" viewBox="0 0 350 420" style="display: block">
+<path d="M0 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M30 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M60 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M90 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M120 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M150 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M180 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M210 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M240 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M270 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M300 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M330 0 V420" stroke="#3A2F26" stroke-width="1"/><path d="M0 0 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 30 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 60 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 90 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 120 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 150 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 180 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 210 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 240 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 270 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 300 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 330 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 360 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 390 H350" stroke="#3A2F26" stroke-width="1"/><path d="M0 420 H350" stroke="#3A2F26" stroke-width="1"/>
+<rect x="120" y="60" width="110" height="330" fill="#3A2E24"/>
+<rect x="132" y="66" width="86" height="54" fill="#4A3324"/><rect x="138" y="72" width="74" height="42" fill="#8A4A2A"/>
+<ellipse cx="175" cy="93" rx="11" ry="11" fill="none" stroke="#C9C2B8" stroke-width="3"/>
+<path d="M60 18 H290" stroke="#4A3324" stroke-width="2"/><path d="M64 18 L78 18 L71 32 Z" fill="#F2A33A"/><path d="M86 18 L100 18 L93 32 Z" fill="#F2A33A"/><path d="M108 18 L122 18 L115 32 Z" fill="#F5B730"/><path d="M130 18 L144 18 L137 32 Z" fill="#F2A33A"/><path d="M152 18 L166 18 L159 32 Z" fill="#F2A33A"/><path d="M174 18 L188 18 L181 32 Z" fill="#F5B730"/><path d="M196 18 L210 18 L203 32 Z" fill="#F2A33A"/><path d="M218 18 L232 18 L225 32 Z" fill="#F2A33A"/><path d="M240 18 L254 18 L247 32 Z" fill="#F5B730"/><path d="M262 18 L276 18 L269 32 Z" fill="#F2A33A"/><path d="M284 18 L298 18 L291 32 Z" fill="#F2A33A"/>
+<rect x="30" y="60" width="60" height="60" rx="8" fill="#1E3326" stroke="#6FCF97" stroke-width="2"/>
+<text x="60" y="95" text-anchor="middle" font-family="Nunito" font-size="12" font-weight="800" fill="#9BE3B6">Nevera</text>
+<rect x="270" y="150" width="30" height="90" rx="6" fill="#4A3324"/>
+<circle cx="285" cy="330" r="18" fill="#2F5A3E"/><circle cx="55" cy="360" r="18" fill="#2F5A3E"/>
+<rect x="36" y="180" width="30" height="90" rx="6" fill="#4A3324"/>
+<rect x="28" y="172" width="46" height="106" rx="10" fill="none" stroke="#F2A33A" stroke-width="2.5" stroke-dasharray="6 5"/>
+</svg>
+<div style="position: absolute; left: 84px; top: 186px; display: flex; flex-direction: column; gap: 8px">
+<button style="height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: #F4ECE3; color: #120E0B; font: inherit; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#120E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>Girar 90°</button>
+<button style="height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: #261E18; color: #F4ECE3; font: inherit; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Quitar</button>
+</div>
+</div>
+<div style="margin: 14px 20px 0; font-size: 14px; color: #A8998B">Toca una pieza y luego un cuadro. La cancha no cambia de tamaño.</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 104px; padding: 0 20px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none"><button aria-pressed="false" style="flex-shrink: 0; width: 76px; height: 84px; border-radius: 20px; border: 0; background: #261E18; color: #F4ECE3; font: inherit; font-size: 13px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F4ECE3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Banderines</button><button aria-pressed="false" style="flex-shrink: 0; width: 76px; height: 84px; border-radius: 20px; border: 0; background: #261E18; color: #F4ECE3; font: inherit; font-size: 13px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F4ECE3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Bombillos</button><button aria-pressed="false" style="flex-shrink: 0; width: 76px; height: 84px; border-radius: 20px; border: 0; background: #261E18; color: #F4ECE3; font: inherit; font-size: 13px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F4ECE3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>Nevera</button><button aria-pressed="true" style="flex-shrink: 0; width: 76px; height: 84px; border-radius: 20px; border: 0; background: #F2A33A; color: #1A1410; font: inherit; font-size: 13px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1A1410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>Banca</button><button aria-pressed="false" style="flex-shrink: 0; width: 76px; height: 84px; border-radius: 20px; border: 0; background: #261E18; color: #F4ECE3; font: inherit; font-size: 13px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F4ECE3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>Tablero</button><button aria-pressed="false" style="flex-shrink: 0; width: 76px; height: 84px; border-radius: 20px; border: 0; background: #261E18; color: #F4ECE3; font: inherit; font-size: 13px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F4ECE3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Mata</button></div>
+<nav aria-label="Principal" style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 68px; border-radius: 34px; background: #1C1612; box-shadow: 0 6px 24px rgba(0,0,0,.5); display: flex; align-items: center; justify-content: space-around; padding: 0 8px"><a href="B-Inicio.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 72px; height: 54px; border-radius: 27px; background: transparent; color: #A8998B; font-size: 12px; font-weight: 800"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A8998B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Jugar</span></a><a href="B-Mapa.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 72px; height: 54px; border-radius: 27px; background: transparent; color: #A8998B; font-size: 12px; font-weight: 800"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A8998B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></a><a href="B-Editor.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 72px; height: 54px; border-radius: 27px; background: #261E18; color: #F2A33A; font-size: 12px; font-weight: 800"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2A33A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg><span>Mi cancha</span></a><a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 72px; height: 54px; border-radius: 27px; background: transparent; color: #A8998B; font-size: 12px; font-weight: 800"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A8998B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Retos</span></a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-17T19:30:00Z"
+ },
+ "title": "Juegos de casa: maquetas A Greda y B Noche de barrio",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · Inicio",
+   "is_interactive": true
+  },
+  "A-Mecha.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · ¡Mecha!",
+   "is_interactive": true
+  },
+  "A-Mapa.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · Mapa de lugares",
+   "is_interactive": true
+  },
+  "A-Editor.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · Editor: Mi cancha",
+   "is_interactive": true
+  },
+  "B-Inicio.dc.html": {
+   "x": 0,
+   "y": 1180,
+   "w": 390,
+   "h": 844,
+   "title": "B · Inicio",
+   "is_interactive": true
+  },
+  "B-Mecha.dc.html": {
+   "x": 470,
+   "y": 1180,
+   "w": 390,
+   "h": 844,
+   "title": "B · ¡Mecha!",
+   "is_interactive": true
+  },
+  "B-Mapa.dc.html": {
+   "x": 940,
+   "y": 1180,
+   "w": 390,
+   "h": 844,
+   "title": "B · Mapa de lugares",
+   "is_interactive": true
+  },
+  "B-Editor.dc.html": {
+   "x": 1410,
+   "y": 1180,
+   "w": 390,
+   "h": 844,
+   "title": "B · Editor: Mi cancha",
+   "is_interactive": true
+  },
+  "C-Inicio.dc.html": {
+   "x": 0,
+   "y": 2360,
+   "w": 390,
+   "h": 844,
+   "title": "C · Inicio",
+   "is_interactive": true
+  },
+  "C-Mecha.dc.html": {
+   "x": 470,
+   "y": 2360,
+   "w": 390,
+   "h": 844,
+   "title": "C · ¡Mecha!",
+   "is_interactive": true
+  },
+  "C-Mapa.dc.html": {
+   "x": 940,
+   "y": 2360,
+   "w": 390,
+   "h": 844,
+   "title": "C · Mapa de lugares",
+   "is_interactive": true
+  },
+  "C-Editor.dc.html": {
+   "x": 1410,
+   "y": 2360,
+   "w": 390,
+   "h": 844,
+   "title": "C · Editor: Mi cancha",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A-Mecha.dc.html",
+  "A-Mapa.dc.html",
+  "A-Editor.dc.html",
+  "B-Inicio.dc.html",
+  "B-Mecha.dc.html",
+  "B-Mapa.dc.html",
+  "B-Editor.dc.html",
+  "C-Inicio.dc.html",
+  "C-Mecha.dc.html",
+  "C-Mapa.dc.html",
+  "C-Editor.dc.html"
+ ],
+ "notes": {
+  "tA": {
+   "x": 0,
+   "y": -300,
+   "text": "A · Greda: la arcilla de la cancha, de día",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "tB": {
+   "x": 0,
+   "y": 880,
+   "text": "B · Noche de barrio: bombillos y luz cálida",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "tC": {
+   "x": 0,
+   "y": 2060,
+   "text": "C · Rótulo de barrio: letrero pintado y colores de chiva",
+   "kind": "title1",
+   "maxW": 1800
+  }
+ },
+ "designSystems": []
+}
