@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Patio · Propuesta de Codex</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#062831;color:#fff1d2;font:16px system-ui;display:grid;place-items:center;min-height:100svh}
+main{display:flex;align-items:center;gap:4vw;padding:2vh}
+aside{width:265px}
+h1{font-size:40px;margin:0}
+p{color:#9de3c9;margin:6px 0 14px}
+button,select{background:#10424a;color:inherit;border:none;border-radius:10px;padding:10px;font:inherit;cursor:pointer}
+nav button{text-align:left;display:block;width:100%;padding:6px 12px;margin:3px 0}
+button:hover{background:#195963}
+[aria-current=true]{background:#ffc348;color:#3b210e;font-weight:700}
+section{display:grid;justify-items:center;gap:10px}
+#view{height:min(84svh,145vw);aspect-ratio:1/2;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #001a22}
+img{display:block;width:300%;height:100%}
+footer{display:flex;align-items:center;gap:10px}
+select{max-width:56vw}
+@media(max-width:700px),(max-height:620px){
+aside{display:none}#view{height:min(82svh,145vw)}
+}
+</style>
+<main>
+<aside><h1>El Patio</h1><p>Siloé, Cali · Propuesta de Codex</p><nav aria-label="Vistas"></nav></aside>
+<section>
+<div id="view"><img alt=""></div>
+<footer><button id="prev" aria-label="Anterior">←</button>
+<select aria-label="Vista actual"></select>
+<button id="next" aria-label="Siguiente">→</button></footer>
+<a style="color:#9de3c9" target="_blank" rel="noopener">Ver lámina completa</a>
+</section>
+</main>
+<script>
+const views = [
+ ['Inicio',0,0],['Modos de juego',2,0],['Primer tiro',1,0],
+ ['Puntería',1,1],['Mecha',1,2],['Mano',2,1],['Resultado',2,2],
+ ['Explorar',3,0],['Ficha de cancha',3,1],['Mi cancha',3,2],
+ ['Guardar con cuenta',4,1],['Retar',4,0],['Ajustes',4,2]
+]
+const get = selector => document.querySelector(selector)
+const menu = get('select')
+const buttons = views.map(([label],i)=>{
+ const b=document.createElement('button')
+ b.textContent=String(i+1).padStart(2,'0')+' · '+label
+ b.onclick=()=>show(i)
+ get('nav').append(b)
+ menu.add(new Option(b.textContent,i))
+ return b
+})
+let current=0
+function show(i){
+ current=(i+views.length)%views.length
+ const [label,file,column]=views[current]
+ const img=get('img')
+ img.src=get('a').href=file+'.png'
+ img.alt=label
+ get('#view').style.aspectRatio=file?'1/2':'2/3'
+ img.style.width=file?'300%':'100%'
+ img.style.transform='translateX('+(-column*100/3)+'%)'
+ menu.selectedIndex=current
+ buttons.forEach((b,j)=>b.setAttribute('aria-current',j===current))
+}
+menu.onchange=()=>show(menu.selectedIndex)
+get('#prev').onclick=()=>show(current-1)
+get('#next').onclick=()=>show(current+1)
+document.onkeydown=e=>{
+ if(e.target===menu)return
+ if(e.key==='ArrowLeft')show(current-1)
+ if(e.key==='ArrowRight')show(current+1)
+}
+show(0)
+</script>
+</html>
