@@ -5,6 +5,7 @@
 - [x] Decidir el centro del producto: juego (decisión 1)
 - [x] Escoger la primera actividad: tejo (decisión 2)
 - [x] Escoger el gesto de lanzamiento: jalar y soltar (decisión 3)
+- [x] Ideas de UX y UI (`diseno/UX_UI.md`)
 
 ## Sigue, en orden
 1. [ ] Boceto en papel de la pantalla del lanzamiento (ejercicio 1)
@@ -21,4 +22,5 @@
 - Motor: Unity o Godot con C#.
 - Prioridad frente al juego de sigilo: ¿antes, después o en paralelo?
 - Nombre definitivo ("Juegos de casa" es provisional).
+- Dirección visual: A (Greda), B (Noche de barrio) o C (Feria).
 - Fuente de datos de lugares (OpenStreetMap o Google Places, revisar términos).
