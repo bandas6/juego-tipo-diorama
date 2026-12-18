@@ -27,9 +27,9 @@ function Invoke-PruebaUnity {
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
     $marcas=if($Registro -like 'prueba*'){
         'Guardado aislado OK','Ensayo completo'
-        if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos' }
+        if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos','Ritmo local OK' }
     }else{
-        'Build Successful'
+        'Build Successful','Fluidez OK'
         if($Registro -eq 'ensayo'){ 'Sala TCP OK' }
     }
     foreach($marca in $marcas){

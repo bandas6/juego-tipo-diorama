@@ -72,8 +72,30 @@ Con tres o cuatro observaciones por combinación solo buscamos problemas puntual
 
 Usa [sesiones.csv](sesiones.csv). Los órdenes usan T para tejo, S para sapo y D para dominó. En cada indicador escribe 1 si ocurrió, 0 si falló y deja vacío si no fue posible observarlo. Una celda vacía nunca cuenta como un fallo. Registra la vuelta al día siguiente y al séptimo día solo para quienes pudieron quedarse con el juego. Si un comentario empieza con un símbolo que una hoja de cálculo pueda interpretar como fórmula, antepón una comilla simple.
 
-Calcula por indicador los éxitos divididos por las observaciones válidas. Con treinta sesiones observables se espera que al menos veinticuatro logren lanzar sin ayuda externa y dieciocho repitan voluntariamente. Separar por dispositivo y experiencia antes de interpretar diferencias. Si hay un bloqueo, se pierden datos o una compra se descuenta dos veces, detener esa prueba y guardar la secuencia reproducible.
+Calcula por indicador los éxitos divididos por las observaciones válidas. Con treinta sesiones observables se espera que al menos veinticuatro logren lanzar sin ayuda externa y dieciocho repitan voluntariamente. Separar por dispositivo y experiencia antes de interpretar diferencias. Si hay un bloqueo, se pierden datos o una ampliación descuenta monedas dos veces, detener esa prueba y guardar la secuencia reproducible.
 
 Desde la raíz del proyecto, ejecuta `./docs/beta/Analizar.ps1` para resumir los indicadores. El script separa las tareas opcionales y los destinos del pasaporte, y deja el porcentaje vacío cuando faltan observaciones. Añade `-Desglosar` para agrupar los indicadores iniciales por modelo, experiencia y calidad gráfica. Acepta `-Directorio` para usar copias locales de los registros. Mantén en el repositorio únicamente las plantillas vacías.
 
 En los casos con mala fluidez, registrar escena, movimiento, tiempo desde el arranque, calentamiento apreciable y FPS del registro del juego. No comparar el pico de un PC con una sesión larga de teléfono. No asumir demanda comercial a partir de esta prueba.
+
+### Cómo interpretar las prácticas y los retornos
+
+En [sesiones.csv](sesiones.csv) registra la resolución interna como ancho × alto. Para cada práctica usa **R** si resolvió el ejercicio, **S** si salió sin resolverlo y **N** si la práctica no apareció. Si no se observó ese momento, deja la casilla vacía. La ayuda del juego forma parte de la experiencia. En `lanza_tejo_sin_ayuda` marca 1 si pudo lanzar sin intervención de otra persona, incluso si siguió la práctica. En el primer fallo anota si reguló la fuerza, si esperó la aguja o si se desvió hacia un lado. En dominó distingue si le costó elegir la ficha o el extremo. No prolongues la prueba para completar un campo.
+
+Para comparar esos grupos usa `./docs/beta/Analizar.ps1 -Desglosar`. Con `-Metas` se muestran cuatro objetivos exploratorios para el lanzamiento sin ayuda externa (80 %), la repetición voluntaria (60 %), el regreso al día siguiente (30 %) y al séptimo día (10 %). `MinimoConEseN` redondea hacia arriba el número de éxitos necesario entre las observaciones disponibles. `Diferencia` resta ese mínimo de los éxitos observados. Con cero observaciones, ambos campos y el porcentaje quedan vacíos. Consulta siempre el denominador. Con grupos pequeños, observa los motivos antes de cambiar la dificultad.
+
+## Fluidez en el dispositivo
+
+Mide por separado la pantalla de Cali, la vista general de Mi Patio y las cinco partidas. En cada una permanece al menos veinte segundos. Durante las partidas alterna acciones y esperas. Haz una segunda pasada tras diez minutos de juego. Anota modelo, tamaño de imagen y ajuste gráfico para cada pasada. Al cambiar de teléfono o de versión, inicia una medición independiente.
+
+Con el S22 de prueba conectado y el juego abierto, ejecuta desde la raíz `./docs/beta/Fluidez.ps1 -S22`. Lee los intervalos disponibles en el registro local del proceso de Juegos de Casa. La lectura no inicia la app, ni borra el registro, ni cambia el volumen. Ejecuta el comando antes de cerrar el juego. Cada lectura puede contener intervalos ya leídos. Evita sumar lecturas superpuestas. El parámetro `-Detalle` devuelve las muestras en orden para comparar el comienzo con el final. Si la versión instalada es anterior a este medidor faltarán las muestras.
+
+Para analizar el ensayo largo de Windows, usa `./docs/beta/Fluidez.ps1 -Archivo prototipo/SiloeUnity/Logs/prueba854.log`. Es una comprobación del instrumento y del reproductor de escritorio. Reporta las cifras del teléfono por separado.
+
+- Cada muestra cubre al menos cuatro segundos consecutivos de la misma vista, resolución y límite de cuadros por segundo. Tras un cambio se deja estabilizar la vista durante 350 ms. Se descartan intervalos incompletos, suspensiones, pausas, tutoriales y cambios de turno con la pantalla de entrega. Por eso una partida breve puede quedar fuera.
+- **FPS** divide los cuadros totales por los segundos observados. **Tope** es el límite solicitado por el juego. El objetivo de los menús es 20 y el de las partidas es 30.
+- **P95ms** es el tiempo por debajo del cual terminó al menos el 95 % de los cuadros, redondeado hacia arriba al milisegundo. El valor 1001 significa más de un segundo. **PeorP95ms** conserva el mayor de esos percentiles entre las ventanas de cada grupo. **MaxMs** es el cuadro más largo.
+- **Lentos** cuenta los cuadros que tardaron más de una vez y media el tiempo objetivo. A 30 FPS el umbral es 50 ms. A 20 FPS es 75 ms.
+- **Activos** indica los cuadros con tiro, apunte, reacción al impacto, colocación de una ficha, movimiento de las bolas, dados o peones según el juego. Sirve para distinguir una prueba con actividad de otra en espera. Los tiempos incluyen la ventana completa. No permiten aislar el coste de la GPU ni inferir por sí solos la causa de una caída.
+
+Si hay tirones, anota la acción y la pantalla que los precedió. Conserva únicamente los agregados necesarios. No compartas registros completos del dispositivo.

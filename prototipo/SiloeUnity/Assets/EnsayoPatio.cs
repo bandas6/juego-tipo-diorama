@@ -21,8 +21,10 @@ public sealed partial class Tejo {
         yield return null;
         var juego=FindFirstObjectByType<Tejo>();
         yield return juego.Ensayo();
-        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-recorridoLargo")>=0)
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-recorridoLargo")>=0){
+            yield return juego.EnsayoFluidez();
             yield return juego.RecorridoLargo();
+        }
         juego.MedirGrada();
         juego.MedirBillar();
         ProbarRecuperacion();

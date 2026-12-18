@@ -24,10 +24,8 @@ public sealed partial class Tejo : MonoBehaviour {
     string result;
     bool vuelco;
     bool Decisiva=>round==Rounds && Mathf.Abs(points[0]-points[1])<=9;
-    int frames;
     static readonly int TiempoBarrio=Shader.PropertyToID("_TiempoBarrio");
     float relojBarrio;
-    float seconds;
     float Unit=>Screen.width/400f;
     float H=>Screen.height/Unit;
     Transform Disc=>court.discs[turn];
@@ -152,12 +150,7 @@ public sealed partial class Tejo : MonoBehaviour {
     }
     void Update(){
         RevisarFormato();
-        frames++;
-        seconds+=Time.unscaledDeltaTime;
-        if(seconds>=4){
-            Debug.Log($"Siloe {mode} {Screen.width}x{Screen.height} {frames/seconds:F1} fps");
-            frames=0; seconds=0;
-        }
+        MedirCuadro();
         Vector2 p=Input.mousePosition;
         p=new Vector2(p.x,Screen.height-p.y)/Unit;
         bool down=Input.GetMouseButtonDown(0),held=Input.GetMouseButton(0),up=Input.GetMouseButtonUp(0);
@@ -319,6 +312,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(enLiga)AbrirCiudad();else Patio();
     }
     void OnApplicationPause(bool value){
+        fluidez.Cortar();
         if(value){tensando=false;tocandoSolar=false;moviendo=-1;girando=false;}
         if(value && mode==Mode.Sapo && faseSapo==FaseSapo.Apunte)PrepararArgolla();
         if(value && mode==Mode.Domino && EsSala && domino.Estado==Domino.Fin.EnJuego)entregar=true;

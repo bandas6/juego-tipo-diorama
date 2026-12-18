@@ -1,5 +1,5 @@
 # El resumen solo imprime conteos. No modifica los registros ni muestra comentarios.
-param([string]$Directorio=$PSScriptRoot,[switch]$Desglosar)
+param([string]$Directorio=$PSScriptRoot,[switch]$Desglosar,[switch]$Metas)
 $ErrorActionPreference='Stop'
 function Measure-Prueba {
     param([object[]]$Filas,[string[]]$Metricas,[string]$Grupo)
@@ -72,6 +72,39 @@ if(Test-Path -LiteralPath (Join-Path $Directorio 'ayudas.csv')){
         }
     }
 }
+# Porcentajes exploratorios sobre observaciones elegibles, nunca sobre filas vacías.
+$objetivos=[ordered]@{
+    lanza_tejo_sin_ayuda=80
+    repite_sin_sugerencia=60
+    regreso_d1=30
+    regreso_d7=10
+}
+$practicas=@('practica_tejo','practica_sapo','practica_domino')
+foreach($fila in $base){
+    foreach($columna in $practicas){
+        $codigo=([string]$fila.$columna).Trim()
+        if($codigo -and $codigo -notin @('R','S','N')){
+            throw "Practica incorrecta en $columna, fila $($fila.id)"
+        }
+    }
+}
+if($Metas){
+    foreach($dato in (Measure-Prueba $base $objetivos.Keys 'Inicial')){
+        $meta=$objetivos[$dato.Indicador]
+        $n=$dato.Observados
+        $minimo=[int][math]::Ceiling($meta*$n/100.0)
+        [PSCustomObject]@{
+            Indicador=$dato.Indicador
+            Observados=$n
+            Positivos=$dato.Positivos
+            Porcentaje=$dato.Porcentaje
+            MetaPct=$meta
+            MinimoConEseN=if($n){$minimo}else{$null}
+            Diferencia=if($n){$dato.Positivos-$minimo}else{$null}
+        }
+    }
+    return
+}
 Measure-Prueba $base $campos 'Inicial'
 foreach($tarea in @('B','P','R')){
     $tanda=@($extra | Where-Object { $_.tarea -eq $tarea })
@@ -119,7 +152,8 @@ if(Test-Path -LiteralPath $rutaRivales){
     }
 }
 if($Desglosar){
-    foreach($columna in @('modelo','experiencia','calidad')){
+    foreach($columna in (@('modelo','experiencia','calidad','resolucion','version')+$practicas)){
+        if(!$base.Count -or $base[0].PSObject.Properties.Name -notcontains $columna){continue}
         foreach($grupo in ($base | Group-Object -Property $columna)){
             if(![string]::IsNullOrWhiteSpace($grupo.Name)){
                 Measure-Prueba $grupo.Group $campos "$columna $($grupo.Name)"

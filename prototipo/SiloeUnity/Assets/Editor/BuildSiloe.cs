@@ -10,6 +10,7 @@ public static class BuildSiloe {
     public static void Android() {
         IconoPatio.Configurar();
         PruebasNegocio.Ejecutar();
+        PruebasFluidez.Ejecutar();
         PruebasDomino.Ejecutar();
         PruebasRetos.Ejecutar();
         PruebasSala.Ejecutar();

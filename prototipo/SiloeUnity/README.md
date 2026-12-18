@@ -162,7 +162,7 @@ El progreso de las ligas se guarda en el almacenamiento de la aplicación. Se co
 
 En **Ajustes → Ayudas** puedes fijar la cámara de lanzamiento, poner un fondo oscuro a los avisos y desactivar la vibración del tejo. Los ajustes se guardan en el teléfono. La cámara fija mantiene la misma física y suprime las sacudidas al impactar. [Capturas de las ayudas en Unity](capturas/club/Ayudas-Unity.jpg).
 
-La opción `./Verificar.ps1 -Prueba Interfaz -RecorridoLargo` añade cuarenta ciclos de cambio de escena al ensayo en Windows. El reproductor de ensayo usa un almacén en memoria para el perfil y las preferencias. Se reinicia en cada ejecución y prueba la recuperación tras dañar primero el original y luego la copia de cada liga. Los registros y las capturas quedan en `Logs`. El APK conserva las claves de guardado de Unity de las versiones anteriores. [Capturas de bienvenida y práctica](capturas/club/Practicas-Unity.jpg).
+La opción `./Verificar.ps1 -Prueba Interfaz -RecorridoLargo` añade al ensayo en Windows una toma de tiempos a velocidad normal en Cali, el patio y los cinco juegos seguida de cuarenta ciclos de cambio de escena. [Cómo leer la fluidez](../../docs/beta/PRUEBA-JUGADORES.md#fluidez-en-el-dispositivo). El reproductor de ensayo usa un almacén en memoria para el perfil y las preferencias. Se reinicia en cada ejecución y prueba la recuperación tras dañar primero el original y luego la copia de cada liga. Los registros y las capturas quedan en `Logs`. El APK conserva las claves de guardado de Unity de las versiones anteriores. [Capturas de bienvenida y práctica](capturas/club/Practicas-Unity.jpg).
 
 ### La mano y la repetición de tejo
 
@@ -410,7 +410,7 @@ Capturas directas del 2201117TL con Android 13, sin retoque. Android guarda la p
 
 En la primera versión de la grada aparecieron excepciones repetidas en `GUI.DoSetSkin` aunque el marcador se veía. La compilación siguiente conserva los tipos de IMGUI y desactiva la eliminación de código nativo del motor, con un coste de unos 6,5 MB en el APK. En la prueba con las nuevas poses, el registro de Unity del proceso del juego no mostró errores ni excepciones. La medición corresponde a una sesión corta en el mismo dispositivo.
 
-El registro de Unity promedia intervalos de unos cuatro segundos e indica el estado al final de cada intervalo. Se excluyó el arranque. El menú tiene un límite de 20 FPS y la partida de 30. En la primera prueba se completaron cinco rondas con marcador 15 a 9. Tras actualizar se registraron una embocinada y una mecha en la primera ronda. La batería marcaba 46 °C antes de abrir el primer APK y 44 °C durante la segunda prueba. Son muestras breves de un solo equipo conectado por USB.
+En estas versiones anteriores, el registro de Unity promediaba intervalos de unos cuatro segundos e indicaba el estado al final de cada intervalo. Se excluyó el arranque. El menú tiene un límite de 20 FPS y la partida de 30. En la primera prueba se completaron cinco rondas con marcador 15 a 9. Tras actualizar se registraron una embocinada y una mecha en la primera ronda. La batería marcaba 46 °C antes de abrir el primer APK y 44 °C durante la segunda prueba. Son muestras breves de un solo equipo conectado por USB.
 
 La segunda versión limita el ancho de dibujo a 720 en Android, prescinde del suavizado multisample y usa una textura de ruido compartida para arena, greda y madera. Los cambios se probaron juntos. El contorno de los personajes pierde nitidez. La barra de fuerza ahora queda arriba del dedo y las mechas emiten chispas al activarse.
 

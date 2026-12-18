@@ -39,6 +39,7 @@ public static class VistasSiloe {
     public static void PruebaEscritorio(){
         IconoPatio.Configurar();
         PruebasNegocio.Ejecutar();
+        PruebasFluidez.Ejecutar();
         PruebasDomino.Ejecutar();
         PruebasRetos.Ejecutar();
         PruebasSala.Ejecutar();
