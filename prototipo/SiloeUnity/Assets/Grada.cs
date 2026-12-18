@@ -53,15 +53,15 @@ public sealed class Grada {
             gesto=Gesto.Respirar;
             fase=0;
         }
-        public void EnTarima(bool izquierda,float x,float y,float h,float inclinacion){
-            raiz.gameObject.layer=Capa;
+        public void Ubicar(bool izquierda,Vector3 punto,float h,Quaternion orientacion,int capa){
+            raiz.gameObject.layer=capa;
             float s=h/alto;
             bool espejo=izquierda!=(id<2 || id==4 || id==5);
             raiz.localScale=new Vector3(s,s,espejo?-s:s);
             // Las posiciones de los huesos incluyen la ubicación original de la grada.
             var giro=espejo?Quaternion.Euler(0,180,0)*Quaternion.Inverse(frente):frente;
-            giro=Quaternion.AngleAxis(inclinacion,Vector3.forward)*giro;
-            raiz.SetLocalPositionAndRotation(new Vector3(x,y,0)-giro*Vector3.Scale(pies,raiz.localScale),giro);
+            giro=orientacion*giro;
+            raiz.SetLocalPositionAndRotation(punto-giro*Vector3.Scale(pies,raiz.localScale),giro);
             Visible(true);
         }
         public void Gesticular(Gesto g,float inicio){
@@ -389,8 +389,24 @@ public sealed class Grada {
             bool celebra=ganador>=0 && i==ladoGanador;
             var paso=celebra?Paso(ganador,t):Vector3.zero;
             float signo=i==0?1:-1;
-            a.EnTarima(i==0,(x+signo*paso.x)*.01f,(-h*.106f+paso.y)*.01f,alto*.01f,signo*paso.z);
+            a.Ubicar(i==0,new Vector3(x+signo*paso.x,-h*.106f+paso.y,0)*.01f,alto*.01f,
+                Quaternion.AngleAxis(signo*paso.z,Vector3.forward),Capa);
             a.Animar(reloj,dt,0,0);
+        }
+    }
+    static readonly Vector3[] patio={
+        new Vector3(-3.182f,.052f,.477f),new Vector3(.354f,.052f,-1.274f),
+        new Vector3(3.437f,.052f,-1.104f),new Vector3(.518f,.052f,.786f)
+    };
+    static readonly int PasoPatio=Shader.PropertyToID("_PasoPatio");
+    public void EnPatio(Quaternion camara,float cerca,bool sapo){
+        var pasos=(sapo?new Vector4(0,-.24f,.45f,0):new Vector4(0,0,0,.24f))*cerca;
+        Shader.SetGlobalVector(PasoPatio,pasos);
+        for(int i=0;i<4;i++){
+            var p=patio[i];
+            // Dar paso a la cámara sin tapar los blancos con el primer plano.
+            p.x+=pasos[i];
+            actores[i].Ubicar(i==0 || i==1,p,1.88f,camara,EstacionesPatio.Capa);
         }
     }
     public void Reposo(){

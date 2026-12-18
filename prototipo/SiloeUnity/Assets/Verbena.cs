@@ -20,7 +20,7 @@ public sealed partial class Tejo {
     readonly Texture2D[] caras=new Texture2D[Nombres.Length],medallas=new Texture2D[Nombres.Length],cintas=new Texture2D[Nombres.Length];
     Texture2D Arte(string id)=>arte[id];
     float Escala=>Mathf.Min(1,H/850);
-    Rect Ficha=>Centrar(H*.737f,258,Mathf.Clamp(H*.08f,54,68));
+    Rect Ficha=>Centrar(H*.923f,258,Mathf.Clamp(H*.078f,50,66));
     Rect Volver=>new Rect(18,22,54,54);
     Rect FlechaActor(int paso)=>Cuadro(new Vector2(200+paso*154,H*.338f),56);
     static int IdEn(int pos)=>pos<6?pos:LigaSiloe.Invitado(pos-6);
@@ -67,26 +67,10 @@ public sealed partial class Tejo {
         mat.mainTexture=Arte("fondo");
         fondoPatio.AddComponent<MeshRenderer>().sharedMaterial=mat;
     }
-    void VistaPatio(){
-        court.Diorama(true,orbit);
-        var cam=court.cam;
-        var tr=cam.transform;
-        cam.orthographicSize=Mathf.Lerp(4.03f,4.38f,Mathf.Abs(orbit)/22)/(cam.aspect*Escala);
-        float h=cam.orthographicSize;
-        tr.position-=tr.up*((mode==Mode.Decorar?.36f:.046f)*h);
-        fondoPatio.SetActive(true);
-        fondoPatio.transform.localScale=new Vector3(h*cam.aspect,h,1);
-    }
     void Banderas(float y){
         Dibujo(Arte("banderas"),new Rect(0,y,400,102));
     }
-    void Inicio(){
-        Banderas(0);
-        InsigniaTorneo();
-        float t=Time.time;
-        Rotulo("aviso",H*.196f+1.8f*Mathf.Sin(t*2),375*Escala);
-        IconoRocola();
-        EntradaTaller();
+    void PerfilPatio(){
         Rect r=Ficha;
         Fill(r,new Color(.98f,.83f,.65f,.4f),35);
         r.xMin+=2;r.xMax-=2;r.yMin+=2;r.yMax-=2;
@@ -98,7 +82,8 @@ public sealed partial class Tejo {
         Text(new Rect(136,r.center.y-24,138,24),"TU PERSONAJE",12,gold);
         Text(new Rect(132,r.center.y-4,146,28),Nombres[jugador],jugador==10?12:jugador>=4?14:17,paper);
         Dibujo(Arte("cambio"),Cuadro(new Vector2(298,r.center.y),28));
-        Rotulo("jugar",PlayButton.center.y+2,350);
+    }
+    void RivalPatio(){
         var cap=CambiarRival;
         Fill(cap,new Color(.06f,.025f,.11f,.68f),23);
         Text(new Rect(cap.x+3,cap.y,cap.width-42,cap.height),Rounds+" RONDAS  •  VS. "+Nombres[Rival],Rival==10?12:14,paper);
@@ -126,7 +111,7 @@ public sealed partial class Tejo {
         if(seleccionCiudad){AbrirCiudad();return;}
         mode=Mode.Patio;
         LlenarGrada();
-        court.cam.cullingMask=-1;
+        VistaPatio();
     }
     void Medalla(int actor,float y,float lado,float edad){
         float rebote=Mathf.Sin(Mathf.Clamp01(edad/.32f)*Mathf.PI);
@@ -171,7 +156,7 @@ public sealed partial class Tejo {
         }
         Rotulo("boton",PlayButton.center.y+2,370);
         Text(PlayButton,!libre?(liga.AlamedaAbierta?"IR A ALAMEDA":"IR A SILOÉ"):
-            (seleccionCiudad?"ELEGIR A ":"JUGAR CON ")+Nombres[jugador],jugador==10?15:jugador>=4?17:20,ink);
+            "ELEGIR A "+Nombres[jugador],jugador==10?15:jugador>=4?17:20,ink);
     }
     readonly ResumenSiloe resumen=new ResumenSiloe();
     void Resultado(){

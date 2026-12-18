@@ -23,7 +23,7 @@ public struct Decoracion {
 
 public sealed class PiezasPatio {
     readonly Mesh flor,canasta;
-    readonly GameObject[] materas=new GameObject[4],luces=new GameObject[2];
+    readonly GameObject[] materas=new GameObject[6],luces=new GameObject[3];
     static readonly int ColorToldo=Shader.PropertyToID("_ColorToldo");
     public static Mesh Pieza(string nombre){
         var datos=Resources.Load<TextAsset>(nombre);
@@ -33,6 +33,7 @@ public sealed class PiezasPatio {
         Resources.UnloadAsset(datos);
         return m;
     }
+    public readonly GameObject solar;
     public PiezasPatio(Transform cancha,Transform mapa){
         flor=Pieza("Matera");
         canasta=Pieza("Canasta");
@@ -50,6 +51,9 @@ public sealed class PiezasPatio {
             r.sharedMaterial=material;
             return o;
         }
+        solar=Colocar(cancha,Pieza("PatioD"),Vector3.zero,1);
+        solar.layer=EstacionesPatio.Capa;
+        solar.SetActive(false);
         var casa=new GameObject("Recuerdos de Mi Patio");
         casa.layer=mapa.gameObject.layer;
         casa.transform.SetParent(mapa,false);
@@ -59,9 +63,11 @@ public sealed class PiezasPatio {
         for(int i=0;i<2;i++){
             float lado=i==0?-1:1;
             materas[i]=Colocar(cancha,flor,new Vector3(lado*1.22f,0,-2.08f),.97f);
+            materas[4+i]=Colocar(solar.transform,flor,new Vector3(i==0?-2.65f:.02f,.051f,-3.15f),1.17f);
             materas[2+i]=Colocar(casa.transform,flor,new Vector3(lado*32,0,-31),29);
         }
         luces[0]=Colocar(cancha,luz,Vector3.zero,1);
+        luces[2]=Colocar(solar.transform,luz,new Vector3(-.32f,.21f,2.83f),1.04f);
         luces[1]=Colocar(casa.transform,luz,new Vector3(-4,6,6),23);
     }
     public void Aplicar(Decoracion d){

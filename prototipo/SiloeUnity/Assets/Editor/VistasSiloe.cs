@@ -118,6 +118,36 @@ public static class VistasSiloe {
         }
         c.targetTexture=null;rt.Release();
     }
+    public static void RevisarPatioD(){
+        PruebasVerbena.Ejecutar();
+        destino="Logs/Patios";
+        Directory.CreateDirectory(destino);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var go=new GameObject("Solar");
+        var cancha=new Cancha(go.transform);
+        var c=cancha.cam;
+        var ciudad=new Cali(go.transform,c);
+        var piezas=new PiezasPatio(go.transform,ciudad.Maqueta);
+        var rt=new RenderTexture(720,1538,24,RenderTextureFormat.ARGB32);
+        c.enabled=false;c.allowHDR=false;c.targetTexture=rt;c.aspect=720f/1538;
+        piezas.solar.SetActive(true);
+        piezas.Aplicar(Decoracion.Leer(0,1,1));
+        cancha.grada.EnCancha(1,5,14);
+        foreach(var sitio in new[]{EstacionesPatio.Lugar.Patio,EstacionesPatio.Lugar.Tejo,EstacionesPatio.Lugar.Sapo}){
+            float nivel=sitio==EstacionesPatio.Lugar.Patio?0:1;
+            foreach(int giro in new[]{-22,0,22}){
+                EstacionesPatio.Encuadrar(c,sitio,nivel,giro,giro);
+                cancha.grada.EnPatio(c.transform.rotation,nivel,sitio==EstacionesPatio.Lugar.Sapo);
+                for(int i=0;i<8;i++)cancha.grada.Actualizar(1/30f,0,0);
+                Foto(c,sitio.ToString()+giro);
+            }
+        }
+        piezas.Aplicar(Decoracion.Leer(63,1,1));
+        EstacionesPatio.Encuadrar(c,EstacionesPatio.Lugar.Patio,0,0,0,true);
+        cancha.grada.EnPatio(c.transform.rotation,0,false);
+        Foto(c,"taller");
+        c.targetTexture=null;rt.Release();
+    }
     public static void RevisarPatio(){
         destino="Logs/miPatio";
         Directory.CreateDirectory(destino);

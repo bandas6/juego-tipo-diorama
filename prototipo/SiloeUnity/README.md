@@ -20,6 +20,14 @@ La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **
 
 [Prueba en Android](capturas/alameda/Alameda.jpg) · [Pruebas de dificultad y progreso](../../docs/REY-DE-SILOE.md) · [El Coste, El Tureño y Javier el Paisa](capturas/alameda/Invitados.png)
 
+### Mi Patio · Tejo y sapo
+
+[Recorrido en el 2201117TL](capturas/patio-d/Recorrido.mp4) · [Capturas de las tres vistas](capturas/patio-d/Patio-D.jpg) · [Escena de Blender y exportador](../../arte/blender/mi-patio/README.md)
+
+En **Cali → Mi Patio**, pulsa la caja, el carril o la mesa de sapo para acercarte. También hay dos botones debajo del diorama. Deslizar gira la cámara. La flecha y el botón Atrás de Android recuperan el ángulo general. El signo más señala una ampliación futura.
+
+**Tejo** abre una vista de la cancha con selector de rival y el botón de duelo libre. **Sapo** es una vista previa 3D que se puede girar. El selector de personaje confirma la elección y vuelve al patio. Para cambiar el toldo y las piezas decorativas, abre el taller desde la vista general.
+
 ### Decorar Mi Patio
 
 [Capturas del taller, Cali y un duelo libre en el 2201117TL](capturas/mi-patio/Mi-Patio.jpg)
@@ -49,7 +57,7 @@ los rivales disponibles. Si escoges al rival como tu personaje, ambos intercambi
 el puesto. La grada cambia según el nivel, el barrio y el duelo.
 Todos lanzan en igualdad de condiciones.
 
-Gira el patio arrastrando a los lados y pulsa **¡A jugar!**. Toca el tejo, desliza hacia abajo y suelta. En las dos primeras rondas del primer duelo de Siloé con 0 XP, la guía completa y una marca al 68 % ayudan a conocer el centro. Después, mantén el dedo abajo y suelta cuando la aguja pase por el centro verde. La barra superior muestra la fuerza y la inferior el desvío lateral. En Alameda el barrido es más rápido. El tejo se inclina al tensar y gana giro con la fuerza. Mueve el dedo a la izquierda para lanzar hacia la derecha. Vuelve al punto de inicio y suelta por debajo del 12 % para cancelar. El botón **Guía** alterna la línea de dirección. Fuera del aprendizaje se ve solo el inicio de la trayectoria. La pausa permite volver al patio.
+Gira el patio arrastrando a los lados, toca la cancha de tejo y pulsa **¡A jugar!**. Toca el tejo, desliza hacia abajo y suelta. En las dos primeras rondas del primer duelo de Siloé con 0 XP, la guía completa y una marca al 68 % ayudan a conocer el centro. Después, mantén el dedo abajo y suelta cuando la aguja pase por el centro verde. La barra superior muestra la fuerza y la inferior el desvío lateral. En Alameda el barrido es más rápido. El tejo se inclina al tensar y gana giro con la fuerza. Mueve el dedo a la izquierda para lanzar hacia la derecha. Vuelve al punto de inicio y suelta por debajo del 12 % para cancelar. El botón **Guía** alterna la línea de dirección. Fuera del aprendizaje se ve solo el inicio de la trayectoria. La pausa permite volver al patio.
 
 La partida dura cinco rondas, con un tiro por persona en cada una. Cada rival decide dónde apuntar según su estilo, el marcador y la posición de los tejos. En estas reglas de prueba una mecha vale 3, una embocinada 6 y la combinación de ambas 9. Si nadie puntúa por esas vías, gana 1 quien termine más cerca del centro dentro de la caja. El segundo tiro puede desplazar al primero. La mano se decide al detenerse ambos discos. Una mecha consumida no vuelve a puntuar en esa ronda.
 

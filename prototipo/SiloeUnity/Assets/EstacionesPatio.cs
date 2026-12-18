@@ -1,0 +1,41 @@
+using UnityEngine;
+
+// Coordenadas de D · 01 en Blender. La vista de cada mueble y la selección
+// comparten el mismo espacio 3D incluso cuando el jugador gira el patio.
+public static class EstacionesPatio {
+    public const int Capa=28;
+    public enum Lugar { Patio, Tejo, Sapo, Ampliacion }
+    static readonly Vector3 caja=new Vector3(-1.23f,.67f,.446f);
+    static readonly Vector3 mesa=new Vector3(2.283f,1.22f,.661f);
+    static readonly Bounds bocin=new Bounds(caja,new Vector3(2.37f,1.95f,1.97f));
+    static readonly Bounds carril=new Bounds(new Vector3(-1.23f,.17f,-1.364f),new Vector3(2.43f,.44f,5.89f));
+    static readonly Bounds sapo=new Bounds(mesa,new Vector3(2.30f,2.51f,1.95f));
+    static readonly Bounds parcela=new Bounds(new Vector3(2.30f,.14f,-3.57f),new Vector3(3.6f,.36f,2.25f));
+    public static Lugar Tocar(Ray dedo){
+        if(bocin.IntersectRay(dedo) || carril.IntersectRay(dedo))return Lugar.Tejo;
+        if(sapo.IntersectRay(dedo))return Lugar.Sapo;
+        if(parcela.IntersectRay(dedo))return Lugar.Ampliacion;
+        return Lugar.Patio;
+    }
+    public static void Encuadrar(Camera cam,Lugar sitio,float avance,float giro,float giroDetalle,bool taller=false){
+        cam.cullingMask=1<<Capa;
+        cam.orthographic=true;
+        bool esTejo=sitio==Lugar.Tejo;
+        float f=Mathf.SmoothStep(0,1,avance);
+        var origen=Quaternion.Euler(0,giro,0)*new Vector3(4.25f,17.38f,-19);
+        var inicial=Quaternion.LookRotation(-origen);
+        var detalle=Quaternion.Euler(esTejo?37:40,(esTejo?0:7.334f)+giroDetalle,0);
+        var rot=Quaternion.Slerp(inicial,detalle,f);
+        // Compensar el aumento de la diagonal al girar y respetar el panel del taller.
+        float alto=400/cam.aspect;
+        float espacio=taller?alto-Mathf.Clamp(alto*.40f,254,342)-143:alto*.47f;
+        float ancho=Mathf.Max(12.02f+.057f*Mathf.Abs(giro),400*11.3f/Mathf.Max(espacio,160));
+        float cerca=esTejo?5.25f:2.73f;
+        float escala=ancho*Mathf.Pow(cerca/ancho,f);
+        cam.orthographicSize=escala/(2*cam.aspect);
+        float centro=taller?(espacio*.5f+76)/alto:Mathf.Lerp(.422f,esTejo?.396f:.446f,f);
+        var punto=Vector3.Lerp(new Vector3(0,1.02f,0),esTejo?caja:mesa,f);
+        punto+=rot*Vector3.up*((centro-.5f)*2*cam.orthographicSize);
+        cam.transform.SetPositionAndRotation(punto-rot*Vector3.forward*19,rot);
+    }
+}

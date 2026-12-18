@@ -1,5 +1,13 @@
 # El Rey de Siloé
 
+## Mi Patio D · 17 de diciembre de 2026
+
+[Recorrido de cámara en Android](../prototipo/SiloeUnity/capturas/patio-d/Recorrido.mp4) · [Tres vistas del 2201117TL](../prototipo/SiloeUnity/capturas/patio-d/Patio-D.jpg) · [Modelo aprobado](../arte/blender/mi-patio/D-Mi-Patio.blend)
+
+Mi Patio usa la primera etapa de D. La caja, el carril y la mesa de sapo admiten toques desde el diorama giratorio. Al soltar sin arrastrar, la cámara se acerca durante 0,76 s. La vuelta dura 0,55 s y conserva el giro inicial. En el tejo se puede escoger rival y entrar en el duelo libre de Siloé. El sapo permite inspeccionar la mesa. El signo más señala la reserva para una ampliación futura. El taller sigue aplicando los colores y premios del perfil.
+
+La geometría estática tiene 58.609 triángulos en una malla. Los vecinos usan las animaciones de la grada y se apartan de la vista de detalle. La prueba de Unity cubre cinco proporciones de pantalla y tres ángulos por proporción. En el 2201117TL se comprobaron los toques sobre los objetos, los accesos inferiores, el giro del sapo, el taller y la entrada y salida de un duelo libre. El registro indica 20 fps en la vista general y 29,8 a 29,9 fps al quedar listo para lanzar. Los registros de cuatro segundos durante las transiciones mezclan ambos límites de fotogramas.
+
 ## Pulso, festejos y revanchas · 17 de diciembre de 2026
 
 [Capturas de tres rondas en Android](../prototipo/SiloeUnity/capturas/pulso/Pulso.jpg) · [Festejos en el editor de Unity](../prototipo/SiloeUnity/capturas/pulso/Festejos-Unity.mp4) · [Reacciones sin diálogo](../prototipo/SiloeUnity/capturas/pulso/Once.mp3)

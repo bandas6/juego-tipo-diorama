@@ -14,7 +14,7 @@ public sealed partial class Tejo {
     static readonly Color uva=new Color32(65,37,77,255);
     bool PruebaFruta=>borrador.frutas && liga.copasPlaza==0;
     bool SoloPrueba=>borrador.luces && liga.copas==0;
-    Rect DecorarPatio=>Centrar(H*.647f,245,Mathf.Min(48,H*.069f));
+    Rect DecorarPatio=>Centrar(H*.822f,245,48);
     float AltoTaller=>Mathf.Clamp(H*.40f,254,342);
     float Tope=>H-AltoTaller;
     Rect Deshacer=>new Rect(287,25,101,48);
@@ -80,7 +80,8 @@ public sealed partial class Tejo {
             piezas.Aplicar(borrador);
         }else if(VerTiro.Contains(p)){
             vistaTiro=true;
-            fondoPatio.SetActive(false);
+            OcultarSolar();
+            LlenarGrada();
             court.Diorama(false);
         }else if(GuardarPatio.Contains(p)){
             if(PruebaFruta)borrador.flores=ladosAntesDeProbar;

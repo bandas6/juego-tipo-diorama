@@ -3,7 +3,56 @@ public static class PruebasVerbena {
     static void Exigir(bool ok,string caso){
         if(!ok)throw new System.Exception("Verbena: "+caso);
     }
+    static void ProbarSolar(){
+        var go=new GameObject("Probar estaciones");
+        var cam=go.AddComponent<Camera>();
+        cam.enabled=false;
+        cam.farClipPlane=42;
+        var m=Cali.Leer(Resources.Load<TextAsset>("PatioD").bytes);
+        try{
+            int toldo=0,luces=0,sombras=0;
+            foreach(var color in m.colors32){
+                if(color.a==4)toldo++;
+                if(color.a==5)luces++;
+                if(color.a>=6 && color.a<10)sombras|=1<<(color.a-6);
+            }
+            Exigir(sombras==15 && toldo>0 && luces>0 && m.subMeshCount==1,"piezas de Mi Patio");
+            var caja=new Vector3(-1.23f,.67f,.446f);
+            var sapo=new Vector3(2.283f,1.22f,.661f);
+            foreach(float alto in new[]{640f,712,800,854,890}){
+                cam.aspect=400/alto;
+                foreach(float giro in new[]{-22f,0,22}){
+                    EstacionesPatio.Encuadrar(cam,EstacionesPatio.Lugar.Patio,0,giro,0);
+                    void Probar(Vector3 punto,EstacionesPatio.Lugar sitio){
+                        var pos=cam.WorldToViewportPoint(punto);
+                        Exigir(pos.x>.02f && pos.x<.98f && pos.y>.33f && pos.y<.81f,"blanco visible "+sitio);
+                        Exigir(EstacionesPatio.Tocar(cam.ViewportPointToRay(pos))==sitio,"toque en "+sitio);
+                    }
+                    Probar(caja,EstacionesPatio.Lugar.Tejo);
+                    Probar(new Vector3(-1.23f,.21f,-3.044f),EstacionesPatio.Lugar.Tejo);
+                    Probar(sapo,EstacionesPatio.Lugar.Sapo);
+                    Probar(new Vector3(2.3f,.16f,-3.57f),EstacionesPatio.Lugar.Ampliacion);
+                    var inicio=cam.transform.position;
+                    float ancho=cam.orthographicSize;
+                    foreach(var lugar in new[]{EstacionesPatio.Lugar.Tejo,EstacionesPatio.Lugar.Sapo}){
+                        float previo=ancho;
+                        for(int i=1;i<=24;i++){
+                            EstacionesPatio.Encuadrar(cam,lugar,i/24f,giro,giro);
+                            Exigir(cam.orthographicSize<previo,"zoom progresivo");
+                            previo=cam.orthographicSize;
+                        }
+                        var centro=cam.WorldToViewportPoint(lugar==EstacionesPatio.Lugar.Tejo?caja:sapo);
+                        Exigir(Mathf.Abs(centro.x-.5f)<.01f && centro.y>.50f && centro.y<.65f,"detalle");
+                        EstacionesPatio.Encuadrar(cam,lugar,0,giro,giro);
+                        Exigir(Vector3.Distance(inicio,cam.transform.position)<.001f,"recuperar giro");
+                    }
+                }
+            }
+            Debug.Log($"Patio D OK: {m.vertexCount} vértices, {m.triangles.Length/3} triángulos, dos juegos y retorno en 15 vistas.");
+        }finally{Object.DestroyImmediate(m);Object.DestroyImmediate(go);}
+    }
     public static void Ejecutar(){
+        ProbarSolar();
         foreach(var n in new[]{"fondo","banderas","aviso","patio","titulo","jugar","revancha","boton","victoria","derrota","empate","corona","cambio","flecha","volver","listo","disco","casa","mapa","cali","llave","copa","pincel","toldo","flores","luces","frutas"})
             Exigir(Resources.Load<Texture2D>("Verbena/"+n),n);
         for(int i=0;i<Tejo.Nombres.Length;i++){

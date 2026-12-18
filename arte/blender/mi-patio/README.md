@@ -15,7 +15,13 @@ Las cuatro propuestas usan la misma parcela, cámara ortográfica y caja de tejo
 
 En el selector de escenas de Blender, **01 · Primeros juegos** muestra [el patio con tejo y sapo](D-Inicio.png). **02 · Patio completo** muestra [la ampliación](D-Mi-Patio.png). El billar ocupa la parcela con el signo más y el dominó aprovecha el espacio de descanso. Se conservan la cámara, la tienda, el jardín y ambas estaciones iniciales.
 
-Para probar esta dirección en el teléfono, conviene comprobar primero si se distinguen las dos estaciones y si se pueden tocar sin pulsar a los espectadores. Falta diseñar las cámaras de partida, las colisiones y las reglas del sapo. Las zonas de tiro se representan a escala de diorama.
+La [escena inicial en Unity](../../../prototipo/SiloeUnity/README.md#mi-patio--tejo-y-sapo) permite girar el diorama y tocar la cancha o el sapo. Para exportar de nuevo la geometría guardada en el archivo D, ejecutar desde la raíz del repositorio.
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py
+```
+
+El exportador usa la escena 01, hornea luz y oclusión y crea `PatioD.bytes`. Los personajes y los premios se colocan en Unity. Si se mueven los muebles, revisar las posiciones de cámara y los volúmenes táctiles en `EstacionesPatio.cs`, así como los anclajes de `Grada.EnPatio`. Las zonas de tiro se representan a escala de diorama. El sapo sigue pendiente de colisiones y reglas.
 
 ## Edición
 

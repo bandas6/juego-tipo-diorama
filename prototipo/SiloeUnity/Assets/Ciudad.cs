@@ -30,6 +30,7 @@ public sealed partial class Tejo {
     Rect PieCali(int i)=>new Rect(19+i*184,H-60,178,52);
 
     void AbrirCiudad(){
+        OcultarSolar();
         SalirLiga();
         mode=Mode.Ciudad;
         piezas.Aplicar(decorado);
