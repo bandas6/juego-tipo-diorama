@@ -4,6 +4,10 @@ La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar, parqués y un
 
 **Mapa vertical 3D** · En Cali, toca un anfitrión o el nombre de su barrio para elegir la parada. Tu personaje espera en Mi Patio. Arrastra hacia abajo para traer Salento a la vista y el panel se apartará para mostrar el viaje del campero. Puedes detener el dedo, retroceder antes de soltar o tocar la señal de Salento para hacer el recorrido completo. En el pueblo toca a Inés, a Nico o la casa azul. Para volver, toca **Calle** desde el patio y arrastra el mapa hacia arriba. **Viajar** y **Cámara estable** permiten saltar el recorrido. [Mapa en Blender](../../arte/blender/ruta-vertical/README.md) · [Paradas y pruebas en Unity](../../docs/RUTA-VERTICAL.md).
 
+**Premios de la ruta** · Busca el regalo amarillo en el mapa y en **Viajar**. Indica que queda un recuerdo pendiente. La marca verde indica que completaste esa parada. En las ciudades del pasaporte puedes ganar tres sellos, uno por juego. Toca el cartel amarillo para ver el premio o visitar el patio correspondiente. Puedes seguir deslizando sobre él. Activa **Cámara fija** para detener el tráfico y las animaciones del paisaje.
+
+[Ver el mapa animado en Android](capturas/club/MapaVivo-Android.mp4) · [Capturas de la ruta](capturas/club/MapaVivo-Android.png)
+
 ![El patio ampliado y los cinco juegos en el reproductor de Unity para Windows](capturas/club/Cinco-Unity.jpg)
 
 Las seis capturas muestran partidas distintas en el reproductor de pruebas de Windows con perfiles temporales. El patio está en nivel 3 y el sapo se juega en Bogotá. Las imágenes y los videos identificados como Android corresponden a las versiones que se probaron entonces en el teléfono. El [registro de la beta](../../docs/BETA-OCHO-HORAS.md) distingue las compilaciones locales de las pruebas en dispositivo.

@@ -1,5 +1,23 @@
 # Una ruta vertical entre ciudades, pueblos y corregimientos
 
+## Tráfico y premios pendientes
+
+[Recorrido en el 2201117TL](../prototipo/SiloeUnity/capturas/club/MapaVivo-Android.mp4) · [Cali, Altagracia y Medellín](../prototipo/SiloeUnity/capturas/club/MapaVivo-Android.png)
+
+La chiva y la camioneta de naranjas bajan por el camino del campero. Los vehículos se apartan al cruzarse y pasan bajo las plazas. En Siloé y Caldas camina un mensajero. En Salento y Altagracia aparece un cafetero. En la terraza, tres pequeños chorros de vapor salen del puesto de tinto. Una florista recorre el Mirador de Flores. Las cabinas de Medellín atraviesan la pantalla y las mariposas amarillas revolotean junto a las plantas. [Piezas y generación en Blender](../arte/blender/ruta-vertical/README.md).
+
+El regalo amarillo en las señales y en **Viajar** indica que queda algo por ganar. La marca verde aparece cuando has completado esa parada. En los pueblos cuenta el primer triunfo local. En Medellín, Bogotá y Cartagena se suman los sellos distintos de tejo, sapo y dominó de cada ciudad. Haber guardado un recuerdo en la colección no lo vuelve a marcar como pendiente.
+
+En el mapa, el cartel del letrero conduce al zaguán de Inés. Los del molino y la matera abren la miniatura 3D. El de Medellín muestra el recuerdo del juego seleccionado si falta su sello o el de otro juego pendiente. Desde la ficha se puede elegir jugar o volver. El cartel confirma el toque al levantar el dedo. Si se arrastra sobre él, tiene prioridad el desplazamiento de la ruta. Los vehículos y los peatones de ambiente carecen de zonas táctiles.
+
+**Cámara fija** detiene el tráfico, las cabinas, el paso de los vecinos y las animaciones ambientales. Se conserva el estado de la partida. Las señales usan los resultados existentes sin crear nuevas claves de guardado.
+
+### Comprobaciones de la beta 9490C747
+
+La prueba de navegación en Windows, en 480 × 720 y 480 × 1025, comprobó el avance de la chiva y un peatón, la inmovilidad con Cámara fija, el arrastre sobre el regalo, el retiro de la señal después de ganar y la vista previa de Medellín. `BuildSiloe.Android` comprobó las mallas, las marcas de las articulaciones y la continuidad de las dos curvas del camino.
+
+En el 2201117TL se verificó el APK por SHA-256 y se grabaron 20 segundos del recorrido sin audio. Unity registró 31, 33, 32 y 32 cuadros en 1041, 1106, 1072 y 1073 ms. Son 128 cuadros en 4292 ms, unos 29,8 FPS durante los cuatro desplazamientos, con resolución interna de 720 × 1600. Cali en reposo conservó su límite de 20 FPS. La medición es breve y no mide el consumo de batería a largo plazo. El perfil mostró la marca verde en Salento y Caldas, el molino pendiente de Altagracia y un sello de tres en Medellín. Al tocar ese contador se abrió la silleta de sapo. Se volvió a Cali con el nivel 19 y los tres duelos pendientes intactos.
+
 ## El molino de Mauro y la matera de Vera
 
 En Altagracia, Mauro marca el ritmo de las argollas por parejas. En la segunda tanda, si va perdiendo, busca las bocas laterales de 80 en sus últimos tres lanzamientos. En Caldas, Vera estudia el primer choque desde tres posiciones antes de tirar. Si encuentra una segunda bola en esa dirección, da preferencia a la carambola. Su puntería conserva un margen de error. Ambos usan las mismas colisiones y reglas que quien juega.

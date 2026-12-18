@@ -72,6 +72,7 @@ public sealed partial class Tejo {
             }
             return true;
         }
+        if(TocarPremio(p))return true;
         if(actual+1<Pasaporte.Ruta.Length && PistaSiguiente.Contains(inicioRuta) && PistaSiguiente.Contains(p))
             IrPorCarretera(actual+1);
         else if(actual>0 && PistaPrevia.Contains(inicioRuta) && PistaPrevia.Contains(p))
@@ -97,6 +98,7 @@ public sealed partial class Tejo {
         Segmento(p-sentido*8,p+sentido*7,3,gold);
         for(int lado=-1;lado<=1;lado+=2)Segmento(p+Vector2.right*(lado*7),p+sentido*7,3,gold);
         Text(new Rect(r.x+28,r.y,96,44),Pasaporte.Nombres[i],12,paper);
+        RegaloMapa(new Vector2(r.xMax-5,r.y+5),FaltaEn(i),.74f);
     }
     void DejarVisita(){
         if(mode!=Mode.Viaje)return;
@@ -204,7 +206,12 @@ public sealed partial class Tejo {
                     i==Pasaporte.Altagracia?"SAPO  •  LA TERRAZA DE MAURO":i==Pasaporte.Caldas?"CANICAS  •  EL PASAJE DE VERA":"TEJO  •  SAPO  •  DOMINÓ");
                 Dibujo(medallas[Pasaporte.Anfitrion(i,jugador)],Cuadro(new Vector2(50,r.center.y),50));
             }
-            Title("ARRASTRA HACIA ABAJO PARA AVANZAR",FilaMenu(Pasaporte.Ruta.Length-1).yMax+29,12,gold);
+            for(int j=0;j<Pasaporte.Ruta.Length;j++)InsigniaDestino(FilaMenu(j),Pasaporte.Ruta[j]);
+            float y=FilaMenu(Pasaporte.Ruta.Length-1).yMax+29;
+            RegaloMapa(new Vector2(43,y),true,.91f);
+            Text(new Rect(59,y-17,123,34),"POR GANAR",13,gold);
+            RegaloMapa(new Vector2(226,y),false,.91f);
+            Text(new Rect(244,y-17,137,34),"COMPLETADO",13,paper);
             return;
         }
         for(int i=0;i<(juegos?mesasJuegos.Length:3);i++){

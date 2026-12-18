@@ -19,6 +19,17 @@ public sealed partial class Tejo {
         int original=juegoCali,origen=zona;
         ElegirCopa(0);
         yield return Captura("RutaInicio");
+        var chiva=ciudad.Maqueta.Find("RutaChiva");
+        var vecino=ciudad.Maqueta.Find("RutaMensajero");
+        var primera=chiva.localPosition;
+        var caminante=vecino.localPosition;
+        for(int f=0;f<25;f++)ciudad.AnimarCalle(.04f,false);
+        Ver(chiva.gameObject.activeInHierarchy && chiva.localPosition.z<primera.z-40 && vecino.localPosition!=caminante,"tránsito y peatón");
+        primera=chiva.localPosition;caminante=vecino.localPosition;
+        for(int f=0;f<30;f++)ciudad.AnimarCalle(.05f,true);
+        Ver(primera==chiva.localPosition && caminante==vecino.localPosition,"fondo estable");
+        yield return Captura("RutaChiva");
+        Ver(FaltaEn(Pasaporte.Salento) && FaltaEn(Pasaporte.Caldas) && FaltaEn(Pasaporte.Altagracia),"pendientes de pueblo");
         Ver(cantidadDuelos==0 && modoMapa(),"perfil nuevo");
         Ver(MapaH>=H*.62f && JugarZona.height>=48 && JuegoCali(0).height>=44,"panel compacto");
         for(int i=0;i<4;i++){
@@ -120,6 +131,13 @@ public sealed partial class Tejo {
         Deslizar(95);
         Ver(EnMauro && CalleRuta && Rival==Grada.Mauro,"Altagracia");
         yield return Captura("RutaAltagracia");
+        var pin=CartelPremio.center;
+        AccionViaje(pin,true);AccionViaje(pin+Vector2.up*25,false,true);
+        while(ajustando)yield return null;
+        Ver(!viendoRecuerdo && CalleRuta && EnMauro,"arrastrar sobre el regalo");
+        AccionViaje(pin,true);AccionViaje(pin,false,true);
+        Ver(viendoRecuerdo && piezaNorte==0 && !TengoRecuerdo,"señal al molino");
+        AccionRecuerdo(CerrarNorte.center,true,true,false);
         AccionViaje(SalidaViaje.center,true);
         while(llegadaViaje>0)yield return null;
         yield return Captura("RutaTerraza");
@@ -148,6 +166,7 @@ public sealed partial class Tejo {
         Deslizar(-100);
         while(ajustando)yield return null;
         Ver(CalleRuta && EnMauro,"volver al corregimiento");
+        Ver(!FaltaEn(Pasaporte.Altagracia),"señal retirada tras ganar");
         Deslizar(110);
         while(ajustando)yield return null;
         Ver(CalleRuta && EnVera,"volver al pueblo");
@@ -205,6 +224,12 @@ public sealed partial class Tejo {
         while(ajustando)yield return null;
         Ver(escalaViaje==0 && mode==Mode.Viaje && plazaMedellin,"ir a Medellín");
         yield return Captura("RutaMedellin");
+        Ver(!FaltaEn(Pasaporte.Caldas) && GanadosEn(0)==0,"premio de Vera y sellos");
+        AccionViaje(CartelPremio.center,true);AccionViaje(CartelPremio.center,false,true);
+        Ver(viendoRecuerdo && IdRecuerdo==0,"primer recuerdo pendiente en Medellín");
+        AccionRecuerdo(Volver.center,true,true,false);
+        MoverRuta(Pasaporte.Posicion(0));
+        Debug.Log("Vida OK · tráfico, vecinos, cámara fija y señales");
         AccionViaje(SalidaViaje.center,true);
         Ver(!plazaMedellin && viajeTejo,"mirador de flores");
         yield return Captura("RutaEscala");

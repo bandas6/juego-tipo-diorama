@@ -99,6 +99,7 @@ public sealed partial class Tejo {
             ocupados|=1<<id;
         }
         paradas[8]=Pasaporte.Anfitrion(0,jugador);
+        ciudad.AnimarCalle(Time.deltaTime,CamaraEstable);
         vecinos.Mostrar(paradas,court.cam,Time.deltaTime,zona,recorriendo?tramo:ParadaActual,CamaraEstable);
     }
 }

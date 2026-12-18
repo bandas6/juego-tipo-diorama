@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // En RutaD.blend la cámara proyecta la profundidad con factor .62. Aquí Y es la altura.
-public sealed class Cali {
+public sealed partial class Cali {
     const int Capa=30;
     public const float Alto=580;
     const float Pendiente=.62f,Vista=530,Centro=240;
@@ -82,6 +82,7 @@ public sealed class Cali {
         camino=new Vector3[a.Length+b.Length-1];
         a.CopyTo(camino,0);
         b.CopyTo(camino,a.Length-1);
+        PrepararVida();
         ciudad.SetActive(false);
     }
     static Vector3[] Curva(string nombre){
@@ -113,14 +114,24 @@ public sealed class Cali {
     }
     // Muestras de Blender ordenadas por profundidad. El campero sigue la curva incluso
     // al invertir el arrastre, sin atravesar las barandas ni saltar entre tramos.
-    void Conducir(float t){
-        float s=t<=1?Mathf.Lerp(119,627,t):t<=2?Mathf.Lerp(627,1122,t-1):1122+(t-2)*520;
+    void SobreCalzada(Transform coche,float s,float lateral,bool regreso,float altura){
         float z=s/Pendiente;
-        int i=1;
-        while(i<camino.Length-3 && camino[i+1].z<z)i++;
+        int i=1,fin=camino.Length-3;
+        while(i<fin){
+            int mitad=(i+fin)/2;
+            if(camino[mitad+1].z<z)i=mitad+1;
+            else fin=mitad;
+        }
         float f=Mathf.InverseLerp(camino[i].z,camino[i+1].z,z);
         var frente=Vector3.Lerp(camino[i+1]-camino[i-1],camino[i+2]-camino[i],f);
-        campero.SetLocalPositionAndRotation(Vector3.Lerp(camino[i],camino[i+1],f),Quaternion.LookRotation(frente));
+        var direccion=Quaternion.LookRotation(frente);
+        var pos=Vector3.Lerp(camino[i],camino[i+1],f)+direccion*Vector3.right*lateral;
+        pos.y=altura;
+        coche.SetLocalPositionAndRotation(pos,regreso?Quaternion.LookRotation(-frente):direccion);
+    }
+    void Conducir(float t){
+        estacionCampero=t<=1?Mathf.Lerp(119,627,t):t<=2?Mathf.Lerp(627,1122,t-1):1122+(t-2)*520;
+        SobreCalzada(campero,estacionCampero,0,false,1.25f);
     }
     void Encuadrar(float proporcion,float ancho,float altura,float x,float centro,float t){
         if(!ciudad.activeSelf)ciudad.SetActive(true);

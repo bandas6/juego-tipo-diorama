@@ -152,5 +152,6 @@ for i,s in enumerate([1230,1750,2270]):
     camera.location=world(0,s)+camera.rotation_euler.to_matrix()@Z*1900
     camera.keyframe_insert(data_path='location',frame=i*96+1)
 sc.frame_set(1)
-bpy.ops.wm.save_as_mainfile(filepath=str(base/'RutaNorte.blend'),compress=True)
+if '--solo-malla' not in args:
+    bpy.ops.wm.save_as_mainfile(filepath=str(base/'RutaNorte.blend'),compress=True)
 exportar(sc,dest,road,True)

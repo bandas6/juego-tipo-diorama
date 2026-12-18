@@ -27,6 +27,7 @@ public sealed partial class Tejo {
     void PintarSalento(){
         if(!recorriendo){
             PistaRuta(ParadaActual);
+            MarcarPremio();
             Card(new Rect(83,17,200,48),jade,13);
             Text(new Rect(83,17,200,48),EnMauro?"ALTAGRACIA  •  PEREIRA":EnVera?"CALDAS  •  ANTIOQUIA":plazaMedellin?"MEDELLÍN":"SALENTO  •  QUINDÍO",EnSalento?15:13,paper);
         }

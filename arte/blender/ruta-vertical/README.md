@@ -1,4 +1,17 @@
-# De Cali a Salento
+# De Cali a Medellín
+
+## Tráfico, plazas y cable
+
+[VidaRuta.blend](VidaRuta.blend) reúne la chiva, una camioneta de naranjas, el mensajero, el cafetero, la florista, el puesto de tinto y la mariposa. El archivo sirve para editar las piezas. Los recorridos y el paso de los vecinos se animan en Unity. La cabina se extrae de la primera de las tres de [RutaNorte.blend](RutaNorte.blend). El pivote está en el punto de suspensión para que pueda balancearse sin separarse del cable.
+
+Desde la raíz, la primera orden regenera el inventario y sus siete mallas. La segunda exporta el relieve del norte, la curva y la cabina. Al omitir `--solo-malla` también se regenera el archivo de Blender de la zona norte.
+
+```powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -t 8 --python arte/blender/ruta-vertical/mapas.py -- D --unity --vida
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -t 8 --python arte/blender/ruta-vertical/mapas.py -- D --unity --norte --solo-malla
+```
+
+En [vida.py](vida.py), el color guarda la luz pintada y el canal alfa identifica piernas (11 y 12), brazos (17 y 18), vapor (13 a 15) y alas (16). [VidaRuta.shader](../../../prototipo/SiloeUnity/Assets/Resources/VidaRuta.shader) mueve esos grupos en coordenadas locales. [VidaRuta.cs](../../../prototipo/SiloeUnity/Assets/VidaRuta.cs) sitúa los elementos en la misma maqueta que los anfitriones. Las ocho mallas ocupan 203 036 bytes antes de la compresión de Unity, incluida la cabina que se retiró de la malla común.
 
 ## Mapa elegido para Unity
 

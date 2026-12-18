@@ -79,6 +79,15 @@ public static class PruebasVerbena {
         ProbarMovimiento("ViajeAltagracia",14,90000);
         ProbarMovimiento("ViajeCaldas",14,60000);
         ProbarMovimiento("CamperoD",0,1000);
+        Exigir(Resources.Load<Shader>("VidaRuta"),"material de los vecinos");
+        ProbarMovimiento("RutaChiva",0,1200);
+        ProbarMovimiento("RutaCabina",0,190);
+        ProbarMovimiento("RutaFrutera",0,1800);
+        ProbarMovimiento("RutaCafetero",11,1500);
+        ProbarMovimiento("RutaFlorista",18,3900);
+        ProbarMovimiento("RutaMensajero",17,1300);
+        ProbarMovimiento("RutaMariposa",16,100);
+        ProbarMovimiento("RutaTinto",13,800);
         var muestras=Resources.Load<TextAsset>("CaminoD").bytes;
         Exigir(muestras.Length>=32 && muestras.Length%8==0,"curva del campero");
         float fondo=float.NegativeInfinity;
@@ -88,6 +97,14 @@ public static class PruebasVerbena {
             fondo=z;
         }
         Exigir(fondo*.62f>=627,"llegada del campero");
+        var norte=Resources.Load<TextAsset>("CaminoNorte").bytes;
+        Exigir(System.BitConverter.ToSingle(norte,4)==fondo,"empalme de la curva");
+        for(int k=12;k<norte.Length;k+=8){
+            float z=System.BitConverter.ToSingle(norte,k);
+            Exigir(z>fondo,"orden de la carretera norte");
+            fondo=z;
+        }
+        Exigir(fondo*.62f>=2198,"final del tráfico");
         Debug.Log("Ruta D OK: diorama, campero y carretera de Cali a Salento.");
         var ciudad=Cali.Leer(Resources.Load<TextAsset>("Cali").bytes);
         try{

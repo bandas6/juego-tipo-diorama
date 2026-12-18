@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Solo datos agregados del juego en el registro local. No se crean archivos ni identificadores.
 public sealed class Fluidez {
-    public enum Vista { Ninguna, Cali, Patio, Tejo, Sapo, Domino, Billar, Parques, Canicas }
+    public enum Vista { Ninguna, Cali, Patio, Tejo, Sapo, Domino, Billar, Parques, Canicas, Ruta }
     public readonly struct Ventana {
         public readonly Vista vista;
         public readonly int ancho,alto,tope,cuadros,p95,maximo,lentos,movimiento;
@@ -83,6 +83,10 @@ public sealed partial class Tejo {
 #endif
         switch(mode){
             case Mode.Viaje:
+                if(CalleRuta && !viendoRecuerdo && !verDuelos && panelRuta==PanelRuta.Mapa){
+                    activo=recorriendo;
+                    return Fluidez.Vista.Ruta;
+                }
                 if(canicas==null || canicas.fin || viendoRecuerdo)break;
                 activo=canicas.rodando || apuntandoCanica;
                 return Fluidez.Vista.Canicas;
