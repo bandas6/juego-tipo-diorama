@@ -47,7 +47,55 @@ public static class PruebasNegocio {
             Ver(Respaldo.Elegir("","","",out ok)==Respaldo.Origen.Vacio,"apertura inicial");
         }
         Semana();
+        CruceDeLigas();
         Debug.Log("Mi negocio OK · guardado, migración, bonos, calendario y ampliaciones");
+    }
+    static void CruceDeLigas(){
+        var liga=LigaSiloe.Leer("");
+        var sapo=LigaSapo.Leer("");
+        int id=0;
+        for(int z=0;z<3;z++){
+            for(int i=0;i<5;i++){
+                // Alternar juegos y volver a cargar todo el perfil entre manos.
+                var ruta=liga.Actual(id,z);
+                ruta.Registrar(9,0,0);
+                var mesa=liga.dominos.Actual(id,z);
+                int reparto=mesa.Repartir(18+z*5+i);
+                var rana=sapo.Actual(id,z);
+                Ver(!rana.Registrar(40,10),"sapo en juego");
+                liga=LigaSiloe.Leer(JsonUtility.ToJson(liga));
+                sapo=LigaSapo.Leer(JsonUtility.ToJson(sapo));
+                Ver(liga.Actual(id,z).propio==9 && liga.Actual(id,z).victorias==i,"tejo en juego");
+                Ver(liga.dominos.Actual(id,z).Repartir(120)==reparto,"reparto guardado");
+                Ver(sapo.Actual(id,z).propio==40 && sapo.Actual(id,z).victorias==i,"sapo guardado");
+                Ver(liga.dominos.Actual(id,z).Cerrar(0)==LigaDomino.Ruta.Resultado.Sigue,"primera mano");
+                bool final=i==4;
+                Ver(liga.Finalizar(id,true,18,6,z).copa==final,"copa de tejo");
+                liga.negocio.Completar(0,1,final,5+z*7);
+                for(int j=2;j<=LigaSapo.Rondas(i);j++){
+                    bool copa=sapo.Actual(id,z).Registrar(40*j,10*j);
+                    Ver(copa==(final && j==LigaSapo.Rondas(i)),"copa de sapo");
+                }
+                liga.negocio.Completar(1,1,final,6+z*7);
+                liga=LigaSiloe.Leer(JsonUtility.ToJson(liga));
+                Ver(liga.dominos.Actual(id,z).nuestro==1,"mano en curso tras cobrar las dos copas");
+                var resultado=liga.dominos.Actual(id,z).Cerrar(0);
+                Ver(resultado==(final?LigaDomino.Ruta.Resultado.Copa:LigaDomino.Ruta.Resultado.Victoria),"copa por parejas");
+                liga.negocio.Completar(2,1,final,7+z*7);
+            }
+            liga.negocio.Completar(3,0,false,7+z*7);
+            liga.negocio.Completar(4,1,false,8+z*7);
+            Ver(liga.negocio.Equipar(z+1),"cometa de la semana");
+            liga.dominos.pano=z+1;
+            var previa=liga.negocio.monedas;
+            liga=LigaSiloe.Leer(JsonUtility.ToJson(liga));
+            sapo=LigaSapo.Leer(JsonUtility.ToJson(sapo));
+            Ver(liga.negocio.monedas==previa && liga.negocio.cometa==z+1 && liga.dominos.pano==z+1,"cometa y paño independientes");
+            for(int k=0;k<=z;k++)Ver(liga.Copas(k)==1 && sapo.Copas(k)==1 && liga.dominos.Copas(k)==1,"nueve copas");
+            id=2+z;
+        }
+        Ver(liga.Ganados==10 && liga.negocio.semanasCompletas==3,"invitados y semanas");
+        Debug.Log("Ligas cruzadas OK · 45 duelos, 9 copas, 3 semanas y 3 personajes");
     }
     static void Semana(){
         var anterior=LigaSiloe.Leer("{\"negocio\":{\"dia\":5,\"diarias\":3}}").negocio;

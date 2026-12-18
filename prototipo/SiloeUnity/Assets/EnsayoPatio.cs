@@ -24,6 +24,7 @@ public sealed partial class Tejo {
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-recorridoLargo")>=0)
             yield return juego.RecorridoLargo();
         juego.MedirGrada();
+        juego.MedirBillar();
         ProbarRecuperacion();
         Debug.Log("Ensayo completo");
         Application.Quit();
@@ -61,6 +62,30 @@ public sealed partial class Tejo {
         }
         g.RetirarClientes();
     }
+    void MedirBillar(){
+        var calculo=new TresBandas();
+        var mesa=new TresBandas();
+        var reloj=new System.Diagnostics.Stopwatch();
+        var muestras=new double[180];
+        long asignado=0;
+        float valor=0;
+        for(int i=-18;i<muestras.Length;i++){
+            int inicio=2*((i+18)%18);
+            long antes=System.GC.GetAllocatedBytesForCurrentThread();
+            reloj.Restart();
+            for(int k=0;k<2;k++){
+                int corte=TalentoMesa.Corte(inicio+k,TalentoMesa.Estilo.Ataque);
+                valor+=calculo.Ensayar(mesa,1,corte,out _,out _);
+            }
+            reloj.Stop();
+            if(i<0)continue;
+            asignado+=System.GC.GetAllocatedBytesForCurrentThread()-antes;
+            muestras[i]=reloj.Elapsed.TotalMilliseconds;
+        }
+        if(!(valor>0))throw new System.Exception("Simulación de billar inválida");
+        System.Array.Sort(muestras);
+        Debug.Log($"CPU billar · dos candidatas, mediana {muestras[89]:F3} ms, p95 {muestras[170]:F3} ms, {asignado} bytes en {muestras.Length} lotes");
+    }
     static void ProbarRecuperacion(){
         // Solo existe en el reproductor con almacén de prueba en memoria.
         const string tejo="siloe.liga.v1",sapo="siloe.sapo.liga.v1";
@@ -90,6 +115,26 @@ public sealed partial class Tejo {
         ComprobarPerfil(74);
         ComprobarSapo(2);
         if(Respaldo.Recuperado)throw new System.Exception("Aviso de recuperación innecesario");
+        // Mismo JSON legible con una cifra cambiada. Ni saldo ni copas se deben
+        // tomar de un valor distinto al de la copia más reciente.
+        string sano=DatosLocales.GetString(tejo),sanoSapo=DatosLocales.GetString(sapo);
+        var alterado=LigaSiloe.Leer(sano);
+        alterado.negocio.monedas=94;
+        DatosLocales.SetString(tejo,JsonUtility.ToJson(alterado));
+        DatosLocales.SetString(sapo,sano); // JSON de otra liga
+        ComprobarPerfil(74);
+        ComprobarSapo(2);
+        // Guardar tras recuperar debe reparar el principal sin rotar la generación anterior.
+        perfil.Guardar();otra.Guardar();
+        if(DatosLocales.GetString(tejo)!=sano || DatosLocales.GetString(sapo)!=sanoSapo)
+            throw new System.Exception("No se reparó el principal");
+        DatosLocales.SetString(tejo+".copia",JsonUtility.ToJson(alterado));
+        DatosLocales.SetString(sapo+".copia",sano);
+        ComprobarPerfil(74);ComprobarSapo(2);
+        perfil.Guardar();otra.Guardar();
+        if(DatosLocales.GetString(tejo+".copia")!=sano || DatosLocales.GetString(sapo+".copia")!=sanoSapo)
+            throw new System.Exception("No se reparó la copia");
+        Debug.Log("Integridad OK · saldo alterado, ligas cruzadas y reparación en memoria");
         DatosLocales.SetString(tejo,"{");
         DatosLocales.SetString(sapo,"");
         ComprobarPerfil(74);
@@ -109,6 +154,8 @@ public sealed partial class Tejo {
             Patio();
             Local.etapa=i%3;
             Local.reputacion=i;
+            Local.semanasCompletas=3;
+            Local.Equipar(i%4);
             Local.ambiente=(i/3)%3;
             Local.letrero=i%Negocio.Nombres.Length;
             VistaPatio();
