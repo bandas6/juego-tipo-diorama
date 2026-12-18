@@ -42,8 +42,8 @@ public sealed partial class Tejo {
         Text(new Rect(125,y-42,250,24),barrios[zona]+" • DUELO "+(actual+1)+" DE 5",14,gold);
         string pareja=Nombres[parejaCali[1]]+" Y "+Nombres[parejaCali[3]];
         Text(new Rect(122,y-20,261,35),pareja,pareja.Length>23?11:pareja.Length>17?13:16,paper);
-        string cuenta=SeguirMesa?RutaEnMapa.nuestro+" A "+RutaEnMapa.rivales:"GANA 2 MANOS";
-        Text(new Rect(122,y+15,261,23),"CON "+Nombres[parejaCali[2]]+"  •  "+cuenta,12,gold);
+        string cuenta=RutaEnMapa.Continuar?RutaEnMapa.Avance:SeguirMesa?RutaEnMapa.nuestro+" A "+RutaEnMapa.rivales:"GANA 2 MANOS";
+        Text(new Rect(122,y+15,261,23),"CON "+Nombres[parejaCali[2]]+"  •  "+cuenta,RutaEnMapa.Continuar?11:12,gold);
     }
     void RutaDeDomino(){
         Dibujo(Arte("fondo"),new Rect(0,0,400,H));
@@ -78,9 +78,9 @@ public sealed partial class Tejo {
         Card(Centrar(centro,351,H*.109f),ink,14);
         Dibujo(caras[parejaCali[2]],Cuadro(new Vector2(60,centro),50),25);
         Text(new Rect(90,centro-31,278,23),"TU SOCIO • "+Nombres[parejaCali[2]],14,gold);
-        Text(new Rect(90,centro-9,278,20),RutaEnMapa.nuestro+" A "+RutaEnMapa.rivales+"   •   GANA DOS MANOS",13,paper);
+        Text(new Rect(90,centro-9,278,20),RutaEnMapa.Continuar?RutaEnMapa.Avance:RutaEnMapa.nuestro+" A "+RutaEnMapa.rivales+"   •   GANA DOS MANOS",13,paper);
         Text(new Rect(90,centro+11,278,21),TalentoMesa.Nombre(TalentoMesa.Copa(zona,actual))+"   •   PAÑO "+telas[zona+1],12,gold);
-        Button(PlayButton,SeguirMesa?"SEGUIR EL DUELO":actual==4?"JUGAR LA FINAL":"JUGAR DUELO "+(actual+1),gold,19);
+        Button(PlayButton,RutaEnMapa.Continuar?"SEGUIR LA MANO":SeguirMesa?"SEGUIR EL DUELO":actual==4?"JUGAR LA FINAL":"JUGAR DUELO "+(actual+1),gold,19);
         Text(BackButton,"VOLVER A CALI",15,paper);
     }
 }

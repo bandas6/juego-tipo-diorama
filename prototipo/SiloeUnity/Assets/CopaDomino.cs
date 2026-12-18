@@ -55,7 +55,7 @@ public sealed partial class Tejo {
         }
         float y=(EnCopaMesa?BarrioMesa(0):ModalidadMesa(0)).yMax+26;
         Card(Centrar(y,366,34),ink,13);
-        Text(Centrar(y,366,34),EnCopaMesa?"DUELO "+(RutaMesa.victorias+1)+" / 5  •  "+RutaMesa.nuestro+" A "+RutaMesa.rivales+"  •  GANA 2 MANOS":
+        Text(Centrar(y,366,34),EnCopaMesa?"DUELO "+(RutaMesa.victorias+1)+" / 5  •  "+RutaMesa.nuestro+" A "+RutaMesa.rivales+(RutaMesa.Continuar?"  •  SEGUIR MANO":"  •  GANA 2 MANOS"):
             EsSala?"DOS PERSONAS • UN CELULAR":PorParejas?"TÚ Y TU SOCIO CONTRA DOS RIVALES":TalentoMesa.Nombre(TalentoMesa.Nivel(Rival))+" • "+TalentoMesa.Pista(Rival,2),14,gold);
         Card(Centrar(H*.707f,370,76),ink,16);
         Text(Centrar(H*.707f-21,362,24),EsSala?"PÁSENSE EL CELULAR EN CADA TURNO":PorParejas?"CON "+Nombres[sillas[2]]+" VS.":"UNE NÚMEROS Y QUÉDATE SIN FICHAS",14,gold);
@@ -79,9 +79,9 @@ public sealed partial class Tejo {
             LigaMesa.ultimaZona=zonaMesa;
             semilla=RutaMesa.Repartir(semilla);
             salidaMesa=RutaMesa.salida;
-            GuardarLocal();
         }else salidaMesa=revancha?(salidaMesa+1)%cantidad:0;
-        domino=new Domino(semilla,cantidad,salidaMesa);
+        domino=EnCopaMesa?RutaMesa.Reconstruir():new Domino(semilla,cantidad,salidaMesa);
+        if(EnCopaMesa)GuardarLocal();
         balanceMesa="";
     }
     void CerrarMano(){

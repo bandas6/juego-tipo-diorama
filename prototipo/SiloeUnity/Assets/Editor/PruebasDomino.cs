@@ -4,7 +4,39 @@ public static class PruebasDomino {
     static void Exigir(bool ok,int semilla){
         if(!ok)throw new Exception("Dominó · reparto "+semilla);
     }
+    static void Interrupciones(){
+        int cortes=0,pases=0,cierres=0;
+        for(int s=1;s<=200;s++){
+            var ruta=new LigaDomino.Ruta{semilla=s,salida=s%4,victorias=2,nuestro=1};
+            var d=new Domino(s,4,s%4);
+            while(d.Estado==Domino.Fin.EnJuego){
+                int i=d.Elegir(out bool izq);
+                Exigir(i<0?d.RobarOPasar():d.Poner(i,izq),s);
+                if(d.Estado!=Domino.Fin.EnJuego)break;
+                ruta.Anotar(i,izq);
+                if(i<0)pases++;
+                ruta=UnityEngine.JsonUtility.FromJson<LigaDomino.Ruta>(UnityEngine.JsonUtility.ToJson(ruta));
+                var copia=ruta.Reconstruir();
+                Exigir(ruta.Continuar && ruta.Siguiente==d.Turno && d.Turno==copia.Turno && d.Mesa.Count==copia.Mesa.Count,s);
+                for(int k=0;k<4;k++)Exigir(copia.Puntos(k)==d.Puntos(k) && copia.Cantidad(k)==d.Cantidad(k),s);
+                for(int k=0;k<d.Mesa.Count;k++)Exigir(d.Mesa[k].a==copia.Mesa[k].a && d.Mesa[k].b==copia.Mesa[k].b,s);
+                Exigir(d.Elegir(out bool a)==copia.Elegir(out bool b) && a==b,s);
+                cortes++;
+            }
+            if(d.Estado==Domino.Fin.Cierre)cierres++;
+            ruta.Cerrar(d.Ganador);
+            Exigir(ruta.Movimientos==0 && ruta.semilla==0,s);
+        }
+        foreach(var invalido in new[]{".","Z","G?","aaaaaaaaaaaaaaaaaaaaaaaaaaaa",new string('a',113)}){
+            var rota=UnityEngine.JsonUtility.FromJson<LigaDomino.Ruta>("{\"semilla\":43,\"salida\":1,\"victorias\":2,\"rivales\":1,\"jugadas\":\""+invalido+"\"}");
+            var limpia=rota.Reconstruir();
+            Exigir(limpia.Turno==1 && limpia.Mesa.Count==0 && !rota.Continuar && rota.semilla==43 && rota.victorias==2 && rota.rivales==1,-4);
+        }
+        Exigir(pases>0 && cierres>0,-5);
+        UnityEngine.Debug.Log($"Reanudar dominó OK · {cortes} cortes con {pases} pases, 200 manos, {cierres} por cierre");
+    }
     static void Parejas(){
+        Interrupciones();
         int cierres=0,pases=0,victorias=0;
         for(int s=0;s<4000;s++){
             var d=new Domino(s,4,s%4);

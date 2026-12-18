@@ -1056,6 +1056,7 @@ public sealed partial class Tejo {
         yield return EnsayoArgollas();
         yield return EnsayoCortesSapo();
         yield return EnsayoCortesTejo();
+        yield return EnsayoCortesDomino();
         yield return EnsayoMesaPatio();
         yield return EnsayoTerraza();
         ciudad.Ocultar();

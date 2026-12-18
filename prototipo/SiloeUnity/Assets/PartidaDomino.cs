@@ -19,7 +19,7 @@ public sealed partial class Tejo {
         SilencioMesa();
         contandoMesa=false;
         NuevaMano(revancha);
-        Ensenar(2);
+        if(!EnCopaMesa || !RutaMesa.Continuar)Ensenar(2);
         piezas.Ampliar(0,0);
         piezas.muestra.SetActive(false);
         if(viajeMesa)court.SobreMesaDeViaje();else EstacionesPatio.SobreMesa(court.cam);
@@ -27,7 +27,9 @@ public sealed partial class Tejo {
         sonido.Reiniciar(false,viajeMesa?3+escalaViaje:EnCopaMesa?zonaMesa:0);
         Application.targetFrameRate=30;
         elegida=-1;pagina=0;
-        mensajeMesa=EsSala?TurnoLocal:salidaMesa!=0?"ABRE "+Nombres[sillas[salidaMesa]]:"ELIGE TU PRIMERA FICHA";
+        mensajeMesa=EsSala?TurnoLocal:EnCopaMesa && RutaMesa.Continuar?
+            (domino.Turno==0?"TU TURNO":"JUEGA "+Nombres[sillas[domino.Turno]])+" • "+domino.Mesa.Count+" EN MESA":
+            salidaMesa!=0?"ABRE "+Nombres[sillas[salidaMesa]]:"ELIGE TU PRIMERA FICHA";
         esperaCPU=.77f;
         golpeFicha=-1;
     }
@@ -51,6 +53,10 @@ public sealed partial class Tejo {
             esperaCPU=.79f;
         }
         elegida=-1;
+        if(EnCopaMesa && d.Estado==Domino.Fin.EnJuego){
+            RutaMesa.Anotar(i,izq);
+            GuardarLocal();
+        }
         ReaccionFicha(actor,i,roba);
         pagina=Mathf.Max(0,Mathf.Min(pagina,Paginas-1));
         if(d.Estado!=Domino.Fin.EnJuego){

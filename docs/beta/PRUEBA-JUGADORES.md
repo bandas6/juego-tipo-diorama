@@ -55,6 +55,16 @@ Haz esta observación al terminar las tareas de la sesión. Usa un perfil de pru
 3. Pide que reconozcan su premio de sapo, lo equipen y lancen una argolla. Pregunta qué creen que cambia al equiparlo. Anota si esperan una ventaja y si distinguen la pieza en la mesa de su barrio.
 4. Vuelve al patio y restaura las preferencias del perfil de prueba. Si la música estaba silenciada, respeta esa elección durante todo el recorrido.
 
+## Interrupción de una copa
+
+En una sesión opcional usa el perfil de prueba y anota el personaje, el barrio, la ronda y el marcador. Pide volver a Cali con la pausa. Cierra el juego normalmente y vuelve a abrirlo sin borrar datos. Deja que la persona busque cómo seguir.
+
+- En tejo interrumpe tras la caída del primer tejo, antes de que termine el rival. Comprueba que quedan las mismas mechas y que la persona reconoce a quién le toca.
+- En sapo sal después de la quinta argolla asentada. Al volver, compara los puntos de cada pieza con **Puntajes**. Comprueba que sigue la sexta argolla.
+- En dominó por parejas sal después de una ficha o un pase. Revisa ambos extremos, el turno, los tamaños de las cuatro manos y las fichas propias visibles. Basta comparar la pantalla con lo observado antes de salir.
+
+Si el tiro todavía estaba en vuelo, espera que se repita. Una reanudación sin terminar el duelo debe dejar intactos el saldo, la fama y las copas. Si aparece una diferencia, registra la secuencia sin recoger datos personales ni copias del perfil.
+
 ## Comprobación opcional de las ayudas
 
 Usa [ayudas.csv](ayudas.csv) en una visita posterior, con tejo (T) o sapo (S). Anota la versión, el modelo y las preferencias iniciales para restaurarlas al terminar. Deja la vibración y el volumen como estaban. Si alguien prefiere evitar una cámara en movimiento, omite esa comparación.
