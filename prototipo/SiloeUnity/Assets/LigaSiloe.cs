@@ -9,7 +9,7 @@ public sealed class LigaSiloe {
     static readonly int[] orden={2,3,4,5,1,0};
     public int experiencia,copas,campeones,acabado;
     public Negocio negocio;
-    public Pasaporte pasaporte,pasaporteTejo;
+    public Pasaporte pasaporte,pasaporteTejo,pasaporteDomino;
     public LigaDomino dominos;
     public Ruta[] rutas=new Ruta[Total];
     public Ruta[] plaza,terraza;
@@ -160,6 +160,8 @@ public sealed class LigaSiloe {
         l.pasaporte.Validar();
         if(l.pasaporteTejo==null)l.pasaporteTejo=new Pasaporte();
         l.pasaporteTejo.Validar(true);
+        if(l.pasaporteDomino==null)l.pasaporteDomino=new Pasaporte();
+        l.pasaporteDomino.Validar(parejas:true);
         if(l.dominos==null)l.dominos=new LigaDomino();
         l.dominos.Validar();
         return l;

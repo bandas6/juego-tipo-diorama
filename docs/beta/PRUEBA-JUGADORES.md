@@ -59,14 +59,14 @@ El resumen agrupa las observaciones por juego y orden. Compara la lectura de los
 
 ## Prueba opcional del pasaporte
 
-Si hay tiempo en una visita posterior, usa [viajes.csv](viajes.csv) con el mismo identificador anónimo. La plantilla reparte cinco plazas por combinación de Medellín (M), Bogotá (B) y Cartagena (C) con tejo (T) o sapo (S). Comprueba que el perfil de prueba aún no tiene el sello asignado y registra las copas de Cali antes de empezar.
+Si hay tiempo en una visita posterior, usa [viajes.csv](viajes.csv) con el mismo identificador anónimo. La plantilla reparte diez plazas por ciudad y diez por juego. Hay tres o cuatro plazas por combinación de Medellín (M), Bogotá (B) y Cartagena (C) con tejo (T), sapo (S) o dominó (D). Comprueba que el perfil de prueba aún no tiene el sello asignado y registra las copas de Cali antes de empezar.
 
-1. Desde Cali pide «Encuentra cómo jugar en otra ciudad». Observa si descubre Viajar. Después señala la ciudad y el juego asignados. Pregunta quién será el rival.
+1. Desde Cali pide «Encuentra cómo jugar en otra ciudad». Observa si descubre Viajar. Después señala la ciudad y el juego asignados. Pregunta quién será el rival. En dominó pide identificar al socio y los dos rivales antes de empezar.
 2. Deja jugar el duelo. Registra si llega al resultado. En `gana_duelo` escribe 1 si ganó, 0 si perdió o empató. Deja esa casilla en blanco si abandonó.
 3. Solo si gana, pregunta dónde guardaría el recuerdo y observa si encuentra la miniatura en Mi Patio. Si pierde o empata deja `encuentra_recuerdo` en blanco.
 4. Pide abrir ese destino desde la vitrina, incluso si su puesto está vacío. Comprueba que vuelve al juego correcto y que las copas de Cali se conservan al regresar.
 
-Las cinco observaciones posibles por combinación ayudan a descubrir problemas. Antes de ajustar la dificultad, comprueba si la persona entendió la puntería y el marcador.
+Con tres o cuatro observaciones por combinación solo buscamos problemas puntuales. Antes de ajustar la dificultad, comprueba si la persona entendió el objetivo y el marcador. En dominó pide que explique el conteo al final.
 
 ## Registro y decisión
 

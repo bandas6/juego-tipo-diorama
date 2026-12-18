@@ -14,17 +14,19 @@ La aplicación abre **Cali**. Elige **Tejo**, **Sapo** o **Dominó** debajo del 
 
 ### Pasaporte colombiano
 
-En **Cali → Viajar** toca Medellín, Bogotá o Cartagena y pulsa **Jugar**. Puedes empezar por cualquiera. El selector de arriba arranca con el juego elegido en el mapa. **Tejo** tiene cinco rondas. En **Sapo** tiras seis argollas por turno. Medellín tiene una ronda con el mueble de una boca. Bogotá y Cartagena tienen dos rondas con tres bocas en línea y dos en altura respectivamente. Salir durante el duelo lo descarta. La gira deja las copas de Cali como estaban.
+En **Cali → Viajar** toca Medellín, Bogotá o Cartagena y pulsa **Jugar**. Puedes empezar por cualquiera. El selector de arriba arranca con el juego elegido en el mapa. **Tejo** tiene cinco rondas. En **Sapo** tiras seis argollas por turno. Medellín tiene una ronda con el mueble de una boca. Bogotá y Cartagena tienen dos rondas con tres bocas en línea y dos en altura respectivamente. En **Dominó** se juega una mano por parejas con un socio diferente en cada ciudad. Empiezas tú. En una salida gana la pareja del primero en quedarse sin fichas. En un cierre gana la pareja con menos puntos en mano. La marca de dominó es la mayor suma que quedó en manos de los rivales cuando ganaste. Salir durante el duelo lo descarta. La gira deja las copas de Cali como estaban.
 
-Cada primera victoria da un sello por ciudad y juego. Tus seis recuerdos se guardan junto a las nueve copas de tejo, sapo y dominó. En **Mi Patio → Vitrina → Viajes** toca cualquier puesto para ver la marca o volver al destino. Ganar de nuevo aumenta las victorias. Las miniaturas son cosméticas.
+Cada primera victoria da un sello por ciudad y juego. Tus nueve recuerdos se guardan junto a las nueve copas de tejo, sapo y dominó. En **Mi Patio → Vitrina → Viajes** toca cualquier puesto para ver la marca o volver al destino. Ganar de nuevo aumenta las victorias. Las miniaturas son cosméticas.
 
-| Destino | Anfitrión habitual | Recuerdo de tejo | Recuerdo de sapo |
-| --- | --- | --- | --- |
-| Medellín | Javier el Paisa | Cabina | Silleta |
-| Bogotá | Doña Luz | Santuario | Bicicleta |
-| Cartagena | El Coste | Reloj | Velero |
+| Destino | Anfitrión habitual | Recuerdo de tejo | Recuerdo de sapo | Recuerdo de dominó |
+| --- | --- | --- | --- | --- |
+| Medellín | Javier el Paisa | Cabina | Silleta | Orquídea |
+| Bogotá | Doña Luz | Santuario | Bicicleta | Chocolate |
+| Cartagena | El Coste | Reloj | Velero | Tambor |
 
 Elige a un anfitrión como personaje y otro rival ocupará su lugar. La selección musical se conserva por ciudad.
+
+[Las mesas, la partida y la vitrina en Unity para Windows](capturas/club/Gira-Domino-Unity.jpg) · [Modelo en Blender](../../arte/blender/mi-patio/GiraDomino.blend) · [Generador de tapetes, insignias y recuerdos](../../arte/blender/mi-patio/gira_domino.py)
 
 [Selección y sello en Unity para Windows](capturas/club/Pasaporte-Unity.jpg) · [Sapo desde la raya](capturas/club/Gira-Unity.jpg) · [Tejo y sello](capturas/club/Tejo-Gira-Unity.jpg) · [Vitrina de recuerdos](capturas/club/Recuerdos-Unity.jpg)
 
@@ -194,7 +196,7 @@ Al terminar, toca **Ver conteo**. En una salida aparece quién se quedó sin fic
 
 ### Parejas y copa de dominó
 
-En **Cali → Dominó** se puede abrir la copa directamente. El mapa muestra al socio, los dos rivales y el marcador del duelo. **Ver ruta** permite consultar las parejas de los cinco duelos antes de empezar. Cada modalidad recuerda su propio barrio. Desde la pausa o el resultado vuelves a Cali si entraste por el mapa, o a Mi Patio si elegiste allí la mesa. Los dos accesos usan la misma partida. La gira de **Viajar** se juega en tejo y sapo.
+En **Cali → Dominó** se puede abrir la copa directamente. El mapa muestra al socio, los dos rivales y el marcador del duelo. **Ver ruta** permite consultar las parejas de los cinco duelos antes de empezar. Cada modalidad recuerda su propio barrio. Desde la pausa o el resultado vuelves a Cali si entraste por el mapa, o a Mi Patio si elegiste allí la mesa. Los dos accesos usan la misma partida. En **Viajar** puedes disputar una mano por parejas fuera de la copa.
 
 [Las nueve copas en el mapa, la ruta y una mano de dominó en Unity para Windows](capturas/club/NueveCopas-Unity.jpg)
 
@@ -206,7 +208,7 @@ Cada barrio tiene cinco duelos de copa. Para llevarte un duelo gana dos manos. L
 
 ### La vitrina
 
-En **Mi Patio → Vitrina** hay quince puestos de colección. Nueve son copas y seis son recuerdos de la gira. Las nuevas victorias en un puesto ya ocupado se suman a su historial.
+En **Mi Patio → Vitrina** hay dieciocho puestos de colección. Nueve son copas y nueve son recuerdos de la gira. En **Viajes → Dominó** el recuerdo y la insignia de cada ciudad corresponden a un mismo sello. Las nuevas victorias en un puesto ya ocupado se suman a su historial.
 
 La pestaña **Dominó** muestra una copa y un paño por barrio. Toca el trofeo para ir a la mesa de la copa. Si el barrio sigue cerrado, el botón te lleva al torneo que debes completar. Al ganar puedes tocar el paño debajo del trofeo para usarlo o volver al verde. [Vitrina y acceso a la copa en Unity](capturas/club/Vitrina-Domino-Unity.jpg).
 

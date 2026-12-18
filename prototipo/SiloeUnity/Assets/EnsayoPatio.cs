@@ -173,7 +173,8 @@ public sealed partial class Tejo {
             AbrirCiudad();
             while(entrar!=0)yield return null;
             AbrirPasaporte();
-            if(viajeTejo!=(i%2==0))AccionViaje(JuegoGira(!viajeTejo).center,true);
+            int destinoViaje=(i/3)%3;
+            if(juegoGira!=destinoViaje)AccionViaje(JuegoGira(destinoViaje).center,true);
             AccionViaje(EscalaViaje(i%3).center,true);
             yield return null;
             IniciarEscala();
@@ -245,7 +246,7 @@ public sealed partial class Tejo {
         AccionCiudad(PieCali(2).center,true);
         Ver(EnGira && escalaViaje==0 && !enLiga && mode==Mode.Viaje,"Abrir pasaporte");
         Ver(viajeTejo,"Respetar el juego de Cali");
-        AccionViaje(JuegoGira(false).center,true);
+        AccionViaje(JuegoGira(1).center,true);
         Ver(!viajeTejo,"Elegir sapo");
         for(int i=0;i<3;i++){
             AccionViaje(EscalaViaje(i).center,true);
@@ -302,7 +303,7 @@ public sealed partial class Tejo {
             }else AccionSapo(SiguienteEscala.center,true,true,false);
         }
         var marcasSapo=JsonUtility.ToJson(liga.pasaporte);
-        AccionViaje(JuegoGira(true).center,true);
+        AccionViaje(JuegoGira(0).center,true);
         for(int i=0;i<3;i++){
             AccionViaje(EscalaViaje(i).center,true);
             while(llegadaViaje>0)yield return null;
@@ -968,7 +969,7 @@ public sealed partial class Tejo {
         Ver(mode==Mode.Impact && points[0]==6,"Embocinada sin alterar el premio");
         yield return Captura("ImpactoFijo");
         SalirDelDuelo();
-        AccionViaje(JuegoGira(false).center,true);
+        AccionViaje(JuegoGira(1).center,true);
         IniciarEscala();revelar=0;
         float sapo=court.cam.fieldOfView;
         power=.65f;target=Argolla.ApuntarJugador(0,power,0,true,tipoMesa);SoltarArgolla();
@@ -1044,6 +1045,7 @@ public sealed partial class Tejo {
         yield return EnsayoAyudas();
         yield return EnsayoClases();
         yield return EnsayoMapaMesa();
+        yield return EnsayoGiraMesa();
         ciudad.Ocultar();
         Patio();
         yield return Captura("Local");

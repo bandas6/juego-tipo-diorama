@@ -17,6 +17,7 @@ public sealed partial class Tejo {
     Rect CambiarEquipo=>new Rect(14,H*.945f-23,184,46);
     Rect CambiarTela=>new Rect(208,H*.945f-23,178,46);
     void ReunirMesa(){
+        if(viajeMesa){DominoViaje.Sentar(sillas,jugador,escalaViaje);return;}
         dueloMesa=EnCopaMesa?RutaMesa.victorias:0;
         LigaDomino.Sentar(sillas,jugador,Rival,EnCopaMesa?zonaMesa:-1,dueloMesa);
     }
@@ -88,6 +89,7 @@ public sealed partial class Tejo {
         if(retoMesa){SellarPostal();return;}
         int ganador=domino.Ganador;
         bool copa=false;
+        if(viajeMesa)selloNuevo=Libreta.Mano(escalaViaje,ganador,domino.PuntosEquipo(1));
         if(EnCopaMesa){
             var ruta=RutaMesa;
             int a=ruta.nuestro+(ganador==0?1:0),b=ruta.rivales+(ganador==1?1:0);
@@ -118,6 +120,7 @@ public sealed partial class Tejo {
         }
     }
     void ResultadoMesa(){
+        if(viajeMesa){ResumenGiraMesa();return;}
         if(EsSala){ResultadoSala();return;}
         var d=domino;
         bool copa=EnCopaMesa && pasoMesa==LigaDomino.Ruta.Resultado.Copa;

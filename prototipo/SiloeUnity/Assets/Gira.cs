@@ -4,18 +4,20 @@ using UnityEngine;
 public sealed partial class Tejo {
     int escalaViaje=-1,rivalCasa,rondasCasa;
     MesaSapo mesaCasa;
-    bool selloNuevo,viajeTejo;
+    bool selloNuevo;
+    int juegoGira;
+    bool viajeTejo=>EnGira && juegoGira==0;
     int pasoCasa;
-    Rect JuegoGira(bool tejo)=>new Rect(tejo?103:203,17,94,50);
+    Rect JuegoGira(int i)=>new Rect(84+i*74,17,65,48);
     float llegadaViaje;
-    Pasaporte Libreta=>viajeTejo?liga.pasaporteTejo:liga.pasaporte;
+    Pasaporte Libreta=>juegoGira==2?liga.pasaporteDomino:juegoGira==0?liga.pasaporteTejo:liga.pasaporte;
     bool EnGira=>escalaViaje>=0;
     bool EstadioSapo=>EnGira || EnCopaSapo || (retoIndividual && juegoPostal==1);
     float PieViaje=>Mathf.Clamp(H*.335f,232,292);
     float AlturaViaje=>H-PieViaje;
     Rect EscalaViaje(int i)=>new Rect(13+i*126,AlturaViaje+10,120,52);
     Rect SalidaViaje=>Centrar(H-61,348,62);
-    Rect RegresarCali=>new Rect(13,17,83,50);
+    Rect RegresarCali=>new Rect(10,17,64,48);
     Rect SiguienteEscala=>Centrar(H*.819f,327,57);
     Rect RepetirCiudad=>new Rect(17,H*.935f-24,171,48);
     Rect VerCiudades=>new Rect(204,H*.935f-24,178,48);
@@ -24,7 +26,9 @@ public sealed partial class Tejo {
         ciudad.Ocultar();
         rivalCasa=Rival;
         pasoCasa=paso;
-        viajeTejo=puesto<0?!mapaSapo:puesto<3;
+        desdeVitrina=puesto>=0;
+        juegoGira=desdeVitrina?puesto/3:juegoCali;
+        modalidadCasa=modalidadMesa;
         mesaCasa=tipoMesa;
         rondasCasa=rondasSapo;
         CambiarEscala(puesto<0?Libreta.destino:puesto%3);
@@ -41,7 +45,12 @@ public sealed partial class Tejo {
         Rival=Pasaporte.Anfitrion(id,jugador);
         tipoMesa=LigaSapo.Mesa(id);
         rondasSapo=Pasaporte.Rondas(id);
-        LlenarGrada();
+        modalidadMesa=modalidadCasa;
+        if(viajeMesa)PrepararMesaDeViaje(id);
+        else{
+            court.GuardarMesa();
+            LlenarGrada();
+        }
         if(viajeTejo){
             OcultarSolar();
             piezas.Aplicar(default);
@@ -50,7 +59,7 @@ public sealed partial class Tejo {
             ResetShot();
             foreach(var d in court.discs)d.gameObject.SetActive(false);
             foreach(var mecha in court.fuses)mecha.SetActive(true);
-        }else{
+        }else if(!viajeMesa){
             piezas.EscenarioViaje(id);
             VistaPatio();
         }
@@ -66,6 +75,7 @@ public sealed partial class Tejo {
         cam.rect=new Rect(0,PieViaje/H,1,AlturaViaje/H);
         cam.aspect=400/AlturaViaje;
         float t=Mathf.SmoothStep(0,1,llegadaViaje);
+        if(viajeMesa){PresentarMesa(t);return;}
         if(viajeTejo){
             var rot=Quaternion.Euler(10+5*t,-5*t,0);
             cam.fieldOfView=2*Mathf.Atan(.5f*AlturaViaje/385)*Mathf.Rad2Deg;
@@ -82,8 +92,10 @@ public sealed partial class Tejo {
         court.grada.EnPatio(giro,0,true,true);
     }
     void SalirPasaporte(){
+        int destino=escalaViaje;
         escalaViaje=-1;
-        viajeTejo=false;
+        modalidadMesa=modalidadCasa;
+        court.GuardarMesa();
         paso=pasoCasa;
         Rival=rivalCasa;
         tipoMesa=mesaCasa;rondasSapo=rondasCasa;
@@ -92,14 +104,22 @@ public sealed partial class Tejo {
         ReiniciarPaseo();
         court.cam.rect=new Rect(0,0,1,1);
         court.cam.ResetAspect();
-        AbrirCiudad();
+        if(desdeVitrina){
+            desdeVitrina=false;
+            Patio();
+            lugar=EstacionesPatio.Lugar.Vitrina;
+            acercamiento=1;
+            estante=juegoGira==2?PiezasPatio.Estante.Gira:PiezasPatio.Estante.Viajes;
+            casilla=juegoGira==1?3+destino:destino;
+            VistaPatio();
+        }else AbrirCiudad();
         revelar=DuracionLlegada;
     }
     void IniciarEscala(){
         selloNuevo=false;
         court.cam.rect=new Rect(0,0,1,1);
         court.cam.ResetAspect();
-        if(viajeTejo)Play();else JugarSapo();
+        if(viajeMesa)JugarDomino();else if(viajeTejo)Play();else JugarSapo();
         revelar=DuracionLlegada;
     }
     void AccionViaje(Vector2 p,bool down){
@@ -112,8 +132,9 @@ public sealed partial class Tejo {
             if(llegadaViaje==0)Application.targetFrameRate=20;
         }
         if(!down)return;
-        if(JuegoGira(!viajeTejo).Contains(p)){
-            viajeTejo=!viajeTejo;
+        for(int i=0;i<3;i++){
+            if(i==juegoGira || !JuegoGira(i).Contains(p))continue;
+            juegoGira=i;
             CambiarEscala(escalaViaje);
             return;
         }
@@ -133,10 +154,9 @@ public sealed partial class Tejo {
     }
     void PintarViaje(){
         int id=escalaViaje;
-        Button(RegresarCali,"CALI",ink,16);
-        Button(JuegoGira(true),"TEJO",viajeTejo?gold:ink,15);
-        Button(JuegoGira(false),"SAPO",viajeTejo?ink:gold,15);
-        Card(new Rect(306,17,80,50),tintasGira[id],16);
+        Button(RegresarCali,desdeVitrina?"VITRINA":"CALI",ink,desdeVitrina?11:15);
+        for(int j=0;j<3;j++)Button(JuegoGira(j),Negocio.Juegos[j],juegoGira==j?gold:ink,j==2?11:13);
+        Card(new Rect(307,17,79,48),tintasGira[id],16);
         IconoCiudad("copa",new Vector2(324,42),23,gold);
         Text(new Rect(336,17,47,50),Libreta.Sellos+"/3",14,paper);
         Fill(new Rect(0,AlturaViaje-4,400,PieViaje+28),gold,23);
@@ -150,12 +170,12 @@ public sealed partial class Tejo {
         }
         float y=AlturaViaje+(PieViaje-30)*.5f;
         Dibujo(medallas[Rival],Cuadro(new Vector2(61,y),Mathf.Min(88,PieViaje-158)));
-        Text(new Rect(108,y-39,269,23),Pasaporte.Lugares[id],14,gold);
-        Text(new Rect(108,y-18,269,33),"VS. "+Nombres[Rival],Rival==10?18:21,paper);
-        Text(new Rect(102,y+15,282,23),viajeTejo?"TEJO   •   5 RONDAS":"SAPO   •   "+MesasZona[id]+"   •   "+rondasSapo+(rondasSapo==1?" RONDA":" RONDAS"),12,paper);
+        Text(new Rect(108,y-39,269,23),viajeMesa?"CON "+Nombres[sillas[2]]+" • "+TalentoMesa.Nombre(id):Pasaporte.Lugares[id],14,gold);
+        Text(new Rect(108,y-18,269,33),viajeMesa?"VS. "+Nombres[Rival]+" Y "+Nombres[sillas[3]]:"VS. "+Nombres[Rival],viajeMesa?12:Rival==10?18:21,paper);
+        Text(new Rect(102,y+15,282,23),viajeMesa?"DOMINÓ   •   GANA UNA MANO":viajeTejo?"TEJO   •   5 RONDAS":"SAPO   •   "+MesasZona[id]+"   •   "+rondasSapo+(rondasSapo==1?" RONDA":" RONDAS"),12,paper);
         var placa=Centrar(AlturaViaje-26,290,34);
         Card(placa,tintasGira[id],16);
-        Text(placa,Libreta.jugadas[id]==0?"GANA EL DUELO PARA SELLAR":"RÉCORD "+Libreta.marcas[id]+"  •  VICTORIAS "+Libreta.triunfos[id],14,paper);
+        Text(placa,Libreta.jugadas[id]==0?(viajeMesa?"GANA LA MANO PARA SELLAR":"GANA EL DUELO PARA SELLAR"):viajeMesa?Libreta.triunfos[id]+" GANADAS DE "+Libreta.jugadas[id]:"RÉCORD "+Libreta.marcas[id]+"  •  VICTORIAS "+Libreta.triunfos[id],14,paper);
         Button(SalidaViaje,"JUGAR EN "+Pasaporte.Nombres[id],gold,19);
     }
     void ResultadoViaje(){
@@ -172,7 +192,11 @@ public sealed partial class Tejo {
         Text(new Rect(108,y-45,249,28),Pasaporte.Nombres[id]+" • "+Libreta.Sellos+"/3",15,paper);
         Text(new Rect(108,y-18,249,33),selloNuevo?"¡NUEVO SELLO!":gana?"¡GANASTE!":points[0]==points[1]?"EMPATE":"GANÓ EL RIVAL",19,gold);
         Text(new Rect(108,y+15,249,29),selloNuevo?"RECUERDO EN VITRINA":"RÉCORD  "+Libreta.marcas[id],selloNuevo?13:15,paper);
-        Button(SiguienteEscala,id==Pasaporte.Total-1?"VOLVER A CALI":"IR A "+Pasaporte.Nombres[id+1],gold,18);
+        BotonesViaje();
+    }
+    void BotonesViaje(){
+        int id=escalaViaje;
+        Button(SiguienteEscala,id==Pasaporte.Total-1?(desdeVitrina?"VOLVER A VITRINA":"VOLVER A CALI"):"IR A "+Pasaporte.Nombres[id+1],gold,18);
         Button(RepetirCiudad,"REVANCHA",jade,15);
         Button(VerCiudades,"PASAPORTE",uva,15);
     }

@@ -22,9 +22,9 @@ public sealed partial class Tejo {
         Ensenar(2);
         piezas.Ampliar(0,0);
         piezas.muestra.SetActive(false);
-        EstacionesPatio.SobreMesa(court.cam);
+        if(viajeMesa)court.SobreMesaDeViaje();else EstacionesPatio.SobreMesa(court.cam);
         mode=Mode.Domino;
-        sonido.Reiniciar(false,EnCopaMesa?zonaMesa:0);
+        sonido.Reiniciar(false,viajeMesa?3+escalaViaje:EnCopaMesa?zonaMesa:0);
         Application.targetFrameRate=30;
         elegida=-1;pagina=0;
         mensajeMesa=EsSala?TurnoLocal:salidaMesa!=0?"ABRE "+Nombres[sillas[salidaMesa]]:"ELIGE TU PRIMERA FICHA";
@@ -77,6 +77,11 @@ public sealed partial class Tejo {
             return;
         }
         if(fin && down && VerCuenta.Contains(p)){contandoMesa=true;return;}
+        if(fin && viajeMesa){
+            if(down && PausaMesa.Contains(p))CambiarEscala(escalaViaje);
+            else AccionResultadoViaje(p,down);
+            return;
+        }
         if(Input.GetKeyDown(KeyCode.Escape) || (down && PausaMesa.Contains(p))){
             if(fin){VolverDeMesa();return;}
             paused=true;sonido.Pausar(true);return;
@@ -99,7 +104,7 @@ public sealed partial class Tejo {
             esperaCPU-=Time.deltaTime;
             if(esperaCPU<=0){
                 int id=sillas[domino.Turno];
-                int nivel=EnCopaMesa?(domino.Turno==2?2:TalentoMesa.Copa(zonaMesa,dueloMesa)):TalentoMesa.Nivel(id);
+                int nivel=viajeMesa?DominoViaje.Nivel(escalaViaje,domino.Turno):EnCopaMesa?(domino.Turno==2?2:TalentoMesa.Copa(zonaMesa,dueloMesa)):TalentoMesa.Nivel(id);
                 int i=retoMesa?domino.Elegir(out bool izq):domino.Elegir(out izq,nivel,id);
                 JugarFicha(i,izq);
             }
@@ -129,7 +134,7 @@ public sealed partial class Tejo {
         if(fin && contandoMesa){CuentaMesa();return;}
         bool yo=(EsSala || d.Turno==0) && !fin;
         int otro=EsSala?sillas[1-PuestoVisible]:Rival;
-        if(tela>0)Fill(new Rect(0,0,400,H),tela==1?new Color32(121,35,54,255):tela==2?new Color32(25,78,124,255):new Color32(80,42,114,255));
+        if(!viajeMesa && tela>0)Fill(new Rect(0,0,400,H),tela==1?new Color32(121,35,54,255):tela==2?new Color32(25,78,124,255):new Color32(80,42,114,255));
         MarcoDomino();
         Card(PausaMesa,ink);
         if(fin){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}
@@ -197,7 +202,7 @@ public sealed partial class Tejo {
         if(n==0){
             IconoCiudad("casa",new Vector2(200,centro-25),72,paper);
             Title("DOMINÓ",centro+34,28,gold);
-            Title(EsSala?"SALA LOCAL • "+TablaSala:retoMesa?(aceptado?"RETO • SUPERA "+Puntaje(visita.marca):"RETO • MARCA TU PUNTAJE"):EnCopaMesa?barrios[zonaMesa]+" • "+RutaMesa.nuestro+" A "+RutaMesa.rivales:PorParejas?"POR PAREJAS":"DOBLE SEIS",centro+64,15,paper);
+            Title(EsSala?"SALA LOCAL • "+TablaSala:retoMesa?(aceptado?"RETO • SUPERA "+Puntaje(visita.marca):"RETO • MARCA TU PUNTAJE"):EnCopaMesa?barrios[zonaMesa]+" • "+RutaMesa.nuestro+" A "+RutaMesa.rivales:viajeMesa?Pasaporte.Nombres[escalaViaje]+" • "+TalentoMesa.Nombre(escalaViaje):PorParejas?"POR PAREJAS":"DOBLE SEIS",centro+64,15,paper);
             return;
         }
         int filas=(n+4)/5;

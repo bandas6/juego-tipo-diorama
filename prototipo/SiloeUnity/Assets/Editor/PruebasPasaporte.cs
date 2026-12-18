@@ -45,6 +45,48 @@ public static class PruebasPasaporte {
             }
         }
     }
+    static void MedirParejas(LigaSiloe perfil){
+        var sillas=new int[4];
+        var viajes=perfil.pasaporteDomino;
+        Ver(viajes.Sellos==0,"perfil anterior a la gira de parejas");
+        for(int id=0;id<3;id++){
+            for(int jugador=0;jugador<LigaSiloe.Total;jugador++){
+                DominoViaje.Sentar(sillas,jugador,id);
+                Ver(sillas[0]==jugador && sillas[1]==Pasaporte.Anfitrion(id,jugador),"anfitrión y jugador");
+                for(int j=0;j<4;j++){
+                    Ver(sillas[j]>=0 && sillas[j]<LigaSiloe.Total,"personaje válido");
+                    for(int k=0;k<j;k++)Ver(sillas[j]!=sillas[k],"sin duplicados");
+                }
+            }
+            int ganadas=0,empates=0;
+            for(int semilla=1;semilla<=1000;semilla++){
+                DominoViaje.Sentar(sillas,semilla%LigaSiloe.Total,id);
+                var d=new Domino(semilla,4,0);
+                for(int paso=0;d.Estado==Domino.Fin.EnJuego;paso++){
+                    Ver(paso<116,"finito");
+                    int pos=d.Turno;
+                    int i=pos==0?d.Elegir(out bool izq):d.Elegir(out izq,DominoViaje.Nivel(id,pos),sillas[pos]);
+                    Ver(i<0?d.RobarOPasar():d.Poner(i,izq),"jugada válida");
+                }
+                if(d.Ganador==0)ganadas++;
+                if(d.Ganador<0)empates++;
+            }
+            Debug.Log($"Dominó gira · {Pasaporte.Nombres[id]} · IA de referencia {ganadas}/1000 victorias, {empates} empates");
+            Ver(ganadas>0 && ganadas+empates<1000,"ambas parejas pueden ganar");
+            Ver(!viajes.Mano(id,-1,27) && !viajes.Mano(id,1,30) && viajes.marcas[id]==0,"derrota o empate sin sello ni marca");
+            Ver(viajes.Mano(id,0,24) && !viajes.Mano(id,0,28) && !viajes.Mano(id,0,19),"solo un sello");
+            Ver(viajes.Sellos==id+1 && viajes.marcas[id]==28 && viajes.jugadas[id]==5 && viajes.triunfos[id]==3,"estadísticas");
+        }
+        var copia=LigaSiloe.Leer(JsonUtility.ToJson(perfil));
+        Ver(copia.pasaporteDomino.Sellos==3 && copia.pasaporteDomino.marcas[2]==28 && copia.pasaporteDomino.destino==2,"persistencia de dominó");
+        int errores=0;
+        try{viajes.Mano(0,0,169);}catch(ArgumentOutOfRangeException){errores++;}
+        try{viajes.Mano(1,2,33);}catch(ArgumentOutOfRangeException){errores++;}
+        try{viajes.Registrar(0,6,3);}catch(ArgumentOutOfRangeException){errores++;}
+        try{copia.pasaporte.Mano(0,0,0);}catch(ArgumentOutOfRangeException){errores++;}
+        Ver(errores==4,"rechazar resultados imposibles");
+        Ver(copia.pasaporte.Sellos==3 && copia.pasaporteTejo.Sellos==3,"nueve sellos independientes");
+    }
     public static void Ejecutar(){
         MedirAnfitriones();
         var liga=LigaSiloe.Leer("{\"experiencia\":99,\"copas\":1}");
@@ -79,6 +121,7 @@ public static class PruebasPasaporte {
         Ver(invalida,"máximo de tejo");
         var corrupta=LigaSiloe.Leer("{\"pasaporte\":{\"destino\":-1,\"triunfos\":[33,-9],\"marcas\":[9999],\"jugadas\":[0]}}").pasaporte;
         Ver(corrupta.destino==0 && corrupta.Sellos==0 && corrupta.marcas[0]<=480,"límites");
-        Debug.Log("Pasaporte OK · seis escenarios, dieciséis protagonistas, perfiles previos y sellos");
+        MedirParejas(copia);
+        Debug.Log("Pasaporte OK · nueve viajes, dieciséis protagonistas, perfiles previos y sellos");
     }
 }

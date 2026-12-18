@@ -51,7 +51,7 @@ $indicadoresViaje=@('encuentra_viajar','identifica_rival','termina_duelo','gana_
 if(Test-Path -LiteralPath (Join-Path $Directorio 'viajes.csv')){
     $viajes=@(Read-Registros 'viajes.csv')
     foreach($fila in $viajes){
-        if($fila.destino -notin @('M','B','C') -or $fila.juego -notin @('T','S')){
+        if($fila.destino -notin @('M','B','C') -or $fila.juego -notin @('T','S','D')){
             throw "Destino o juego incorrecto en la fila $($fila.id)"
         }
         if($fila.termina_duelo -ne '1' -and $fila.gana_duelo -match '\S'){
@@ -80,7 +80,7 @@ foreach($tarea in @('B','P','R')){
 if($viajes.Count -gt 0){
     Measure-Prueba $viajes $indicadoresViaje 'Viajes'
     foreach($destino in @('M','B','C')){
-        foreach($juego in @('T','S')){
+        foreach($juego in @('T','S','D')){
             $grupo=@($viajes | Where-Object { $_.destino -eq $destino -and $_.juego -eq $juego })
             if($grupo.Count){Measure-Prueba $grupo $indicadoresViaje "Viaje $destino-$juego"}
         }

@@ -93,7 +93,9 @@ public sealed class PiezasPatio {
             new Vector4(1.12f,.84f,.67f,.46f):new Vector4(1,1,1,0));
     }
     readonly GameObject[] trofeos=new GameObject[6],banderas=new GameObject[3];
-    public enum Estante { Copas, Domino, Viajes }
+    public enum Estante { Copas, Domino, Viajes, Gira }
+    static readonly string[] gira={"Orquidea","Chocolate","Tambor","InsigniaGira0","InsigniaGira1","InsigniaGira2"};
+    readonly Mesh[] deGira=new Mesh[6];
     static readonly string[] dobles={"CopaMesa0","CopaMesa1","CopaMesa2","MuestraPano0","MuestraPano1","MuestraPano2"};
     static readonly string[] viajes={"Cabina","Santuario","Reloj","Silleta","Bicicleta","Velero"};
     readonly Mesh[] miniaturas=new Mesh[6],originales=new Mesh[2],deMesa=new Mesh[6];
@@ -102,8 +104,8 @@ public sealed class PiezasPatio {
         if(visible){
             var m=originales[id/3];
             if(pagina!=Estante.Copas){
-                var piezas=pagina==Estante.Viajes?miniaturas:deMesa;
-                if(!piezas[id])piezas[id]=Pieza(pagina==Estante.Viajes?viajes[id]:dobles[id]);
+                var piezas=pagina==Estante.Gira?deGira:pagina==Estante.Viajes?miniaturas:deMesa;
+                if(!piezas[id])piezas[id]=Pieza(pagina==Estante.Gira?gira[id]:pagina==Estante.Viajes?viajes[id]:dobles[id]);
                 m=piezas[id];
             }
             if(estantes[id].sharedMesh!=m)estantes[id].sharedMesh=m;

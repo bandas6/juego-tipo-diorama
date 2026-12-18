@@ -18,10 +18,10 @@ public sealed class Pasaporte {
     public int Sellos{
         get{int n=0;foreach(int cantidad in triunfos)if(cantidad>0)n++;return n;}
     }
-    [NonSerialized] bool tejo;
-    int Maximo(int ciudad)=>tejo?45:Rondas(ciudad)*6*80;
-    public void Validar(bool esTejo=false){
-        tejo=esTejo;
+    [NonSerialized] bool tejo,domino;
+    int Maximo(int ciudad)=>domino?168:tejo?45:Rondas(ciudad)*6*80;
+    public void Validar(bool esTejo=false,bool parejas=false){
+        tejo=esTejo;domino=parejas;
         if(destino<0 || destino>=Total)destino=0;
         Array.Resize(ref triunfos,Total);
         Array.Resize(ref marcas,Total);
@@ -33,9 +33,18 @@ public sealed class Pasaporte {
         }
     }
     public bool Registrar(int id,int propio,int contrario){
-        if(id<0 || id>=Total || propio<0 || contrario<0 || Math.Max(propio,contrario)>Maximo(id))
+        if(domino || id<0 || id>=Total || propio<0 || contrario<0 || Math.Max(propio,contrario)>Maximo(id))
             throw new ArgumentOutOfRangeException();
-        bool gana=propio>contrario;
+        return Terminar(id,propio>contrario,propio);
+    }
+    // En una salida gana la pareja que logra salir, incluso si su socio
+    // se queda con muchos puntos. La marca solo cuenta manos ganadas.
+    public bool Mano(int id,int ganador,int tantosRival){
+        if(!domino || id<0 || id>=Total || ganador< -1 || ganador>1 || tantosRival<0 || tantosRival>168)
+            throw new ArgumentOutOfRangeException();
+        return Terminar(id,ganador==0,ganador==0?tantosRival:0);
+    }
+    bool Terminar(int id,bool gana,int propio){
         bool nuevo=gana && triunfos[id]==0;
         jugadas[id]=Math.Min(1000000,jugadas[id]+1);
         marcas[id]=Math.Max(propio,marcas[id]);

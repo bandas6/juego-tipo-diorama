@@ -523,6 +523,22 @@ public sealed class Grada {
             actores[i].Ubicar(i==0 || i==1,p,1.88f,camara,EstacionesPatio.Capa);
         }
     }
+    public void PrepararMesa(){
+        RetirarClientes();
+        foreach(var a in elenco)a.Normal();
+        espera=atencion=0;
+    }
+    public void MesaDeViaje(int[] sillas,Quaternion camara){
+        for(int i=0;i<4;i++){
+            int puesto=i==0?0:i==1?2:i==2?1:3;
+            int id=puestos[i]=sillas[puesto];
+            var actor=actores[i]=elenco[Indice(id)];
+            int lado=i<2?-1:1;
+            bool cerca=i==0 || i==3;
+            var p=new Vector3(lado*(cerca?1.36f:.78f),.03f,cerca?-.84f:.97f);
+            actor.Ubicar(lado<0,p,cerca?1.59f:1.79f,camara,Cancha.FondoMesaGira);
+        }
+    }
     public void Reposo(){
         foreach(var actor in actores)actor.gesto=Gesto.Respirar;
         atencion=espera=0;

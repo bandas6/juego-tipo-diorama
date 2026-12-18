@@ -96,7 +96,45 @@ public sealed class Cancha {
     }
     // Las tres canchas de gira comparten un solo espacio de malla en memoria.
     GameObject visita;
+    public const int CapaMesaGira=24,FondoMesaGira=23;
+    GameObject mesaGira,fichasGira,pisoGira;
+    readonly GameObject[] tapetes=new GameObject[3];
+    public void GuardarMesa(){
+        if(mesaGira)mesaGira.SetActive(false);
+        if(pisoGira)pisoGira.SetActive(false);
+        if(fichasGira)fichasGira.SetActive(false);
+        foreach(var tapete in tapetes)if(tapete)tapete.SetActive(false);
+    }
+    public void MesaDeViaje(int ciudad){
+        Escenario(3+ciudad);
+        visita.layer=FondoMesaGira;
+        if(!mesaGira){
+            pisoGira=Fondo("BaldosasGira");
+            pisoGira.layer=FondoMesaGira;
+            mesaGira=Fondo("MesaDomino");
+            mesaGira.layer=CapaMesaGira;
+            fichasGira=Fondo("FichasDomino");
+            fichasGira.layer=FondoMesaGira;
+        }
+        if(!tapetes[ciudad]){
+            tapetes[ciudad]=Fondo("TapeteGira"+ciudad);
+            tapetes[ciudad].layer=CapaMesaGira;
+        }
+        mesaGira.SetActive(true);
+        pisoGira.SetActive(true);
+        fichasGira.SetActive(true);
+        tapetes[ciudad].SetActive(true);
+        cam.cullingMask=(1<<CapaMesaGira)|(1<<FondoMesaGira);
+    }
+    public void SobreMesaDeViaje(){
+        cam.transform.SetPositionAndRotation(Vector3.up*5,Quaternion.Euler(90,0,0));
+        cam.orthographic=true;
+        cam.orthographicSize=.68f;
+        cam.cullingMask=1<<CapaMesaGira;
+    }
     public void Escenario(int indice){
+        GuardarMesa();
+        if(visita)visita.layer=0;
         if(indice>=3){
             string nombre=Pasaporte.Canchas[indice-3];
             if(!visita)visita=Fondo(nombre);
