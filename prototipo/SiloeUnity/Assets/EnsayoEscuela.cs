@@ -19,6 +19,13 @@ public sealed partial class Tejo {
         }
         for(int i=-1;i<=1;i+=2){
             AccionPractica(OpcionBlanco(i).center,true,true,false);
+            var dedo=GestoPractica.center;
+            AccionPractica(dedo,true,true,false);
+            AccionPractica(dedo+FinalGesto,false,true,false);
+            Ver(tensando && ensayada>0,"Gesto en curso");
+            OnApplicationFocus(false);OnApplicationFocus(true);
+            AccionPractica(dedo+FinalGesto,false,false,true);
+            Ver(!tensando && ensayada==0 && ladoClase==0,"Gesto interrumpido");
             Ver(ladoObjetivo==i && !acierto && resultadoClase==null,"Cambiar de blanco");
             if(i==1)preferenciasVista|=1;
             guiaSapo=i<0;

@@ -50,7 +50,7 @@ public sealed partial class Tejo {
         int izq=PuntaVisible(true),der=PuntaVisible(false);
         string consigna=EsDoble?"PON EL DOBLE TRES":DosPuntas?"PRUEBA LOS DOS EXTREMOS":"BUSCA UN CINCO";
         Title(acierto?"EXTREMOS   "+izq+"  Y  "+der:consigna,H*.221f,17,paper);
-        float l=EsDoble?41:48,y=H*.306f;
+        float l=EsDoble?Mathf.Min(41,H*.060f):48,y=H*.306f;
         float anchoExtra=acierto?(EsDoble?l:2*l)+4:0;
         float x=200-(DosPuntas?l+2:0)+(pegueIzquierdo?1:-1)*anchoExtra*.5f;
         DibujarFicha(BaseEjemplo,new Vector2(x,y),l,false,paper);

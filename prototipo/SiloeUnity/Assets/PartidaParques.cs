@@ -338,8 +338,14 @@ public sealed partial class Tejo {
                 int pasos=parques.Avance(0,1);
                 for(int i=1;i<pasos;i++){
                     var p=SitioParques(0,1,i);
-                    Dot(p,9,ink);Dot(p,7.5f,i<=parques.Dado(0)?gold:paper);
-                    Text(Cuadro(p,18),i.ToString(),11,ink);
+                    // Flechas cuadradas para distinguir el camino de los
+                    // peones circulares. Un color por cada dado empleado.
+                    var eje=(SitioParques(0,1,i+1)-p).normalized;
+                    var ala=Vector2.Perpendicular(eje)*4;
+                    Fill(Cuadro(p,16),ink,3);
+                    Color tintaPaso=i<=parques.Dado(0)?gold:paper;
+                    Segmento(p-eje*2+ala,p+eje*3,2.5f,tintaPaso);
+                    Segmento(p-eje*2-ala,p+eje*3,2.5f,tintaPaso);
                 }
                 var final=CentroPeon(0,1,out float radio);
                 for(int k=0;k<16;k++){

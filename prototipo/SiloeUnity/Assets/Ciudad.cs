@@ -39,7 +39,14 @@ public sealed partial class Tejo {
     float MapaH=>H-PanelCali(H)-SelectorH;
     Rect JuegoCali(int i)=>new Rect(19+i*121,MapaH+5,120,44);
     Rect PerfilCali=>new Rect(10,14,106,50);
-    Rect JugarZona=>Centrar(MapaH+SelectorH+.608f*PanelCali(H),350,Mathf.Min(67,.245f*PanelCali(H)));
+    Rect JugarZona{
+        get{
+            float panel=PanelCali(H);
+            float alto=Mathf.Min(67,.245f*panel);
+            float centro=Mathf.Min(MapaH+SelectorH+.608f*panel,PieCali(2).y-7-alto*.5f);
+            return Centrar(centro,350,alto);
+        }
+    }
     Rect PieCali(int i)=>new Rect(10+(i==0?0:i==1?2:1)*128,H-60,122,52);
 
     void AbrirCiudad(){
@@ -135,7 +142,7 @@ public sealed partial class Tejo {
     void LetreroBarrio(int i){
         bool activo=i==zona;
         Vector2 pos=rotulos[i];
-        pos.y*=MapaH/Cali.Alto;
+        pos.y=Mathf.Min(pos.y*MapaH/Cali.Alto,MapaH-37);
         float w=i==2?153:i==1?131:119;
         float h=activo?41:34;
         var matrix=GUI.matrix;
@@ -226,7 +233,9 @@ public sealed partial class Tejo {
             Text(new Rect(125,y+17,250,25),mapaDomino?"DOMINÓ • PAÑO "+telas[zona+1]:mapaSapo?MesasZona[zona]:zona==1?"LA PLAZA · LUCHO":"EL MIRADOR · VICKY",13,paper);
         }
         var r=JugarZona;
-        Rotulo("boton",r.center.y+1,Mathf.Min(371,panel*1.53f));
+        // La textura incluye sombra y margen transparente. Encajarla entre
+        // el retrato y el acceso a Viajar incluso con 600 puntos de alto.
+        Dibujo(Arte("boton"),Centrar(r.center.y+1,Mathf.Min(371,panel*1.53f),r.height*1.38f));
         Text(r,!Disponible?"VOLVER A "+barrios[ZonaPrevia]:continuar?"SEGUIR EL DUELO":actual==4?"JUGAR LA FINAL":"JUGAR EN "+barrios[zona],zona==2?17:zona==1?19:21,ink);
         for(int i=0;i<3;i++){
             var pie=PieCali(i);

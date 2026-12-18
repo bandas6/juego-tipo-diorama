@@ -4,10 +4,11 @@ public sealed partial class Tejo {
     readonly Color ink=new Color32(32,19,37,255),paper=new Color32(255,242,200,255),
                    gold=new Color32(255,202,46,255),red=new Color32(207,43,43,255);
     GUIStyle type;
-    Rect PlayButton=>paused?new Rect(68,H-164,264,64):
+    // Tras la rocola dejar sitio para las dos filas de acciones en 3:2.
+    Rect PlayButton=>paused?new Rect(68,Mathf.Max(PanelY+458,H-164),264,H<630?54:64):
         mode==Mode.Seleccion?new Rect(23,H*.898f-36,354,74):
-        new Rect(35,H*.845f-38,330,76);
-    Rect BackButton=>paused?new Rect(94,H-85,212,48):new Rect(50,H*.95f-26,300,52);
+        new Rect(35,Mathf.Min(H*.845f-38,H*.95f-109),330,76);
+    Rect BackButton=>paused?new Rect(94,Mathf.Max(PlayButton.yMax+10,H-85),212,48):new Rect(50,H*.95f-26,300,52);
     Rect PauseButton=>new Rect(14,H-68,50,48);
     Rect HelpButton=>new Rect(265,H-68,121,48);
     void LoadUI(){

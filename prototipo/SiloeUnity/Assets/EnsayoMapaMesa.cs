@@ -57,6 +57,8 @@ public sealed partial class Tejo {
         // El reproductor suele omitir las prácticas. Probar aquí la primera entrada real.
         practicados&=~(1<<2);
         Ver(mode==Mode.Ciudad && entrar==0,"mapa abierto");
+        for(int i=0;i<3;i++)
+            Ver(PieCali(i).yMin>=JugarZona.yMax+6 && JugarZona.height>=48,"jugar separado del pie");
         Tocar(JuegoCali(2));
         Ver(mapaDomino && zona==0 && Disponible && DatosLocales.GetInt(ClaveJuego)==2,"tercera modalidad");
         yield return Captura("MapaDomino");

@@ -1,6 +1,6 @@
 # Ejecución local en Windows. No instala ni cambia datos del dispositivo.
 param(
-    [ValidateSet('Todo','Interfaz','Android','Perfiles')][string]$Prueba='Todo',
+    [ValidateSet('Todo','Interfaz','Android','Perfiles','Compacta')][string]$Prueba='Todo',
     [switch]$RecorridoLargo,
     [switch]$PantallasExtra,
     [string]$Unity='C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe'
@@ -31,7 +31,7 @@ function Invoke-PruebaUnity {
     }elseif($Registro -like 'prueba*'){
         'Guardado aislado OK','Perfiles en memoria OK','Ensayo completo','Seguir jugando OK','Tejo en curso OK','Sapo en curso OK','Reglas en pausa OK','Recuerdo 3D OK','Escuela OK'
         'Serie local OK','Balances OK','Lectura OK','Pausa de billar OK'
-        'Revancha postal OK','Teclado OK','Relevo OK','Sapo en visita OK','Peones OK','Peones de muestra OK','Metas del patio OK','Abonos OK','Plano OK','Blancos OK',('Fichas de pr'+[char]0xE1+'ctica OK')
+        'Foco OK','Revancha postal OK','Teclado OK','Relevo OK','Sapo en visita OK','Peones OK','Peones de muestra OK','Metas del patio OK','Abonos OK','Plano OK','Blancos OK',('Fichas de pr'+[char]0xE1+'ctica OK')
         ('Domin'+[char]0xF3+' en curso OK')
         if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos','Ritmo local OK' }
     }else{
@@ -80,7 +80,10 @@ try {
             return
         }
         $formatos=@(@{Ancho=480;Alto=768},@{Ancho=480;Alto=1025})
-        if($PantallasExtra){
+        if($Prueba -eq 'Compacta'){
+            $formatos=@(@{Ancho=480;Alto=720})
+        }elseif($PantallasExtra){
+            $formatos=@(@{Ancho=480;Alto=720})+$formatos
             # Reproducir 16:9 y 20:9 en vertical dentro del escritorio de 1080 px.
             # El sufijo del PNG es la altura virtual.
             $formatos+=@(@{Ancho=540;Alto=960},@{Ancho=468;Alto=1040})
@@ -94,7 +97,7 @@ try {
             Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "$extra -screen-fullscreen 0 -screen-width $ancho -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
         }
     }
-    if($Prueba -ne 'Interfaz'){
+    if($Prueba -notin @('Interfaz','Compacta')){
         Invoke-PruebaUnity $Unity ($comun+' -buildTarget Android -executeMethod BuildSiloe.Android') 'compilar'
         Get-Item -LiteralPath (Join-Path $raiz 'Build/Tejo-Siloe.apk') | Select-Object FullName,Length,LastWriteTime
     }

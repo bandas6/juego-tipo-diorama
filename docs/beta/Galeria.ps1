@@ -20,6 +20,7 @@ $grupos=[ordered]@{
     'En el mismo celular'=[ordered]@{RelevoSapo='Tanda de seis argollas';RelevoBillar='Identificar el color de la bola';ManoOculta='Volver al dominó en privado'}
     'Retos'=[ordered]@{EditarGrupo='Corrige cuatro dígitos';Teclado='Comprueba la meta';RepetirCodigo='Vuelve a jugar por tu marca'}
     'En casa de un amigo'=[ordered]@{VisitaDetalle1='Mueble de San Antonio';VisitaDetalle3='Posición inicial del billar';VisitaDetalle4='Tablero de parqués'}
+    'Pausa y reglas'=[ordered]@{BotonReglas='Pausa y rocola';GuiaPausa3='Los dos contactos de la blanca';GuiaPausa4='Llegar a la estrella'}
     'Ayudas'=[ordered]@{Ayudas='Preferencias de lectura';GuiaPausa0='Reglas en la pausa';ImpactoFijo='Revisar el lanzamiento'}
 }
 function Read-Captura {
@@ -47,9 +48,9 @@ try{
     $inicio=Get-Content -LiteralPath $base.FullName -Raw
     if($inicio -notmatch '(?m)^build-guid=([0-9a-f]{8})[0-9a-f]{24}\r?$'){throw 'Falta el código de la prueba.'}
     $codigo=$Matches[1].ToUpperInvariant()
-    $alturas=@{640=768;711=960;854=1025;889=1040}
-    $anchos=@{640=480;711=540;854=480;889=468}
-    $ids=if($PantallasExtra){640,711,854,889}else{640,854}
+    $alturas=@{600=720;640=768;711=960;854=1025;889=1040}
+    $anchos=@{600=480;640=480;711=540;854=480;889=468}
+    $ids=if($PantallasExtra){600,640,711,854,889}else{640,854}
     $registros=@{}
     $listas=@{}
     foreach($id in $ids){
@@ -66,7 +67,7 @@ try{
         }
         $listas[$id]=$lista
     }
-    $estilos=foreach($id in $ids){"body:has(#alto${id}:checked) img:not(.vista$id){display:none}"}
+    $estilos=foreach($id in $ids){"body:has(#alto${id}:checked) figure>div:not(.vista$id){display:none}"}
     $pagina=[Text.StringBuilder]::new()
     [void]$pagina.AppendLine(@"
 <!doctype html>
@@ -89,12 +90,20 @@ figure{margin:.75rem 0 1.1rem}figcaption{margin-top:.55rem;font-weight:bold}
 img{width:100%;height:auto;display:block;border-radius:12px;outline:1px solid #ffecbb33}
 $($estilos -join [Environment]::NewLine)
 aside{flex-wrap:wrap}
-@media(max-width:680px){aside.extra{display:grid;grid-template-columns:1fr 1fr auto;text-align:center}aside.extra a{grid-column:3;grid-row:1/3;align-content:center}aside.extra~main section{scroll-margin-top:8rem}}
+figure>div>span{display:none}
+body:has(#comparar:checked) article{grid-template-columns:100%}
+body:has(#comparar:checked) figure{display:grid;grid-template-columns:repeat($($ids.Count),minmax(195px,1fr));gap:.7rem;overflow:auto;scroll-snap-type:x proximity;padding:.25rem .25rem 1.1rem}
+body:has(#comparar:checked) figcaption{grid-column:1/-1;grid-row:1;color:#ffce35;margin-top:0}
+body:has(#comparar:checked) figure>div{scroll-snap-align:start}
+body:has(#comparar:checked) figure>div>span{display:block;margin-bottom:.55rem;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:960px){aside.extra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}aside.extra a{grid-column:3/5}aside.extra~main section{scroll-margin-top:9rem}}
+@media(max-width:550px){aside:not(.extra){display:grid;grid-template-columns:1fr 1fr;text-align:center}aside.extra{grid-template-columns:repeat(3,minmax(0,1fr))}aside.extra a{grid-column:1/-1;padding:.35rem}aside.extra~main section{scroll-margin-top:11rem}section{scroll-margin-top:9rem}}
+@media(max-width:420px){aside.extra :is(label,a){font-size:clamp(.63rem,3.3vw,.82rem);padding:.8rem .1rem}}
 @media(min-width:850px){header{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}header p{grid-area:1/2/3/3;align-self:center;margin:0}}
 @media(max-width:520px){label,a{font-size:.82rem;padding:.7rem .56rem}header{padding-top:1.25rem}header p{font-size:.9rem;margin-bottom:0}nav{gap:.4rem}aside{gap:.4rem}section{padding-top:.5rem}strong{font-size:.8rem}}
 </style>
 <body id="inicio"><header><strong>UNITY · WINDOWS · $codigo</strong><h1>Juegos de Casa</h1>
-<p>Compara los tamaños de pantalla en la beta local. Las capturas son de partidas de prueba. Los tiros y los marcadores pueden variar entre formatos.</p></header>
+<p>Elige una resolución o pulsa Comparar para ver la misma vista en varios formatos. En pantallas pequeñas desliza las imágenes de lado. Los tiros y los marcadores pueden variar entre partidas de prueba.</p></header>
 <nav aria-label="Secciones">
 "@)
     $n=0
@@ -108,6 +117,7 @@ aside{flex-wrap:wrap}
         $actual=if($id -eq 640){' checked'}else{''}
         [void]$pagina.AppendLine("<input type='radio' name='alto' id='alto$id'$actual><label for='alto$id'>$($anchos[$id]) × $($alturas[$id])</label>")
     }
+    [void]$pagina.AppendLine("<input type='radio' name='alto' id='comparar'><label for='comparar'>Comparar</label>")
     [void]$pagina.AppendLine("<a href='#inicio'>Índice</a></aside><main>")
     $n=0
     $cuenta=0
@@ -121,7 +131,7 @@ aside{flex-wrap:wrap}
                 $datos=Read-Captura $nombre $id
                 $cuenta++
                 if(!$Comprobar){
-                    [void]$pagina.AppendLine("<img class='vista$id' width='$($anchos[$id])' height='$($alturas[$id])' loading='lazy' alt='$leyenda' src='data:image/png;base64,$datos'>")
+                    [void]$pagina.AppendLine("<div class='vista$id'><span>$($anchos[$id]) × $($alturas[$id])</span><img width='$($anchos[$id])' height='$($alturas[$id])' loading='lazy' alt='$leyenda' src='data:image/png;base64,$datos'></div>")
                 }
             }
             [void]$pagina.AppendLine("<figcaption>$leyenda</figcaption></figure>")
@@ -131,7 +141,7 @@ aside{flex-wrap:wrap}
     [void]$pagina.AppendLine('</main><a href="#inicio">Volver al índice</a></body></html>')
     $destino=$null
     if(!$Comprobar){
-        $sufijo=if($PantallasExtra){'-4'}else{''}
+        $sufijo=if($PantallasExtra){'-5'}else{''}
         $destino=Join-Path $logs "Galeria-$codigo$sufijo.html"
         [IO.File]::WriteAllText($destino,$pagina.ToString(),[Text.UTF8Encoding]::new($false))
     }

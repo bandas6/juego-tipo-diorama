@@ -43,6 +43,8 @@ public sealed class Tiro {
         Vector2 e=b-a;
         return (p-a-e*Mathf.Clamp01(Vector2.Dot(p-a,e)/e.sqrMagnitude)).sqrMagnitude;
     }
+    // Desde el centro del bocín a la punta y de ahí a la media base, en metros.
+    public const float PuntaPapel=.077f,LargoPapel=.118f,SemibasePapel=.068f;
     // La cara de cada papel mide 118 mm de largo y 136 mm en la base.
     public static int Papel(Vector2 p,int mascara){
         float mejor=Radio*Radio;
@@ -50,8 +52,8 @@ public sealed class Tiro {
         for(int i=0;i<4;i++){
             if((mascara & (1<<i))==0)continue;
             Vector2 n=direcciones[i];
-            Vector2 q=new Vector2(Vector2.Dot(p,n)-.077f,Mathf.Abs(p.y*n.x-p.x*n.y));
-            Vector2 b=new Vector2(.118f,.068f);
+            Vector2 q=new Vector2(Vector2.Dot(p,n)-PuntaPapel,Mathf.Abs(p.y*n.x-p.x*n.y));
+            Vector2 b=new Vector2(LargoPapel,SemibasePapel);
             float d=q.x<=b.x && q.y*b.x<=q.x*b.y?0:
                 Mathf.Min(Distancia2(q,Vector2.zero,b),Distancia2(q,b,new Vector2(b.x,0)));
             if(d<mejor){mejor=d;indice=i;}

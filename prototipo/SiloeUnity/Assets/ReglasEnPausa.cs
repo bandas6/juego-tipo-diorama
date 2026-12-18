@@ -50,14 +50,7 @@ public sealed partial class Tejo {
         if(j==0){
             var c=new Vector2(96,y);
             Fill(Cuadro(c,106),new Color32(172,87,44,255),8);
-            Dot(c,36,ink);Dot(c,32,paper);Dot(c,26,ink);
-            for(int i=0;i<4;i++){
-                float t=i*Mathf.PI*.5f;
-                var p=c+new Vector2(Mathf.Cos(t),Mathf.Sin(t))*35;
-                var lado=new Vector2(-Mathf.Sin(t),Mathf.Cos(t))*9;
-                var punta=c+(p-c)*.67f;
-                for(int k=-9;k<=9;k++)Segmento(p+lado*(k/9f),punta,2,red);
-            }
+            PlanoBocin(c,248);
             Text(new Rect(162,y-40,211,26),"MECHA • 3",16,paper);
             Text(new Rect(162,y-13,211,26),"EMBOCINADA • 6",16,paper);
             Text(new Rect(162,y+14,211,26),"MECHA + BOCÍN • 9",16,gold);
@@ -86,14 +79,19 @@ public sealed partial class Tejo {
         }else if(j==3){
             Card(Centrar(y,304,104),jade,9);
             var inicio=new Vector2(63,y+6);
-            var contacto=new Vector2(82,y+6);
-            var a=new Vector2(123,y-38);var b=new Vector2(195,y+38);
-            var c=new Vector2(267,y-38);var fin=new Vector2(328,y+26);
-            Segmento(inicio,contacto,2,paper);Segmento(contacto,a,2,paper);Segmento(a,b,2,paper);Segmento(b,c,2,paper);Segmento(c,fin,2,paper);
+            var contacto=new Vector2(91,y+6);
+            var a=new Vector2(130,y-38);var b=new Vector2(199,y+38);
+            var c=new Vector2(268,y-38);var fin=new Vector2(335,y+36);
+            var segundo=Vector2.MoveTowards(fin,c,20);
+            Segmento(inicio,contacto,2,paper);Segmento(contacto,a,2,paper,true);
+            Segmento(a,b,2,paper,true);Segmento(b,c,2,paper,true);Segmento(c,segundo,2,paper,true);
             void Banda(Vector2 p,string n){
                 Dot(p,12,ink);Text(Cuadro(p,25),n,14,gold);
             }
             Banda(a,"1");Banda(b,"2");Banda(c,"3");
+            // Los dos aros señalan la posición de la blanca al tocar cada bola.
+            Dot(contacto,10,paper);Dot(contacto,7.5f,jade);
+            Dot(segundo,10,paper);Dot(segundo,7.5f,jade);
             // La amarilla queda tangente a la salida de la blanca tras el primer toque.
             var d=(a-contacto).normalized;
             Dot(inicio,10,paper);Dot(fin,10,red);Dot(contacto+new Vector2(-d.y,d.x)*19,9,gold);

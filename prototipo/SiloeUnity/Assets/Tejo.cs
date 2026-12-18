@@ -174,6 +174,9 @@ public sealed partial class Tejo : MonoBehaviour {
     void Update(){
         RevisarFormato();
         MedirCuadro();
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if(!Application.isFocused)return;
+#endif
         Vector2 p=Input.mousePosition;
         p=new Vector2(p.x,Screen.height-p.y)/Unit;
         bool down=Input.GetMouseButtonDown(0),held=Input.GetMouseButton(0),up=Input.GetMouseButtonUp(0);
@@ -332,12 +335,26 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mesaDesdeCali){VolverDeMesa();return;}
         if(enLiga)AbrirCiudad();else Patio();
     }
+    // La barra de notificaciones puede quitar el foco sin pausar Unity.
+    // Un dedo que quedó fuera del juego no debe lanzar ni elegir una mesa.
+    void InterrumpirGesto(){
+        girandoRecuerdo=rotandoAro=tocandoSolar=arrastre=girando=false;
+        moviendo=-1;
+        indicando=potenciaBillar=false;
+        ajusteBillar=0;
+        if(tensando){
+            tensando=false;
+            ReiniciarEjemplo();
+        }
+        if(mode==Mode.Aim){
+            mode=Mode.Ready;
+            power=lateral=desvio=0;
+        }else if(mode==Mode.Sapo && faseSapo==FaseSapo.Apunte)PrepararArgolla();
+        OcultarManoLocal();
+    }
     void OnApplicationPause(bool value){
         fluidez.Cortar();
-        if(value){girandoRecuerdo=false;tensando=false;tocandoSolar=false;moviendo=-1;girando=false;}
-        if(value && mode==Mode.Sapo && faseSapo==FaseSapo.Apunte)PrepararArgolla();
-        if(value)OcultarManoLocal();
-        if(value && mode==Mode.Aim)mode=Mode.Ready;
+        if(value)InterrumpirGesto();
         if(sonido!=null)sonido.Pausar(paused,value);
     }
     void LateUpdate(){

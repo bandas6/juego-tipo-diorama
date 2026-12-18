@@ -2,7 +2,8 @@ using UnityEngine;
 
 public sealed partial class Tejo {
     bool viendoAbono;
-    Rect VerAbono=>new Rect(76,62,248,47);
+    bool SaldoEnCabecera=>fichaLocal==1 && InicioLocal<156;
+    Rect VerAbono=>SaldoEnCabecera?new Rect(84,23,262,48):new Rect(76,62,248,47);
     Rect CerrarAbono=>Centrar(H-53,348,58);
     void SaldoLocal(){
         var r=VerAbono;

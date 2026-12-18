@@ -43,6 +43,27 @@ public sealed partial class Tejo {
         Dibujo(Arte("flecha"),Cuadro(ancla,27));
         GUI.matrix=m;
     }
+    // El mismo bocín en la ayuda y en la práctica. El eje Y de la greda
+    // apunta hacia arriba y el del lienzo hacia abajo.
+    void PlanoBocin(Vector2 centro,float escala,int destacar=-1){
+        Dot(centro,.105f*escala,paper);
+        Dot(centro,.089f*escala,ink);
+        for(int i=0;i<4;i++){
+            var n=Tiro.Mecha(i).normalized;
+            n.y=-n.y;
+            var punta=centro+n*(Tiro.PuntaPapel*escala);
+            var pie=punta+n*(Tiro.LargoPapel*escala);
+            var ala=Vector2.Perpendicular(n)*(Tiro.SemibasePapel*escala);
+            // Abanico de trazos sobre el área de contacto del papel.
+            for(int j=-6;j<=6;j++)
+                Segmento(punta,pie+ala*(j/6f),ala.magnitude*.19f,red);
+            var color=i==destacar?jade:paper;
+            float grosor=i==destacar?3.4f:1.3f;
+            Segmento(punta,pie-ala,grosor,color);
+            Segmento(punta,pie+ala,grosor,color);
+            Segmento(pie-ala,pie+ala,grosor,color);
+        }
+    }
     void DibujoEnsayo(){
         bool tejo=leccion==0;
         float h=Mathf.Min(H*.246f,202);
@@ -58,13 +79,7 @@ public sealed partial class Tejo {
         Fill(new Rect(tablero.x+borde,tablero.y+borde,tablero.width-borde*2,tablero.height-borde*2),
             tejo?new Color32(138,72,52,255):new Color32(21,85,105,255),5);
         if(tejo){
-            Dot(centro,.105f*escala,paper);
-            Dot(centro,.089f*escala,ink);
-            for(int i=0;i<4;i++){
-                var m=Plano(Tiro.Mecha(i));
-                if(LateralClase && i==MechaClase)Dot(m,12,jade);
-                Dot(m,7,red);Dot(m,4,paper);
-            }
+            PlanoBocin(centro,escala,LateralClase?MechaClase:-1);
         }else{
             for(int i=0;i<Argolla.NumeroHuecos(mesaClase);i++){
                 var p=Plano(Argolla.Hueco(i,mesaClase));

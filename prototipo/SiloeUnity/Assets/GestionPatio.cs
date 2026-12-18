@@ -134,7 +134,7 @@ public sealed partial class Tejo {
         Card(Volver,paper,15);
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         string nombre=Negocio.Nombres[nombreLocal];
-        Title(nombre,38,nombre.Length>11?21:25,gold);
+        if(!SaldoEnCabecera)Title(nombre,38,nombre.Length>11?21:25,gold);
         SaldoLocal();
         string aviso=fichaLocal==0?(vistaLocal==Local.etapa?"TU LOCAL":"VISTA PREVIA")+"   •   "+Negocio.Locales[vistaLocal]:
             fichaLocal==1?EncabezadoMetas():"VISTA PREVIA • "+Negocio.Ambientes[horaLocal];

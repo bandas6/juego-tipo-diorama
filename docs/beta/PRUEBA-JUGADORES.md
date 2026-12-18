@@ -85,6 +85,17 @@ Usa una sesión aparte y un perfil de prueba. Pregunta «¿Cómo podrías conseg
 2. Pide buscar el detalle del último abono en la misma sesión. Compara el cambio del saldo con el total y anota si se entiende la diferencia. Vuelve a abrir la pantalla y comprueba que la cifra se mantenga. Una partida local compartida, una práctica o un reto no reemplazan el último abono.
 3. En **Semana**, pregunta qué juegos y cuántos días faltan. Si el perfil ya completó una vuelta con cometa, pide verla y regresar sin equiparla. Si la semana está terminando, observa si reconoce cuándo podrá volver a intentarlo. Conserva la fecha y la hora del dispositivo.
 
+## Interrumpir el gesto en Android
+
+Prueba técnica del equipo, fuera de las treinta sesiones. Usa un perfil de prueba en un teléfono autorizado. No registres notificaciones, la pantalla del sistema ni datos personales. Anota la versión que ves en Ajustes, la resolución, el juego y si se conservó el estado.
+
+1. Empieza una práctica de puntería, mueve el dedo hasta la marca y envía el juego al fondo sin soltar sobre el blanco. Al volver, comprueba que la barra está vacía y que puedes empezar inmediatamente otro gesto.
+2. Repite durante la puntería de un duelo libre en tejo y sapo. Comprueba que el marcador, el turno y las argollas disponibles siguen iguales. En otro intento suelta **antes** de cambiar de aplicación. Ese tiro debe resolverse una sola vez.
+3. Mantén el ajuste de ángulo del billar y cambia de aplicación. Al volver el ángulo debe quedarse quieto hasta tocar el control otra vez.
+4. Abre **Pausa → Cómo jugar** y regresa al duelo. Comprueba que se reanuda el mismo turno y que los niveles de audio no cambiaron. No modifiques el volumen del teléfono.
+
+El ensayo de escritorio llama a las funciones de pérdida de foco y pausa de Unity. Falta verificar en un teléfono el orden efectivo de los eventos y el retorno desde el sistema.
+
 ## Interrupción de una copa
 
 En una sesión opcional usa [reanudacion.csv](reanudacion.csv). T, S y D indican tejo, sapo y dominó. Para U prepara un perfil de prueba con un único duelo en curso. Para V deja al menos dos duelos a medias con personajes distintos. Si falta una condición, omite esa prueba. Hay cinco plazas por combinación. Trabaja solo en las copas de Cali.

@@ -67,7 +67,7 @@ public sealed class Fluidez {
 
 public sealed partial class Tejo {
     readonly Fluidez fluidez=new Fluidez();
-    void OnApplicationFocus(bool foco){fluidez.Cortar();if(!foco)OcultarManoLocal();}
+    void OnApplicationFocus(bool foco){fluidez.Cortar();if(!foco)InterrumpirGesto();}
     Fluidez.Vista VistaMedida(out bool activo){
         activo=false;
         if(paused || bienvenida>0 || revelar>0 || entregar || leccion>=0 || ajustes)return Fluidez.Vista.Ninguna;
