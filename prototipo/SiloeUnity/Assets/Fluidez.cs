@@ -70,7 +70,10 @@ public sealed partial class Tejo {
     void OnApplicationFocus(bool foco){
         fluidez.Cortar();
         if(!foco)InterrumpirGesto();
-        else PantallaCompleta();
+        else{
+            PantallaCompleta();
+            if(mode==Mode.Billar)reintentarGiro=true;
+        }
     }
     Fluidez.Vista VistaMedida(out bool activo){
         activo=false;

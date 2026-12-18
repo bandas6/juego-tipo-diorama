@@ -10,7 +10,7 @@ public sealed partial class Tejo {
         var cam=court.cam;
         cam.nearClipPlane=.04f;
         if(desdeArriba || colocandoBlanca || mirandoBillar){
-            salon.Encuadrar(cam,H,LongitudBillar,CentroBillar,CentroXBillar,BillarAncho);
+            salon.Encuadrar(cam,AltoPantalla,LongitudBillar,CentroBillar+margenUI.y,CentroXBillar,BillarAncho);
             return;
         }
         // Durante todo el tiro se conserva el azimut de salida, incluso al

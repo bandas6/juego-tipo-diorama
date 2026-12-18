@@ -9,11 +9,10 @@ public sealed partial class Tejo {
             if(!AccionPanelAncho(p,down,held,up))AccionBillar(p,down,held,up);
         }
         void Tocar(Vector2 p){Pulso(p,true,true,false);Pulso(p,false,false,true);}
-        var derecha=DeviceOrientation.LandscapeRight;
-        Ver(!CambiarLado(derecha,true,1) && !CambiarLado(derecha,false,2),"sin girar durante la carga");
-        Ver(!CambiarLado(derecha,false,2.3f) && !CambiarLado(DeviceOrientation.FaceUp,false,2.4f),"inclinación breve");
-        Ver(!CambiarLado(derecha,false,3) && CambiarLado(derecha,false,3.5f),"giro a la derecha");
-        Ver(!CambiarLado(DeviceOrientation.LandscapeLeft,false,4) && CambiarLado(DeviceOrientation.LandscapeLeft,false,4.5f),"regreso a la izquierda");
+        Ver(!CambioDeBloqueo(false,1) && !giroBloqueado,"sensor al entrar");
+        Ver(CambioDeBloqueo(true,2) && giroBloqueado,"fijar al cargar");
+        Ver(!CambioDeBloqueo(true,4) && !CambioDeBloqueo(false,4.3f) && giroBloqueado,"conservar el lado hasta detenerse");
+        Ver(CambioDeBloqueo(false,4.5f) && !giroBloqueado,"devolver el giro al sensor");
         lugar=EstacionesPatio.Lugar.Billar;
         acercamiento=1;
         VistaPatio();

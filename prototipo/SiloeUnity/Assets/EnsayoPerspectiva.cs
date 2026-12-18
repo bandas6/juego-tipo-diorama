@@ -15,6 +15,14 @@ public sealed partial class Tejo {
         void Ver(bool valor,string nombre){if(!valor)throw new System.Exception("Cámara · "+nombre);}
         var inicial=dirBillar;
         var cam=court.cam;
+        if(Screen.height>900){
+            recortePrueba=new Rect(0,0,Screen.width,Screen.height-42);
+            eligiendoEfecto=true;
+            borradorEfecto=new Vector2(.2f,-.6f);
+            RevisarFormato();
+            Ver(margenUI.y>0 && eligiendoEfecto && borradorEfecto==new Vector2(.2f,-.6f) && dirBillar==inicial,"reencuadrar sin perder el efecto ni el rumbo");
+            CerrarEfecto();
+        }
         if(!VistaTaco)Tocar(CambiarVista);
         var tinte=salon.FondoPaño;
         for(int b=0;b<3;b++){
@@ -60,6 +68,8 @@ public sealed partial class Tejo {
             yield return Captura("TacoCenital"+i);
             if(i==0)Tocar(CambiarMano);
         }
+        recortePrueba=null;
+        RevisarFormato();
         Debug.Log("Perspectiva OK · tres barrios, órbita, puntería, mano y retorno cenital");
     }
 }

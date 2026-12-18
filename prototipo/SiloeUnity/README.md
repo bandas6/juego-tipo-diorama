@@ -138,13 +138,17 @@ El escenario se dibuja hasta los bordes. El marcador y los controles dejan libre
 
 La beta `73BBE91E` se verificó en el 2201117TL con Android 13. [Bola 8 en Siloé](capturas/club/BillarCompleto-Android.png) y [Cali y Mi Patio](capturas/club/PatioCompleto-Android.png) muestran la pantalla completa, reducida sin recortar. Unity dibujó a 1600 × 720 en horizontal y 720 × 1600 en vertical sobre el panel de 2400 × 1080. En el saque, antes de tirar, se midieron 120 cuadros en 4,01 s.
 
-Puedes sostener el teléfono con la cámara a la izquierda o a la derecha. Para invertir la mesa, mantén el teléfono del otro lado durante 0,45 segundos. Si tienes el dedo en la pantalla o las bolas siguen en movimiento, el juego espera a que termines. Si apoyas el teléfono sobre una mesa, conserva la última orientación. El ajuste de mano del taco sigue siendo independiente.
+Desde la beta `EB0EEE84` puedes pasar de vertical a horizontal y volver a vertical sin salir del duelo. Android usa el sensor para elegir el formato y el lado. El juego fija la orientación mientras tocas la pantalla o las bolas siguen en movimiento y vuelve a permitir el giro 0,45 segundos después. La dirección del taco, la mano elegida, el efecto y la cámara se mantienen al girar.
+
+[Mismo saque de bola 8 en las dos orientaciones](capturas/club/BillarGiro-Android.png). Capturas completas del 2201117TL, reducidas a la misma altura. En la beta `EB0EEE84` se comprobó el paso de 1600 × 720 a 720 × 1600 y de vuelta a 1600 × 720 en la primera ronda, con el mismo turno y la vista 3D.
+
+Para verificar el giro en el teléfono, abre bola 8, elige el efecto y gira el teléfono sin tocar el paño. Comprueba que la blanca y el indicador de efecto siguen siendo redondos, que la mesa conserva el saque y que el taco apunta al mismo punto. Vuelve a la orientación inicial y repite desde la vista superior. El registro de Unity identifica cada cambio con `Siloe formato billar`, dimensiones, ronda, turno y cámara.
 
 [Tiro de práctica en el 2201117TL](capturas/club/BillarHorizontal-Android.png) · Beta anterior `E73A9D4E`. Las dos capturas del mismo tiro muestran la puntería y las bolas en movimiento. La cámara se aleja en 3D para incluir la mesa completa. En el teléfono también se comprobó el regreso a Mi Patio en vertical y la entrada a bola 8 en horizontal. El registro de Unity pasó de 720 × 1538 en el patio a 1538 × 720 en la mesa.
 
 [Capturas horizontales en San Antonio](capturas/club/BillarHorizontal-Unity.png) · [Saque de bola 8 en perspectiva](capturas/club/TiroHorizontal-Unity.mp4). Son pruebas en Unity para Windows. La imagen inferior derecha muestra la vista superior seleccionada por el jugador en otro momento.
 
-En **Mi Patio → Billar** elige salón, modalidad y rival en vertical. En Android el juego gira a horizontal cuando empieza la partida. El marcador, el efecto, la pausa, las reglas, el relevo y los resultados siguen en horizontal. Al salir vuelve a vertical. Puedes jugar contra la CPU o con otra persona en el mismo teléfono. El taco, la cámara y la sensibilidad se conservan al cambiar de modalidad. El botón **Ensayar** está en tres bandas. La escuela y las postales mantienen esa variante.
+En **Mi Patio → Billar** elige salón, modalidad y rival en vertical. Durante la partida se adaptan el marcador, los controles, la pausa, las reglas, el relevo y los resultados. Al salir se recupera el formato vertical. Puedes jugar contra la CPU o con otra persona en el mismo teléfono. El taco, la cámara y la sensibilidad se conservan al cambiar de modalidad. El botón **Ensayar** está en tres bandas. La escuela y las postales mantienen esa variante.
 
 | Modalidad | Objetivo | Mesa |
 | --- | --- | --- |

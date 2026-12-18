@@ -5,53 +5,86 @@ public sealed partial class Tejo {
     float AnchoVista=>BillarAncho?Screen.width/Unit-2*margenUI.x:400;
     Rect CentroAncho(float y,float ancho,float alto)=>new Rect((AnchoVista-ancho)*.5f,y-alto*.5f,ancho,alto);
     float limiteGiro;
-    bool reintentarGiro;
-    bool ladoDerecho;
-    float estableDesde=-1;
-    bool CambiarLado(DeviceOrientation lado,bool ocupado,float ahora){
-        if(ocupado || lado!=(ladoDerecho?DeviceOrientation.LandscapeLeft:DeviceOrientation.LandscapeRight)){
-            estableDesde=-1;
-            return false;
-        }
-        if(estableDesde<0)estableDesde=ahora;
-        if(ahora-estableDesde<.45f)return false;
-        estableDesde=-1;
-        ladoDerecho=!ladoDerecho;
+    bool reintentarGiro,giroBloqueado;
+    float liberarGiro;
+    bool CambioDeBloqueo(bool ocupado,float ahora){
+        if(ocupado)liberarGiro=ahora+.45f;
+        bool bloquear=ocupado || ahora<liberarGiro;
+        if(giroBloqueado==bloquear)return false;
+        giroBloqueado=bloquear;
         return true;
     }
-    bool EnGiroPantalla=>Application.platform==RuntimePlatform.Android && Time.unscaledTime<limiteGiro &&
-        (mode==Mode.Billar)!=(Screen.width>Screen.height);
+    // Ambos formatos son jugables. Solo al salir esperamos al patio vertical.
+    bool EnGiroPantalla=>Application.platform==RuntimePlatform.Android && mode!=Mode.Billar &&
+        Time.unscaledTime<limiteGiro && Screen.width>Screen.height;
     void OrientarPantalla(){
         if(mode!=Mode.Billar && court!=null)court.cam.nearClipPlane=.04f;
 #if UNITY_ANDROID && !UNITY_EDITOR
-        estableDesde=-1;
-        ladoDerecho=Input.deviceOrientation==DeviceOrientation.LandscapeRight;
-        PedirOrientacion();
-#endif
-    }
-#if UNITY_ANDROID && !UNITY_EDITOR
-    void PedirOrientacion(){
+        giroBloqueado=false;
+        liberarGiro=0;
         limiteGiro=Time.unscaledTime+2;
         reintentarGiro=true;
-        Screen.orientation=mode!=Mode.Billar?ScreenOrientation.Portrait:
-            ladoDerecho?ScreenOrientation.LandscapeRight:ScreenOrientation.LandscapeLeft;
-    }
+        // No forzar un paso por horizontal cuando el jugador entra en vertical.
+        if(mode==Mode.Billar){
+            Screen.autorotateToPortrait=true;
+            Screen.autorotateToPortraitUpsideDown=false;
+            Screen.autorotateToLandscapeLeft=true;
+            Screen.autorotateToLandscapeRight=true;
+            Screen.orientation=ScreenOrientation.AutoRotation;
+        }else{
+            Screen.orientation=ScreenOrientation.Portrait;
+        }
+        AplicarOrientacion();
 #endif
+    }
     void ComprobarGiro(){
 #if UNITY_ANDROID && !UNITY_EDITOR
-        if(BillarAncho && Application.isFocused){
+        if(!Application.isFocused)return;
+        SincronizarSuperficie();
+        bool aplicar=reintentarGiro && Time.unscaledTime>=limiteGiro-1.5f;
+        if(aplicar){
+            reintentarGiro=false;
+            PantallaCompleta();
+        }
+        if(mode==Mode.Billar){
             bool ocupado=Input.touchCount!=0 || Input.GetMouseButton(0) || potenciaBillar ||
                 faseBillar==FaseBillar.Impulsar || faseBillar==FaseBillar.Rodar;
-            if(CambiarLado(Input.deviceOrientation,ocupado,Time.unscaledTime))PedirOrientacion();
+            aplicar|=CambioDeBloqueo(ocupado,Time.unscaledTime);
         }
-        if(!reintentarGiro || Time.unscaledTime<limiteGiro-1.5f)return;
-        reintentarGiro=false;
-        PantallaCompleta();
-        bool horizontal=mode==Mode.Billar;
-        string tipo=!horizontal?"SCREEN_ORIENTATION_PORTRAIT":
-            ladoDerecho?"SCREEN_ORIENTATION_REVERSE_LANDSCAPE":"SCREEN_ORIENTATION_LANDSCAPE";
-        // Algunos Android conservan la orientación inicial de GameActivity.
-        // Pedir el cambio solo para la actividad del juego.
+        if(aplicar)AplicarOrientacion();
+#endif
+    }
+#if UNITY_ANDROID && !UNITY_EDITOR
+    float revisarSuperficie;
+    // Con una resolución reducida, algunos Android giran la ventana antes
+    // que el búfer de Unity. Recuperar el formato sin modificar la calidad.
+    void SincronizarSuperficie(){
+        if(Time.unscaledTime<revisarSuperficie)return;
+        if(mode!=Mode.Billar && Screen.width<=Screen.height)return;
+        revisarSuperficie=Time.unscaledTime+.24f;
+        int rotacion;
+        using(var player=new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+        using(var activity=player.GetStatic<AndroidJavaObject>("currentActivity")){
+            if(activity==null)return;
+            using(var manager=activity.Call<AndroidJavaObject>("getWindowManager"))
+            using(var display=manager.Call<AndroidJavaObject>("getDefaultDisplay")){
+                rotacion=display.Call<int>("getRotation");
+            }
+        }
+        bool ancho=(rotacion&1)!=0;
+        if(ancho==(Screen.width>Screen.height) || (mode!=Mode.Billar && ancho))return;
+        int w=Screen.height,h=Screen.width;
+        Screen.orientation=!ancho?ScreenOrientation.Portrait:
+            rotacion==3?ScreenOrientation.LandscapeRight:ScreenOrientation.LandscapeLeft;
+        Screen.SetResolution(w,h,true);
+        revisarSuperficie=Time.unscaledTime+.55f;
+        limiteGiro=Time.unscaledTime+2;
+        reintentarGiro=true;
+        Debug.Log("Siloe sincronizar billar "+w+"x"+h);
+    }
+    void AplicarOrientacion(){
+        string tipo=mode!=Mode.Billar?"SCREEN_ORIENTATION_PORTRAIT":
+            giroBloqueado?"SCREEN_ORIENTATION_LOCKED":"SCREEN_ORIENTATION_SENSOR";
         using(var player=new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
         using(var activity=player.GetStatic<AndroidJavaObject>("currentActivity")){
             if(activity==null)return;
@@ -61,12 +94,15 @@ public sealed partial class Tejo {
                 using(var info=new AndroidJavaClass("android.content.pm.ActivityInfo")){
                     if(actual==null)return;
                     int pedido=info.GetStatic<int>(tipo);
-                    if(actual.Call<int>("getRequestedOrientation")!=pedido)actual.Call("setRequestedOrientation",pedido);
+                    if(actual.Call<int>("getRequestedOrientation")!=pedido){
+                        actual.Call("setRequestedOrientation",pedido);
+                        Debug.Log("Siloe giro "+tipo);
+                    }
                 }
             }));
         }
-#endif
     }
+#endif
     void BarraSuperior(){
         if(leccionBillar)Button(SalirEnsayo,"SALIR",uva,15);
         else{

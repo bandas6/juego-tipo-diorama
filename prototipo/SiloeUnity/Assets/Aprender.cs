@@ -136,7 +136,17 @@ public sealed partial class Tejo {
         if(mode==Mode.Patio || mode==Mode.Retos || mode==Mode.NegocioPatio)VistaPatio();
         if(mode==Mode.Viaje)VistaViaje();
         if(mode==Mode.Parques)SobreParques();
-        if(mode==Mode.Billar){CancelarTaco();ActualizarVistaBillar();}
+        if(mode==Mode.Billar){
+            // La ficha y el efecto elegido pertenecen al turno. Solo caduca
+            // el gesto que estaba usando las coordenadas anteriores.
+            if(eligiendoEfecto)moviendoEfecto=false;
+            else CancelarTaco();
+            ActualizarVistaBillar();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            PantallaCompleta();
+            Debug.Log("Siloe formato billar "+Screen.width+"x"+Screen.height+" ronda "+round+" turno "+turn+" vista "+(desdeArriba?"superior":"3D"));
+#endif
+        }
         if(mode==Mode.Ciudad && entrar==0)ciudad.Mostrar(ProporcionMapa);
     }
     void Preferencias(){
