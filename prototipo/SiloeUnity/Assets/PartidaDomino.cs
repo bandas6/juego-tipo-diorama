@@ -16,6 +16,7 @@ public sealed partial class Tejo {
         return new Rect(200-27*n+54*(i%7),H-151,54,89);
     }
     void JugarDomino(bool revancha=false){
+        contandoMesa=false;
         NuevaMano(revancha);
         Ensenar(2);
         piezas.Ampliar(0,0);
@@ -69,6 +70,11 @@ public sealed partial class Tejo {
     }
     void AccionDomino(Vector2 p,bool down){
         bool fin=domino.Estado!=Domino.Fin.EnJuego;
+        if(fin && contandoMesa){
+            if(Input.GetKeyDown(KeyCode.Escape) || (down && CerrarCuenta.Contains(p)))contandoMesa=false;
+            return;
+        }
+        if(fin && down && VerCuenta.Contains(p)){contandoMesa=true;return;}
         if(Input.GetKeyDown(KeyCode.Escape) || (down && PausaMesa.Contains(p))){
             if(fin){Patio();return;}
             paused=true;sonido.Pausar(true);return;
@@ -117,6 +123,7 @@ public sealed partial class Tejo {
     void PintarDomino(){
         var d=domino;
         bool fin=d.Estado!=Domino.Fin.EnJuego;
+        if(fin && contandoMesa){CuentaMesa();return;}
         bool yo=(EsSala || d.Turno==0) && !fin;
         int otro=EsSala?sillas[1-PuestoVisible]:Rival;
         if(tela>0)Fill(new Rect(0,0,400,H),tela==1?new Color32(121,35,54,255):tela==2?new Color32(25,78,124,255):new Color32(80,42,114,255));
@@ -137,7 +144,7 @@ public sealed partial class Tejo {
         bool sigue=EnCopaMesa && pasoMesa==LigaDomino.Ruta.Resultado.Sigue;
         Title(fin?(EsSala?"SALA LOCAL • MANO "+sala.Ronda:retoMesa?Comparacion:sigue?"GANA DOS MANOS PARA AVANZAR":Recibo):mensajeMesa,97,16,fin?gold:paper);
         CadenaDomino();
-        if(fin){ResultadoMesa();return;}
+        if(fin){Button(VerCuenta,"VER CONTEO",uva,14);ResultadoMesa();return;}
         bool puede=yo && d.PuedeJugar;
         bool visible=false;
         for(int i=pagina*7;yo && i<Mathf.Min(pagina*7+7,ManoVisible.Count);i++)visible|=d.Cabe(i,true) || d.Cabe(i,false);
@@ -182,7 +189,7 @@ public sealed partial class Tejo {
         var d=domino;
         int n=d.Mesa.Count;
         bool fin=d.Estado!=Domino.Fin.EnJuego;
-        float alto=(fin?H*.661f-91:H-267)-117;
+        float alto=(fin?VerCuenta.yMin-6:H-267)-117;
         float centro=117+alto/2;
         if(n==0){
             IconoCiudad("casa",new Vector2(200,centro-25),72,paper);

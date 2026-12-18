@@ -1,6 +1,10 @@
 # Tejo Siloé · prueba de Android
 
-Este proyecto independiente de Unity 6000.3.28f1 sirve para evaluar el gesto de tiro, la legibilidad de la caja C y el rendimiento de la cancha de Siloé. La elección del motor sigue abierta.
+La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar de tres bandas y parqués. Incluye tres barrios de Cali, una gira por Medellín, Bogotá y Cartagena, dieciséis personajes y un patio que se puede ampliar.
+
+![El patio ampliado y los cinco juegos en el reproductor de Unity para Windows](capturas/club/Cinco-Unity.jpg)
+
+Las seis capturas muestran partidas distintas en el reproductor de pruebas de Windows con perfiles temporales. El patio está en nivel 3 y el sapo se juega en Bogotá. Las imágenes y los videos identificados como Android corresponden a las versiones que se probaron entonces en el teléfono. El [registro de la beta](../../docs/BETA-OCHO-HORAS.md) distingue las compilaciones locales de las pruebas en dispositivo.
 
 ## Jugar
 
@@ -172,11 +176,13 @@ Desde **Mi Patio → Dominó** puedes cambiar el rival y empezar una mano. Usamo
 
 Cuando no hay jugada, roba una ficha y sigue robando mientras haga falta. Si el pozo está vacío, pasa. Sale quien se queda sin fichas. Dos pases seguidos cierran la partida y gana quien tenga menos puntos en la mano. Un empate en puntos al cierre da empate. El rival decide con su mano y los extremos visibles. En el modo individual se descarta la mano en curso al salir al patio.
 
+Al terminar, toca **Ver conteo**. En una salida aparece quién se quedó sin fichas. En un cierre se comparan los puntos restantes y gana la suma menor. En parejas puedes ver cuánto aportó cada integrante al total. Al compartir el teléfono se ven los totales y las cantidades, con las fichas de cada persona ocultas. [Ejemplos del conteo en Unity para Windows](capturas/club/Conteo-Unity.jpg).
+
 ### Parejas y copa de dominó
 
 En **Mi Patio → Dominó**, selecciona **Individual**, **Parejas** o **Copa**. En parejas juegas con un socio controlado por el teléfono contra otros dos personajes. Cada puesto recibe siete fichas. Juega en orden rival, socio y rival después de ti. Cada casilla muestra cuántas fichas quedan. El dorado marca el turno. La persona que sale da la victoria a su pareja. Cuatro pases consecutivos cierran la mano. Se suman los puntos de las dos manos de cada equipo y gana la suma menor. Los empates se repiten.
 
-Cada barrio tiene cinco duelos de copa. Para llevarte un duelo gana dos manos. Las victorias del duelo se conservan al salir. La mano incompleta comienza desde el mismo reparto al regresar, con el mismo primer jugador. El marcador de la ruta corresponde al personaje seleccionado. El acceso al siguiente barrio y los paños vinotinto, azul y violeta se comparten en el dispositivo. Las seis copas de la vitrina siguen siendo de tejo y sapo. La pestaña de copa de dominó muestra sus propios premios.
+Cada barrio tiene cinco duelos de copa. Para llevarte un duelo gana dos manos. Las victorias del duelo se conservan al salir. La mano incompleta comienza desde el mismo reparto al regresar, con el mismo primer jugador. El marcador de la ruta corresponde al personaje seleccionado. El acceso al siguiente barrio y los paños vinotinto, azul y violeta se comparten en el dispositivo. Las tres copas de dominó se suman a las seis de tejo y sapo en la vitrina. En la pestaña **Dominó** se exhiben sus trofeos y paños.
 
 [Capturas de dominó por parejas en Unity](capturas/club/Parejas-Unity.jpg)
 

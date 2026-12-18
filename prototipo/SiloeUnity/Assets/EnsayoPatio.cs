@@ -459,6 +459,19 @@ public sealed partial class Tejo {
         Ver(piezas.domino.activeSelf,"Reponer dominó tras el billar");
         Debug.Log("Billar jugable OK · carambola, dos jugadores, revancha, CPU y recompensa");
     }
+    IEnumerator EnsayoConteo(string vista){
+        var original=domino;
+        var perfil=JsonUtility.ToJson(liga);
+        int a=domino.PuntosEquipo(0),b=domino.PuntosEquipo(1);
+        var tabla=EsSala?TablaSala:null;
+        AccionDomino(VerCuenta.center,true);
+        if(!contandoMesa || domino.Estado==Domino.Fin.EnJuego)throw new System.Exception("Abrir conteo final");
+        yield return Captura(vista);
+        AccionDomino(CerrarCuenta.center,true);
+        if(contandoMesa || original!=domino || domino.PuntosEquipo(0)!=a || domino.PuntosEquipo(1)!=b ||
+            (EsSala && tabla!=TablaSala) || perfil!=JsonUtility.ToJson(liga))throw new System.Exception("Cerrar conteo sin alterar la mano");
+        Debug.Log("Conteo OK · "+vista+" "+domino.Estado);
+    }
     IEnumerator EnsayoSala(){
         void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
         string perfil=JsonUtility.ToJson(liga);
@@ -495,6 +508,7 @@ public sealed partial class Tejo {
                 recibir=turn!=anterior;
             }
             Ver(domino.Estado!=Domino.Fin.EnJuego && !entregar && sala.Puntos(0)+sala.Puntos(1)>=2*(m+1),"Fin de sala");
+            yield return EnsayoConteo("SumaSala"+m);
             if(m==0)AccionDomino(PlayButton.center,true);
         }
         yield return Captura("TablaSala");
@@ -1113,6 +1127,7 @@ public sealed partial class Tejo {
         }
         Exigir(domino.Estado!=Domino.Fin.EnJuego,"Fin del duelo");
         yield return Captura("ResultadoMesa");
+        yield return EnsayoConteo("SumaIndividual");
         AccionDomino(PlayButton.center,true);
         Exigir(domino.Turno==1 && domino.Mesa.Count==0,"Revancha");
         // Barrer los límites de la interfaz con manos deterministas.
@@ -1142,6 +1157,21 @@ public sealed partial class Tejo {
             }
         }
         Exigir(maximo>=15 && larga>=24,"Repartos largos");
+        bool salidaVista=false,cierreVisto=false;
+        for(int semilla=0;semilla<300 && (!salidaVista || !cierreVisto);semilla++){
+            domino=new Domino(semilla);
+            while(domino.Estado==Domino.Fin.EnJuego){
+                int i=domino.Elegir(out bool izq);
+                if(i<0)domino.RobarOPasar();else domino.Poner(i,izq);
+            }
+            if(!cierreVisto && domino.Estado==Domino.Fin.Cierre){
+                yield return EnsayoConteo("SumaCierre");cierreVisto=true;
+            }
+            if(!salidaVista && domino.Estado==Domino.Fin.Salida){
+                yield return EnsayoConteo("SumaSalida");salidaVista=true;
+            }
+        }
+        Exigir(cierreVisto && salidaVista,"Conteo de salida y cierre");
         Debug.Log($"Máximos de interfaz {maximo} y {larga}");
         Patio();
         Exigir(piezas.muestra.activeSelf,"Reponer la mesa");
@@ -1228,6 +1258,7 @@ public sealed partial class Tejo {
             }
             Exigir(domino.Estado!=Domino.Fin.EnJuego,"Terminar pareja");
             if(k==0)yield return Captura("FinParejas");
+            yield return EnsayoConteo("SumaParejas"+k);
             if(pasoMesa!=LigaDomino.Ruta.Resultado.Sigue)break;
             RutaMesa.semilla=331+k;
             AccionDomino(PlayButton.center,true);

@@ -17,6 +17,15 @@ Busca quince personas familiarizadas con alguno de los juegos tradicionales y qu
 5. En parejas, juega una ronda compartida y observa si el cambio de turno se entiende al pasar el teléfono. Vuelve al mapa y abre el mismo barrio. Comprueba que el marcador de copa previo se conserve.
 6. Pregunta «¿Qué fue lo más divertido?», «¿Qué te confundió?» y «¿Qué harías la próxima vez?». Anota problemas concretos y su frecuencia.
 
+### Cómo comprobar si se entiende una jugada
+
+Haz las preguntas después de observar la primera reacción. Evita señalar el botón que resuelve la tarea. Si la situación no aparece de forma natural, deja el indicador correspondiente vacío.
+
+- En tejo espera una mano sin mecha ni embocinada y pregunta cómo se decidió el punto. Para `entiende_mano`, acepta la explicación de qué tejo quedó más cerca del bocín o cuál quedó en la caja. Registra si alcanzó a abrir la repetición y si necesitó más tiempo.
+- En sapo pregunta cuánto vale una boca, una entrada del espaldar y un hueco del frente. Observa si encuentra el detalle de su tanda y entiende que otra argolla puede entrar tras un choque.
+- En dominó pide explicar el resultado. En una salida importa quién se quedó sin fichas y en un cierre se comparan los puntos de las manos. En parejas comprueba si sumó las fichas del socio.
+- En la segunda visita, en billar pide identificar qué contactos contaron. En parqués observa cómo elige la segunda ficha cuando ambas comparten la salida. Registra cualquier movimiento involuntario.
+
 ## Segunda visita opcional
 
 Reserva una segunda sesión de hasta diez minutos para los juegos y retos nuevos. Usa la misma clave anónima y [mesas.csv](mesas.csv). Hay diez plazas por tarea. Conserva la primera sesión de quince minutos para poder comparar los resultados iniciales.

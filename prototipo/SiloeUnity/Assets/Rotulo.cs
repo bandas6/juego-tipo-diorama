@@ -24,14 +24,19 @@ public sealed partial class Tejo {
         var giro=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
         var baseLinea=m*Matrix4x4.TRS(a,giro,Vector3.one);
         var largo=d.magnitude;
-        GUI.matrix=baseLinea;
+        // IMGUI puede recortar una textura con origen negativo antes de girarla.
+        // Cada tramo se dibuja dentro del rectángulo local visible.
+        var ancla=new Vector3(18,18,0);
         GUI.color=color;
-        GUI.DrawTexture(new Rect(0,-.5f*grosor,largo,grosor),Texture2D.whiteTexture);
+        for(float x=0;x<largo;x+=240){
+            GUI.matrix=baseLinea*Matrix4x4.Translate(Vector3.right*x-ancla);
+            GUI.DrawTexture(new Rect(18,18-.5f*grosor,Mathf.Min(largo-x,240),grosor),Texture2D.whiteTexture);
+        }
         if(flecha && largo>40){
             var mitad=Vector2.right*largo*.47f;
             for(int lado=-1;lado<=1;lado+=2){
-                GUI.matrix=baseLinea*Matrix4x4.TRS(mitad,Quaternion.Euler(0,0,32*lado),Vector3.one);
-                GUI.DrawTexture(new Rect(-9,-1.3f,10,2.6f),Texture2D.whiteTexture);
+                GUI.matrix=baseLinea*Matrix4x4.TRS(mitad,Quaternion.Euler(0,0,32*lado),Vector3.one)*Matrix4x4.Translate(-ancla);
+                GUI.DrawTexture(new Rect(9,16.7f,10,2.6f),Texture2D.whiteTexture);
             }
         }
         GUI.color=tinte;
