@@ -138,8 +138,8 @@ public sealed partial class Tejo {
                 }
             }
             Title("LAS ESTRELLAS SON SEGUROS",y+36,14,gold);
-            PasoRegla(1,"DOS FICHAS A LA META","Con pares sales de casa y repites.","Llega al centro con el número exacto.");
-            PasoRegla(2,"USA LOS DOS DADOS","Toca un dado y después una ficha.","Puedes mover la misma dos veces.");
+            PasoRegla(1,PartidaLarga?"CUATRO FICHAS A LA META":"DOS FICHAS A LA META",PartidaLarga?"Tres intentos si todas están en casa.":"Con pares sales de casa y repites.",PartidaLarga?"Con pares salen todas y repites.":"Llega al centro con el número exacto.");
+            PasoRegla(2,"USA LOS DOS DADOS","Toca un dado y después una ficha.",PartidaLarga?"Llega al centro con el número exacto.":"Puedes mover la misma dos veces.");
             PasoRegla(3,"CAPTURA Y PROTÉGETE","Al caerle al rival lo mandas a casa.","En un seguro nadie puede capturarte.");
         }
         Button(FinPractica,"CONTINUAR PARTIDA",gold,18);

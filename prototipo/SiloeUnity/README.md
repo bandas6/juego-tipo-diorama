@@ -110,7 +110,30 @@ En **Cali → Sapo → Ver ruta** puedes reconocer la mesa y los cinco rivales. 
 
 Cada duelo tiene dos rondas y cada final tiene tres. Cada ronda incluye seis argollas tuyas y seis del rival. Puedes salir por **Pausa → Volver a Cali**. Cada argolla resuelta se guarda por personaje y barrio. **Seguir el duelo** devuelve las piezas a la mesa y retoma el siguiente lanzamiento tuyo o del rival. Si sales con una argolla en el aire, vuelves a lanzar esa pieza. Si pierdes o empatas, puedes repetir el duelo. Los resultados de sapo se guardan aparte de los torneos y la experiencia de tejo. En **Mi Patio** siguen disponibles los tres muebles para practicar.
 
-### Parqués rápido para dos
+### Parqués de Mi Patio
+
+En la beta `ECC983D3` se verificaron el selector tradicional y la partida de cuatro colores en el 2201117TL. [Mesa inicial en Android](capturas/club/MascotasParques-Android.png) y [vista horizontal de Unity para Windows](capturas/club/FamiliaParques-Unity.png). Durante el movimiento se registraron 120 cuadros en 4,01 s, con 34 ms en el percentil 95. La compilación prueba 3.000 partidas rápidas y 300 tradicionales. El ensayo de interfaz recorre el juego contra la CPU y el relevo local en ambas orientaciones.
+
+En **Mi Patio → Parqués** elige **Rápida** para un duelo de dos fichas o **Tradicional** para una partida de cuatro fichas por color. En la segunda, elige dos, tres o cuatro participantes. El botón inferior izquierdo alterna entre jugar contra la CPU y pasar el celular. El selector de personaje cambia al segundo participante. Los demás puestos se completan con personajes disponibles. La práctica y los retos usan siempre la modalidad rápida.
+
+Las fichas de Verbena son un tucán, una rana, un jaguar y un oso de anteojos. El borde distingue el equipo. La insignia distingue el número y los botones grandes permiten elegir una mascota cuando coinciden en la misma casilla. En la modalidad rápida juegan el tucán y la rana.
+
+| Ficha | Tiempo por casilla | Seis pasos | Movimiento |
+| --- | --- | --- | --- |
+| Tucán | 180 ms | 1,08 s | Arco medio |
+| Rana | 190 ms | 1,14 s | Salto alto |
+| Jaguar | 170 ms | 1,02 s | Salto corto |
+| Oso de anteojos | 200 ms | 1,20 s | Balanceo lateral |
+
+Son tiempos propios de Mi Patio. El recorrido anterior tardaba 88 ms por casilla. Las cuatro fichas aplican las mismas reglas. El ajuste **Cámara estable** omite los saltos, el balanceo y los parpadeos. [Comparación de seis pasos por mascota](capturas/club/MascotasParques-Unity.mp4) en el reproductor de Unity para Windows, sin sonido y con tiradas de prueba iguales para comparar.
+
+#### Tradicional con reglas de casa
+
+Las cuatro fichas empiezan en casa. Hay tres intentos cuando no quedan fichas en el recorrido. Con pares salen todas las pendientes, juegas los dos dados y vuelves a tirar. Cada color recorre 68 casillas comunes y después ocho casillas privadas y el centro. Las doce estrellas son seguros. Fuera de los seguros, caer en una casilla ocupada por rivales devuelve a casa todas sus fichas de esa casilla. Las fichas propias pueden juntarse. Gana quien lleve sus cuatro fichas al centro con el número exacto. Esta versión no incluye soplo ni penalización por tres pares. Las partidas compartidas son locales y no conceden premios.
+
+La personalización de [Parchisi STAR](https://play.google.com/store/apps/details?id=com.superking.parchisi.star) fue la referencia para dar identidad a las piezas. Para las reglas colombianas se contrastaron [Iokus](https://iokus.co/blogs/news/reglas-del-parques-juego-de-mesa) y las [variantes de 3D Parqués](https://3dparques.com/es/help/help_rules.html). La modalidad de Mi Patio conserva los dos dados y la llegada exacta del juego rápido.
+
+#### Rápida para dos
 
 La beta `0D8CBE14` se instaló en el 2201117TL. En el [duelo contra Doña Marleny en Android](capturas/club/ParquesArrastre-Android.png), la primera ficha avanzó dos pasos al arrastrarla y el segundo dado quedó activo. Una muestra de 120 cuadros de juego a 720 × 1600 duró 4,01 s, con 34 ms en el percentil 95.
 

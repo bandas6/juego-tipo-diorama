@@ -52,13 +52,14 @@ public sealed partial class Tejo {
         AccionParques(DadoParques(1).center,true);
         yield return Captura("CapturaParques");
         GestoParques(MetaPeon(0),true,true,false);
-        Ver(regresandoACasa==1 && parques.Capturas==1 && parques.Avance(1,0)==-1,"regreso a casa del rival");
-        AnimarParques(1);
+        Ver(regresandoACasa==4 && parques.Capturas==1 && parques.Avance(1,0)==-1,"regreso a casa del rival");
+        AnimarParques(2);
         Ver(parques.Turno==0 && parques.Lanzar(1,4),"paso corto");
         AccionParques(DadoParques(0).center,true);
         GestoParques(MetaPeon(1),true,true,false);
         Ver(parques.Avance(0,1)==1 && parques.Usados==1,"destino de un solo paso");
         Debug.Log("Arrastre de peones OK · dados, toque, cancelar, interrumpir, meta y pausa");
+        yield return EnsayarFamilia();
     }
 }
 #endif

@@ -62,6 +62,7 @@ public sealed partial class Tejo : MonoBehaviour {
         AbrirCiudad();
     }
     void Patio(){
+        if(mode==Mode.Parques)turn=0;
         if(mode==Mode.Billar && salon!=null)salon.Colocar(new TresBandas(),0,Vector2.up,-1);
         mesaDesdeCali=false;
         retoMesa=false;

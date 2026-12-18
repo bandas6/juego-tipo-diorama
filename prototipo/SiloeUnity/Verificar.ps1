@@ -27,7 +27,7 @@ function Invoke-PruebaUnity {
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
     $marcas=if($Registro -like 'parques*'){
-        'Arrastre de peones OK'
+        'Arrastre de peones OK','Familia OK'
         if($Registro -notlike 'parquesAncho*'){'Peones OK',('Parqu'+[char]0xE9+'s jugable OK')}
     }elseif($Registro -like 'domino*'){
         ('Selector de domin'+[char]0xF3+' OK'),'Trazado OK'
@@ -44,7 +44,7 @@ function Invoke-PruebaUnity {
         ('Domin'+[char]0xF3+' en curso OK')
         if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos','Ritmo local OK' }
     }else{
-        'Build Successful','Fluidez OK','Giro OK','Reglas individuales OK'
+        'Build Successful','Fluidez OK','Giro OK','Reglas individuales OK','Tradicional OK'
         if($Registro -eq 'ensayo'){
             'Sala TCP OK'
             ('Reanudar domin'+[char]0xF3+' OK')

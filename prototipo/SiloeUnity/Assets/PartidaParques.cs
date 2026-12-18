@@ -12,7 +12,8 @@ public sealed partial class Tejo {
     bool ParquesAncho=>mode==Mode.Parques && VistaAncha && !PanelVertical;
     Rect cuadroParques;
     float TamParques=>ParquesAncho?Mathf.Min(380,AnchoVista-262):Mathf.Min(H-297,382);
-    float Celda=>TamParques*1.26f/(13*1.36f);
+    bool PartidaLarga=>mode==Mode.Parques && parques!=null && parques.Tradicional;
+    float Celda=>TamParques*1.26f/((PartidaLarga?19:13)*1.36f);
     float MedioParques=>ParquesAncho?200:(H-132)*.5f;
     Rect AreaTablero=>Cuadro(new Vector2(ParquesAncho?(AnchoVista-ColumnaParques.width)*.5f:200,MedioParques),TamParques);
     Rect ColumnaParques{
@@ -28,7 +29,8 @@ public sealed partial class Tejo {
     }
     Rect FichaParques(int f){
         var r=ColumnaParques;
-        return new Rect(r.x+f*(r.width+10)*.5f,H-88,(r.width-10)*.5f,68);
+        float paso=(r.width+6)/parques.Piezas;
+        return new Rect(r.x+f*paso,H-88,paso-6,68);
     }
     static readonly Vector2[] vueltaParques={
         new Vector2(0,6),new Vector2(0,5),new Vector2(1,5),new Vector2(2,5),new Vector2(3,5),new Vector2(4,5),
@@ -54,7 +56,7 @@ public sealed partial class Tejo {
         court.cam.cullingMask|=1<<25;
         piezas.muestra.SetActive(false);
         placaParques.SetActive(true);
-        peonesParques.SetActive(true);
+        VestirParques(EnDetalle && lugar==EstacionesPatio.Lugar.Parques && mesaTradicional);
     }
     void SobreParques(){
         var cam=court.cam;
@@ -79,16 +81,8 @@ public sealed partial class Tejo {
         return punto;
     }
     Vector2 SitioParques(int j,int ficha,int avance){
-        return AreaTablero.center+(CasillaParques(j,ficha,avance)-new Vector2(6,6))*Celda;
-    }
-    void ReglasParques(){
-        Button(EntrenarBillar,"ENSAYAR UN TURNO",jade,15);
-        var r=Centrar(Mathf.Max(110,H*.171f),346,48);
-        Card(r,ink,15);Text(r,"DOS FICHAS • LLEGA CON NÚMERO EXACTO",13,gold);
-        Card(Centrar(H*.697f,374,88),ink,15);
-        Title("SACA PARES PARA LIBERAR Y REPETIR",H*.697f-24,14,gold);
-        Title("Elige un dado y toca o arrastra tu ficha.",H*.697f,12,paper);
-        Title("Captura al caer encima. La estrella protege.",H*.697f+23,12,paper);
+        var delta=PartidaLarga?CeldaFamilia(j,ficha,avance):CasillaParques(j,ficha,avance)-new Vector2(6,6);
+        return AreaTablero.center+delta*Celda;
     }
     void JugarParques(bool practicar=false){
         leccionParques=practicar;
@@ -100,7 +94,10 @@ public sealed partial class Tejo {
         PrepararMarcador();
         SilencioMesa();
         mode=Mode.Parques;
-        parques=new Parques(semilla);
+        bool larga=mesaTradicional && !leccionParques && !retoIndividual;
+        parques=new Parques(semilla,larga?plazasParques:2,larga);
+        VestirParques(larga);
+        ReunirParques();
         peonesParques.SetActive(false);
         sonido.Reiniciar(false);
         Application.targetFrameRate=30;
@@ -109,7 +106,7 @@ public sealed partial class Tejo {
         CancelarGestoParques();SobreParques();
         animado=-1;pausaParques=0;dadoActivo=0;
         regresandoACasa=0;
-        avisoParques=leccionParques?"1 • TIRA PARA SACAR PARES":"PARES PARA LIBERAR LA OTRA FICHA";
+        avisoParques=leccionParques?"1 • TIRA PARA SACAR PARES":larga?"SACA PARES PARA SALIR":"PARES PARA LIBERAR LA OTRA FICHA";
     }
     void EmpezarDados(){
         leyendoDados=true;
@@ -122,16 +119,15 @@ public sealed partial class Tejo {
     }
     void MoverPeon(int d,int i){
         int desde=parques.Avance(turn,i);
-        int fuera=(parques.Avance(1-turn,0)>=0?1:0)|(parques.Avance(1-turn,1)>=0?2:0);
         if(!parques.Mover(d,i))return;
-        regresandoACasa=fuera & ((parques.Avance(1-turn,0)<0?1:0)|(parques.Avance(1-turn,1)<0?2:0));
+        regresandoACasa=parques.Bajas;
         balance[turn].capturas+=parques.Capturas;
         ReaccionPeon();
         origenPaso=desde;destinoPaso=parques.Avance(turn,i);
-        animado=i;tiempoPaso=(CamaraEstable?.02f:.088f)*(destinoPaso-origenPaso);
+        animado=i;tiempoPaso=(CamaraEstable?.02f:SegundosPeon(i))*(destinoPaso-origenPaso);
         pausaParques=tiempoPaso+.16f;
         avisoParques=parques.Corono?"¡FICHA EN LA META!":parques.Capturas>0?"¡CAPTURA! DE VUELTA A CASA":
-            Parques.Seguro(Parques.Casilla(turn,destinoPaso))?"¡EN SEGURO!":parques.Estado==Parques.Fase.Mover?
+            parques.EsSeguro(parques.Sitio(turn,destinoPaso))?"¡EN SEGURO!":parques.Estado==Parques.Fase.Mover?
             "AHORA USA EL OTRO DADO":parques.Pares?"¡PARES! REPITES TURNO":"TURNO COMPLETO";
         if(parques.Corono || parques.Capturas>0)pausaParques+=.36f;
         sonido.FichaDomino(true);
@@ -149,10 +145,10 @@ public sealed partial class Tejo {
         if(parques.Estado==Parques.Fase.Terminado){
             cierreParques=true;
             if(retoIndividual){FinRetoIndividual();return;}
-            if(Dos)serieLocal.Anotar(parques.EnMeta(0),parques.EnMeta(1));
+            if(Dos){if(!PartidaLarga)serieLocal.Anotar(parques.EnMeta(0),parques.EnMeta(1));}
             else Pagar(4,parques.Ganador==0?1:-1,false);
-            sonido.CelebrarDomino(parques.Ganador==0?jugador:Rival);
-            sonido.musica.Final(parques.EnMeta(0),parques.EnMeta(1));
+            sonido.CelebrarDomino(IdParques(parques.Ganador));
+            sonido.musica.Final(parques.EnMeta(0),parques.EnMeta(Mathf.Max(1,parques.Ganador)));
             return;
         }
         if(turn!=parques.Turno){
@@ -172,9 +168,9 @@ public sealed partial class Tejo {
             if(parques.Pares)balance[turn].pares++;
             sonido.FichaDomino(true);
             ElegirDado();
-            if(parques.Pares && !leccionParques)Expresar(turn==0?jugador:Rival,Animo.Susto);
+            if(parques.Pares && !leccionParques)Expresar(IdParques(turn),Animo.Susto);
             bool libre=parques.Estado==Parques.Fase.Mover;
-            avisoParques=parques.Salieron?"¡PARES! FICHA EN LA SALIDA":libre?(parques.Pares?"¡PARES! TURNO EXTRA":Humano?"ELIGE DADO Y FICHA":"EL RIVAL ELIGE FICHA"):
+            avisoParques=parques.Salieron?"¡PARES! SALISTE DE CASA":libre?(parques.Pares?"¡PARES! TURNO EXTRA":Humano?"ELIGE DADO Y FICHA":"EL RIVAL ELIGE FICHA"):
                 parques.Intentos>0?"BUSCA PARES • QUEDAN "+(3-parques.Intentos):"SIN MOVIMIENTOS";
             pausaParques=libre?(Humano?.14f:.46f):.85f;
             return;
@@ -198,7 +194,7 @@ public sealed partial class Tejo {
         if(pausaParques>0){AnimarParques(Mathf.Min(Time.deltaTime,.1f));return;}
         if(!Humano){
             if(parques.Estado==Parques.Fase.Tirar)EmpezarDados();
-            else{int d=retoIndividual?parques.Elegir(out int i):parques.Decidir(out i,Rival);MoverPeon(d,i);}
+            else{int d=retoIndividual?parques.Elegir(out int i):parques.Decidir(out i,IdParques(turn));MoverPeon(d,i);}
             return;
         }
         if(!down)return;
@@ -212,6 +208,8 @@ public sealed partial class Tejo {
                 avisoParques=leccionParques?parques.Usados==0?"3 • MUEVE LA FICHA 2":"4 • VUELVE A MOVER LA FICHA 2":
                     "DADO "+parques.Dado(i)+"  •  ELIGE FICHA";return;
             }
+        }
+        for(int i=0;i<parques.Piezas;i++){
             if(FichaParques(i).Contains(p)){
                 if(leccionParques && (!dadoTocado || i!=1)){
                     avisoParques=dadoTocado?"PRUEBA CON LA FICHA 2":"TOCA UNO DE LOS DADOS PRIMERO";return;
@@ -225,14 +223,19 @@ public sealed partial class Tejo {
     }
     Vector2 CentroPeon(int j,int i,out float r){
         var p=SitioParques(j,i,parques.Avance(j,i));
-        r=Celda*.47f;
+        int avance=parques.Avance(j,i);
+        r=Celda*(PartidaLarga && avance<0?1.14f:PartidaLarga?.59f:.54f);
         int cuenta=0,n=0;
-        for(int u=0;u<2;u++)for(int f=0;f<2;f++){
+        for(int u=0;u<parques.Jugadores;u++)for(int f=0;f<parques.Piezas;f++){
             if(SitioParques(u,f,parques.Avance(u,f))!=p)continue;
-            if(u*2+f<j*2+i)n++;
+            if(u*parques.Piezas+f<j*parques.Piezas+i)n++;
             cuenta++;
         }
-        if(cuenta>1){
+        if(cuenta>4){
+            int columnas=Mathf.CeilToInt(Mathf.Sqrt(cuenta));
+            r=Celda*.73f/columnas;
+            p+=new Vector2(n%columnas-(columnas-1)*.5f,n/columnas-(columnas-1)*.5f)*r*1.88f;
+        }else if(cuenta>1){
             r=Celda*(cuenta==2?.38f:.32f);
             p+=new Vector2(n%2==0?-1:1,cuenta==2?0:n<2?-1:1)*(r*1.06f);
         }
@@ -250,27 +253,33 @@ public sealed partial class Tejo {
             if(!parques.Legal(dadoActivo,elegido)){avisoParques=LeyendaPeon(elegido);return;}
             MoverPeon(dadoActivo,elegido);return;
         }
-        for(int i=leccionParques?1:0;i<2;i++){
+        for(int i=leccionParques?1:0;i<parques.Piezas;i++){
             if(!parques.Legal(dadoActivo,i))continue;
             float d=(p-MetaPeon(i)).sqrMagnitude;
-            if(elegido>=0 && MetaPeon(elegido)==MetaPeon(i)){
-                avisoParques="ELIGE LA FICHA 1 O LA 2";return;
-            }
             if(d>=mejor)continue;
             elegido=i;mejor=d;
         }
-        if(elegido>=0)MoverPeon(dadoActivo,elegido);
+        if(elegido<0)return;
+        for(int k=0;k<parques.Piezas;k++)if(k!=elegido && PuedePeon(k) && MetaPeon(elegido)==MetaPeon(k)){
+            avisoParques="ELIGE UNA FICHA ABAJO";return;
+        }
+        MoverPeon(dadoActivo,elegido);
+    }
+    bool JuntaPeon(int i){
+        int fin=parques.Avance(turn,i)+parques.Dado(dadoActivo);
+        for(int k=0;k<parques.Piezas;k++)if(k!=i && fin==parques.Avance(turn,k))return true;
+        return false;
     }
     string LeyendaPeon(int i){
         int actual=parques.Avance(turn,i);
         if(actual<0)return "EN CASA";
-        if(actual==Parques.Meta)return "EN META";
-        if(!parques.Legal(dadoActivo,i))return "FALTAN "+(Parques.Meta-actual);
+        if(actual==parques.Llegada)return "EN META";
+        if(!parques.Legal(dadoActivo,i))return "FALTAN "+(parques.Llegada-actual);
         int paso=parques.Dado(dadoActivo);
-        if(actual+paso==Parques.Meta)return "¡LLEGAS A META!";
+        if(actual+paso==parques.Llegada)return "¡LLEGAS A META!";
         if(parques.CapturaPosible(dadoActivo,i))return "CAPTURA  +"+paso;
-        if(actual+paso==parques.Avance(turn,1-i))return "JUNTAR  +"+paso;
-        if(Parques.Seguro(Parques.Casilla(turn,actual+paso)))return "SEGURO  +"+paso;
+        if(JuntaPeon(i))return "JUNTAR  +"+paso;
+        if(parques.EsSeguro(parques.Sitio(turn,actual+paso)))return "SEGURO  +"+paso;
         return "AVANZA "+paso;
     }
     void PintarParques(){
@@ -279,6 +288,7 @@ public sealed partial class Tejo {
         CabeceraParques();
         Peones();
         if(cierreParques){
+            if(PartidaLarga){ResultadoFamilia();return;}
             if(Dos){ResultadoDos();return;}
             if(leccionParques){
                 int pasos=parques.Avance(0,1);

@@ -16,7 +16,7 @@ public sealed partial class Tejo {
     SerieLocal serieLocal;
     void PrepararMarcador(){
         serieLocal.abierta=Dos;
-        balance[0]=balance[1]=default;
+        System.Array.Clear(balance,0,balance.Length);
     }
     void OcultarManoLocal(){
         recibiendo=false;
@@ -27,13 +27,15 @@ public sealed partial class Tejo {
     }
     bool Dos=>mismoCelular && !enLiga;
     bool Humano=>turn==0 || Dos;
-    string TurnoLocal=>"J"+(turn+1)+"  •  "+Nombres[turn==0?jugador:Rival];
+    int IdRelevo=>mode==Mode.Parques?IdParques(turn):turn==0?jugador:Rival;
+    string TurnoLocal=>"J"+(turn+1)+"  •  "+Nombres[IdRelevo];
     Rect ElegirDos=>new Rect(18,H*.944f-24,156,48);
     Rect SegundoActor=>new Rect(183,H*.944f-24,199,48);
     Rect RecibirCelular=>BillarAncho?CentroAncho(309,300,54):Centrar(H*.808f,330,62);
     void SelectorDos(){
         bool nivel=!Dos && (lugar==EstacionesPatio.Lugar.Parques || lugar==EstacionesPatio.Lugar.Billar);
-        Button(ElegirDos,Dos?"2 PERSONAS":nivel?"CPU • "+TalentoMesa.Nombre(TalentoMesa.Nivel(Rival)):"VS. CPU",Dos?gold:ink,nivel?13:15);
+        bool familia=lugar==EstacionesPatio.Lugar.Parques && mesaTradicional;
+        Button(ElegirDos,familia?(Dos?plazasParques+" PERSONAS":"TÚ Y "+(plazasParques-1)+" CPU"):Dos?"2 PERSONAS":nivel?"CPU • "+TalentoMesa.Nombre(TalentoMesa.Nivel(Rival)):"VS. CPU",Dos?gold:ink,nivel?13:15);
         var r=SegundoActor;
         Card(r,uva,14);
         Dibujo(caras[Rival],Cuadro(new Vector2(r.x+23,r.center.y),39),20);
@@ -52,14 +54,14 @@ public sealed partial class Tejo {
         Title(mesa && manoOculta?"MANO OCULTA":inicio?"EMPIEZA J"+(turn+1):"PASA EL CELULAR",H*.261f,26,gold);
         var centro=new Vector2(200,H*.429f);
         float lado=Mathf.Min(H*.223f,190);
-        Fill(Cuadro(centro,lado+9),turn==0?gold:red,lado);
-        Dibujo(caras[turn==0?jugador:Rival],Cuadro(centro,lado),lado*.5f);
-        bool revancha=!mesa && serieLocal.Total>0;
-        Title(TurnoLocal,H*.593f,(turn==0?jugador:Rival)==10?18:21,paper);
+        Fill(Cuadro(centro,lado+9),mode==Mode.Parques?EquipoPeon(turn):turn==0?gold:red,lado);
+        Dibujo(caras[IdRelevo],Cuadro(centro,lado),lado*.5f);
+        bool revancha=!mesa && !PartidaLarga && serieLocal.Total>0;
+        Title(TurnoLocal,H*.593f,IdRelevo==10?18:21,paper);
         string aviso=mesa?"MIRA TUS FICHAS EN PRIVADO":
             mode==Mode.Billar && pool!=null?ObjetivoPool(turn):
             mode==Mode.Billar?(turn==0?"JUEGAS CON LA BLANCA":"JUEGAS CON LA AMARILLA"):
-            mode==Mode.Parques?(turn==0?"TUS FICHAS SON AMARILLAS":"TUS FICHAS SON ROJAS"):
+            mode==Mode.Parques?"TUS FICHAS SON "+coloresParques[parques.ColorDe(turn)]:
             mode==Mode.Sapo?"LANZAS SEIS ARGOLLAS SEGUIDAS":"LANZAS UN TEJO";
         Title(aviso,H*.655f,14,gold);
         if(revancha)Title($"SERIE   •   J1  {serieLocal.uno}    J2  {serieLocal.dos}    EMPATES  {serieLocal.empates}",H*.71f,13,paper);

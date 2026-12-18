@@ -38,6 +38,7 @@ public sealed partial class Tejo {
         }
     }
     void MarcadorParques(){
+        if(PartidaLarga){MarcadorFamilia();return;}
         var columna=ColumnaParques;
         for(int j=0;j<2;j++){
             float ancho=ParquesAncho?(columna.width-8)*.5f:151;
@@ -88,27 +89,14 @@ public sealed partial class Tejo {
         if(a.y>119){
             float y=(a.y+74)*.5f;
             Title(retoIndividual?titulo:"PARQUÉS   •   TIRADA "+Mathf.Max(1,parques.Tiradas),y,17,gold);
-            string pista=parques.Estado==Parques.Fase.Mover && Humano?"TOCA O ARRASTRA TU FICHA":
-                Humano?"LAS ESTRELLAS SON SEGUROS":"TURNO DE "+Nombres[Rival];
+            string pista=animado>=0?"MUEVE "+NombreParques(turn):parques.Estado==Parques.Fase.Mover && Humano?"TOCA O ARRASTRA TU FICHA":
+                Humano?"LAS ESTRELLAS SON SEGUROS":"TURNO DE "+NombreParques(turn);
             if(!leccionParques)Title(pista,(a.yMax+H-200)*.5f,13,paper);
         }
     }
-    void MedallonPeon(int j,int i,Vector2 p,float r,bool legal){
-        Color color=j==0?gold:new Color32(237,48,63,255);
-        if(legal){
-            Dot(p,r+3.2f,ink);
-            Dot(p,r+2.2f,new Color32(84,255,211,255));
-        }
-        Dot(p+Vector2.up*2.2f,r+.8f,ink);
-        Dot(p+Vector2.up*1.5f,r,j==0?new Color32(181,88,13,255):new Color32(122,19,47,255));
-        Dot(p,r+.55f,ink);
-        Dot(p,r-.7f,paper);
-        Dot(p+Vector2.up*.65f,r-1.6f,color);
-        Text(Cuadro(p,r*2.15f),(i+1).ToString(),Mathf.RoundToInt(r*1.23f),j==0?ink:paper);
-    }
     void Peones(){
         bool mostrar=pausaParques<=0 && Humano && parques.Estado==Parques.Fase.Mover;
-        if(mostrar)for(int i=0;i<2;i++){
+        if(mostrar)for(int i=0;i<parques.Piezas;i++){
             if(!PuedePeon(i) || llevandoPeon && i!=peonEnMano)continue;
             var destino=MetaPeon(i);
             for(int k=1;k<parques.Dado(dadoActivo);k++){
@@ -116,28 +104,35 @@ public sealed partial class Tejo {
                 Dot(paso,3.8f,ink);Dot(paso,2.3f,paper);
             }
             bool captura=parques.CapturaPosible(dadoActivo,i);
-            bool juntar=parques.Avance(turn,i)+parques.Dado(dadoActivo)==parques.Avance(turn,1-i);
+            bool juntar=JuntaPeon(i);
             var tono=captura?new Color32(255,98,57,255):new Color32(44,247,196,255);
             float l=Celda*(captura || juntar?1.28f:.93f);
             Fill(Cuadro(destino,l),ink,5);
             Fill(Cuadro(destino,l-3),tono,4);
             if(!captura && !juntar){
-                bool juntos=!llevandoPeon && PuedePeon(1-i) && destino==MetaPeon(1-i);
+                bool juntos=false;
+                for(int k=0;k<parques.Piezas && !llevandoPeon;k++)
+                    if(k!=i && PuedePeon(k) && destino==MetaPeon(k))juntos=true;
                 Text(Cuadro(destino,l),juntos?"?":(i+1).ToString(),Mathf.RoundToInt(l*.58f),ink);
             }
         }
-        for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+        Vector2 enVuelo=default;
+        float radioVuelo=0;
+        for(int j=0;j<parques.Jugadores;j++)for(int i=0;i<parques.Piezas;i++){
+            if(PartidaLarga && parques.Avance(j,i)==parques.Llegada && !(j==turn && i==animado))continue;
             Vector2 p=CentroPeon(j,i,out float r);
             if(animado==i && j==turn && !leyendoDados && !CamaraEstable){
-                float extra=parques.Corono || parques.Capturas>0?.36f:0;
-                float t=Mathf.Clamp01((tiempoPaso+.16f+extra-pausaParques)/tiempoPaso)*(destinoPaso-origenPaso);
+                float t=ProgresoPeon*(destinoPaso-origenPaso);
                 if(t<destinoPaso-origenPaso){
-                    int salto=Mathf.FloorToInt(t);
-                    p=Vector2.Lerp(SitioParques(j,i,origenPaso+salto),SitioParques(j,i,origenPaso+salto+1),t-salto);
-                    p.y-=Mathf.Sin((t-salto)*Mathf.PI)*7;
+                    p=SaltoPeon(i,t);
+                    enVuelo=p;
+                    float vuelo=Mathf.Clamp01(Mathf.Min(t,destinoPaso-origenPaso-t)*2.6f);
+                    radioVuelo=Mathf.Lerp(r,Mathf.Max(16,Celda*.79f),vuelo);
+                    Dot(new Vector2(p.x,p.y+r*.65f),r*.72f,new Color(0,0,0,.28f));
+                    continue;
                 }
             }
-            if(animado>=0 && j!=turn && (regresandoACasa&(1<<i))!=0 && !CamaraEstable){
+            if(animado>=0 && j!=turn && (regresandoACasa&(1<<(j*parques.Piezas+i)))!=0 && !CamaraEstable){
                 float t=Mathf.SmoothStep(0,1,(.52f-pausaParques)/.36f);
                 p=Vector2.Lerp(SitioParques(turn,animado,destinoPaso),p,t);
                 p.y-=Mathf.Sin(t*Mathf.PI)*27;
@@ -145,6 +140,7 @@ public sealed partial class Tejo {
             if(llevandoPeon && j==turn && i==peonEnMano)Dot(p,r*.74f,ink);
             else MedallonPeon(j,i,p,r,mostrar && j==turn && PuedePeon(i));
         }
+        if(radioVuelo>0)MedallonPeon(turn,animado,enVuelo,radioVuelo,false);
         if(llevandoPeon){
             MedallonPeon(turn,peonEnMano,dedoPeon+Vector2.down*34,18,SobreDestino);
             Dot(dedoPeon,5,SobreDestino?gold:ink);

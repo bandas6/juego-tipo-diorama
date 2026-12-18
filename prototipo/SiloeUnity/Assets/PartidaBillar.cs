@@ -11,7 +11,7 @@ public sealed partial class Tejo {
     float fuerzaBillar,esperaBillar,bancoBillar,puntajeCPU;
     Vector2 dirBillar;
     bool indicando,leccionBillar;
-    Rect EntrenarBillar=>lugar==EstacionesPatio.Lugar.Billar?new Rect(254,H*.697f-24,126,48):Centrar(H*.257f,208,46);
+    Rect EntrenarBillar=>lugar==EstacionesPatio.Lugar.Billar?new Rect(254,H*.697f-24,126,48):Centrar(Mathf.Max(170,H*.257f),208,46);
     Vector2 RumboLeccion=>GirarBillar(Vector2.up,1);
     Vector2 BlancoLeccion{
         get{

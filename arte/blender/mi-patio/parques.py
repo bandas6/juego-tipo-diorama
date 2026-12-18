@@ -97,12 +97,59 @@ for q,color in [(0,colores[0]),(2,colores[2])]:
         for z,h,r,s,c in [(0,.012,.042,.041,tinta),(.012,.017,.039,.032,color),(.029,.042,.03,.017,color),(.071,.021,.018,.03,marfil),(.092,.021,.03,.019,color)]:
             tubo(p+z*Z,p+(z+h)*Z,r,s,c,12)
 pieza('PeonesParques')
+if '--tradicional' in sys.argv:
+    # El mismo mueble admite un segundo tablero de 68 casillas y ocho
+    # avances privados por color antes de entrar al centro.
+    for obj in list(bpy.context.scene.objects):
+        obj.hide_set(True)
+        obj.hide_render=True
+    paso=1.26/19
+    def centro(x,y,z):return V(((x-9)*paso,(9-y)*paso,z))
+    def giro(x,y,n):
+        for _ in range(n):x,y=18-y,x
+        return x,y
+    for z,w,c in [(.919,20.43,tinta),(.924,20.28,'ffdb72'),(.926,20.08,nogal),(.927,19.53,miel),(.93,19.34,tinta)]:
+        placa(9,9,w,w,z,c)
+    for q,color in enumerate(colores):
+        x,y=giro(3.5,3.5,q)
+        bisel(x,y,7.9,.931,color,.2)
+        placa(x,y,7.36,7.36,.933,tinta)
+        placa(x,y,7.17,7.17,.934,color)
+        for u in [-1,1]:
+            for v in [-1,1]:
+                for k,(r,c) in enumerate([(1.52,marfil),(1.38,tinta),(1.23,nogal),(1.11,marfil)]):
+                    moneda(x+1.66*u,y+1.66*v,.935+k*.00065,r,c)
+                moneda(x+3.25*u,y+3.25*v,.936,.123,marfil,12)
+        estrella(centro(x,y,.94),paso*.73,tinta)
+        estrella(centro(x,y,.941),paso*.49,marfil)
+        for i in range(17):
+            a,b=giro(0,9,q) if not i else giro(i-1,8,q) if i<=8 else giro(8,16-i,q)
+            bisel(a,b,.95,.933,color if i==1 else 'fff3d6',.074)
+            if i in [1,8,13]:
+                estrella(centro(a,b,.936),paso*.42,tinta)
+                if i!=1:estrella(centro(a,b,.937),paso*.22,miel)
+        for i in range(1,9):
+            a,b=giro(i,9,q)
+            bisel(a,b,.95,.933,color,.08)
+            p=centro(a,b,.936)
+            u=V((cos(q*pi/2),-sin(q*pi/2),0))*paso
+            v=u.cross(Z)
+            cara([p+.25*u,p-.15*u+.2*v,p-.15*u-.2*v],tinta)
+        a,b=giro(8,8,q)
+        bisel(a,b,.95,.933,color,.07)
+    moneda(9,9,.936,.76,tinta)
+    moneda(9,9,.937,.65,miel)
+    estrella(centro(9,9,.938),paso*.55,tinta)
+    estrella(centro(9,9,.939),paso*.36,marfil)
+    pieza('ParquesTradicional')
 # Un solo dibujo para las dos parejas. Guardar la identidad de cada peón
 # en el mismo canal que usan las fichas de dominó.
 def peon(p):
     return 41 + (2 if p.x > 0 else 0) + (1 if abs(p.y) > 2.5*paso else 0)
 marcas={'PeonesParques':peon}
-if '--solo-peones' in sys.argv:
+if '--tradicional' in sys.argv:
+    exportar('ParquesTradicional')
+elif '--solo-peones' in sys.argv:
     exportar('PeonesParques',marcas=marcas)
 else:
     exportar('TableroParques','PeonesParques',marcas=marcas)
@@ -114,4 +161,5 @@ for area in bpy.context.screen.areas:
         view.region_3d.view_location=(0,0,.93)
         view.region_3d.view_distance=1.6
 if '--solo-peones' not in sys.argv:
-    bpy.ops.wm.save_as_mainfile(filepath=str(base/'Parques.blend'),compress=True)
+    archivo='ParquesTradicional.blend' if '--tradicional' in sys.argv else 'Parques.blend'
+    bpy.ops.wm.save_as_mainfile(filepath=str(base/archivo),compress=True)

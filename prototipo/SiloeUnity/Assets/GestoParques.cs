@@ -9,13 +9,13 @@ public sealed partial class Tejo {
     int PeonCercano(Vector2 p){
         int cerca=-1;
         float mejor=22*22;
-        for(int i=0;i<2;i++){
+        for(int i=0;i<parques.Piezas;i++){
             float d=(p-CentroPeon(turn,i,out _)).sqrMagnitude;
             if(d<mejor){cerca=i;mejor=d;}
         }
         // Si la punta de un paso está dentro del radio táctil de un peón,
         // elegir el centro más cercano. Los empates favorecen al peón.
-        for(int i=0;i<2;i++)if(PuedePeon(i) && (p-MetaPeon(i)).sqrMagnitude<mejor)return -1;
+        for(int i=0;i<parques.Piezas;i++)if(PuedePeon(i) && (p-MetaPeon(i)).sqrMagnitude<mejor)return -1;
         return cerca;
     }
     bool SobreDestino=>peonEnMano>=0 && Vector2.Distance(dedoPeon,MetaPeon(peonEnMano))<=Mathf.Max(22,Celda*.96f);

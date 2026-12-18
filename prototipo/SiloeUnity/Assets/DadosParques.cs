@@ -46,7 +46,7 @@ public sealed partial class Tejo {
         bool decidir=mover && Humano && animado<0 && !leyendoDados;
         var mensaje=new Rect(col.x,ParquesAncho?155:H-196,col.width,ParquesAncho?67:27);
         string aviso=llevandoPeon?SobreDestino?"SUELTA PARA MOVER":"LLEVA LA FICHA A SU NÚMERO":avisoParques;
-        if(!Humano && listo)aviso="TURNO DE "+Nombres[Rival];
+        if(!Humano && listo)aviso="TURNO DE "+NombreParques(turn);
         if(ParquesAncho && col.width<305 && aviso.Length>21){
             int corte=aviso.LastIndexOf(' ',Mathf.Min(19,aviso.Length-1));
             if(corte>0)aviso=aviso.Substring(0,corte)+"\n"+aviso.Substring(corte+1);
@@ -60,22 +60,32 @@ public sealed partial class Tejo {
         if(listo){
             Button(LanzarDados,Humano?"TIRAR DADOS":"PENSANDO...",Humano?gold:uva,20);
             if(retoIndividual && aceptado)Text(new Rect(col.x,H-29,col.width,27),"META "+Puntaje(visita.marca)+" • VENTAJA "+Puntaje(parques.Ventaja),12,paper);
+        }else if(animado>=0){
+            PasoEnCurso(col);
         }else if(decidir){
-            for(int i=0;i<2;i++){
+            for(int i=0;i<parques.Piezas;i++){
                 Rect r=FichaParques(i);
                 bool legal=PuedePeon(i);
                 Card(r,legal?jade:ink,14);
+                if(PartidaLarga){
+                    var p=r.center-Vector2.up*12;
+                    MedallonPeon(turn,i,p,15,false);
+                    string accion=legal?LeyendaPeon(i).Split(' ')[0]:parques.Avance(turn,i)<0?"CASA":parques.Avance(turn,i)==parques.Llegada?"META":"NO CABE";
+                    if(accion=="¡LLEGAS")accion="¡META!";
+                    Text(new Rect(r.x,r.y+39,r.width,23),accion,r.width<70?8:11,legal?gold:paper);
+                    continue;
+                }
                 bool corto=r.width<155;
                 string detalle=leccionParques && !legal?dadoTocado?"EN ESPERA":"ELIGE DADO":LeyendaPeon(i);
                 if(corto && detalle=="¡LLEGAS A META!")detalle="¡META!";
-                if(!corto)MedallonPeon(turn,i,new Vector2(r.x+27,r.center.y),17,false);
-                float dx=corto?0:43;
-                Text(new Rect(r.x+dx,r.y+4,r.width-dx,28),"FICHA "+(i+1),corto?14:16,legal?paper:apagada);
-                Text(new Rect(r.x+dx,r.y+32,r.width-dx,26),detalle,corto?11:13,legal?gold:paper);
+                MedallonPeon(turn,i,new Vector2(r.x+(corto?19:27),r.center.y),corto?14:20,false);
+                float dx=corto?33:47;
+                Text(new Rect(r.x+dx,r.y+4,r.width-dx,28),nombrePeon[i],corto?11:15,legal?paper:apagada);
+                Text(new Rect(r.x+dx,r.y+32,r.width-dx,26),detalle,corto?9:12,legal?gold:paper);
             }
         }else{
-            Text(new Rect(col.x,H-86,col.width,48),Humano?(Dos?"JUEGA J"+(turn+1):"TU TURNO"):Nombres[Rival]+" JUEGA",16,paper);
-            if(!Humano && !retoIndividual)Text(new Rect(col.x,H-44,col.width,32),TalentoMesa.Pista(Rival,4)+" • "+TalentoMesa.Nombre(TalentoMesa.Nivel(Rival)),12,gold);
+            Text(new Rect(col.x,H-86,col.width,48),Humano?(Dos?"JUEGA J"+(turn+1):"TU TURNO"):NombreParques(turn)+" JUEGA",16,paper);
+            if(!Humano && !retoIndividual)Text(new Rect(col.x,H-44,col.width,32),TalentoMesa.Pista(IdParques(turn),4)+" • "+TalentoMesa.Nombre(TalentoMesa.Nivel(IdParques(turn))),12,gold);
         }
     }
 }

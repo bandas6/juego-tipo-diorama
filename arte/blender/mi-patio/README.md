@@ -72,6 +72,10 @@ La opción `--boceto` guarda pruebas de menor resolución en `prototipo/SiloeUni
 
 ## Tablero de parqués
 
+El segundo tablero, `ParquesTradicional.blend`, tiene una cuadrícula de 19 × 19. Las 68 casillas comunes se reparten en cuatro tramos de 17. Cada color tiene cuatro huecos de casa y ocho casillas privadas antes del centro. Los índices 1, 8 y 13 de cada tramo llevan estrella y son seguros. La salida es la primera estrella. En el duelo de dos se usan las esquinas opuestas. El recurso `ParquesTradicional.bytes` tiene 4.414 vértices y 3.050 triángulos.
+
+Para generar solo el tablero tradicional desde la raíz del proyecto, ejecuta `blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/parques.py -- --tradicional`. En partida, Unity añade las cuatro mascotas desde `Assets/MascotasParques.cs` a los centros de la malla. Los peones de muestra del patio siguen siendo las figuras de madera del tablero rápido.
+
 El generador `parques.py` crea los biseles, los seguros con estrella, las rosetas y los huecos de casa con geometría y color de vértice. El tablero exportado tiene 3.014 vértices y 2.042 triángulos. Los peones de muestra usan las mismas posiciones de salida y de casa que las fichas numeradas de la partida.
 
 `Parques.blend` contiene el tablero pintado y los cuatro peones de muestra. La placa se monta sobre la mesa de Club. En la vista cenital se conserva esa placa de Blender y se proyectan los indicadores y las fichas numeradas desde el motor. La cuadrícula de 13 × 13 ocupa 1,26 m. El primer cuadrante se prolonga por rotación hasta formar el circuito de 44 casillas. Las entradas de cada persona están separadas por 22 posiciones.

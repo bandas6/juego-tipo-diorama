@@ -1,7 +1,7 @@
 using System;
 
-// Parqués rápido de la casa. Dos fichas, una en salida y otra en casa.
-// Cada jugador cuenta desde su salida. A partir de 44 la ruta es privada.
+// La rápida mantiene las semillas y el circuito de los retos existentes.
+// En la tradicional los colores se reparten en sentido horario.
 public sealed class Parques {
     public const int Vuelta=44,Meta=49;
     public enum Fase { Tirar, Mover, Terminado }
@@ -17,14 +17,33 @@ public sealed class Parques {
     public bool Corono{get;private set;}
     readonly Random azar;
     readonly int[] dados=new int[2];
-    readonly int[] fichas={0,-1,0,-1};
-    public Parques(int semilla){azar=new Random(semilla);}
-    public int Avance(int j,int i)=>fichas[2*j+i];
+    readonly int[] fichas;
+    public bool Tradicional{get;}
+    public int Jugadores{get;}
+    public int Piezas=>Tradicional?4:2;
+    public int Circuito=>Tradicional?68:Vuelta;
+    public int Llegada=>Tradicional?76:Meta;
+    public int Bajas{get;private set;}
+    public int ColorDe(int j)=>Jugadores==2?2*j:j;
+    public Parques(int semilla,int jugadores=2,bool tradicional=false){
+        if(jugadores<2 || jugadores>4 || !tradicional && jugadores!=2)throw new ArgumentOutOfRangeException();
+        Jugadores=jugadores;Tradicional=tradicional;
+        azar=new Random(semilla);
+        fichas=new int[jugadores*Piezas];
+        for(int k=0;k<fichas.Length;k++)fichas[k]=tradicional || k%2==1?-1:0;
+    }
+    public int Avance(int j,int i)=>fichas[Piezas*j+i];
+    public int Sitio(int j,int p)=>!Tradicional?Casilla(j,p):p<0 || p>=Circuito?-1:(p+ColorDe(j)*17+1)%68;
+    public bool EsSeguro(int c)=>!Tradicional?Seguro(c):c>=0 && c<68 && (c%17==1 || c%17==8 || c%17==13);
     // Una ficha en casa aún no ha recorrido ninguna casilla.
     int Recorrido(int j)=>Math.Max(0,Avance(j,0))+Math.Max(0,Avance(j,1));
     public int Ventaja=>Recorrido(0)-Recorrido(1);
     public int Dado(int d)=>dados[d];
-    public int EnMeta(int j)=>(Avance(j,0)==Meta?1:0)+(Avance(j,1)==Meta?1:0);
+    public int EnMeta(int j){
+        int total=0;
+        for(int i=0;i<Piezas;i++)if(Avance(j,i)==Llegada)total++;
+        return total;
+    }
     public static int Casilla(int j,int paso)=>paso<0 || paso>=Vuelta?-1:(paso+j*22+1)%Vuelta;
     public static bool Seguro(int sitio)=>sitio>=0 && sitio<Vuelta && (sitio%11==1 || sitio%11==7);
     public bool Tirar()=>Estado==Fase.Tirar && Lanzar(azar.Next(1,7),azar.Next(1,7));
@@ -32,14 +51,14 @@ public sealed class Parques {
         if(Estado!=Fase.Tirar || a<1 || a>6 || b<1 || b>6)return false;
         dados[0]=a;dados[1]=b;
         Tiradas++;
-        Usados=Capturas=0;
+        Usados=Capturas=Bajas=0;
         Salieron=Corono=false;
-        if(Pares)for(int i=0;i<2;i++)if(Avance(Turno,i)<0){
-            fichas[Turno*2+i]=0;Salieron=true;
+        bool activa=false;
+        for(int i=0;i<Piezas;i++){
+            if(Pares && Avance(Turno,i)<0){fichas[Turno*Piezas+i]=0;Salieron=true;}
+            activa|=Avance(Turno,i)>=0 && Avance(Turno,i)<Llegada;
         }
-        if(Avance(Turno,0)<0 && Avance(Turno,1)<0 ||
-            Avance(Turno,0)<0 && Avance(Turno,1)==Meta ||
-            Avance(Turno,1)<0 && Avance(Turno,0)==Meta){
+        if(!activa){
             if(++Intentos==3)Pasar();
             return true;
         }
@@ -48,35 +67,40 @@ public sealed class Parques {
         Revisar();
         return true;
     }
-    void Pasar(){Intentos=0;Turno=1-Turno;Estado=Fase.Tirar;}
+    void Pasar(){Intentos=0;Turno=(Turno+1)%Jugadores;Estado=Fase.Tirar;}
     void Revisar(){
-        if(EnMeta(Turno)==2){Ganador=Turno;Estado=Fase.Terminado;return;}
+        if(EnMeta(Turno)==Piezas){Ganador=Turno;Estado=Fase.Terminado;return;}
         if(Disponible(0) || Disponible(1))return;
         if(Pares)Estado=Fase.Tirar;else Pasar();
     }
     public bool Legal(int d,int i){
-        if(Estado!=Fase.Mover || d<0 || d>1 || i<0 || i>1 || (Usados&(1<<d))!=0)return false;
+        if(Estado!=Fase.Mover || d<0 || d>1 || i<0 || i>=Piezas || (Usados&(1<<d))!=0)return false;
         int p=Avance(Turno,i);
-        return p>=0 && p+dados[d]<=Meta;
+        return p>=0 && p+dados[d]<=Llegada;
     }
-    public bool Disponible(int d)=>Legal(d,0) || Legal(d,1);
+    public bool Disponible(int d){
+        for(int i=0;i<Piezas;i++)if(Legal(d,i))return true;
+        return false;
+    }
     int Caza(int destino){
-        int c=Casilla(Turno,destino);
-        if(c<0 || Seguro(c))return 0;
+        int c=Sitio(Turno,destino);
+        if(c<0 || EsSeguro(c))return 0;
         int mascara=0;
-        for(int i=0;i<2;i++)if(Casilla(1-Turno,Avance(1-Turno,i))==c)mascara|=1<<i;
+        for(int j=0;j<Jugadores;j++)if(j!=Turno)for(int i=0;i<Piezas;i++)
+            if(Sitio(j,Avance(j,i))==c)mascara|=1<<(Tradicional?j*Piezas+i:i);
         return mascara;
     }
     public bool CapturaPosible(int d,int i)=>Legal(d,i) && Caza(Avance(Turno,i)+dados[d])!=0;
     public bool Mover(int d,int i){
         if(!Legal(d,i))return false;
         Capturas=0;
-        int destino=fichas[Turno*2+i]+=dados[d];
+        int destino=fichas[Turno*Piezas+i]+=dados[d];
         Usados|=1<<d;
-        Corono=destino==Meta;
-        int mascara=Caza(destino);
-        for(int k=0;k<2;k++)if((mascara&(1<<k))!=0){
-            fichas[(1-Turno)*2+k]=-1;
+        Corono=destino==Llegada;
+        Bajas=Caza(destino);
+        if(!Tradicional)Bajas<<=(1-Turno)*Piezas;
+        for(int k=0;k<fichas.Length;k++)if((Bajas&(1<<k))!=0){
+            fichas[k]=-1;
             Capturas++;
         }
         Revisar();
@@ -109,6 +133,7 @@ public sealed class Parques {
     }
     public int Decidir(out int ficha,int personaje)=>Decidir(out ficha,TalentoMesa.Tipo(personaje),TalentoMesa.Nivel(personaje));
     public int Decidir(out int ficha,TalentoMesa.Estilo estilo,int nivel){
+        if(Tradicional)return ElegirTradicional(out ficha,estilo,nivel);
         int mejor=-1,maximo=int.MinValue;
         ficha=-1;
         for(int d=0;d<2;d++)for(int i=0;i<2;i++){
@@ -134,7 +159,33 @@ public sealed class Parques {
         }
         return mejor;
     }
+    int ElegirTradicional(out int ficha,TalentoMesa.Estilo estilo,int nivel){
+        int mejor=-1,maximo=int.MinValue;
+        ficha=-1;
+        for(int d=0;d<2;d++)for(int i=0;i<Piezas;i++){
+            if(!Legal(d,i))continue;
+            int p=Avance(Turno,i)+dados[d],c=Sitio(Turno,p);
+            int valor=p+dados[d]+(p==Llegada?300:0);
+            if(Caza(p)!=0)valor+=estilo==TalentoMesa.Estilo.Ataque?150:80;
+            if(EsSeguro(c))valor+=estilo==TalentoMesa.Estilo.Calma?48:18;
+            if(nivel>=1 && c>=0 && !EsSeguro(c)){
+                for(int j=0;j<Jugadores;j++)if(j!=Turno)for(int k=0;k<Piezas;k++){
+                    int otro=Sitio(j,Avance(j,k));
+                    if(otro>=0 && (c-otro+Circuito)%Circuito<=6)valor-=16;
+                }
+            }
+            if(nivel>=2 && Usados==0 && p+dados[1-d]<=Llegada){
+                int fin=p+dados[1-d];
+                if(fin==Llegada)valor+=160;
+                if((Caza(fin)&~Caza(p))!=0)valor+=52;
+                if(EsSeguro(Sitio(Turno,fin)))valor+=13;
+            }
+            if(valor>maximo){maximo=valor;mejor=d;ficha=i;}
+        }
+        return mejor;
+    }
     public int Elegir(out int ficha){
+        if(Tradicional)return ElegirTradicional(out ficha,TalentoMesa.Estilo.Carrera,1);
         int mejor=-1,valor=int.MinValue;
         ficha=-1;
         for(int d=0;d<2;d++)for(int i=0;i<2;i++){

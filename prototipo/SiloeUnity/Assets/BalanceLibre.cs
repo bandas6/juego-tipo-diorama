@@ -17,7 +17,7 @@ public sealed partial class Tejo {
             if(mesa.Bandas>=3)bandas++;
         }
     }
-    readonly Balance[] balance=new Balance[2];
+    readonly Balance[] balance=new Balance[4];
     string ConsejoLibre(){
         var yo=balance[0];
         if(mode==Mode.Sapo){

@@ -143,7 +143,8 @@ public sealed partial class Tejo {
                 if(EnTerraza){TocarTerraza(p);return;}
                 if(lugar==Lugar.Vitrina){TocarColeccion(p);return;}
                 if(lugar==Lugar.Domino && ElegirDomino(p))return;
-                if((lugar==Lugar.Billar && variante==VarianteBillar.Bandas || lugar==Lugar.Parques) && EntrenarBillar.Contains(p)){
+                if(lugar==Lugar.Parques && ElegirParques(p))return;
+                if((lugar==Lugar.Billar && variante==VarianteBillar.Bandas || lugar==Lugar.Parques && !mesaTradicional) && EntrenarBillar.Contains(p)){
                     PracticarMesa(lugar==Lugar.Billar?3:4,false);return;
                 }
                 if(lugar==Lugar.Sapo && ElegirOpcionSapo(p))return;
@@ -245,7 +246,7 @@ public sealed partial class Tejo {
         }
         else if(lugar==Lugar.Domino)ReglasDomino();
         else if(lugar==Lugar.Billar)SalidaBillar();
-        else if(lugar==Lugar.Parques)ReglasParques();
+        else if(lugar==Lugar.Parques)ElegirFamilia();
         else OpcionesSapo();
         Rotulo("jugar",PlayButton.center.y+2,350);
         if(lugar!=Lugar.Domino)SelectorDos();

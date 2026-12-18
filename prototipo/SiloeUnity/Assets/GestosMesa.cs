@@ -74,13 +74,15 @@ public sealed partial class Tejo {
     }
     void ReaccionPeon(){
         if(leccionParques)return;
-        int id=turn==0?jugador:Rival;
+        int id=IdParques(turn);
         if(parques.Corono || parques.Capturas>0){
             Expresar(id,Animo.Aplauso);
             if(parques.Capturas>0){
-                int otro=turn==0?Rival:jugador;
-                Expresar(otro,Animo.Pena);
-                sonido.SorpresaMesa(otro,turn==0);
+                int mascara=(1<<parques.Piezas)-1;
+                for(int j=0;j<parques.Jugadores;j++)if((parques.Bajas&(mascara<<(j*parques.Piezas)))!=0){
+                    Expresar(IdParques(j),Animo.Pena);
+                    sonido.SorpresaMesa(IdParques(j),turn==0);
+                }
             }
         }
     }
