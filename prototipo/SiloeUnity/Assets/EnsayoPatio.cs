@@ -609,6 +609,8 @@ public sealed partial class Tejo {
             if(i==1)yield return Captura("RelevoBillar");
             TocarRelevo();
             if(i==0){
+                if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloBillar")>=0)
+                    yield return CompararCamarasBillar();
                 float a=Mathf.Deg2Rad;
                 Tocar(PosBillar(carambola.p[0]+new Vector2(Mathf.Sin(a),Mathf.Cos(a))));
                 Tocar(new Vector2(32+336*.91f,BarraBillar.center.y));

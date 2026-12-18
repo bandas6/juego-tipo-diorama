@@ -148,6 +148,10 @@ La carga por arrastre toma como referencia la descripción de [Carom Billiards 3
 
 [Antes y después en la práctica de Unity para Windows](capturas/club/BillarAntesDespues-Unity.png). Para repetir la verificación local, ejecuta `.\Verificar.ps1 -Prueba Billar` desde esta carpeta. Prueba los gestos, la coincidencia del primer rebote, el cambio de turno, la revancha y la CPU en 480 × 720 y 480 × 1025.
 
+La beta Android `A29A6339` se verificó en el 2201117TL con la vista cenital. En la práctica se probó un ajuste fino y un golpe por arrastre que tocó la roja y tres bandas. Al repetir, subir el dedo desde el botón hasta el paño canceló el tiro y se conservó el 84 % de fuerza.
+
+**Prueba de cámaras en Windows.** [Comparación de la misma jugada](capturas/club/BillarCamaras-Unity.png) de izquierda a derecha con vista cenital, baja, intermedia y elevada. La prueba de billar encuadra el primer tiro, proyecta la guía en perspectiva y vuelve a la vista cenital antes de lanzar. La cámara intermedia permite mirar por encima del taco con las tres bolas a la vista en esta salida. Para llevarla a Android queda adaptar el gesto de apuntar, evitar obstáculos del patio, resolver posiciones junto a las bandas y probar la transición tras el golpe.
+
 Se alternan cinco tiros por persona y se conservan las posiciones entre tiros. La bola que golpeas debe tocar las otras dos. Consigues un punto si tu bola ya había rebotado tres veces o más en las bandas cuando toca la segunda bola distinta. Los rebotes posteriores no cambian el resultado. La modalidad es una adaptación corta, con movimiento plano y sin efecto lateral. La CPU evalúa direcciones con la misma simulación. El duelo individual da monedas, fama y experiencia. Las partidas compartidas dejan intactas las ligas.
 
 [Capturas del reproductor de Windows](capturas/club/Billar-Unity.jpg) · [Mesa y piezas originales en Blender](../../arte/blender/mi-patio/README.md#mesa-de-tres-bandas)

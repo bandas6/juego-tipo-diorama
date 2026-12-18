@@ -55,6 +55,9 @@ public sealed partial class Tejo {
     }
     void GuiaBillar(){
         CalcularGuia();
+#if PRUEBA_PATIO && UNITY_STANDALONE_WIN
+        if(mesaPerspectiva){GuiaPerspectiva();return;}
+#endif
         var inicio=PosBillar(carambola.p[turn]);
         var marca=previa.Trazo[1];
         var fin=PosBillar(marca.centro);
