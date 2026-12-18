@@ -13,6 +13,20 @@ public static class PruebasLiga {
         Exigir(legado.rutas[5].propio==9 && legado.plaza[1].propio==9 && legado.rutas[5].victorias==2,"migrar marcadores");
         legado.Finalizar(6,true,9,0,true);
         Exigir(legado.Ganados==3 && legado.plaza[1].rondas==1,"el nuevo personaje conserva la otra ruta");
+        int oponente=LigaSiloe.Oponente(1,0,true);
+        var duelo=LigaSiloe.Leer("{\"copas\":1}");
+        duelo.Finalizar(1,false,0,8);
+        Exigir(!duelo.Historial(1,oponente,true).Jugado,"amistoso");
+        duelo.Finalizar(1,true,0,4,true);
+        duelo.Finalizar(1,true,3,6,true);
+        duelo=LigaSiloe.Leer(JsonUtility.ToJson(duelo));
+        Exigir(duelo.Historial(1,oponente,true).racha==-2 && !duelo.Historial(0,oponente,true).Jugado
+            && !duelo.Historial(1,oponente,false).Jugado,"racha por pareja y zona");
+        duelo.Finalizar(1,true,5,5,true);
+        Exigir(duelo.Historial(1,oponente,true).racha==0,"empate corta racha");
+        duelo.Finalizar(1,true,6,3,true);
+        var cruce=duelo.Historial(1,oponente,true);
+        Exigir(cruce.racha==1 && cruce.ganados==1 && cruce.perdidos==2 && cruce.empates==1,"revancha");
         var progreso=LigaSiloe.Leer("{\"copas\":1}");
         for(int i=0;i<5;i++){
             int invitado=LigaSiloe.Invitado(i);
@@ -66,6 +80,7 @@ public static class PruebasLiga {
             Exigir(Rivales.Elegir(semilla,id,4,15,disco,3,1).plan==Rivales.Plan.Centro,"necesita seis");
         }
         for(int i=0;i<100;i++){
+            Exigir(Rivales.Elegir(semilla,3,1,15,new Tiro.Disco(new Vector2(.27f,0)),2,1).plan==Rivales.Plan.Mecha,"remontar con mecha");
             Exigir(Rivales.Elegir(semilla,3,1,7,disco,0,3).plan!=Rivales.Plan.Choque,"mecha contra el Mono");
             Exigir(Rivales.Elegir(semilla,4,1,7,disco,0,3).plan!=Rivales.Plan.Mano,"mano ya perdida");
         }

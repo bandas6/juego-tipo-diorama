@@ -256,7 +256,15 @@ function personajesPatio(){
                 const audio=tomas.get(toma);
                 recorte(a,audio,desde,hasta??(audio.length-2)/sr,...parametros);
             }
-            finish(room(a,.097),nombre+(i?i+1:''),...mezclaGrada[nombre][i]);
+            const nivel=mezclaGrada[nombre]?.[i];
+            if(nivel)finish(room(a,.097),nombre+(i?i+1:''),...nivel);
+            else{
+                // Igualar la energía de cada gesto nuevo, conservando margen en los picos.
+                const audio=room(a,.097);
+                const rms=Math.sqrt(audio.reduce((s,x)=>s+x*x,0)/audio.length);
+                const objetivo=nombre.endsWith('Fiesta')?.101:nombre.endsWith('Pena')?.071:.076;
+                finish(audio,nombre+(i?i+1:''),1.23,min(.85,objetivo/(rms*1.23)));
+            }
         });
     }
 }

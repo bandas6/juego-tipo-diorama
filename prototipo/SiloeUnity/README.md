@@ -49,7 +49,7 @@ los rivales disponibles. Si escoges al rival como tu personaje, ambos intercambi
 el puesto. La grada cambia según el nivel, el barrio y el duelo.
 Todos lanzan en igualdad de condiciones.
 
-Gira el patio arrastrando a los lados y pulsa **¡A jugar!**. Toca el tejo, desliza hacia abajo y suelta. La marca blanca del 68 % corresponde al centro. El tejo se inclina al tensar y gana giro con la fuerza. Mueve el dedo a la izquierda para lanzar hacia la derecha. Vuelve al punto de inicio y suelta por debajo del 12 % para cancelar. El botón **Guía** alterna la trayectoria prevista. La pausa permite volver al patio.
+Gira el patio arrastrando a los lados y pulsa **¡A jugar!**. Toca el tejo, desliza hacia abajo y suelta. En las dos primeras rondas del primer duelo de Siloé con 0 XP, la guía completa y una marca al 68 % ayudan a conocer el centro. Después, mantén el dedo abajo y suelta cuando la aguja pase por el centro verde. La barra superior muestra la fuerza y la inferior el desvío lateral. En Alameda el barrido es más rápido. El tejo se inclina al tensar y gana giro con la fuerza. Mueve el dedo a la izquierda para lanzar hacia la derecha. Vuelve al punto de inicio y suelta por debajo del 12 % para cancelar. El botón **Guía** alterna la línea de dirección. Fuera del aprendizaje se ve solo el inicio de la trayectoria. La pausa permite volver al patio.
 
 La partida dura cinco rondas, con un tiro por persona en cada una. Cada rival decide dónde apuntar según su estilo, el marcador y la posición de los tejos. En estas reglas de prueba una mecha vale 3, una embocinada 6 y la combinación de ambas 9. Si nadie puntúa por esas vías, gana 1 quien termine más cerca del centro dentro de la caja. El segundo tiro puede desplazar al primero. La mano se decide al detenerse ambos discos. Una mecha consumida no vuelve a puntuar en esa ronda.
 
@@ -71,7 +71,7 @@ Cada rival prepara el tiro a su propio ritmo. El rótulo muestra su intención. 
 
 El [exportador de Blender](exportar.py) marca las puntas de los banderines, los bombillos y las hojas en las UV de la malla Patio. [VerbenaViva](Assets/VerbenaViva.cs) lee las posiciones para ubicar el alumbrado y el papel picado. La pausa detiene los efectos. La grada responde también a la mano, después de resolver los rebotes.
 
-Al generar el APK, [BalanceSiloe](Assets/Editor/BalanceSiloe.cs) simula 12.000 duelos con semilla fija. La [comparación con la versión inicial](../../docs/REY-DE-SILOE.md#comparación-de-las-dos-versiones) incluye los empates como duelos sin victoria.
+Al generar el APK, [BalanceSiloe](Assets/Editor/BalanceSiloe.cs) simula 24.000 duelos de control y 8.000 con error de sincronización, con semilla fija. La [comparación con la versión inicial](../../docs/REY-DE-SILOE.md#comparación-de-las-dos-versiones) incluye los empates como duelos sin victoria.
 
 ## Sonido
 
@@ -81,7 +81,9 @@ Al generar el APK, [BalanceSiloe](Assets/Editor/BalanceSiloe.cs) simula 12.000 d
 
 [Prueba anterior de la versión B en el 2201117TL](capturas/sonido/Partida.mp4) · [Comparar A y B](capturas/sonido/Comparacion-AB.mp3) · [Oír las doce reacciones](capturas/sonido/Personajes.mp3) · [Banco de sonido y guía de edición](../../arte/audio/siloe/README.md)
 
-El Flaco, el Mono, Don Gilberto y Marleny tienen dos reacciones por gesto. La muestra C reproduce festejo, sorpresa y lamento en ese orden para cada personaje y vuelve a empezar con las segundas tomas. Las risas, inhalaciones y suspiros provienen de grabaciones humanas sin diálogo. Los golpes y el ambiente se generan por síntesis.
+[Escuchar los once personajes](capturas/pulso/Once.mp3). Cada uno tiene dos reacciones por gesto, un paso de victoria y una llamada de percusión. En el torneo cada pareja recuerda sus resultados por barrio. Las partidas libres se excluyen del historial.
+
+La versión C cubría al Flaco, el Mono, Don Gilberto y Marleny. La muestra C reproduce festejo, sorpresa y lamento en ese orden para cada personaje y vuelve a empezar con las segundas tomas. Las risas, inhalaciones y suspiros provienen de grabaciones humanas sin diálogo. Los golpes y el ambiente se generan por síntesis.
 
 Las comparaciones alternan la versión anterior y la siguiente de cada personaje. Se oyen el festejo del Flaco, la sorpresa del Mono, el lamento de Don Gilberto y el festejo de Marleny. La partida de 26 segundos se grabó directamente en Android con la versión B y su audio de juego.
 

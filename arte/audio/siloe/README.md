@@ -1,12 +1,16 @@
 # Sonido del patio de Siloé
 
-El [banco de Unity](../../../prototipo/SiloeUnity/Assets/Resources/Audio) contiene 12 efectos y 24 reacciones humanas en mono a 24 kHz. El juego funciona sin conexión. Ni la grada ni la tienda tienen diálogos.
+El [banco de Unity](../../../prototipo/SiloeUnity/Assets/Resources/Audio) contiene 12 efectos, 11 llamadas y 66 reacciones humanas, estas últimas en mono a 24 kHz. El juego funciona sin conexión. Ni la grada ni la tienda tienen diálogos.
 
 ## Música y rocola
 
 [Comparar las tres propuestas para Siloé](musica/README.md) · [Escuchar 30 segundos](musica/Siloe-ABC.mp3)
 
 ## Reacciones de los personajes
+
+[Escuchar los once personajes](../../../prototipo/SiloeUnity/capturas/pulso/Once.mp3). Cada grupo dura 3,24 segundos y contiene el primer festejo, sorpresa y lamento. En orden se oyen Don Efra, La Caleña, El Flaco, El Mono, Don Gilberto, Doña Marleny, Nina, Lucho, El Coste, El Tureño y Javier. Son montajes distintos de las tomas humanas existentes. En la tarima se oye la risa del ganador junto con su llamada de percusión. El control de grada regula ambas.
+
+### Comparaciones anteriores
 
 [Escuchar la versión C](../../../prototipo/SiloeUnity/capturas/sonido/Personajes-C.mp3) · [Comparar B y C por personaje](../../../prototipo/SiloeUnity/capturas/sonido/Comparacion-BC.mp3)
 

@@ -53,13 +53,14 @@ public sealed class Grada {
             gesto=Gesto.Respirar;
             fase=0;
         }
-        public void EnTarima(bool izquierda,float x,float y,float h){
+        public void EnTarima(bool izquierda,float x,float y,float h,float inclinacion){
             raiz.gameObject.layer=Capa;
             float s=h/alto;
             bool espejo=izquierda!=(id<2 || id==4 || id==5);
             raiz.localScale=new Vector3(s,s,espejo?-s:s);
             // Las posiciones de los huesos incluyen la ubicación original de la grada.
             var giro=espejo?Quaternion.Euler(0,180,0)*Quaternion.Inverse(frente):frente;
+            giro=Quaternion.AngleAxis(inclinacion,Vector3.forward)*giro;
             raiz.SetLocalPositionAndRotation(new Vector3(x,y,0)-giro*Vector3.Scale(pies,raiz.localScale),giro);
             Visible(true);
         }
@@ -67,9 +68,7 @@ public sealed class Grada {
             gesto=g;fase=inicio;
         }
         public bool Nuevo=>id>=4;
-        static readonly int[] bancos={0,1,2,3,2,3,3,2,0,1,2};
         static readonly float[] tempos={1.06f,1.13f,.87f,.96f,.83f,1.09f,1.14f,.78f,1.04f,.92f,.98f};
-        public int Banco=>bancos[id];
         public void Visible(bool value)=>raiz.gameObject.SetActive(value);
         public void Situar(int puesto){
             bool izquierda=puesto<2;
@@ -310,9 +309,8 @@ public sealed class Grada {
             actores[i].fase=.26f;
         }
     }
-    public int Banco(int puesto)=>actores[puesto].Banco;
-    public bool Relevo(int puesto)=>actores[puesto].Nuevo;
-    static int Indice(int id)=>id<6?(id+4)%6:id;
+    public int Banco(int puesto)=>Indice(puestos[puesto]);
+    public static int Indice(int id)=>id<6?(id+4)%6:id;
     // Los cuatro titulares tienen su puesto propio en Blender. Los relevos se ubican en cualquier puesto.
     public static void Publico(int[] puestos,int jugador,int rival,int nivel,int duelo,bool plaza){
         int turno=(nivel-1)+duelo;
@@ -348,7 +346,10 @@ public sealed class Grada {
     readonly Actor[] pareja=new Actor[2];
     static readonly Gesto[] saludos={Gesto.Asentir,Gesto.Festejar,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir,Gesto.Asombro,
         Gesto.Festejar,Gesto.Asentir,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir};
+    int ganador=-1,ladoGanador;
     public void Presentar(int jugador,int rival,int estado){
+        ladoGanador=estado==1?0:1;
+        ganador=estado==1?jugador:estado==-1?rival:-1;
         foreach(var a in elenco)a.Normal();
         for(int i=0;i<pareja.Length;i++){
             int id=i==0?jugador:rival;
@@ -358,6 +359,26 @@ public sealed class Grada {
             a.Gesticular(g,.10f-i*.21f);
         }
     }
+    // Pasos de victoria alrededor del apoyo de los pies. La malla conserva su pose de Blender.
+    public static Vector3 Paso(int id,float t){
+        float u=Mathf.Clamp01((t-.35f)/1.42f);
+        if(u<=0 || u>=1)return Vector3.zero;
+        float arco=Mathf.Sin(Mathf.PI*u),ritmo=Mathf.Sin(4*Mathf.PI*u);
+        float rebote=Mathf.Abs(Mathf.Sin(3*Mathf.PI*u));
+        switch(id){
+            case 0:return new Vector3(3*arco,0,-4*arco);                       // Efra saluda de frente.
+            case 1:return new Vector3(14*ritmo,4*rebote,-3*ritmo)*arco;       // Paso de salsa.
+            case 2:return new Vector3(6*ritmo,21*rebote,2*ritmo)*arco;        // Tres brincos.
+            case 3:return new Vector3(9*arco,24*arco*arco,-5*arco);           // Salto sostenido.
+            case 4:return new Vector3(0,0,-3*rebote)*arco;                    // Tres venias.
+            case 5:return new Vector3(7*ritmo,0,4*ritmo)*arco;                // Balanceo con pies firmes.
+            case 6:return new Vector3(10*ritmo,17*Mathf.Abs(ritmo),-3*ritmo)*arco;
+            case 7:return new Vector3(0,7*arco,3*arco);                       // Pecho arriba.
+            case 8:return new Vector3(15*ritmo,6*(1-ritmo),2*ritmo)*arco;     // Vaivén del Coste.
+            case 9:return new Vector3(11*arco,5*rebote,-2*rebote*arco);       // Paso al frente.
+            default:return new Vector3(5*ritmo,22*Mathf.Max(0,-ritmo),4*ritmo)*arco;
+        }
+    }
     public void AnimarPareja(float dt,float t,float h){
         reloj+=dt;
         for(int i=0;i<pareja.Length;i++){
@@ -365,7 +386,10 @@ public sealed class Grada {
             float llegada=Mathf.SmoothStep(0,1,(t-.09f*i)/.32f);
             float x=(i==0?-1:1)*(102+175*(1-llegada));
             float alto=Mathf.Min(290,h*.343f);
-            a.EnTarima(i==0,x*.01f,-h*.106f*.01f,alto*.01f);
+            bool celebra=ganador>=0 && i==ladoGanador;
+            var paso=celebra?Paso(ganador,t):Vector3.zero;
+            float signo=i==0?1:-1;
+            a.EnTarima(i==0,(x+signo*paso.x)*.01f,(-h*.106f+paso.y)*.01f,alto*.01f,signo*paso.z);
             a.Animar(reloj,dt,0,0);
         }
     }

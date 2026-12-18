@@ -12,7 +12,9 @@ public sealed partial class Tejo : MonoBehaviour {
     Sonidos sonido;
     int activas;
     int anotador=-1;
-    float lateral,recorrido;
+    float lateral,recorrido,desvio;
+    double inicioApunte;
+    Punteria punteria;
     Quaternion orientacion;
     bool assist=true,paused;
     float zoomSalida;
@@ -84,6 +86,8 @@ public sealed partial class Tejo : MonoBehaviour {
     }
     void NewRound(){
         round++;
+        punteria=new Punteria(paso,round,enLiga && Alameda,
+            enLiga && !Alameda && paso==0 && round<=2 && liga.experiencia==0);
         ResetShot();
         turn=0;
         elapsed=zoom=0;
@@ -124,7 +128,7 @@ public sealed partial class Tejo : MonoBehaviour {
         Vector2 p=Input.mousePosition;
         p=new Vector2(p.x,Screen.height-p.y)/Unit;
         bool down=Input.GetMouseButtonDown(0),held=Input.GetMouseButton(0),up=Input.GetMouseButtonUp(0);
-        if(down)press=p;
+        if(down && mode!=Mode.Aim)press=p;
         if(!paused)sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying);
         if(paused){
             sonido.musica.Actualizar(Time.unscaledDeltaTime,false);
@@ -205,7 +209,7 @@ public sealed partial class Tejo : MonoBehaviour {
             sonido.Pausar(true);
             return;
         }
-        if(down && HelpButton.Contains(p)){assist=!assist;return;}
+        if(mode!=Mode.Aim && down && HelpButton.Contains(p)){assist=!assist;return;}
         elapsed+=Time.deltaTime;
         switch(mode){
             case Mode.Ready:
@@ -214,6 +218,8 @@ public sealed partial class Tejo : MonoBehaviour {
                 PositionDisc();
                 if(down && p.y>.36f*H && p.y<H-.125f*H){
                     recorrido=Mathf.Min(.24f*H,H-press.y-28);
+                    inicioApunte=Time.unscaledTimeAsDouble;
+                    desvio=punteria.Desvio(0);
                     mode=Mode.Aim;
                 }
                 break;
@@ -225,7 +231,9 @@ public sealed partial class Tejo : MonoBehaviour {
                 }
                 power=Mathf.Clamp01((p.y-press.y)/recorrido);
                 lateral=Mathf.Clamp(press.x-p.x,-238,238);
-                target=Tiro.Apuntar(lateral,power);
+                // Al soltar se conserva la última posición visible de la aguja.
+                if(!up)desvio=punteria.Desvio((float)(Time.unscaledTimeAsDouble-inicioApunte));
+                target=Tiro.Apuntar(lateral+desvio,power);
                 zoom=Mathf.MoveTowards(zoom,Mathf.SmoothStep(0,1,Mathf.Clamp01(power*2.8f)),Time.deltaTime*4);
                 PositionDisc();
                 if(up){

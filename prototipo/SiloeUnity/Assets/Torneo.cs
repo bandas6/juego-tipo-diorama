@@ -5,6 +5,8 @@ public sealed partial class Tejo {
     LigaSiloe.Ruta Ruta=>(Alameda?liga.plaza:liga.rutas)[jugador];
     int CopasZona=>Alameda?liga.copasPlaza:liga.copas;
     LigaSiloe.Premio premio;
+    LigaSiloe.Cruce cruce;
+    int Ganador=>points[0]==points[1]?-1:points[0]>points[1]?jugador:Rival;
     bool enLiga;
     int rivalLibre,paso;
     Rivales.Decision decision;
@@ -95,7 +97,8 @@ public sealed partial class Tejo {
         var ficha=Centrar(.548f*H,352,.185f*H);
         Card(ficha,new Color32(57,25,62,255),22);
         Text(Centrar(.485f*H,344,32),Nombres[rival],rival==10?19:22,gold);
-        Text(Centrar(.527f*H,344,26),Rivales.Perfil(rival),Alameda?13:14,paper);
+        var serie=liga.Historial(jugador,rival,Alameda);
+        Text(Centrar(.527f*H,344,26),serie.Jugado?serie.Cuenta:Rivales.Perfil(rival),Alameda?13:14,paper);
         Text(Centrar(.572f*H,345,32),Rivales.Pista[rival].ToUpperInvariant(),13,paper);
         for(int i=0;i<5;i++)Fill(new Rect(124+31*i,.607f*H,26,8),i<=actual?gold:ink,4);
         string nota=Alameda?(CopasZona==0?"PREMIO DE COPA • CANASTAS DE FRUTA":"CANASTAS DE FRUTA DESBLOQUEADAS"):liga.Acabados==1?(100-liga.experiencia)+" XP MÁS PARA EL TEJO PACÍFICO":liga.Acabados==2?(200-liga.experiencia)+" XP MÁS PARA EL TEJO GUAYABA":
@@ -169,7 +172,8 @@ public sealed partial class Tejo {
         fondoPatio.SetActive(true);
         court.grada.Presentar(jugador,Rival,cierre?points[0].CompareTo(points[1]):2);
         court.grada.AnimarPareja(0,0,H);
-        sonido.Entrada(cierre);
+        if(!cierre)cruce=enLiga?liga.Historial(jugador,Rival,Alameda):default;
+        sonido.Entrada(cierre,Ganador,Ganador==jugador);
     }
     void SalirTarima(){
         bool cierre=mode==Mode.Festejo;
@@ -194,6 +198,21 @@ public sealed partial class Tejo {
             Dot(new Vector2(200,.424f*H),27,ink);
             Dot(new Vector2(200,.424f*H),23,red);
             Title("VS",.424f*H,20,paper);
+        }else if(Ganador>=0){
+            float x=Ganador==jugador?101:298;
+            float t=Mathf.Clamp01((elapsed-.32f)/.46f);
+            float rebote=Mathf.Sin(t*Mathf.PI);
+            float y=.256f*H-11*rebote;
+            if(t>0){
+                Dibujo(Arte("corona"),Cuadro(new Vector2(x,y),t*42+rebote*12));
+                for(int k=0;k<7;k++){
+                    float a=k*Mathf.PI/6;
+                    var p=new Vector2(x+Mathf.Cos(a)*(24+39*t),y-Mathf.Sin(a)*33*t);
+                    Dot(p,rebote*4,k%2==0?paper:gold);
+                }
+            }
+            Dibujo(medallas[Ganador],Cuadro(new Vector2(200,.424f*H),t*59+rebote*8));
+            Title(Rivales.Estilo[Ganador],H*.574f,16,gold);
         }
         for(int i=0;i<2;i++){
             int id=i==0?jugador:Rival;
@@ -201,10 +220,10 @@ public sealed partial class Tejo {
             Card(r,i==0?gold:red,11);
             Text(r,Nombres[id],id==10?13:id>=4?16:18,i==0?ink:paper);
         }
-        Title(cierre?(premio.copa?"¡LA COPA ES TUYA!":points[0]==points[1]?"EMPATE":points[0]>points[1]?"¡GANASTE!":"GANÓ "+Nombres[Rival]):
-              Rivales.Rasgo[Rival],.752f*H,Rival==10?17:20,gold);
+        Title(cierre?(premio.copa?"¡LA COPA ES TUYA!":points[0]==points[1]?"EMPATE":points[0]>points[1]?(cruce.racha<0?"¡TE DESQUITASTE!":"¡GANASTE!"):cruce.racha>0?"¡SE DESQUITÓ!":"GANÓ "+Nombres[Rival]):
+              cruce.Jugado?cruce.Desafio:Rivales.Rasgo[Rival],.752f*H,Rival==10?17:20,gold);
         Text(Centrar(.804f*H,394,36),cierre?"+"+premio.xp+" XP   •   NIVEL "+liga.Nivel:
-             Rivales.Pista[Rival].ToUpperInvariant(),14,paper);
+             cruce.Jugado?cruce.Cuenta:Rivales.Pista[Rival].ToUpperInvariant(),14,paper);
         Button(Omitir,cierre?"VER RESULTADO":"A LA CANCHA",gold,17);
     }
     static void Pulso(){

@@ -1,5 +1,36 @@
 # El Rey de Siloé
 
+## Pulso, festejos y revanchas · 17 de diciembre de 2026
+
+[Capturas de tres rondas en Android](../prototipo/SiloeUnity/capturas/pulso/Pulso.jpg) · [Festejos en el editor de Unity](../prototipo/SiloeUnity/capturas/pulso/Festejos-Unity.mp4) · [Reacciones sin diálogo](../prototipo/SiloeUnity/capturas/pulso/Once.mp3)
+
+### Aprender a soltar
+
+En las primeras dos rondas del primer duelo de Siloé con 0 XP se conserva el 68 % marcado y se puede ver la parábola completa. Después se mantiene un solo gesto de arrastre. La barra de arriba indica la fuerza. El punto de abajo recorre la banda y al soltar aplica el desvío lateral de la última posición mostrada. El centro verde se estrecha con el avance por la copa. La guía indica la dirección inicial del dedo y el resultado de un tiro sin puntos muestra el error dominante. Volver por debajo del 12 % permite cancelar. En Mi Patio se practica con el ritmo del tercer duelo de Siloé.
+
+La referencia para coordinar el arrastre y la aguja fue [Golf Clash](https://playdemic.helpshift.com/hc/en/6-golf-clash/faq/1287-golf-tip-adding-power/?p=android). La línea parcial toma como referencia el ajuste de arco corto de [EA SPORTS PGA TOUR](https://www.ea.com/able/resources/ea-sports-pga-tour/ea-sports-pga-tour/ps5/gameplay). La trayectoria, la tolerancia de 4,3 cm en el contacto y la puntuación se mantienen compartidas. El Mono evita ir al choque si va perdiendo en el último tiro y necesita más que la mano.
+
+### Pruebas repetibles
+
+[BalanceSiloe.Medir](../prototipo/SiloeUnity/Assets/Editor/BalanceSiloe.cs) compara el mismo arrastre vertical al 68 % en cinco rondas. Cada ronda muestrea 60 instantes de los primeros dos segundos a intervalos de 1/30 s. Se evalúa la entrada al bocín, incluidas las moñonas, antes de que lance el rival. Con el sistema anterior entraban 300 de 300. Las cuatro pruebas se ejecutan fuera del aprendizaje. Los tantos directos incluyen también mechas y excluyen la mano.
+
+| Etapa | Entradas al bocín | Tantos directos por tiro | Primer instante en verde con fuerza y dirección ideales |
+|---|---:|---:|---:|
+| Siloé 1 | 104/300 | 4,79 | 20/20 |
+| Siloé 5 | 69/300 | 3,58 | 20/20 |
+| Alameda 1 | 75/300 | 4,28 | 20/20 |
+| Alameda 5 | 56/300 | 2,63 | 20/20 |
+
+La última columna corresponde a cinco rondas a 20, 30, 60 y 120 fps. Para separar la dificultad del pulso y la CPU hay 24.000 duelos de control y otros 8.000 con la misma puntería media y un error de sincronización de 100 ms de desviación estándar. Con ese error, las victorias simuladas por etapa fueron 94,8 %, 86,6 %, 73,4 %, 57,9 % y 41,1 % en Siloé. En Alameda fueron 81,1 %, 74,4 %, 57,3 %, 43,0 % y 29,4 %. Falta medir la experiencia de jugadores reales.
+
+En el 2201117TL, tres arrastres automatizados en duelo libre dieron mecha, embocinada y greda corta en ese orden. Los registros durante el tiro marcaron 29,8 a 29,9 fps a 720 × 1538. La prueba terminó al volver al patio antes de adjudicar XP.
+
+### Rivalidades
+
+Cada pareja de personaje y contrincante tiene su propio historial por barrio. Al terminar un duelo de copa se guardan victorias, derrotas, empates y racha. La ficha de liga muestra la serie. El siguiente encuentro invita al desquite, al desempate o a defender la racha. El modo libre queda fuera. Los perfiles anteriores conservan su progreso y empiezan sin resultados inventados.
+
+Los once ganadores tienen un paso de victoria sobre su animación de Blender y una llamada de percusión. Hay dos versiones de cada festejo, susto y lamento a partir de las tomas humanas del patio. El vídeo de revisión muestra los personajes de Unity sin la interfaz de partida, con sus llamadas y primeras risas montadas para la comparación. Se genera la secuencia con `VistasSiloe.RevisarVictorias`.
+
 ## Once personajes jugables · 17 de diciembre de 2026
 
 [Capturas del 2201117TL](../prototipo/SiloeUnity/capturas/alameda/Elenco.jpg) · [Vídeo de las animaciones en el editor de Unity](../prototipo/SiloeUnity/capturas/alameda/Animaciones-Editor.mp4) · [Escena de Blender](../arte/blender/cancha-siloe/Grada-Alameda.blend)

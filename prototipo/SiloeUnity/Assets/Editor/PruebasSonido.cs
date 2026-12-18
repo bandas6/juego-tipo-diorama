@@ -13,24 +13,27 @@ public static class PruebasSonido {
     public static void Ejecutar(){
         foreach(string n in Sonidos.Efectos)Revisar(n);
         for(int i=0;i<Tejo.Nombres.Length;i++)Revisar("Turno"+i,true);
-        Verificar(Resources.LoadAll<AudioClip>("Audio").Length==47,"banco inesperado");
+        Verificar(Resources.LoadAll<AudioClip>("Audio").Length==89,"banco inesperado");
         foreach(Golpe g in System.Enum.GetValues(typeof(Golpe))){
             if(g!=Golpe.Ninguno)Revisar(g.ToString());
         }
-        string[] actores={"Flaco","Mono","Gilberto","Marleny"};
+        string[] actores=Sonidos.Actores;
+        Verificar(actores.Length==Tejo.Nombres.Length,"elenco");
         var variantes=new Sonidos.Variantes();
         Verificar(variantes.Elegir("FlacoFiesta")=="FlacoFiesta","primer festejo");
         Verificar(variantes.Elegir("MonoFiesta")=="MonoFiesta","otro personaje");
         Verificar(variantes.Elegir("FlacoPena")=="FlacoPena","otro gesto");
         Verificar(variantes.Elegir("FlacoFiesta")=="FlacoFiesta2","segundo festejo");
         Verificar(variantes.Elegir("FlacoFiesta")=="FlacoFiesta","repetir ciclo");
-        for(int i=0;i<4;i++){
+        for(int i=0;i<actores.Length;i++){
             int turno=i%2;
             string actor=actores[i];
             foreach(string tipo in new[]{"Fiesta","Susto","Pena"}){
                 Revisar(actor+tipo,true);
                 Revisar(actor+tipo+"2",true);
             }
+            Verificar(Sonidos.Elegir(0,0,Golpe.Bocin,6,i)==actor+"Fiesta","banco propio");
+            if(i>=4)continue;
             Verificar(Sonidos.Elegir(i,1-turno,Golpe.Bocin,9)==actor+"Fiesta","moñona");
             Verificar(Sonidos.Elegir(i,turno,Golpe.Bocin,6)==actor+"Fiesta","embocinada");
             Verificar(Sonidos.Elegir(i,turno,Golpe.Borde,3)==actor+"Fiesta","mecha");
@@ -52,6 +55,6 @@ public static class PruebasSonido {
         Verificar(Rocola.Resultado(1,9)==Rocola.Pista.Derrota,"derrota");
         Verificar(Rocola.Resultado(4,4)==Rocola.Pista.Empate,"empate");
         Verificar(Rocola.Siguiente(0,-1)==3 && Rocola.Siguiente(3,1)==0,"volver al principio");
-        Debug.Log("Siloe OK: 12 efectos, 11 llamadas, 24 reacciones, 4 personajes, rocola, 4 canciones y 3 remates.");
+        Debug.Log("Siloe OK: 12 efectos, 11 llamadas, 66 reacciones, 11 personajes, rocola, 4 canciones y 3 remates.");
     }
 }

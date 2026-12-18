@@ -38,6 +38,11 @@ public static class PruebasGrada {
                     for(int i=0;i<4;i++)Verificar(grada.Accion(i)==G.Festejar && grada.Frente(i).y>1,"celebración");
                 }
             }
+            var movimientos=new System.Collections.Generic.HashSet<Vector3>();
+            for(int id=0;id<LigaSiloe.Total;id++){
+                Verificar(Grada.Paso(id,.25f)==Vector3.zero && Grada.Paso(id,1.85f)==Vector3.zero,"anclaje");
+                Verificar(movimientos.Add(Grada.Paso(id,.88f)),"paso de victoria repetido");
+            }
             var puestos=new int[4];
             for(int j=0;j<11;j++)for(int rival=0;rival<11;rival++){
                 if(j==rival)continue;
@@ -59,7 +64,7 @@ public static class PruebasGrada {
                     }
                 }
                 grada.EnCancha(j,rival,5,3,true);
-                for(int k=0;k<4;k++)Verificar(grada.Banco(k)>=0 && grada.Banco(k)<4,"banco de audio");
+                for(int k=0;k<4;k++)Verificar(grada.Banco(k)>=0 && grada.Banco(k)<Sonidos.Actores.Length,"banco de audio");
                 Verificar(root.GetComponentsInChildren<SkinnedMeshRenderer>().Length==4,"grada de Alameda");
             }
             grada.EnCancha(0,1);

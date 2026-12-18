@@ -50,19 +50,37 @@ public sealed partial class Tejo {
     }
     void Guide(){
         if(assist && power>=.12f){
-            var vuelo=Tiro.Vuelo.Crear(start,target);
-            for(int i=1;i<12;i++){
+            // La línea muestra la dirección que prepara el dedo. La aguja indica la corrección.
+            var vuelo=Tiro.Vuelo.Crear(start,Tiro.Apuntar(lateral,power));
+            int puntos=punteria.Guiado?11:7;
+            for(int i=1;i<=puntos;i++){
                 var v=Project(vuelo.En(i/12f*vuelo.duracion));
                 Dot(v,3,ink);Dot(v,2,paper);
             }
-            var mark=Project(vuelo.En(vuelo.duracion));
-            Dot(mark,8,ink);Dot(mark,6,Tiro.Extremo(target)<=Tiro.Limite?gold:red);Dot(mark,3,ink);Dot(mark,1,paper);
+            if(punteria.Guiado){
+                var mark=Project(vuelo.En(vuelo.duracion));
+                Dot(mark,8,ink);Dot(mark,6,Tiro.Extremo(target)<=Tiro.Limite?gold:red);Dot(mark,3,ink);Dot(mark,1,paper);
+            }
         }
-        float y=.215f*H;
-        Card(new Rect(63,y,274,13),ink);
-        Fill(new Rect(65,y+2,power*270,9),Mathf.Abs(target.y)>.5f?red:gold,3);
-        Fill(new Rect(65+270*.68f-2,y-4,4,21),paper,1);
-        Title(power<.12f?"SUELTA PARA CANCELAR":"FUERZA   "+Mathf.RoundToInt(power*100)+"%",y+35,16,paper);
+        float y=Mathf.Max(151,H*.205f);
+        bool cancelar=power<.12f;
+        Card(new Rect(49,y-9,302,punteria.Guiado?51:78),ink,14);
+        Fill(new Rect(65,y+2,270,9),new Color32(103,72,92,255),4);
+        Fill(new Rect(65,y+2,power*270,9),Mathf.Abs(target.y)>.5f?red:gold,4);
+        string fuerza="FUERZA "+Mathf.RoundToInt(power*100)+"%";
+        if(punteria.Guiado){
+            Fill(new Rect(65+270*.68f-2,y-4,4,21),paper,1);
+            Text(Centrar(y+28,300,24),cancelar?"SUELTA PARA CANCELAR":fuerza,15,paper);
+            return;
+        }
+        float ancho=125*Punteria.Centro/punteria.amplitud;
+        bool centrado=Mathf.Abs(desvio)<=Punteria.Centro;
+        Fill(Centrar(y+33,256,6),red,3);
+        Fill(Centrar(y+33,2*ancho,16),jade,5);
+        Fill(Centrar(y+33,3,21),paper,1);
+        var aguja=new Vector2(200+125*desvio/punteria.amplitud,y+33);
+        Dot(aguja,10,ink);Dot(aguja,8,centrado?gold:paper);Dot(aguja,3,ink);
+        Text(Centrar(y+56,300,24),cancelar?"SUELTA PARA CANCELAR":fuerza+"   •   SUELTA AL CENTRO",13,centrado && !cancelar?gold:paper);
     }
     void Retrato(int equipo){
         float pop=0;
@@ -162,8 +180,7 @@ public sealed partial class Tejo {
         if(mode==Mode.Ready){
             Title(Decisiva?"¡ÚLTIMA RONDA!":"TU TURNO",Mathf.Max(151,H*.30f),23,gold);
             Dibujo(Arte("flecha"),new Rect(61,H*.79f-14,28,28));
-            bool primera=enLiga && paso==0 && round==1 && liga.copas==0;
-            Text(new Rect(82,H*.79f-20,268,40),primera?"JALA AL 68 % Y SUELTA":"ARRASTRA HACIA ABAJO",17,paper,true);
+            Text(new Rect(82,H*.79f-20,268,40),punteria.Guiado?"JALA AL 68 % Y SUELTA":"JALA Y SUELTA AL CENTRO",16,paper,true);
         }else if(mode==Mode.RivalAim){
             PresentarTiro();
         }else if(mode==Mode.Aim) Guide();
@@ -180,6 +197,7 @@ public sealed partial class Tejo {
             if(mode==Mode.Impact){
                 Acentos();
                 Title(result,H*.73f,27,gold);
+                if(turn==0 && tiro.Premio==0)Title(Punteria.Lectura(target),H*.73f+33,15,paper);
             }
         }
         Card(PauseButton,ink);

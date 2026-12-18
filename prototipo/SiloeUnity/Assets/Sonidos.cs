@@ -7,7 +7,8 @@ public sealed class Sonidos {
     static readonly string[] claves={"efectos","grada","ambiente","musica"};
     static readonly int[] defecto={4,4,3,3};
     public readonly Rocola musica;
-    static readonly string[] actores={"Flaco","Mono","Gilberto","Marleny"};
+    // En orden de los archivos de animación de la grada.
+    public static readonly string[] Actores={"Flaco","Mono","Gilberto","Marleny","Efra","Calena","Nina","Lucho","Coste","Tureno","Javier"};
     static readonly string[] reacciones={"Fiesta","Susto","Pena"};
     public static readonly string[] Efectos={"Vuelo","Estallido","Borde","Bocin","Tejo","Madera","Greda","Piso","Vasos","Destape","Palmas","Patio"};
     readonly int[] niveles=new int[claves.Length];
@@ -44,7 +45,7 @@ public sealed class Sonidos {
         camara.AddComponent<AudioListener>();
         foreach(string s in Efectos)Cargar(s);
         for(int i=0;i<Tejo.Nombres.Length;i++)Cargar("Turno"+i);
-        foreach(string actor in actores)
+        foreach(string actor in Actores)
             foreach(string reaccion in reacciones){
                 Cargar(actor+reaccion);
                 Cargar(actor+reaccion+"2");
@@ -120,9 +121,12 @@ public sealed class Sonidos {
             tiempoBarra=7f+6f*(float)azar.NextDouble();
         }
     }
-    public void Entrada(bool cierre){
-        if(cierre)publico.PlayOneShot(clips["Palmas"],.64f);
-        else material.PlayOneShot(clips["Vasos"],.44f);
+    public void Entrada(bool cierre,int ganador,bool izquierda){
+        if(!cierre){material.PlayOneShot(clips["Vasos"],.44f);return;}
+        publico.PlayOneShot(clips["Palmas"],.53f);
+        if(ganador<0)return;
+        publico.PlayOneShot(clips["Turno"+ganador],.59f);
+        Reaccion(gesto,izquierda?0:3,Actores[Grada.Indice(ganador)]+"Fiesta",.38f);
     }
     public void Turno(int rival,int ronda){
         // La percusión se reserva para la entrada y el cierre. Hereda el volumen de la grada.
@@ -138,15 +142,15 @@ public sealed class Sonidos {
     public static string Elegir(int actor,int turno,Golpe golpe,int puntos,int banco=-1){
         if(banco<0)banco=actor;
         switch(Grada.Elegir(actor,turno,golpe,puntos)){
-            case Grada.Gesto.Festejar:return actores[banco]+"Fiesta";
-            case Grada.Gesto.Asombro:return actores[banco]+"Susto";
-            case Grada.Gesto.Lamento:return actores[banco]+"Pena";
+            case Grada.Gesto.Festejar:return Actores[banco]+"Fiesta";
+            case Grada.Gesto.Asombro:return Actores[banco]+"Susto";
+            case Grada.Gesto.Lamento:return Actores[banco]+"Pena";
             default:return null;
         }
     }
-    void Reaccion(AudioSource canal,int actor,string nombre,float demora,bool relevo){
+    void Reaccion(AudioSource canal,int actor,string nombre,float demora){
         canal.panStereo=actor<2?-.28f:.28f;
-        canal.pitch=(relevo?.92f:.98f)+(float)azar.NextDouble()*.04f;
+        canal.pitch=.98f+(float)azar.NextDouble()*.04f;
         canal.clip=clips[variantes.Elegir(nombre)];
         canal.PlayDelayed(demora);
         Debug.Log($"Audio grada {canal.clip.name}");
@@ -170,16 +174,16 @@ public sealed class Sonidos {
         if(golpe==Golpe.Piso){
             // Réplica breve desde la grada rival sin tapar el lamento.
             int burlon=(actor+1)%4;
-            string risa=actores[grada.Banco(burlon)]+"Fiesta";
-            Reaccion(eco,burlon,risa,.70f,grada.Relevo(burlon));
+            string risa=Actores[grada.Banco(burlon)]+"Fiesta";
+            Reaccion(eco,burlon,risa,.70f);
         }
         if(nombre==null)return;
         if(porEquipo)lado[equipo]=1-lado[equipo];
-        else siguiente=(siguiente+1)%actores.Length;
-        Reaccion(gesto,actor,nombre,mecha?.29f:.16f,grada.Relevo(actor));
+        else siguiente=(siguiente+1)%4;
+        Reaccion(gesto,actor,nombre,mecha?.29f:.16f);
         if(puntos==9){
             int otro=3-actor;
-            Reaccion(eco,otro,Elegir(otro,turno,golpe,puntos,grada.Banco(otro)),.46f,grada.Relevo(otro));
+            Reaccion(eco,otro,Elegir(otro,turno,golpe,puntos,grada.Banco(otro)),.46f);
         }
     }
 }

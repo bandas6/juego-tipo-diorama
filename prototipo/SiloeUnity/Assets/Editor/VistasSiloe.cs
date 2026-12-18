@@ -59,6 +59,31 @@ public static class VistasSiloe {
         }
         c.targetTexture=null;rt.Release();
     }
+    // Un cierre por personaje. Misma cámara y encuadre vertical, sin los rótulos del marcador.
+    public static void RevisarVictorias(){
+        destino="Logs/Victorias";
+        Directory.CreateDirectory(destino);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var court=new Cancha(new GameObject("Tarima").transform);
+        var c=court.cam;
+        c.enabled=false;c.allowHDR=false;
+        var rt=new RenderTexture(480,984,24,RenderTextureFormat.ARGB32);
+        c.targetTexture=rt;c.aspect=480f/984;
+        c.orthographic=true;c.orthographicSize=4.1f;
+        c.transform.SetPositionAndRotation(Vector3.back*10,Quaternion.identity);
+        c.cullingMask=1<<Grada.Capa;
+        c.backgroundColor=new Color(.22f,.10f,.26f);
+        for(int i=0;i<LigaSiloe.Total;i++){
+            int otro=(i+5)%LigaSiloe.Total;
+            if(i%2==0)court.grada.Presentar(i,otro,1);
+            else court.grada.Presentar(otro,i,-1);
+            for(int j=0;j<58;j++){
+                court.grada.AnimarPareja(1/30f,j/30f,820);
+                Foto(c,"f"+(i*58+j).ToString("D3"));
+            }
+        }
+        c.targetTexture=null;rt.Release();
+    }
     public static void RevisarInvitados(){
         PruebasLiga.Ejecutar();
         PruebasGrada.Ejecutar();

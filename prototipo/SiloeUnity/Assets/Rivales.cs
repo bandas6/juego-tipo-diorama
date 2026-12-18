@@ -85,7 +85,8 @@ public static class Rivales {
             }
             // Con el último tiro, buscar los puntos que realmente permiten remontar.
             if(remontar)plan=desventaja>=6*rondas?Plan.Monona:Plan.Centro;
-            else if(ultima && desventaja>=1 && plan==Plan.Mano)plan=Plan.Mecha;
+            // Disputar la mano solo daría un punto. Al Mono le conviene el papel libre.
+            else if(ultima && desventaja>=1 && (plan==Plan.Mano || plan==Plan.Choque))plan=Plan.Mecha;
             else if(ultima && desventaja==0 && manoPosible && otro.fuera && (id==4 || id==0))plan=Plan.Mano;
             if(elegido<0 && (plan==Plan.Mecha || plan==Plan.Monona))plan=Plan.Centro;
         }

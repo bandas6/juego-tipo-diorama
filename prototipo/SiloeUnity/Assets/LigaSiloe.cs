@@ -11,6 +11,41 @@ public sealed class LigaSiloe {
     public Ruta[] rutas=new Ruta[Total];
     public Ruta[] plaza;
     public int copasPlaza,campeonesPlaza;
+    // Por pareja y barrio, con la perspectiva del usuario. No inferir duelos de copas antiguas.
+    [Serializable]
+    public struct Cruce {
+        public int jugador,rival,ganados,perdidos,empates,racha;
+        public bool alameda;
+        public bool Jugado=>ganados+perdidos+empates>0;
+        public string Desafio=>racha<=-2?"ROMPE LA RACHA":racha<0?"TU REVANCHA":
+            racha>=2?"DEFIENDE TU RACHA":racha>0?"QUIERE REVANCHA":"DESEMPATE";
+        public string Cuenta=>"TÚ "+ganados+"   •   "+perdidos+" RIVAL"+(empates>0?"   •   "+empates+" EMP.":"");
+    }
+    public Cruce[] cruces=Array.Empty<Cruce>();
+    int Buscar(int j,int r,bool plaza){
+        for(int i=0;i<cruces.Length;i++){
+            var c=cruces[i];
+            if(c.jugador==j && c.rival==r && c.alameda==plaza)return i;
+        }
+        return -1;
+    }
+    public Cruce Historial(int j,int r,bool plaza){
+        int i=Buscar(j,r,plaza);
+        return i<0?default:cruces[i];
+    }
+    void Registrar(int j,int rival,bool plaza,int resultado){
+        int i=Buscar(j,rival,plaza);
+        if(i<0){
+            i=cruces.Length;
+            Array.Resize(ref cruces,i+1);
+            cruces[i]=new Cruce{jugador=j,rival=rival,alameda=plaza};
+        }
+        ref var c=ref cruces[i];
+        if(resultado>0)c.ganados++;
+        else if(resultado<0)c.perdidos++;
+        else c.empates++;
+        c.racha=resultado==0?0:c.racha*resultado>0?c.racha+resultado:resultado;
+    }
     public bool AlamedaAbierta=>copas>0;
     public int Nivel=>1+experiencia/100;
     public bool Campeon(int id,bool alameda=false)=>((alameda?campeonesPlaza:campeones)&(1<<id))!=0;
@@ -81,6 +116,7 @@ public sealed class LigaSiloe {
             catch(ArgumentException){Debug.LogWarning("Siloé: datos de torneo ilegibles");}
         }
         if(l==null)l=new LigaSiloe();
+        if(l.cruces==null)l.cruces=Array.Empty<Cruce>();
         Migrar(ref l.plaza);
         Migrar(ref l.rutas);
         l.copasPlaza=Mathf.Max(l.copasPlaza,0);
@@ -109,6 +145,7 @@ public sealed class LigaSiloe {
         bool victoria=propios>otros;
         bool copa=false;
         if(torneo){
+            Registrar(id,Oponente(id,ruta.victorias,alameda),alameda,propios.CompareTo(otros));
             ruta.LimpiarDuelo();
             if(victoria && ++ruta.victorias==Duelos){
                 copa=true;
