@@ -10,6 +10,13 @@ Shader "Tejo/SalonBillar" {
    #pragma target 3.0
    #include "UnityCG.cginc"
    float _Pieza;
+   float4 _Blanca, _Amarilla, _Roja;
+   half sombraBola(float2 delta){
+       float2 desplazada=delta-float2(.008,-.009);
+       half apoyo=saturate(1-dot(delta,delta)*745);
+       half suave=saturate(1-dot(desplazada,desplazada)*355);
+       return 1-.42*apoyo-.51*suave*suave;
+   }
    struct entrada { float4 pos:POSITION; half4 col:COLOR; };
    struct salida { float4 pos:SV_POSITION; float3 p:TEXCOORD0; half4 col:COLOR; };
    salida vert(entrada v){
@@ -29,25 +36,29 @@ Shader "Tejo/SalonBillar" {
        if(_Pieza<.5){
            float2 borde=float2(.71,1.42)-abs(p);
            float d=min(borde.x,borde.y);
-           if(abs(i.p.y-.8)<.00008 && d>=0){
-               float2 uv=p*float2(1.08,.60)+float2(.09,-.16);
-               half luz=saturate(1-dot(uv,uv)*.70);
+           // La tinta del sello procede de una segunda superficie del paño.
+           if(i.p.y>=.79998 && i.p.y<.80055 && d>=0){
+               float2 uv=p*float2(1.16,.59);
+               half luz=saturate(1-dot(uv,uv)*.64);
                half grano=frac(52.982*frac(dot(i.pos.xy,float2(.06711,.005837))))-.5;
-               c=lerp(half3(.025,.24,.445),half3(.045,.565,.766),luz);
-               c*=.63+.37*smoothstep(0,.048,d);
-               c+=grano*.034;
-           }else if(i.p.y>.84){
-               float2 veta=borde.x<borde.y?p:p.yx;
-               if(i.p.y>.868)c=half3(1,.91,.55);
-               else if(i.p.y>.864)c*=.82+.27*sin(60*p.x+25*p.y);
-               else if(c.r>.21 && c.g<.26){
-                   float ancho=abs(veta.x);
-                   half brillo=.5+.5*sin(320*ancho+sin(veta.y*13)+sin(87*ancho));
-                   c*=.80+.17*brillo+.20*cos(5*veta.y);
-                   c+=half3(.14,.06,.018)*smoothstep(-.14,-.065,d);
-               }else if(c.b>c.r){
-                   c*=.72+.31*smoothstep(-.056,-.004,d);
-                   c+=.11*smoothstep(-.008,-.002,d);
+               c=lerp(half3(.012,.242,.255),half3(.03,.625,.553),luz);
+               c*=.60+.27*smoothstep(0,.036,d)+.13*smoothstep(0,.15,d);
+               if(i.p.y>.8002)c*=.835;
+               c+=grano*.038;
+               c*=sombraBola(p-_Blanca.xy)*sombraBola(p-_Amarilla.xy)*sombraBola(p-_Roja.xy);
+           }else if(i.p.y>.82){
+               float2 rail=borde.x<borde.y?p:p.yx;
+               float ancho=-d;
+               if(ancho>.074 && ancho<.142 && abs(i.p.y-.854)<.0001){
+                   float veta=ancho*495+1.6*sin(rail.y*8+ancho*94)+.6*sin(rail.y*19);
+                   c*=.83+.109*sin(veta)+.044*sin(veta*2.5)+.096*cos(rail.y*6);
+                   c+=half3(.14,.09,.055)*smoothstep(.115,.142,ancho);
+               }else if(c.r>.65 && c.g>.35 && c.b<.69){
+                   half reflejo=.5+.5*sin(21*p.x+17*p.y);
+                   c=lerp(c*.74,half3(1,.9,.61),reflejo);
+               }else if(c.g>c.r && ancho<.061){
+                   c*=.75+.42*smoothstep(.007,.05,ancho);
+                   c*=.72+.28*smoothstep(0,.007,abs(borde.x-borde.y));
                }
            }
        }else if(_Pieza<3.5){
@@ -55,11 +66,12 @@ Shader "Tejo/SalonBillar" {
            half3 color=_Pieza<1.5?half3(1,.985,.88):_Pieza<2.5?half3(1,.77,.045):half3(1,.1,.15);
            half l=saturate(dot(n,half3(-.43,.54,.72)));
            half reflejo=saturate(dot(n,half3(-.34,.42,.84)));
-           c=color*(.53+.62*l)+.15*pow(1-saturate(n.z),3);
-           c=lerp(c,i.col.rgb,i.col.a*.78)+.89*pow(reflejo,33);
+           c=color*(.41+.68*l)+.14*pow(1-saturate(n.z),3);
+           c=lerp(c,i.col.rgb,i.col.a*.78)+.90*pow(reflejo,45);
+           c+=half3(.14,.28,.26)*pow(saturate(dot(n,half3(.51,-.72,.47))),9);
        }else if(_Pieza<4.5){
            c*=1.12-.35*saturate(abs(i.p.x)/(.006-.007*i.p.z));
-       }else if(_Pieza<5.5){
+       }else{
            // Tablillas escalonadas y sombra de la mesa, solo en la vista cenital.
            float fila=floor(p.x*7);
            float2 tabla=float2(p.x*7,p.y*1.46+fila*.43);

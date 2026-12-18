@@ -82,7 +82,11 @@ blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio
 
 ## Mesa de tres bandas
 
-`Billar.blend` contiene el mueble sin troneras, el taco, las tres bolas y la sombra reutilizable. El paño mide 2,84 × 1,42 m y está a 0,80 m del suelo. La malla se exporta por piezas. El origen queda centrado en el piso y el eje largo es X. La cámara superior de Unity presenta ese eje en vertical. La misma geometría aparece en la vista del patio y durante la partida.
+[`Billar.blend`](Billar.blend) contiene la mesa de Siloé sin troneras, el taco, las tres bolas y una sombra para la vista de Blender. El posible recorrido de las bolas queda dentro del rectángulo de 2,84 × 1,42 m. El paño está a 0,80 m del suelo y la arista interior de la banda a 0,831 m. Las molduras redondeadas llevan el exterior a 3,16 × 1,74 m. El origen queda centrado en el piso y el eje largo es X.
+
+El script [billar.py](billar.py) construye las bandas, las esquinas con estrellas, los rombos de referencia y el sello central. Unity lee la misma malla en el patio y en la partida. El sombreado de [SalonBillar.shader](../../../prototipo/SiloeUnity/Assets/Resources/SalonBillar.shader) distingue el sello a 0,80045 m del paño a 0,80 m. Si cambian esas alturas hay que actualizar el intervalo del material. Las sombras de contacto se calculan con las tres posiciones reales que envía `MuebleBillar`.
+
+[Comparación en el reproductor de Unity para Windows](../../../prototipo/SiloeUnity/capturas/club/MesaSiloe-Unity.png). La última vista es una prueba de cámara.
 
 Para regenerar las seis mallas y el archivo local desde la raíz del repositorio, guarda antes cualquier retoque manual del modelo.
 

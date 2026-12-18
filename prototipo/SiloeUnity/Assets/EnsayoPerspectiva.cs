@@ -16,7 +16,7 @@ public sealed partial class Tejo {
         var inicio=desde+rumbo*(RadioEn(MundoBillar(carambola.p[turn]))+4);
         Segmento(inicio,hasta-rumbo*radio,1.4f,new Color(1,1,1,.73f));
         Dot(hasta,radio+1,paper);
-        Dot(hasta,radio-.8f,new Color32(18,92,132,255));
+        Dot(hasta,radio-.8f,new Color32(7,98,89,255));
         FlechaTaco(hasta,Project(MundoBillar(salidaTiradora)),gold);
         int bola=previa.Trazo[1].bola;
         if(bola>=0)FlechaTaco(Project(MundoBillar(carambola.p[bola])),Project(MundoBillar(salidaObjetivo)),red);

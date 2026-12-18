@@ -238,8 +238,8 @@ public sealed partial class Tejo {
         if(leccionBillar && listo){
             var blanco=BlancoLeccion;
             Dot(blanco,18,ink);
-            Dot(blanco,15,(dirBillar-RumboLeccion).sqrMagnitude<1e-8f?jade:gold);
-            Dot(blanco,10,new Color32(16,84,146,255));
+            Dot(blanco,15,(dirBillar-RumboLeccion).sqrMagnitude<1e-8f?new Color32(123,255,193,255):gold);
+            Dot(blanco,10,new Color32(7,72,70,255));
         }
         if(retoIndividual){
             if(fin){ResultadoReto();return;}

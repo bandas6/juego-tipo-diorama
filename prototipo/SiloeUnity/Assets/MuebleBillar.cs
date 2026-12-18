@@ -8,7 +8,9 @@ public sealed class MuebleBillar {
     public const float Largo=3.16f;
     readonly GameObject raiz;
     readonly Transform taco;
-    readonly Transform[] bolas=new Transform[3],sombras=new Transform[3];
+    readonly Transform[] bolas=new Transform[3];
+    readonly Material mesaMaterial;
+    static readonly int[] centros={Shader.PropertyToID("_Blanca"),Shader.PropertyToID("_Amarilla"),Shader.PropertyToID("_Roja")};
     readonly GameObject piso;
     public MuebleBillar(Transform padre){
         var shader=Resources.Load<Shader>("SalonBillar");
@@ -27,20 +29,18 @@ public sealed class MuebleBillar {
             r.receiveShadows=false;
             return go.transform;
         }
-        raiz=Crear("Tres bandas",PiezasPatio.Pieza("Billar"),padre,Acabado(0)).gameObject;
+        mesaMaterial=Acabado(0);
+        raiz=Crear("Tres bandas",PiezasPatio.Pieza("Billar"),padre,mesaMaterial).gameObject;
         var suelo=new Mesh{
             vertices=new[]{new Vector3(-4,0,-3),new Vector3(-4,0,3),new Vector3(4,0,3),new Vector3(4,0,-3)},
             triangles=new[]{0,1,2,0,2,3}
         };
         piso=Crear("Piso del salón",suelo,raiz.transform,Acabado(5)).gameObject;
         piso.SetActive(false);
-        var sombraComun=Acabado(6);
         raiz.transform.localPosition=EstacionesPatio.Tablero-Vector3.up*.916f;
-        var sombra=PiezasPatio.Pieza("SombraBillar");
         string[] nombres={"BolaMarfil","BolaOro","BolaRoja"};
         for(int i=0;i<3;i++){
             bolas[i]=Crear(nombres[i],PiezasPatio.Pieza(nombres[i]),raiz.transform,Acabado(i+1));
-            sombras[i]=Crear("Sombra",sombra,raiz.transform,sombraComun);
         }
         taco=Crear("Taco",PiezasPatio.Pieza("Taco"),raiz.transform,Acabado(4));
         taco.localScale=new Vector3(1.55f,1.55f,1);
@@ -93,7 +93,7 @@ public sealed class MuebleBillar {
             if(viaje.sqrMagnitude>.0000001f && viaje.sqrMagnitude<.38f)
                 bolas[i].Rotate(Vector3.Cross(Vector3.up,viaje).normalized,viaje.magnitude*Mathf.Rad2Deg/TresBandas.Radio,Space.World);
             bolas[i].localPosition=pos;
-            sombras[i].localPosition=Plano(mesa.p[i])+new Vector3(-.004f,.801f,-.004f);
+            mesaMaterial.SetVector(centros[i],new Vector4(mesa.p[i].x,mesa.p[i].y,0,0));
         }
         taco.gameObject.SetActive(retiro>=0);
         if(retiro<0)return;

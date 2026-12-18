@@ -77,7 +77,7 @@ public sealed partial class Tejo {
         }
         if(largo>2*radio){
             Dot(fin,radio+1,tono);
-            Dot(fin,radio-.8f,new Color32(18,92,132,255));
+            Dot(fin,radio-.8f,new Color32(7,98,89,255));
         }
         if(marca.banda==0 && marca.bola<0)return;
         FlechaTaco(fin,PosBillar(salidaTiradora),gold);
