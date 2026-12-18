@@ -26,36 +26,71 @@ public sealed class Negocio {
         if(etapa<0 || etapa>2)etapa=0;
         if(letrero<0 || letrero>=Nombres.Length)letrero=0;
         if(ambiente<0 || ambiente>=Ambientes.Length)ambiente=0;
-        if(dia<0 || dia>36525){dia=0;diarias=0;}
         int mascara=(1<<Juegos.Length)-1;
         diarias&=mascara;triunfos&=mascara;jugados&=mascara;
+        ValidarSemana(mascara);
+    }
+    // El día 0 es el miércoles 1 de enero de 2020. Las semanas van de lunes a domingo.
+    public int diasSemana,juegosSemana,semanasCompletas;
+    public bool mechaDiaria;
+    public int DiaSemana=>(dia+2)%7;
+    public int DiasJugados{
+        get{
+            int cuenta=0;
+            for(int i=0;i<7;i++)if((diasSemana&(1<<i))!=0)cuenta++;
+            return cuenta;
+        }
+    }
+    public bool VueltaLista=>juegosSemana==(1<<Juegos.Length)-1 && DiasJugados>=3;
+    public const int BonoVuelta=40,BonoMecha=5;
+    void ValidarSemana(int mascara){
+        if(dia<0 || dia>36525){dia=0;diarias=0;diasSemana=juegosSemana=0;mechaDiaria=false;}
+        diasSemana&=(1<<(DiaSemana+1))-1;
+        juegosSemana&=mascara;
+        semanasCompletas=Mathf.Clamp(semanasCompletas,0,Maximo);
+        // Las versiones anteriores guardaban los juegos del día, sin historial semanal.
+        if(diarias!=0){diasSemana|=1<<DiaSemana;juegosSemana|=diarias;}
+        if((diarias&1)==0)mechaDiaria=false;
     }
     public void NuevoDia(int fecha){
-        if(fecha<=dia)return;
-        dia=fecha;diarias=0;
+        if(fecha<=dia || fecha>36525)return;
+        if((fecha+2)/7!=(dia+2)/7){diasSemana=0;juegosSemana=0;}
+        dia=fecha;diarias=0;mechaDiaria=false;
     }
     public readonly struct Pago {
         public readonly int monedas,rep,xp;
-        public readonly bool primera,hoy;
-        public Pago(int monedas,int rep,int xp,bool primera,bool hoy){
+        public readonly bool primera,hoy,mecha,vuelta;
+        public Pago(int monedas,int rep,int xp,bool primera,bool hoy,bool mecha,bool vuelta){
             this.monedas=monedas;this.rep=rep;this.xp=xp;this.primera=primera;this.hoy=hoy;
+            this.mecha=mecha;this.vuelta=vuelta;
         }
     }
-    public Pago Completar(int juego,int resultado,bool copa,int fecha){
+    public Pago Completar(int juego,int resultado,bool copa,int fecha,bool revento=false){
         if(juego<0 || juego>=Juegos.Length)throw new ArgumentOutOfRangeException(nameof(juego));
         NuevoDia(fecha);
         int bit=1<<juego;
         bool gana=resultado>0;
         bool primera=gana && (triunfos&bit)==0;
-        bool hoy=(diarias&bit)==0;
-        diarias|=bit;jugados|=bit;
+        bool hoy=fecha==dia && (diarias&bit)==0;
+        bool mecha=fecha==dia && juego==0 && revento && !mechaDiaria;
+        bool vueltaPrevia=VueltaLista;
+        if(fecha==dia){
+            mechaDiaria|=mecha;
+            diarias|=bit;
+            diasSemana|=1<<DiaSemana;
+            juegosSemana|=bit;
+        }
+        bool vuelta=!vueltaPrevia && VueltaLista;
+        if(vuelta)semanasCompletas=Math.Min(Maximo,semanasCompletas+1);
+        jugados|=bit;
         if(gana)triunfos|=bit;
         int ingreso=(gana?20:resultado==0?14:10)+(hoy?10:0)+(primera?15:0)+(copa?30:0);
+        ingreso+=(mecha?BonoMecha:0)+(vuelta?BonoVuelta:0);
         int fama=(gana?3:1)+(copa?5:0);
         // El torneo y los duelos de tejo ya liquidan su XP en LigaSiloe.Finalizar.
         int xp=juego==0?0:(gana?18:10)+(copa?30:0);
         monedas=Math.Min(Maximo,monedas+ingreso);
         reputacion=Math.Min(Maximo,reputacion+fama);
-        return new Pago(ingreso,fama,xp,primera,hoy);
+        return new Pago(ingreso,fama,xp,primera,hoy,mecha,vuelta);
     }
 }

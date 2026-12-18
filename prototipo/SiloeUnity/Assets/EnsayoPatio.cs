@@ -633,6 +633,38 @@ public sealed partial class Tejo {
         Ver(!retoMesa && mode==Mode.Patio && JsonUtility.ToJson(liga)==original && estilo.Equals(decorado),"Perfil intacto tras dos partidas");
         Debug.Log("Visitas OK · teclado, salida, aceptación, mismo reparto y marca sin pagar premios");
     }
+    IEnumerator EnsayoSemana(){
+        void Ver(bool ok,string paso){if(!ok)throw new System.Exception("Semana · "+paso);}
+        var original=Local;
+        liga.negocio=new Negocio{etapa=2};
+        actualizarMetas=Time.unscaledTime+60;
+        Local.Completar(0,1,false,5,true);
+        Local.Completar(1,0,false,6);
+        Local.Completar(3,-1,false,6);
+        AccionNegocio(DiaOSemana(true).center,true);
+        Ver(vistaSemana && Local.DiasJugados==2 && !Local.VueltaLista,"Dos días");
+        yield return Captura("Semana");
+        Local.Completar(2,1,false,7);
+        Local.Completar(4,1,false,7);
+        var abono=Local.Completar(0,1,false,7,true);
+        Ver(Local.VueltaLista && Local.semanasCompletas==1 && abono.mecha,"Semana completa");
+        yield return Captura("Vuelta");
+        AccionNegocio(DiaOSemana(false).center,true);
+        Ver(!vistaSemana && Local.mechaDiaria,"Regreso a hoy");
+        yield return Captura("Diarias");
+        for(int i=0;i<5;i++){
+            AccionNegocio(DiaOSemana(true).center,true);
+            AccionNegocio(FichaSemanal(i).center,true);
+            Ver(mode==Mode.Patio && EnDetalle && lugar.ToString().ToUpperInvariant()==new[]{"TEJO","SAPO","DOMINO","BILLAR","PARQUES"}[i],"Ir a juego "+i);
+            Patio();
+            AbrirNegocio();
+            AccionNegocio(PestanaLocal(1).center,true);
+        }
+        liga.negocio=original;
+        actualizarMetas=0;
+        VistaPatio();
+        Debug.Log("Semana jugable OK · dos vistas, cinco accesos y dos bonos");
+    }
     IEnumerator EnsayoJugada(){
         void Ver(bool ok,string detalle){if(!ok)throw new System.Exception("Jugada · "+detalle);}
         for(int i=0;i<6;i++){
@@ -855,6 +887,7 @@ public sealed partial class Tejo {
         Exigir(Local.monedas==15,"Costos");
         AccionNegocio(PestanaLocal(1).center,true);
         yield return Captura("Metas");
+        yield return EnsayoSemana();
         AccionNegocio(PestanaLocal(2).center,true);
         AccionNegocio(FlechaLocal(1,-1).center,true);
         AccionNegocio(FlechaLocal(0,1).center,true);

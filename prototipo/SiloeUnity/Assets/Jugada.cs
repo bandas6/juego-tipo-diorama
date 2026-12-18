@@ -49,7 +49,7 @@ public sealed partial class Tejo {
             bool gana=n==ganadorMano;
             var r=new Rect(x-54,y-43,108,31);
             Fill(r,n==0?gold:red,8);
-            Text(r,Dos?(n==0?"1 • J1":"2 • J2"):(n==0?"1 • TÚ":"2 • RIVAL"),14,n==0?ink:paper);
+            Text(r,Dos?(n==0?"J1":"J2"):(n==0?"1 • TÚ":"2 • RIVAL"),14,n==0?ink:paper);
             Text(new Rect(x-63,y-9,126,30),n==0?medidaUno:medidaDos,17,paper);
             if(gana)Text(new Rect(x-62,y+18,124,28),"MANO +1",16,gold);
         }

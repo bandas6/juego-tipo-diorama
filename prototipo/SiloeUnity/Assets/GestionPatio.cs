@@ -7,14 +7,24 @@ public sealed partial class Tejo {
     float finMensaje;
     string notaLocal;
     Negocio.Pago pago;
-    string Recibo=>"+"+pago.monedas+" MONEDAS   •   +"+pago.rep+" FAMA"+(pago.xp==0?"":"   •   +"+pago.xp+" XP");
+    float hastaBono=-1,actualizarMetas;
+    string Recibo{
+        get{
+            if(pago.mecha || pago.vuelta){
+                if(hastaBono<0)hastaBono=Time.unscaledTime+2.3f;
+                if(Time.unscaledTime<hastaBono)return pago.mecha && pago.vuelta?"MECHA +5 • SEMANA +40":
+                    pago.mecha?"MECHA DEL DÍA +5":"¡VUELTA SEMANAL! +40";
+            }
+            return "+"+pago.monedas+" MONEDAS   •   +"+pago.rep+" FAMA"+(pago.xp==0?"":"   •   +"+pago.xp+" XP");
+        }
+    }
     int EtapaVisible=>EnVisita?visita.etapa:EstadioSapo?0:mode==Mode.NegocioPatio?vistaLocal:Local.etapa;
     int HoraVisible=>EnVisita?visita.ambiente:mode==Mode.NegocioPatio?horaLocal:Local.ambiente;
     Rect EntradaNegocio=>new Rect(17,H*.155f-23,241,46);
-    float InicioLocal=>H-Mathf.Clamp(H*.38f,fichaLocal==1?293:258,338);
-    float PasoLocal=>(H-InicioLocal-149)/Negocio.Juegos.Length;
+    float InicioLocal=>H-(fichaLocal==1?Mathf.Clamp(H*.50f,397,436):Mathf.Clamp(H*.38f,258,338));
+    float PasoLocal=>(H-InicioLocal-236)/Negocio.Juegos.Length;
     Rect PestanaLocal(int i)=>new Rect(15+i*125,InicioLocal+11,119,46);
-    Rect FilaLocal(int i)=>Centrar(InicioLocal+65+(i+.5f)*PasoLocal,365,PasoLocal);
+    Rect FilaLocal(int i)=>Centrar(InicioLocal+117+(i+.5f)*PasoLocal,365,PasoLocal);
     Rect AceptarObra=>Centrar(H*.48f+108,310,56);
     Rect AccionLocal=>Centrar(H-47,348,59);
     Rect ElegirObra(int i)=>new Rect(19+i*124,InicioLocal+66,114,46);
@@ -24,7 +34,8 @@ public sealed partial class Tejo {
         liga.Guardar();
     }
     void Pagar(int juego,int resultado,bool copa){
-        pago=Local.Completar(juego,resultado,copa,Negocio.Hoy);
+        hastaBono=-1;
+        pago=Local.Completar(juego,resultado,copa,Negocio.Hoy,juego==0 && resumen.Mecha);
         liga.experiencia=Mathf.Min(Negocio.Maximo,liga.experiencia+pago.xp);
         if(juego!=0)GuardarLocal();
     }
@@ -40,7 +51,7 @@ public sealed partial class Tejo {
     }
     void AbrirNegocio(){
         Local.NuevoDia(Negocio.Hoy);
-        fichaLocal=0;confirmarObra=false;
+        fichaLocal=0;confirmarObra=vistaSemana=false;
         horaLocal=Local.ambiente;nombreLocal=Local.letrero;
         vistaLocal=Mathf.Min(Local.etapa+1,2);
         finMensaje=0;
@@ -58,6 +69,10 @@ public sealed partial class Tejo {
         finMensaje=Time.time+2.4f;notaLocal=nota;
     }
     void AccionNegocio(Vector2 p,bool down){
+        if(Time.unscaledTime>=actualizarMetas){
+            Local.NuevoDia(Negocio.Hoy);
+            actualizarMetas=Time.unscaledTime+1;
+        }
         if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p))){
             if(confirmarObra){confirmarObra=false;return;}
             mode=Mode.Patio;VistaPatio();return;
@@ -77,6 +92,11 @@ public sealed partial class Tejo {
             for(int i=0;i<3;i++)if(ElegirObra(i).Contains(p)){
                 vistaLocal=i;finMensaje=0;VistaPatio();return;
             }
+        }
+        if(fichaLocal==1){
+            if(DiaOSemana(false).Contains(p)){vistaSemana=false;return;}
+            if(DiaOSemana(true).Contains(p)){vistaSemana=true;return;}
+            if(vistaSemana)for(int i=0;i<5;i++)if(FichaSemanal(i).Contains(p)){IrDesdeCalendario(i);return;}
         }
         if(fichaLocal==2){
             for(int d=-1;d<=1;d+=2)for(int f=0;f<2;f++)if(FlechaLocal(f,d).Contains(p)){
@@ -104,7 +124,7 @@ public sealed partial class Tejo {
         Title(nombre,38,nombre.Length>11?21:25,gold);
         Text(Centrar(73,330,26),Local.monedas+" MONEDAS    •    "+Local.reputacion+" FAMA",15,paper,true);
         string aviso=fichaLocal==0?(vistaLocal==Local.etapa?"TU LOCAL":"VISTA PREVIA")+"   •   "+Negocio.Locales[vistaLocal]:
-            fichaLocal==1?"HOY • +10 POR CADA JUEGO":"VISTA PREVIA • "+Negocio.Ambientes[horaLocal];
+            fichaLocal==1?(vistaSemana?(Local.VueltaLista?"¡VUELTA COMPLETA! +40 GANADAS":"LUN A DOM • VUELTA +40 MONEDAS"):"HOY • +10 POR CADA JUEGO"):"VISTA PREVIA • "+Negocio.Ambientes[horaLocal];
         Card(Centrar(InicioLocal-25,346,33),ink,15);
         Text(Centrar(InicioLocal-25,344,33),Time.time<finMensaje?notaLocal:aviso,14,gold);
         Fill(new Rect(0,InicioLocal-3,400,H-InicioLocal+20),gold,24);
@@ -131,16 +151,8 @@ public sealed partial class Tejo {
                 "Abre una barra de jugos en el costado":"Suma una tarima con música y luces",13,paper);
             if(falta)accion=salta?"VER NIVEL 2":Local.Disponible(vistaLocal)?"AMPLIAR MI LOCAL":"CÓMO GANAR MONEDAS";
         }else if(fichaLocal==1){
-            for(int i=0;i<Negocio.Juegos.Length;i++){
-                var r=FilaLocal(i);
-                bool hecho=(Local.diarias&(1<<i))!=0;
-                bool gana=(Local.triunfos&(1<<i))!=0;
-                Text(new Rect(r.x,r.y,88,r.height),Negocio.Juegos[i],15,paper);
-                Text(new Rect(r.x+88,r.y,111,r.height),hecho?"LISTO":"JUEGA +10",13,hecho?gold:paper);
-                Text(new Rect(r.x+199,r.y,162,r.height),gana?"PRIMER TRIUNFO":"1ª VICTORIA +15",12,gana?gold:paper);
-                if(i+1<Negocio.Juegos.Length)Fill(new Rect(r.x,r.yMax-1,365,1),uva);
-            }
-            accion="ELEGIR JUEGO";
+            PintarCalendario();
+            accion=vistaSemana?"VOLVER AL PATIO":"ELEGIR JUEGO";
         }else{
             for(int f=0;f<2;f++){
                 for(int d=-1;d<=1;d+=2){

@@ -214,6 +214,7 @@ public sealed class ResumenSiloe {
     static readonly string[] nombres={"MOÑONAS","EMBOCINADAS","MECHAS","MANOS","FUERA","SIN PUNTOS"};
     readonly int[] datos=new int[6];
     public int Ultima {get;private set;}
+    public bool Mecha=>datos[0]+datos[2]>0;
     public void Reiniciar()=>System.Array.Clear(datos,0,datos.Length);
     public void Restaurar(int categoria){datos[categoria]++;}
     public void Anotar(int premio,bool fuera){

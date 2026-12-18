@@ -46,6 +46,39 @@ public static class PruebasNegocio {
             Ver(Respaldo.Elegir("{}",rotoJSON,json,out ok)==Respaldo.Origen.Anterior && ok==json,"generación anterior");
             Ver(Respaldo.Elegir("","","",out ok)==Respaldo.Origen.Vacio,"apertura inicial");
         }
+        Semana();
         Debug.Log("Mi negocio OK · guardado, migración, bonos, calendario y ampliaciones");
+    }
+    static void Semana(){
+        var anterior=LigaSiloe.Leer("{\"negocio\":{\"dia\":5,\"diarias\":3}}").negocio;
+        Ver(anterior.DiaSemana==0 && anterior.DiasJugados==1 && anterior.juegosSemana==3,"lunes y migración del día");
+        var n=new Negocio();
+        var r=new ResumenSiloe();
+        r.Anotar(6,false);
+        Ver(!r.Mecha,"el bocín sin mecha no da premio diario");
+        r.Anotar(9,false);
+        var a=n.Completar(0,-1,false,5,r.Mecha);
+        Ver(a.mecha && a.monedas==25 && !n.Completar(0,-1,false,5,true).mecha,"una moñona por día");
+        r.Reiniciar();r.Restaurar(2);
+        Ver(r.Mecha && !n.Completar(1,0,false,5,true).mecha,"mecha restaurada, sapo sin bono de tejo");
+        for(int i=2;i<5;i++)n.Completar(i,1,false,5);
+        Ver(!n.VueltaLista && n.juegosSemana==31 && n.DiasJugados==1,"faltan dos días");
+        n.Completar(4,1,false,7);
+        Ver(!n.mechaDiaria && !n.Completar(0,-1,false,6,true).mecha && n.DiasJugados==2,"reloj hacia atrás");
+        var b=n.Completar(0,0,false,11,true);
+        Ver(b.mecha && b.vuelta && b.monedas==69 && n.semanasCompletas==1 && n.DiaSemana==6,"doble bono el domingo");
+        var l=LigaSiloe.Leer("");l.negocio=n;
+        n=LigaSiloe.Leer(JsonUtility.ToJson(l)).negocio;
+        Ver(n.VueltaLista && n.semanasCompletas==1 && n.mechaDiaria && n.Completar(0,0,false,11,true).monedas==14,"persistencia y sin doble pago");
+        n.NuevoDia(12);
+        Ver(n.DiaSemana==0 && n.diasSemana==0 && n.juegosSemana==0 && !n.mechaDiaria && n.semanasCompletas==1,"renovación el lunes");
+        for(int i=0;i<5;i++)Ver(n.Completar(i,1,false,12+i).vuelta==(i==4),"último juego activa meta");
+        Ver(n.semanasCompletas==2 && !n.Completar(0,1,false,18).vuelta,"una vez por vuelta");
+        var fecha=new DateTime(2020,1,1);
+        for(int i=0;i<36525;i++){
+            n.NuevoDia(100+i);
+            if(100+i<=36525)Ver((int)fecha.AddDays(100+i).DayOfWeek==(n.DiaSemana+1)%7,"calendario");
+        }
+        Debug.Log("Calendario OK · días, semanas, migración, reloj atrasado, premios y reanudación");
     }
 }

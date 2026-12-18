@@ -154,6 +154,10 @@ En **Mi Patio → Mi local** puedes comparar la casa, la barra de jugos y la tar
 
 Cada duelo individual ordinario terminado contra la CPU paga 10, 14 o 20 monedas por derrota, empate o victoria, respectivamente. En **Metas**, la primera partida de cada juego del día suma 10 más, el primer triunfo de cada juego suma 15 una vez y completar una copa aporta 30. Las copas previas de tejo se reconocen una vez al migrar el perfil. La fama atrae visitantes. Ninguna mejora altera las físicas.
 
+En **Mi local → Metas → Hoy**, la primera partida de tejo del día en la que explotes una mecha suma otras 5 monedas. Una moñona también cuenta. En **Semana** consigues 40 monedas si completas al menos una partida de cada uno de los cinco juegos y juegas en tres días distintos entre el lunes y el domingo. Puedes tocar el nombre del juego para ir a la mesa. El premio llega con el resultado que completa la vuelta. El recibo final ya incluye los bonos. Las prácticas, el juego entre dos personas y los códigos amistosos quedan fuera de estas metas.
+
+El calendario usa la fecha local del dispositivo al terminar la partida. Si el reloj retrocede, los bonos por fecha quedan pendientes hasta que se recupere la última fecha registrada. [Progreso de ejemplo en el reproductor de Unity con perfil de prueba](capturas/club/Calendario-Unity.jpg).
+
 En el duelo libre de tejo o sapo pulsa **VS. CPU** para cambiar a **2 personas**. El botón contiguo cambia el personaje de J2. Pasa el celular después de cada tejo o cada seis argollas y confirma con **¡Estoy listo!**. La revancha conserva el modo. Al salir vuelve a la CPU. Los duelos compartidos dejan intacta la carrera individual.
 
 [Los tres niveles en Unity](capturas/club/Crecimiento-Unity.jpg) · [Turnos en un celular](capturas/club/Dos-Unity.jpg). Pruebas locales con datos temporales y tiros reproducibles. En Windows, `./Verificar.ps1` ejecuta ambas alturas de pantalla y la compilación de Android. También se puede elegir `-Prueba Interfaz` o `-Prueba Android`.
