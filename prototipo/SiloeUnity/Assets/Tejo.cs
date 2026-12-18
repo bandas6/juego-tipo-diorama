@@ -83,6 +83,7 @@ public sealed partial class Tejo : MonoBehaviour {
         court.grada.EnCancha(jugador,Rival,liga.Nivel,enLiga?paso:0,enLiga?Alameda:canchaLibre==1,enLiga?Mirador:canchaLibre==2);
     }
     void Play(){
+        AbrirPartidaLocal();
         OcultarSolar();
         int barrio=EnGira?3+escalaViaje:enLiga?zona:canchaLibre;
         court.Escenario(barrio);
@@ -330,7 +331,7 @@ public sealed partial class Tejo : MonoBehaviour {
         fluidez.Cortar();
         if(value){girandoRecuerdo=false;tensando=false;tocandoSolar=false;moviendo=-1;girando=false;}
         if(value && mode==Mode.Sapo && faseSapo==FaseSapo.Apunte)PrepararArgolla();
-        if(value && mode==Mode.Domino && EsSala && domino.Estado==Domino.Fin.EnJuego)entregar=true;
+        if(value)OcultarManoLocal();
         if(value && mode==Mode.Aim)mode=Mode.Ready;
         if(sonido!=null)sonido.Pausar(paused,value);
     }

@@ -284,6 +284,7 @@ public sealed partial class Tejo {
     }
     void Terminar(){
         if(Dos){
+            serieLocal.Anotar(points[0],points[1]);
             premio=default;
             sonido.musica.Final(points[0],points[1]);
             Tarima(true);return;

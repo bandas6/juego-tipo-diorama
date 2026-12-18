@@ -42,6 +42,7 @@ public sealed partial class Tejo {
     }
 
     void JugarSapo(){
+        AbrirPartidaLocal();
         if(mesaSapo==null){
             mesaSapo=new GameObject("Sapo · juego").transform;
             mesaSapo.SetParent(piezas.solar.transform,false);
@@ -199,6 +200,7 @@ public sealed partial class Tejo {
                     }
                     if(turn==1 && round==rondasSapo){
                         faseSapo=FaseSapo.Final;
+                        if(Dos)serieLocal.Anotar(points[0],points[1]);
                         court.grada.Final(points[0]-points[1]);
                         sonido.musica.Final(points[0],points[1]);
                         sonido.Entrada(true,Ganador,points[0]>points[1]);

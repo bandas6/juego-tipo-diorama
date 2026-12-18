@@ -36,6 +36,7 @@ public sealed partial class Tejo {
         SilencioMesa();
         leccionBillar=practicar;
         if(practicar)mismoCelular=false;
+        AbrirPartidaLocal();
         carambola=retoIndividual?TresBandas.Postal(semillaReto):new TresBandas();
         carambola.Trazo=trazo;
         turn=0;round=1;points[0]=points[1]=0;
@@ -121,7 +122,8 @@ public sealed partial class Tejo {
         if(leccionBillar || (turn==1 && round==TandasBillar)){
             faseBillar=FaseBillar.Final;
             if(leccionBillar && points[0]>0)ResolverClase(3);
-            if(!Dos && !leccionBillar)Pagar(3,points[0].CompareTo(points[1]),false);
+            if(Dos)serieLocal.Anotar(points[0],points[1]);
+            else if(!leccionBillar)Pagar(3,points[0].CompareTo(points[1]),false);
             sonido.musica.Final(points[0],points[1]);
             return;
         }
@@ -260,6 +262,7 @@ public sealed partial class Tejo {
             MarcadorBillar();
         }
         if(fin){
+            if(Dos){ResultadoDos();return;}
             Card(Centrar(H*.65f,358,129),ink,19);
             if(leccionBillar){
                 Title(points[0]>0?"¡LO LOGRASTE!":"SIGUE PRACTICANDO",H*.65f-37,20,gold);
@@ -271,7 +274,7 @@ public sealed partial class Tejo {
             }
             Title(points[0]==points[1]?"EMPATE":points[0]>points[1]?"¡GANÓ J1!":"GANÓ J2",H*.65f-37,24,gold);
             Title(points[0]+"  A  "+points[1]+"   •   TRES BANDAS",H*.65f,17,paper);
-            Title(Dos?"SALA LOCAL • SIN MONEDAS":Recibo,H*.65f+36,14,gold);
+            Title(Recibo,H*.65f+36,14,gold);
             Button(PlayButton,"REVANCHA",gold);
             Button(BackButton,"MI PATIO",uva,16);
             return;

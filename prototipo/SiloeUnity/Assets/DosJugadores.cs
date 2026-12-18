@@ -2,6 +2,24 @@ using UnityEngine;
 
 public sealed partial class Tejo {
     bool mismoCelular,entregar;
+    // Solo vive mientras la pareja siga en la mesa. Cada partida admite un cierre.
+    struct SerieLocal {
+        public int uno,dos,empates;
+        public int Total=>uno+dos+empates;
+        public bool abierta;
+        public void Anotar(int a,int b){
+            if(!abierta)return;
+            abierta=false;
+            if(a>b)uno++;else if(a<b)dos++;else empates++;
+        }
+    }
+    SerieLocal serieLocal;
+    void AbrirPartidaLocal(){
+        serieLocal.abierta=Dos;
+    }
+    void OcultarManoLocal(){
+        if(mode==Mode.Domino && EsSala && domino!=null && domino.Estado==Domino.Fin.EnJuego)entregar=true;
+    }
     bool Dos=>mismoCelular && !enLiga;
     bool Humano=>turn==0 || Dos;
     string TurnoLocal=>"J"+(turn+1)+"  •  "+Nombres[turn==0?jugador:Rival];
@@ -27,7 +45,9 @@ public sealed partial class Tejo {
         float lado=Mathf.Min(H*.237f,190);
         Fill(Cuadro(centro,lado+9),turn==0?gold:red,lado);
         Dibujo(caras[turn==0?jugador:Rival],Cuadro(centro,lado),lado*.5f);
-        Title(TurnoLocal,H*.65f,21,paper);
+        bool revancha=mode!=Mode.Domino && serieLocal.Total>0;
+        Title(TurnoLocal,H*(revancha?.637f:.65f),(turn==0?jugador:Rival)==10?18:21,paper);
+        if(revancha)Title($"SERIE   •   J1  {serieLocal.uno}    J2  {serieLocal.dos}    EMPATES  {serieLocal.empates}",H*.70f,14,gold);
         Button(RecibirCelular,"¡ESTOY LISTO!",gold);
         Text(BackButton,"PAUSA",14,paper);
     }
@@ -61,10 +81,29 @@ public sealed partial class Tejo {
         if(Dos)zoom=0;
     }
     void ResultadoDos(){
-        Card(Centrar(H*.50f,356,145),ink,22);
-        Title(Ganador<0?"EMPATE":"GANÓ J"+(Ganador==jugador?1:2),H*.50f-44,27,gold);
-        Title(points[0]+"    A    "+points[1],H*.50f,26,paper);
-        Title("DUELO LOCAL  •  SIN COPAS",H*.50f+43,14,paper);
+        bool fichas=mode==Mode.Parques;
+        int a=fichas?parques.EnMeta(0):points[0],b=fichas?parques.EnMeta(1):points[1];
+        string juego=fichas?"FICHAS EN META":mode==Mode.Billar?"TRES BANDAS":mode==Mode.Sapo?"SAPO":"TEJO";
+        float y=H*.487f;
+        Card(Centrar(y,356,294),ink,21);
+        Text(Centrar(y-114,340,44),a==b?"¡EMPATE!":a>b?"¡GANÓ J1!":"¡GANÓ J2!",27,gold);
+        Text(Centrar(y-78,340,30),juego+"    •    "+a+"  A  "+b,18,paper);
+        Fill(Centrar(y-41,316,27),uva,8);
+        Text(Centrar(y-41,316,27),"SERIE LOCAL    •    "+serieLocal.Total+(serieLocal.Total==1?" PARTIDA":" PARTIDAS"),14,paper);
+        for(int j=0;j<2;j++){
+            float x=91+218*j;
+            int id=j==0?jugador:Rival;
+            var centro=new Vector2(x,y+9);
+            Fill(Cuadro(centro,60),j==0?gold:red,30);
+            Dibujo(caras[id],Cuadro(centro,54),27);
+            Text(new Rect(x-66,y+41,132,22),Nombres[id],id==10?11:13,paper);
+            var banda=new Rect(x-54,y+68,108,33);
+            Fill(banda,j==0?gold:red,10);
+            Text(banda,j==0?"J1    "+serieLocal.uno:"J2    "+serieLocal.dos,18,j==0?ink:paper);
+        }
+        Text(Centrar(y+17,94,25),"EMPATES",13,paper);
+        Text(Centrar(y+48,82,36),serieLocal.empates.ToString(),24,gold);
+        Text(Centrar(y+123,340,25),"LA SERIE TERMINA AL VOLVER AL PATIO",13,paper);
         Button(PlayButton,"REVANCHA",gold,23);
         Button(BackButton,"VOLVER AL PATIO",jade,16);
     }

@@ -460,6 +460,7 @@ public sealed partial class Tejo {
             }
             Ver(gestoVisto && cierreParques && parques.EnMeta(parques.Ganador)==2,"Fin de parqués");
             if(local==1){
+                Ver(serieLocal.Total==1 && (parques.Ganador==0?serieLocal.uno:serieLocal.dos)==1,"Ganador de serie de parqués");
                 Ver(cambios>1 && original==JsonUtility.ToJson(liga),"Dos jugadores sin premios");
                 yield return Captura("FinLocalParques");
             }else{
@@ -467,7 +468,7 @@ public sealed partial class Tejo {
                 yield return Captura("FinParques");
             }
             AccionParques(PlayButton.center,true);
-            Ver(parques.Tiradas==0 && !cierreParques && turn==0,"Revancha de parqués");
+            Ver(parques.Tiradas==0 && !cierreParques && turn==0 && serieLocal.Total==local,"Revancha de parqués");
             Patio();
             Ver(!placaParques.activeInHierarchy && piezas.muestra.activeInHierarchy,"Recoger parqués");
         }
@@ -531,6 +532,7 @@ public sealed partial class Tejo {
             }else ResolverBillar(2);
         }
         Ver(faseBillar==FaseBillar.Final && perfil==JsonUtility.ToJson(liga),"Fin del billar local");
+        Ver(serieLocal.Total==1 && !serieLocal.abierta,"Una partida de billar");
         yield return Captura("ResultadoBillar");
         Tocar(PlayButton.center);
         Ver(round==1 && turn==0 && points[0]+points[1]==0 && entregar,"Revancha de billar");
@@ -538,7 +540,7 @@ public sealed partial class Tejo {
         Visitar(EstacionesPatio.Lugar.Billar);
         while(EnMovimiento)yield return null;
         AccionPatio(PlayButton.center,true,true,false);
-        Ver(!Dos && !entregar,"Billar CPU");
+        Ver(!Dos && !entregar && serieLocal.Total==0 && !serieLocal.abierta,"Billar CPU");
         for(int i=0;i<10;i++){
             if(turn==0)Tocar(BotonBillar.center);
             else{
@@ -590,6 +592,9 @@ public sealed partial class Tejo {
                 if(m==0 && k==1){
                     OnApplicationPause(true);OnApplicationPause(false);
                     Ver(entregar,"Ocultar las fichas al salir de la app");
+                    AccionCambio(RecibirCelular.center,true);
+                    OnApplicationFocus(false);OnApplicationFocus(true);
+                    Ver(entregar && serieLocal.Total==0 && turn==domino.Turno,"Privacidad al perder el foco");
                     AccionCambio(RecibirCelular.center,true);
                     yield return Captura("SegundoSala");
                 }
@@ -1385,6 +1390,9 @@ public sealed partial class Tejo {
         while(EnMovimiento)yield return null;
         AccionPatio(ElegirDos.center,true,true,false);
         Exigir(Dos,"Selector humano");
+        int segundoPrevio=Rival;
+        Rival=jugador==10?5:10;
+        LlenarGrada();
         yield return Captura("Dos");
         AccionPatio(PlayButton.center,true,true,false);
         SalirTarima();
@@ -1401,19 +1409,25 @@ public sealed partial class Tejo {
         }
         Exigir(mode==Mode.Festejo,"Fin de tejo compartido");
         SalirTarima();
+        Exigir(serieLocal.Total==1 && !serieLocal.abierta,"Primer partido de tejo");
+        serieLocal.Anotar(10,0);
+        Exigir(serieLocal.Total==1,"No se cuenta el mismo partido dos veces");
         yield return Captura("FinDos");
         Play();SalirTarima();
         Exigir(Dos && entregar && round==1 && turn==0 && points[0]+points[1]==0,"Revancha de tejo");
+        yield return Captura("RevanchaTejo");
         yield return EnsayoJugada();
+        Exigir(serieLocal.Total==1 && serieLocal.abierta,"Ver seis repeticiones mantiene la serie");
+        Rival=segundoPrevio;
         Exigir(JsonUtility.ToJson(liga)==perfilAntes,"Repeticiones sin guardar partidas");
         Patio();
-        Exigir(!Dos && !entregar,"Salir de dos");
+        Exigir(!Dos && !entregar && serieLocal.Total==0 && !serieLocal.abierta,"Salir de dos");
         Visitar(EstacionesPatio.Lugar.Sapo);
         while(EnMovimiento)yield return null;
         AccionPatio(ElegirDos.center,true,true,false);
         AccionPatio(PlayButton.center,true,true,false);
-        for(int i=0;i<12;i++){
-            Exigir(turn==i/6 && faseSapo==FaseSapo.Listo && entregar==(i%6==0) && Humano,"Turno de sapo "+i);
+        for(int i=0;i<24;i++){
+            Exigir(turn==i%12/6 && faseSapo==FaseSapo.Listo && entregar==(i%6==0) && Humano,"Turno de sapo "+i);
             if(entregar)AccionCambio(RecibirCelular.center,true);
             if(i==6)yield return Captura("SapoDos");
             power=.65f;target=Argolla.ApuntarJugador(0,power,0,true,tipoMesa);
@@ -1421,13 +1435,23 @@ public sealed partial class Tejo {
             for(int j=0;faseSapo==FaseSapo.Vuelo && j<3500;j++)AccionSapo(default,false,false,false);
             Exigir(faseSapo==FaseSapo.Resultado,"Resultado de argolla");
             elapsed=2;AccionSapo(default,false,false,false);
+            if(i==11){
+                Exigir(faseSapo==FaseSapo.Final && serieLocal.empates==1,"Primer empate");
+                AccionSapo(PlayButton.center,true,true,false);
+                AccionCambio(BackButton.center,true);
+                Exigir(paused,"Pausa en el relevo");
+                OnApplicationPause(true);OnApplicationPause(false);
+                AccionPausa(PlayButton.center,true,false);
+                Exigir(entregar && !paused && turn==0 && serieLocal.Total==1,"Suspender y reanudar el relevo");
+            }
         }
-        Exigir(faseSapo==FaseSapo.Final && points[0]==points[1],"Empate local");
+        Exigir(faseSapo==FaseSapo.Final && points[0]==points[1] && serieLocal.empates==2 && serieLocal.Total==2,"Empate local");
         yield return Captura("FinSapoDos");
         AccionSapo(PlayButton.center,true,true,false);
         Exigir(Dos && entregar && turn==0 && points[0]+points[1]==0,"Revancha de sapo");
         Patio();
-        Exigir(!Dos && !entregar && JsonUtility.ToJson(liga)==perfilAntes,"Sin recompensas ni copas locales");
+        Exigir(!Dos && !entregar && serieLocal.Total==0 && JsonUtility.ToJson(liga)==perfilAntes,"Sin recompensas ni copas locales");
+        Debug.Log("Serie local OK · relevo, pausa, repeticiones, dos empates y salida al patio");
         Visitar(EstacionesPatio.Lugar.Domino);
         while(EnMovimiento)yield return null;
         AccionPatio(ModalidadMesa(1).center,true,true,false);

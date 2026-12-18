@@ -14,6 +14,7 @@ public sealed partial class Tejo {
     void ReiniciarPaseo(){
         Shader.SetGlobalFloat("_CarrilSapo",0);
         mismoCelular=entregar=false;
+        serieLocal=default;
         estante=PiezasPatio.Estante.Copas;
         lugar=Lugar.Patio;
         acercamiento=giroDetalle=0;

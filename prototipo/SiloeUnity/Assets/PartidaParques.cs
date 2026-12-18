@@ -76,6 +76,7 @@ public sealed partial class Tejo {
         IniciarParques(UnityEngine.Random.Range(1,int.MaxValue));
     }
     void IniciarParques(int semilla){
+        AbrirPartidaLocal();
         SilencioMesa();
         mode=Mode.Parques;
         parques=new Parques(semilla);
@@ -123,7 +124,8 @@ public sealed partial class Tejo {
         if(parques.Estado==Parques.Fase.Terminado){
             cierreParques=true;
             if(retoIndividual){FinRetoIndividual();return;}
-            if(!Dos)Pagar(4,parques.Ganador==0?1:-1,false);
+            if(Dos)serieLocal.Anotar(parques.EnMeta(0),parques.EnMeta(1));
+            else Pagar(4,parques.Ganador==0?1:-1,false);
             sonido.CelebrarDomino(parques.Ganador==0?jugador:Rival);
             sonido.musica.Final(parques.EnMeta(0),parques.EnMeta(1));
             return;
@@ -325,6 +327,7 @@ public sealed partial class Tejo {
         }
         Peones();
         if(cierreParques){
+            if(Dos){ResultadoDos();return;}
             Card(Centrar(H*.643f,350,128),ink,16);
             if(leccionParques){
                 Title("¡LLEGASTE AL SEGURO!",H*.643f-33,20,gold);
@@ -336,7 +339,7 @@ public sealed partial class Tejo {
             }
             Title("¡GANÓ J"+(parques.Ganador+1)+"!",H*.643f-33,23,gold);
             Title("PARQUÉS • "+parques.Tiradas+" TIRADAS",H*.643f,16,paper);
-            Title(Dos?"PARTIDA LOCAL • SIN PREMIOS":Recibo,H*.643f+32,14,gold);
+            Title(Recibo,H*.643f+32,14,gold);
             Button(PlayButton,"REVANCHA",gold);
             Button(BackButton,"MI PATIO",uva,16);
             return;
