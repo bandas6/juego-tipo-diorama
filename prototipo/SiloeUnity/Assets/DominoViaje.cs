@@ -18,7 +18,7 @@ public static class DominoViaje {
 }
 
 public sealed partial class Tejo {
-    bool viajeMesa=>EnGira && juegoGira==2;
+    bool viajeMesa=>EnGira && !EnSalento && juegoGira==2;
     bool desdeVitrina;
     int modalidadCasa;
     void PrepararMesaDeViaje(int ciudad){

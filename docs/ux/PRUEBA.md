@@ -1,5 +1,13 @@
 # ¿Encuentran el juego sin que les expliquemos el mapa?
 
+## Prueba de Salento · D778F6C5
+
+[Capturas en el 2201117TL](../../prototipo/SiloeUnity/capturas/club/Salento-Android.png) · [Duelo completo con perfil de prueba en Windows](../../prototipo/SiloeUnity/capturas/club/Salento-Unity.png)
+
+En el teléfono se probó el gesto desde Cali, la puerta azul, el patio, la lista de destinos, la presentación de La Caleña e Inés y el primer turno. El registro del juego no mostró excepciones. Una muestra corta de SurfaceFlinger en la cancha dio 29,93 FPS en 127 presentaciones. El proceso usó 238 MiB de memoria PSS en ese momento. Falta medir durante una partida prolongada.
+
+En Windows, el recorrido de navegación en 480 × 720 y 480 × 1025 incluyó abandonar la visita sin premio, reiniciarla, resolver los diez tiros, comprobar las marcas y la recompensa única, volver al patio y continuar por Medellín. Se ejecutó también el ensayo completo de los cinco juegos. Para la prueba con personas nuevas, pedir que encuentren el patio de Inés, vuelvan a Cali y localicen el letrero ganado sin explicarles la puerta ni el gesto.
+
 **Evaluación inicial.** El botón amarillo de Cali deja claro cómo empezar el duelo seleccionado. La pantalla funciona mejor para quien quiere jugar de inmediato que para quien busca una modalidad específica. Es una hipótesis basada en las vistas y el código. Todavía no hemos observado a jugadores nuevos realizando estas tareas.
 
 [Abrir la maqueta interactiva](ruta.html) · [Patios y personajes de la ruta](../PATIOS-DE-LA-RUTA.md) · [Comparar la beta y la propuesta](navegacion.png)
@@ -10,7 +18,7 @@
 
 [Mapa, catálogo y Bogotá](../../prototipo/SiloeUnity/capturas/club/Navegacion-Android.png) · [Lista de destinos, Medellín y Cartagena](../../prototipo/SiloeUnity/capturas/club/Destinos-Android.png)
 
-Las imágenes de esta sección son capturas del 2201117TL, en vertical, reducidas y colocadas lado a lado. La beta conserva el perfil, la rocola, el diorama y los accesos a las tres copas. El catálogo tiene cinco juegos. El viaje usa los tres destinos disponibles. Salento, Altagracia y las canicas siguen en estudio.
+Las imágenes de esta sección son capturas del 2201117TL, en vertical, reducidas y colocadas lado a lado. La beta conserva el perfil, la rocola, el diorama y los accesos a las tres copas. El catálogo tiene cinco juegos. El viaje usa los tres destinos disponibles. En esa versión Salento, Altagracia y las canicas seguían en estudio.
 
 **Comprobaciones realizadas**
 

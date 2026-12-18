@@ -9,9 +9,11 @@ from mathutils.bvhtree import BVHTree
 base = Path(__file__).resolve().parent
 destino = base.parents[2] / 'prototipo/SiloeUnity/Assets/Resources/PatioD.bytes'
 gira=sys.argv[sys.argv.index('--gira')+1] if '--gira' in sys.argv else None
-ciudades=('Medellin','Bogota','Cartagena')
+ciudades=('Medellin','Bogota','Cartagena','Salento')
+if gira=='Salento' and '--tejo' not in sys.argv:
+    raise ValueError('El zaguán de Salento se exporta con --tejo')
 if gira and (gira not in ciudades or any(s in sys.argv for s in ('--alameda','--doble'))):
-    raise ValueError('Usa --gira Medellin, Bogota o Cartagena sin otra variante')
+    raise ValueError('Indica una sola ciudad de la gira')
 alameda = '--alameda' in sys.argv or gira=='Bogota'
 doble = '--doble' in sys.argv or gira=='Cartagena'
 variante = alameda or doble
@@ -232,7 +234,8 @@ if not copa and not variante:
     import malla
     rotulo_local=next(o for o in objetos if o.type=='FONT' and o.data.body=='MI PATIO')
     objetos.remove(rotulo_local)
-    for i,nombre in enumerate(['MI PATIO','LA ESQUINA','EL PARCHE','LA CANCHA','EL SOLAR','LA VERBENA','EL CHONTADURO','LA SUCURSAL','LA TERRAZA']):
+    for i,nombre in enumerate(['MI PATIO','LA ESQUINA','EL PARCHE','LA CANCHA','EL SOLAR','LA VERBENA','EL CHONTADURO','LA SUCURSAL','LA TERRAZA','EL ZAGUÁN']):
+        if '--rotulo-salento' in sys.argv and i!=9:continue
         rotulo_local.data.body=nombre
         rotulo_local.data.size=min(1.18,3.02/len(nombre)/.39)
         bpy.context.view_layer.update()
@@ -245,11 +248,12 @@ if not copa and not variante:
                 pos=letrero.vertices[j].co.copy()
                 pos.x*=min(1,3.03/ancho)
                 pts.append(rot.matrix_world @ pos)
-            malla.cara(pts,'fff1c4',1,True)
+            malla.cara(pts,'ffdc48' if i==9 else 'fff1c4',1,True)
         rot.to_mesh_clear()
         clave='AvisoPatio'+str(i)
         malla.pieza(clave)
         malla.exportar(clave)
+    if '--rotulo-salento' in sys.argv:sys.exit(0)
 dg = bpy.context.evaluated_depsgraph_get()
 sol = Vector((-.54,-.62,1)).normalized()
 rayos = [Vector(d).normalized() for d in [(-.6,-.38,1),(-.34,-.83,1),(.74,-.6,1),(.36,.71,1),(-.76,.6,1)]]

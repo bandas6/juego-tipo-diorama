@@ -104,7 +104,7 @@ public sealed partial class Tejo : MonoBehaviour {
         fondoPatio.SetActive(false);
         LlenarGrada();
         resumen.Reiniciar();
-        sonido.Reiniciar(false,barrio);
+        sonido.Reiniciar(false,EnSalento?1:barrio);
         Application.targetFrameRate=30;
         points[0]=points[1]=round=0;
         if(enLiga){
@@ -120,7 +120,7 @@ public sealed partial class Tejo : MonoBehaviour {
     }
     void NewRound(){
         round++;
-        punteria=new Punteria(paso,round,EnGira?escalaViaje>0:enLiga && zona>0,
+        punteria=new Punteria(paso,round,EnGira?!EnSalento && escalaViaje>0:enLiga && zona>0,
             enLiga && !Alameda && paso==0 && round<=2 && (liga.negocio.jugados&1)==0,retoIndividual?semillaReto+1:0);
         ResetShot();
         turn=0;

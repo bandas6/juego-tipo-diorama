@@ -14,6 +14,7 @@ def cielo(zona,h,gira=None):
     if gira:
         bajo,alto=[((255,224,135),(37,154,229)),((255,188,137),(52,55,140)),
                    ((255,176,66),(221,63,111))][zona]
+    if gira=='Salento':bajo,alto=(255,208,102),(78,181,224)
     t=max(0,min(1,(h-1.1)/7.5))
     return tuple(round(a*(1-t)+b*t) for a,b in zip(bajo,alto))
 
@@ -393,8 +394,11 @@ def montar(zona,mesa,rotulo,ruta,tejo=False,guardar=True,gira=None):
     if not tejo:
         for o in [ancla]+mesa:patio.group.objects.link(o)
     # Cada decorado comparte las coordenadas locales de la física del sapo.
-    mosaico(zona,tejo)
-    if gira:
+    if gira!='Salento':mosaico(zona,tejo)
+    if gira=='Salento':
+        import salento
+        salento.construir()
+    elif gira:
         import viajes
         viajes.construir(zona)
     elif tejo:
@@ -429,6 +433,11 @@ def montar(zona,mesa,rotulo,ruta,tejo=False,guardar=True,gira=None):
         cam.lens=cam.sensor_height*400/(.9*alto)
         sc.camera.location=(0,-4.65,1.58)
         sc.camera.rotation_euler=(pi/2-atan(1.11/4.65),0,0)
+    if gira=='Salento':
+        exterior=bpy.data.cameras.new('Calle de los balcones')
+        exterior.sensor_fit='HORIZONTAL'
+        exterior.lens=exterior.sensor_width*.95
+        obj('Calle de los balcones',exterior,(0,-15,3.25),eje,(pi/2-.11,0,0))
     sc.render.resolution_x=720
     sc.render.resolution_y=1538
     sc.render.resolution_percentage=100

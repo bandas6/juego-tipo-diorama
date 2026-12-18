@@ -69,7 +69,7 @@ public sealed class Grada {
             gesto=g;fase=inicio;
         }
         public bool Nuevo=>id>=4;
-        static readonly float[] tempos={1.06f,1.13f,.87f,.96f,.83f,1.09f,1.14f,.78f,1.04f,.92f,.98f,1.10f,1.05f,.86f,.80f,.99f};
+        static readonly float[] tempos={1.06f,1.13f,.87f,.96f,.83f,1.09f,1.14f,.78f,1.04f,.92f,.98f,1.10f,1.05f,.86f,.80f,.99f,.91f,1.08f};
         public void Visible(bool value){
             if(raiz.gameObject.activeSelf!=value)raiz.gameObject.SetActive(value);
         }
@@ -281,12 +281,15 @@ public sealed class Grada {
             case 13:a=new Vector4(133,139,16,16);b=new Vector4(171,147,19,18);piel=new Color32(255,150,70,255);break;
             case 14:a=new Vector4(161,107,15,16);b=new Vector4(190,114,18,18);piel=new Color32(255,150,68,255);break;
             case 15:a=new Vector4(113,140,15,16);b=new Vector4(153,145,19,18);piel=new Color32(202,86,39,255);break;
+            case 16:a=new Vector4(170,126,14,15);b=new Vector4(201,133,19,18);piel=new Color32(255,149,66,255);break;
+            case 17:a=new Vector4(121,125,14,15);b=new Vector4(151,134,18,18);piel=new Color32(229,111,53,255);break;
             default:a=new Vector4(139,149,17,17);b=new Vector4(178,158,19,19);piel=new Color32(255,153,70,255);break;
         }
         m.SetVector("_OjoA",a);m.SetVector("_OjoB",b);m.SetColor("_Piel",piel);
     }
     static readonly int Cara=Shader.PropertyToID("_Cara");
-    readonly Actor[] actores=new Actor[4],elenco=new Actor[LigaSiloe.Total];
+    public const int Ines=16,Nico=17;
+    readonly Actor[] actores=new Actor[4],elenco=new Actor[Nico+1];
     float reloj,atencion;
     public Grada(Transform raiz,Material material){
         var laminas=new Laminas();
@@ -304,6 +307,7 @@ public sealed class Grada {
         Leer("ParejaAnimada",4,2);
         Leer("AlamedaAnimada",6,5);
         Leer("MiradorAnimado",11,5);
+        Leer("SalentoAnimado",Ines,2);
         EnCancha(0,1);
     }
     public static Gesto Elegir(int i,int turno,Tiro.Golpe golpe,int premio){
@@ -360,7 +364,7 @@ public sealed class Grada {
             actores[i].fase=.26f;
         }
     }
-    public int Banco(int puesto)=>Indice(puestos[puesto]);
+    public int Banco(int puesto)=>puestos[puesto]==Nico?12:Indice(puestos[puesto]);
     public static int Indice(int id)=>id<6?(id+4)%6:id;
     // Los cuatro titulares tienen su puesto propio en Blender. Los relevos se ubican en cualquier puesto.
     public static void Publico(int[] puestos,int jugador,int rival,int nivel,int duelo,bool plaza,bool mirador=false){
@@ -399,8 +403,8 @@ public sealed class Grada {
         int usados=(1<<jugador)|(1<<rival);
         foreach(int id in puestos)usados|=1<<id;
         for(int i=0;i<cantidad;i++){
-            int id=(6+fama/5+i*3)%elenco.Length;
-            while((usados&(1<<id))!=0)id=(id+1)%elenco.Length;
+            int id=(6+fama/5+i*3)%LigaSiloe.Total;
+            while((usados&(1<<id))!=0)id=(id+1)%LigaSiloe.Total;
             usados|=1<<id;
             clientes[nClientes++]=elenco[Indice(id)];
         }
@@ -444,6 +448,7 @@ public sealed class Grada {
         RetirarClientes();
         foreach(var a in elenco)a.Normal();
         Publico(puestos,jugador,rival,nivel,duelo,plaza,mirador);
+        if(rival==Ines)puestos[3]=Nico;
         for(int i=0;i<4;i++){
             var actor=actores[i]=elenco[Indice(puestos[i])];
             if(actor.Nuevo)actor.Situar(i);
@@ -456,7 +461,7 @@ public sealed class Grada {
     readonly Actor[] pareja=new Actor[2];
     static readonly Gesto[] saludos={Gesto.Asentir,Gesto.Festejar,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir,Gesto.Asombro,
         Gesto.Festejar,Gesto.Asentir,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir,
-          Gesto.Festejar,Gesto.Asentir,Gesto.Asombro,Gesto.Asentir,Gesto.Festejar};
+          Gesto.Festejar,Gesto.Asentir,Gesto.Asombro,Gesto.Asentir,Gesto.Festejar,Gesto.Asentir};
     int ganador=-1,ladoGanador;
     public void Presentar(int jugador,int rival,int estado){
         ladoGanador=estado==1?0:1;
@@ -492,6 +497,7 @@ public sealed class Grada {
             case 13:return new Vector3(-6*ritmo,8*arco,4*rebote)*arco;
             case 14:return new Vector3(4*arco,4*rebote,-5*arco)*arco;
             case 15:return new Vector3(12*ritmo,19*arco*arco,6*ritmo)*arco;
+            case Ines:return new Vector3(13*ritmo,8*rebote,-6*ritmo)*arco;
             default:return new Vector3(5*ritmo,22*Mathf.Max(0,-ritmo),4*ritmo)*arco;
         }
     }

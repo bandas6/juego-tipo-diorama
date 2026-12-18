@@ -17,7 +17,8 @@ public sealed partial class Tejo {
     float cambio;
     GameObject fondoPatio;
     readonly Dictionary<string,Texture2D> arte=new Dictionary<string,Texture2D>();
-    readonly Texture2D[] caras=new Texture2D[Nombres.Length],medallas=new Texture2D[Nombres.Length],cintas=new Texture2D[Nombres.Length];
+    static string NombreTejo(int id)=>id==Grada.Ines?"INÉS":Nombres[id];
+    readonly Texture2D[] caras=new Texture2D[Grada.Nico+1],medallas=new Texture2D[Grada.Nico+1],cintas=new Texture2D[Nombres.Length];
     Texture2D Arte(string id)=>arte[id];
     float Escala=>Mathf.Min(1,H/850);
     Rect Ficha{
@@ -56,10 +57,10 @@ public sealed partial class Tejo {
         if(!liga.Disponible(Rival))Rival=1;
         if(Rival==jugador)Rival=jugador==1?0:1;
         foreach(var t in Resources.LoadAll<Texture2D>("Verbena"))arte.Add(t.name,t);
-        for(int i=0;i<Nombres.Length;i++){
+        for(int i=0;i<caras.Length;i++){
             caras[i]=Arte("cara"+i);
             medallas[i]=Arte("medalla"+i);
-            cintas[i]=Arte("cinta"+i);
+            if(i<cintas.Length)cintas[i]=Arte("cinta"+i);
         }
         // Fondo detrás de las mallas. El patio conserva su cámara y su giro real.
         fondoPatio=new GameObject("Noche de verbena");

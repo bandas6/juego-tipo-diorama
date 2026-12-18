@@ -1,6 +1,6 @@
 # Tejo Siloé · prueba de Android
 
-La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar y parqués. Incluye tres barrios de Cali, una gira por Medellín, Bogotá y Cartagena, dieciséis personajes y un patio que se puede ampliar.
+La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar y parqués. Incluye tres barrios de Cali, una gira por Salento, Medellín, Bogotá y Cartagena, dieciséis personajes seleccionables, dos personajes locales de Salento y un patio que se puede ampliar.
 
 ![El patio ampliado y los cinco juegos en el reproductor de Unity para Windows](capturas/club/Cinco-Unity.jpg)
 
@@ -11,7 +11,7 @@ Las seis capturas muestran partidas distintas en el reproductor de pruebas de Wi
 La aplicación abre **Cali**. Para jugar una copa, elige **Tejo**, **Sapo** o **Dominó** debajo del mapa. Toca un barrio y suelta para seleccionarlo. **Ver rivales** muestra los cinco duelos. El botón amarillo empieza o reanuda el duelo elegido. El retrato superior permite cambiar de personaje y la nota abre la rocola.
 
 - **Juegos** abre el catálogo. Toca tejo, sapo, dominó, billar o parqués para ver sus opciones. La flecha de la mesa te devuelve al catálogo. **Copas de Cali** vuelve al mapa con el juego elegido.
-- **Viajar** permite elegir una ciudad. También puedes deslizar el dedo hacia arriba sobre el escenario para avanzar una parada, hacia abajo para volver o tocar los letreros con flecha. El recorrido actual es Cali → Medellín → Bogotá → Cartagena.
+- **Viajar** permite elegir una parada. También puedes deslizar el dedo hacia arriba sobre el escenario para avanzar una parada, hacia abajo para volver o tocar los letreros con flecha. El recorrido actual es Cali → Salento → Medellín → Bogotá → Cartagena.
 - **Mi Patio** abre tu diorama con juegos, retos, mejoras y recuerdos. Toca **Cali** para regresar a la ciudad.
 
 Desde esta carpeta, `.\Verificar.ps1 -Prueba Navegacion` compila el reproductor de Windows y comprueba los recorridos en 480 × 720 y 480 × 1025. Las capturas de prueba quedan en `Logs/Club/Ruta*.png`.
@@ -27,6 +27,14 @@ Si dejaste una partida de copa a medias, toca **Continuar** en Cali o en una vis
 ![Seguir jugando en el reproductor de Unity para Windows con perfiles temporales](capturas/club/Seguir-Unity.jpg)
 
 Este acceso reúne tejo, sapo y dominó de las copas de Cali en el mismo dispositivo. Los duelos libres, partidas compartidas, viajes y retos mantienen sus propias reglas. El juego guarda cada lanzamiento resuelto y cada jugada de dominó. Si sales durante el vuelo, te tocará repetir ese lanzamiento.
+
+### Salento · El zaguán de Inés
+
+Desliza hacia arriba desde Cali o elige **Viajar → Salento**. Toca la casa azul o **Entrar al patio** y después **Jugar tejo con Inés**. El botón **Calle** vuelve a la fachada. Si tienes Cámara estable activada, el paso por el balcón es inmediato.
+
+El duelo dura cinco rondas. Inés es la rival y Nico anima en la grada. El primer triunfo desbloquea el letrero **El Zaguán** en **Mi Patio → Mi local → Estilo**. Cada duelo terminado guarda el récord y el número de victorias del perfil. Puedes viajar a Medellín aunque pierdas. La visita tiene su propio registro y conserva los nueve sellos de las tres ciudades. Los códigos de reto anteriores admiten nueve nombres y muestran **Mi Patio** si usas el nuevo letrero.
+
+[Capturas del 2201117TL](capturas/club/Salento-Android.png) · [Partida y premio en el reproductor de pruebas de Windows](capturas/club/Salento-Unity.png) · [Archivos de Blender y regeneración](../../arte/blender/mi-patio/Salento.md)
 
 ### Pasaporte colombiano
 

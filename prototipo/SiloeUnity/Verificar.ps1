@@ -28,7 +28,7 @@ function Invoke-PruebaUnity {
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
     $marcas=if($Registro -like 'navegacion*'){
-        'Navegacion OK'
+        'Navegacion OK','Salento OK'
     }elseif($Registro -like 'parques*'){
         'Arrastre de peones OK','Familia OK'
         if($Registro -notlike 'parquesAncho*'){'Peones OK','Colecciones OK','Fiestas OK',('Parqu'+[char]0xE9+'s jugable OK')}

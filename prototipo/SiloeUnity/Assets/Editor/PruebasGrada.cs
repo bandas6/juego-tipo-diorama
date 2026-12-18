@@ -45,7 +45,7 @@ public static class PruebasGrada {
             grada.EnCancha(0,1);
             Debug.Log("Clientes OK · nueve combinaciones de fama y ampliaciones, retirada y poses");
             var todos=root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-            Verificar(todos.Length==LigaSiloe.Total,"elenco");
+            Verificar(todos.Length==LigaSiloe.Total+2,"elenco");
             for(int a=0;a<LigaSiloe.Total;a++)for(int b=0;b<LigaSiloe.Total;b++){
                 if(a==b)continue;
                 grada.EnCancha(a,b);
@@ -160,7 +160,12 @@ public static class PruebasGrada {
                 for(int i=0;i<4;i++)
                     Verificar(grada.Accion(i)==(i%2==lado?G.Festejar:G.Asombro),"carambola y grada");
             }
-            Debug.Log("Siloe OK: 240 parejas, 16 personajes, 4 espectadores, 208 huesos, reacciones y retorno a reposo.");
+            grada.EnCancha(0,Grada.Ines);
+            Verificar(root.GetComponentsInChildren<SkinnedMeshRenderer>().Length==4,"grada de Salento");
+            grada.Presentar(0,Grada.Ines,2);
+            grada.AnimarPareja(.03f,.7f,600);
+            Verificar(root.GetComponentsInChildren<SkinnedMeshRenderer>().Length==2,"tarima de Inés");
+            Debug.Log("Siloe OK: 240 parejas, 18 personajes, 4 espectadores, 234 huesos, reacciones y retorno a reposo.");
         }finally{
             foreach(var a in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
                 Object.DestroyImmediate(a.sharedMesh);

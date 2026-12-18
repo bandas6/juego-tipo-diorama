@@ -59,7 +59,8 @@ public sealed partial class Tejo {
         }
         ultimaPostal=marcaPropia?
             new Invitacion(semillaReto,marcaReto,visita.etapa,visita.ambiente,visita.nombre,visita.aspecto,juegoPostal).Codigo():
-            new Invitacion(semillaReto,marcaReto,Local.etapa,Local.ambiente,Local.letrero,decorado,juegoPostal).Codigo();
+            // El código de las postales originales tiene nueve nombres. El rótulo de Inés es local.
+            new Invitacion(semillaReto,marcaReto,Local.etapa,Local.ambiente,Local.letrero==9?0:Local.letrero,decorado,juegoPostal).Codigo();
         DatosLocales.SetString(clavesPostal[juegoPostal],ultimaPostal);
         DatosLocales.Save();
     }

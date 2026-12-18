@@ -8,6 +8,8 @@ Mantener Cali y el pasaporte. Probar **tres patios visitables, tres anfitriones 
 
 ### Salento, Quindío · El zaguán de Inés
 
+**Implementado en la beta D778F6C5.** [Ver la visita en Android](../prototipo/SiloeUnity/capturas/club/Salento-Android.png) y [abrir los modelos de Blender](../arte/blender/mi-patio/Salento.md). Inés compite en tejo y Nico, un caficultor de camisa a cuadros y sombrero de paja, anima en la grada. La primera victoria da el letrero El Zaguán. Los gestos de pintar una estrella y revisar el pulgar quedan como propuestas para otra pasada de animación. La entrada actual usa los cuerpos articulados y un movimiento de muñeca propio de Inés.
+
 **Por qué aquí.** [Colombia Travel](https://colombia.travel/es/salento-quindio-pueblo-de-palma-de-cera-y-artesanias) describe los balcones de colores, las flores y los oficios artesanales. Un [estudio de la Universidad Externado, p. 88](https://bdigital.uexternado.edu.co/bitstreams/ce31ede7-5786-4f8a-8f27-f1090ce887a4/download#page=88) documenta la presencia de billar y canchas de tejo en el pueblo.
 
 **Del mapa a la cancha.** Al tocar una casa azul con flores, la cámara pasa bajo el balcón y encuentra una cancha de tejo en el patio interior. Madera pintada, zaguán angosto y luz de tarde. Suena la campanita del taller. El letrero que se ve en el mapa reaparece junto al marcador.
@@ -58,6 +60,6 @@ En la primera prueba usar identificadores propios de parada y conservar los tres
 ## Orden de producción sugerido
 
 1. Probar primero la [navegación](ux/ruta.html) con personas nuevas. Comprobar si encuentran juegos y destinos sin conocer la geografía.
-2. Construir Salento con Inés y el tejo existente. Observar si reconocen el lugar sin leer el rótulo y si encuentran cómo volver. Confrontar el diseño con habitantes del lugar antes de reproducir la fórmula.
+2. Evaluar la visita de Salento con Inés y el tejo existente. Observar si reconocen el lugar sin leer el rótulo y si encuentran cómo volver. Confrontar el diseño con habitantes del lugar antes de reproducir la fórmula.
 3. Probar canicas en una cancha gris de Unity sin arte final. Ver si se entiende el primer tiro y cómo se gana. Corregir controles antes de construir el pasaje.
 4. Completar Altagracia y Caldas. Medir carga, memoria y cuadros por segundo durante la partida en el 2201117TL, también tras diez cambios de destino.

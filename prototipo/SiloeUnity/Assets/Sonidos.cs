@@ -100,6 +100,23 @@ public sealed class Sonidos {
         for(int i=0;i<fondos.Length;i++)fondos[i].volume=(i==0?.104f:.15f)*ambiente*duck*mezcla[i];
         barra.volume=.157f*ambiente*duck;
     }
+    AudioClip campana;
+    public void CampanaTaller(){
+        if(!campana){
+            const int hz=22050;
+            var ondas=new float[hz];
+            for(int i=0;i<hz;i++){
+                float t=i/(float)hz;
+                float a=2*Mathf.PI*928*t;
+                ondas[i]=Mathf.Min(1,350*t)*Mathf.Exp(-6*t)*(.51f*Mathf.Sin(a)+.21f*Mathf.Sin(a*2.71f)+.11f*Mathf.Sin(a*4.19f));
+            }
+            campana=AudioClip.Create("Campana de Inés",hz,1,hz,false);
+            campana.SetData(ondas,0);
+        }
+        material.panStereo=0;
+        material.pitch=1;
+        material.PlayOneShot(campana,.38f);
+    }
     public void Reiniciar(bool patio,int barrio=0){
         tiempoGolpe=0;
         gesto.Stop();eco.Stop();publico.Stop();polvora.Stop();material.Stop();viento.Stop();
@@ -142,6 +159,7 @@ public sealed class Sonidos {
         }
     }
     public void Entrada(bool cierre,int ganador,bool izquierda){
+        if(ganador==Grada.Ines)ganador=13;
         if(!cierre){if(espacio<2)material.PlayOneShot(clips["Vasos"],.44f);return;}
         publico.PlayOneShot(clips["Palmas"],.53f);
         if(ganador<0)return;
@@ -149,6 +167,7 @@ public sealed class Sonidos {
         Reaccion(gesto,izquierda?0:3,Actores[Grada.Indice(ganador)]+"Fiesta",.38f);
     }
     public void Turno(int rival,int ronda){
+        if(rival==Grada.Ines)rival=13;
         // La percusión se reserva para la entrada y el cierre. Hereda el volumen de la grada.
         if(ronda==1 || ronda==5)publico.PlayOneShot(clips["Turno"+rival],ronda==1?.79f:.64f);
     }

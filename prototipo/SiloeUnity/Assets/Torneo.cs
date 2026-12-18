@@ -242,7 +242,7 @@ public sealed partial class Tejo {
             int id=i==0?jugador:Rival;
             var r=new Rect(14+197*i,.627f*H,175,44);
             Card(r,i==0?gold:red,11);
-            Text(r,Nombres[id],id==10?13:id>=4?16:18,i==0?ink:paper);
+            Text(r,NombreTejo(id),id==10?13:id>=4?16:18,i==0?ink:paper);
         }
         if(Dos){
             Title(cierre?(Ganador<0?"EMPATE":"GANÓ J"+(Ganador==jugador?1:2)):"DOS PERSONAS",.752f*H,21,gold);
@@ -250,7 +250,7 @@ public sealed partial class Tejo {
             Button(Omitir,cierre?"VER RESULTADO":"A LA CANCHA",gold,17);
             return;
         }
-        Title(cierre?(premio.copa?"¡LA COPA ES TUYA!":points[0]==points[1]?"EMPATE":points[0]>points[1]?(cruce.racha<0?"¡TE DESQUITASTE!":"¡GANASTE!"):cruce.racha>0?"¡SE DESQUITÓ!":"GANÓ "+Nombres[Rival]):
+        Title(cierre?(premio.copa?"¡LA COPA ES TUYA!":points[0]==points[1]?"EMPATE":points[0]>points[1]?(cruce.racha<0?"¡TE DESQUITASTE!":"¡GANASTE!"):cruce.racha>0?"¡SE DESQUITÓ!":"GANÓ "+NombreTejo(Rival)):
               cruce.Jugado?cruce.Desafio:Rivales.Rasgo[Rival],.752f*H,Rival==10?17:20,gold);
         Text(Centrar(.804f*H,394,36),cierre?"+"+premio.xp+" XP   •   "+Recibo:
              cruce.Jugado?cruce.Cuenta:Rivales.Pista[Rival].ToUpperInvariant(),14,paper);
@@ -296,7 +296,8 @@ public sealed partial class Tejo {
     }
     void LiquidarDuelo(){
         premio=liga.Finalizar(jugador,enLiga,points[0],points[1],enLiga?zona:0);
-        if(EnGira)selloNuevo=Libreta.Registrar(escalaViaje,points[0],points[1]);
+        if(EnSalento)selloNuevo=Local.RegistrarSalento(points[0],points[1]);
+        else if(EnGira)selloNuevo=Libreta.Registrar(escalaViaje,points[0],points[1]);
         Pagar(0,points[0].CompareTo(points[1]),premio.copa);
         if(enLiga && premio.copa)liga.ultimaZona=Mathf.Min(zona+1,2);
         liga.Guardar();

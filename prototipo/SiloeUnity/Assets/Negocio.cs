@@ -6,7 +6,16 @@ using UnityEngine;
 public sealed class Negocio {
     public int monedas,reputacion,etapa,dia,diarias,triunfos,jugados,letrero,ambiente,mesa,bebida;
     public const int Maximo=100000000;
-    public static readonly string[] Nombres={"MI PATIO","LA ESQUINA","EL PARCHE","LA CANCHA","EL SOLAR","LA VERBENA","EL CHONTADURO","LA SUCURSAL","LA TERRAZA"};
+    public static readonly string[] Nombres={"MI PATIO","LA ESQUINA","EL PARCHE","LA CANCHA","EL SOLAR","LA VERBENA","EL CHONTADURO","LA SUCURSAL","LA TERRAZA","EL ZAGUÁN"};
+    public int visitasSalento,victoriasSalento,marcaSalento;
+    public int AvisosDisponibles=>victoriasSalento>0?Nombres.Length:Nombres.Length-1;
+    public bool RegistrarSalento(int propio,int rival){
+        visitasSalento=Math.Min(1000000,visitasSalento+1);
+        marcaSalento=Math.Max(marcaSalento,propio);
+        if(propio<=rival)return false;
+        victoriasSalento=Math.Min(1000000,victoriasSalento+1);
+        return victoriasSalento==1;
+    }
     public static readonly string[] Ambientes={"DÍA","TARDE","NOCHE"};
     public static readonly string[] Locales={"PATIO DE CASA","PUESTO DE JUGOS","TARIMA DE SALSA"};
     public static readonly string[] Juegos={"TEJO","SAPO","DOMINÓ","BILLAR","PARQUÉS"};
@@ -26,7 +35,10 @@ public sealed class Negocio {
         if(bebida<0 || bebida>2)bebida=0;
         if(mesa<0 || mesa>2)mesa=0;
         if(etapa<0 || etapa>2)etapa=0;
-        if(letrero<0 || letrero>=Nombres.Length)letrero=0;
+        visitasSalento=Math.Max(0,Math.Min(1000000,visitasSalento));
+        victoriasSalento=Math.Max(0,Math.Min(visitasSalento,victoriasSalento));
+        marcaSalento=Math.Max(0,Math.Min(45,marcaSalento));
+        if(letrero<0 || letrero>=AvisosDisponibles)letrero=0;
         if(ambiente<0 || ambiente>=Ambientes.Length)ambiente=0;
         int mascara=(1<<Juegos.Length)-1;
         diarias&=mascara;triunfos&=mascara;jugados&=mascara;

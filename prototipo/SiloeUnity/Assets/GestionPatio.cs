@@ -107,7 +107,7 @@ public sealed partial class Tejo {
         }
         if(fichaLocal==2){
             for(int d=-1;d<=1;d+=2)for(int f=0;f<3;f++)if(FlechaLocal(f,d).Contains(p)){
-                if(f==0)nombreLocal=(nombreLocal+d+Negocio.Nombres.Length)%Negocio.Nombres.Length;
+                if(f==0)nombreLocal=(nombreLocal+d+Local.AvisosDisponibles)%Local.AvisosDisponibles;
                 else if(f==1)horaLocal=(horaLocal+d+3)%3;
                 else cometaLocal=(cometaLocal+d+Negocio.Cometas.Length)%Negocio.Cometas.Length;
                 finMensaje=0;VistaPatio();return;

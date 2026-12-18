@@ -32,6 +32,15 @@ public sealed partial class Tejo {
         Ver(zona==1 && !Disponible,"tocar Alameda");
         Tocar(JugarZona);
         Deslizar(-95);
+        Ver(EnSalento && !dentroZaguan,"llegar al pueblo");
+        while(llegadaViaje>0)yield return null;
+        yield return Captura("SalentoPueblo");
+        AccionViaje(PuertaSalento.center,true);AccionViaje(PuertaSalento.center,false,true);
+        Ver(dentroZaguan && mode==Mode.Viaje,"entrar bajo el balcón");
+        while(llegadaViaje>0)yield return null;
+        yield return Captura("SalentoPatio");
+        yield return EnsayarSalento();
+        Deslizar(-95);
         Ver(escalaViaje==0 && mode==Mode.Viaje,"ir a Medellín");
         yield return Captura("RutaEscala");
         AccionViaje(PieCali(0).center,true);
@@ -42,17 +51,17 @@ public sealed partial class Tejo {
         Ver(escalaViaje==1,"una parada");
         Deslizar(-130);Deslizar(-150);
         Ver(escalaViaje==2 && mode==Mode.Viaje,"fin de ruta");
-        Deslizar(130);Deslizar(130);Deslizar(130);
+        Deslizar(130);Deslizar(130);Deslizar(130);Deslizar(130);
         Ver(modoMapa() && zona==0,"volver por gesto");
         revelar=0;
         Tocar(PieCali(1));
         yield return Captura("RutaDestinos");
-        Tocar(FilaMenu(1));
+        Tocar(FilaMenu(2));
         Ver(escalaViaje==1 && mode==Mode.Viaje,"Bogotá desde lista");
         AccionViaje(PistaPrevia.center,true);AccionViaje(PistaPrevia.center,false,true);
         Ver(escalaViaje==0,"flecha hacia Medellín");
         AccionViaje(PieCali(1).center,true);
-        AccionViaje(FilaMenu(2).center,true);
+        AccionViaje(FilaMenu(3).center,true);
         Ver(escalaViaje==2,"cambio por lista en visita");
         AccionViaje(RegresarCali.center,true);revelar=0;
         liga.Actual(jugador,0).Registrar(6,3,1);
@@ -62,7 +71,7 @@ public sealed partial class Tejo {
         AccionViaje(BotonDuelos.center,true);
         Ver(verDuelos && mode==Mode.Viaje,"continuar en una visita");
         AccionViaje(Volver.center,true);
-        Ver(!verDuelos && escalaViaje==0,"volver al destino");
+        Ver(!verDuelos && EnSalento,"volver al destino");
         liga.Actual(jugador,0).LimpiarDuelo();
         AccionViaje(PieCali(0).center,true);
         yield return Captura("RutaJuegos");
@@ -84,6 +93,49 @@ public sealed partial class Tejo {
         AbrirCiudad();entrar=0;ciudad.Mostrar(ProporcionMapa);
         ElegirCopa(original);zona=origen;
         Debug.Log("Navegacion OK");
+    }
+    IEnumerator EnsayarSalento(){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Salento · "+caso);}
+        var sellos=JsonUtility.ToJson(liga.pasaporteTejo);
+        AccionViaje(SalidaViaje.center,true);
+        Ver(mode==Mode.Presentacion && Rival==Grada.Ines && viajeTejo,"presentación");
+        while(revelar>0)yield return null;
+        elapsed=.7f;
+        yield return Captura("SalentoDuelo");
+        SalirTarima();
+        while(revelar>0)yield return null;
+        yield return Captura("SalentoTejo");
+        SalirDelDuelo();
+        Ver(mode==Mode.Viaje && dentroZaguan && Local.visitasSalento==0,"retirada sin recompensa");
+        while(llegadaViaje>0)yield return null;
+        AccionViaje(SalidaViaje.center,true);
+        SalirTarima();
+        while(revelar>0)yield return null;
+        for(int k=0;k<10;k++){
+            Ver(round==k/2+1 && turn==k%2,"cinco rondas alternas");
+            if(turn==0){power=.68f;target=Tiro.Apuntar(0,power);PositionDisc();Fire();}
+            else{
+                if(k==1)yield return Captura("SalentoInes");
+                elapsed=3;yield return null;
+            }
+            for(int j=0;mode==Mode.Flying && j<3000;j++)Simulate();
+            Ver(mode==Mode.Impact,"impacto");
+            elapsed=2;yield return null;
+        }
+        Ver(mode==Mode.Festejo && Local.visitasSalento==1 && Local.marcaSalento==points[0],"registro");
+        Ver(sellos==JsonUtility.ToJson(liga.pasaporteTejo),"conservar sellos");
+        SalirTarima();
+        yield return Captura("SalentoPremio");
+        var copia=LigaSiloe.Leer(JsonUtility.ToJson(liga)).negocio;
+        if(copia.victoriasSalento==0)Ver(copia.RegistrarSalento(9,0),"primer triunfo");
+        Ver(!copia.RegistrarSalento(9,0) && copia.AvisosDisponibles==10,"premio único");
+        copia.letrero=9;copia.Validar();
+        Ver(copia.letrero==9,"letrero del zaguán");
+        piezas.CambiarAviso(9,false);
+        piezas.CambiarAviso(Local.letrero,false);
+        AccionResultadoViaje(VerCiudades.center,true);
+        Ver(EnSalento && dentroZaguan && mode==Mode.Viaje,"volver al patio");
+        Debug.Log("Salento OK");
     }
 }
 #endif
