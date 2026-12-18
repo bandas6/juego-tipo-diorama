@@ -1,5 +1,7 @@
 # Una ruta vertical entre ciudades, pueblos y corregimientos
 
+[Comparar los cuatro mapas verticales de Cali a Salento en Blender](../arte/blender/ruta-vertical/README.md). Son propuestas para evaluar antes de cambiar la navegación en Unity.
+
 **Beta D778F6C5.** La ruta actual es Cali → Salento → Medellín → Bogotá → Cartagena. Puedes desplazarte en ambos sentidos o saltar directamente desde **Viajar**. [Salento en Android](../prototipo/SiloeUnity/capturas/club/Salento-Android.png) incorpora el primer pueblo y conserva los nueve sellos de las tres ciudades. Su duelo de tejo tiene un premio propio.
 
 **Juegos** abre las cinco actividades de Mi Patio y ofrece las copas de Cali por separado. **Continuar** aparece cuando hay duelos guardados. **Ver rivales** abre el recorrido de la copa seleccionada. El botón de juego muestra la actividad y el lugar cuando empieza un duelo nuevo.
