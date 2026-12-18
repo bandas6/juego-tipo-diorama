@@ -5,7 +5,7 @@ public sealed partial class Tejo {
     static readonly string[] MesasZona={"UN SAPO","TRES EN LÍNEA","MESA DOBLE"};
     LigaSapo ligaSapo;
     LigaSapo.Ruta RutaSapo=>ligaSapo.Actual(jugador,zona);
-    bool mapaSapo,copaSapo,invitadoSapo;
+    bool copaSapo,invitadoSapo;
     bool EnCopaSapo=>enLiga && mapaSapo;
     int rondasLibres;
     MesaSapo mesaLibre;

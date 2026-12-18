@@ -8,7 +8,7 @@ Las seis capturas muestran partidas distintas en el reproductor de pruebas de Wi
 
 ## Jugar
 
-La aplicación abre **Cali**. Elige **Tejo** o **Sapo** debajo del mapa. Toca un barrio y pulsa **Jugar** o **Seguir el duelo**. **Ver ruta** muestra los cinco rivales. El retrato superior permite cambiar de personaje. La nota abre la rocola. **Mi patio** abre el diorama con los duelos libres. Toca **Cali** en el patio para regresar a la ciudad.
+La aplicación abre **Cali**. Elige **Tejo**, **Sapo** o **Dominó** debajo del mapa. Toca un barrio y pulsa **Jugar** o **Seguir el duelo**. **Ver ruta** muestra los cinco rivales o las cinco parejas del barrio. El retrato superior permite cambiar de personaje. La nota abre la rocola. **Mi patio** abre el diorama con los duelos libres. Toca **Cali** en el patio para regresar a la ciudad.
 
 [Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
 
@@ -193,6 +193,10 @@ Cuando no hay jugada, roba una ficha y sigue robando mientras haga falta. Si el 
 Al terminar, toca **Ver conteo**. En una salida aparece quién se quedó sin fichas. En un cierre se comparan los puntos restantes y gana la suma menor. En parejas puedes ver cuánto aportó cada integrante al total. Al compartir el teléfono se ven los totales y las cantidades, con las fichas de cada persona ocultas. [Ejemplos del conteo en Unity para Windows](capturas/club/Conteo-Unity.jpg).
 
 ### Parejas y copa de dominó
+
+En **Cali → Dominó** se puede abrir la copa directamente. El mapa muestra al socio, los dos rivales y el marcador del duelo. **Ver ruta** permite consultar las parejas de los cinco duelos antes de empezar. Cada modalidad recuerda su propio barrio. Desde la pausa o el resultado vuelves a Cali si entraste por el mapa, o a Mi Patio si elegiste allí la mesa. Los dos accesos usan la misma partida. La gira de **Viajar** se juega en tejo y sapo.
+
+[Las nueve copas en el mapa, la ruta y una mano de dominó en Unity para Windows](capturas/club/NueveCopas-Unity.jpg)
 
 En **Mi Patio → Dominó**, selecciona **Individual**, **Parejas** o **Copa**. En parejas juegas con un socio controlado por el teléfono contra otros dos personajes. Cada puesto recibe siete fichas. Juega en orden rival, socio y rival después de ti. Cada casilla muestra cuántas fichas quedan. El dorado marca el turno. La persona que sale da la victoria a su pareja. Cuatro pases consecutivos cierran la mano. Se suman los puntos de las dos manos de cada equipo y gana la suma menor. Los empates se repiten.
 

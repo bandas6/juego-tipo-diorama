@@ -53,6 +53,7 @@ public sealed partial class Tejo : MonoBehaviour {
         AbrirCiudad();
     }
     void Patio(){
+        mesaDesdeCali=false;
         retoMesa=false;
         if(sala!=null)CerrarSala();
         if(mesaSapo!=null)mesaSapo.gameObject.SetActive(false);
@@ -214,7 +215,7 @@ public sealed partial class Tejo : MonoBehaviour {
             else if(down && PlayButton.Contains(p)){
                 if(!liga.Disponible(fichaVista)){
                     zona=DestinoFicha;
-                    if(fichaVista>=11){
+                    if(fichaVista>=11 || mapaDomino){
                         mapaSapo=false;
                         DatosLocales.SetInt(ClaveJuego,0);
                         DatosLocales.Save();
@@ -314,6 +315,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(retoIndividual){SalirRetoIndividual(false);return;}
         if(retoMesa){Patio();AbrirRetos();return;}
         if(EnGira){CambiarEscala(escalaViaje);return;}
+        if(mesaDesdeCali){VolverDeMesa();return;}
         if(enLiga)AbrirCiudad();else Patio();
     }
     void OnApplicationPause(bool value){

@@ -78,7 +78,7 @@ public sealed partial class Tejo {
         }
         if(fin && down && VerCuenta.Contains(p)){contandoMesa=true;return;}
         if(Input.GetKeyDown(KeyCode.Escape) || (down && PausaMesa.Contains(p))){
-            if(fin){Patio();return;}
+            if(fin){VolverDeMesa();return;}
             paused=true;sonido.Pausar(true);return;
         }
         if(fin){
@@ -92,7 +92,7 @@ public sealed partial class Tejo {
                 if(EnCopaMesa && pasoMesa==LigaDomino.Ruta.Resultado.Copa)zonaMesa=LigaMesa.ultimaZona;
                 JugarDomino(true);
             }
-            else if(down && BackButton.Contains(p))Patio();
+            else if(down && BackButton.Contains(p))VolverDeMesa();
             return;
         }
         if(!EsSala && domino.Turno!=0){

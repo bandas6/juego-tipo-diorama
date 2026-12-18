@@ -17,7 +17,7 @@ public sealed partial class Tejo {
     bool directo;
     bool Alameda=>zona==1 && liga.AlamedaAbierta;
     bool Mirador=>zona==2 && liga.Abierta(2);
-    bool Abierto(int i)=>mapaSapo?ligaSapo.Abierta(i):liga.Abierta(i);
+    bool Abierto(int i)=>mapaDomino?LigaMesa.Abierta(i):mapaSapo?ligaSapo.Abierta(i):liga.Abierta(i);
     bool Disponible=>Abierto(zona);
     int ZonaPrevia=>zona==2 && Abierto(1)?1:0;
     int Oponente(int paso)=>LigaSiloe.Oponente(jugador,paso,zona);
@@ -37,13 +37,13 @@ public sealed partial class Tejo {
     static float PanelCali(float h)=>Mathf.Clamp(.326f*h,222,292);
     const float SelectorH=54;
     float MapaH=>H-PanelCali(H)-SelectorH;
-    Rect JuegoCali(int i)=>new Rect(19+i*185,MapaH+5,177,44);
+    Rect JuegoCali(int i)=>new Rect(19+i*121,MapaH+5,120,44);
     Rect PerfilCali=>new Rect(10,14,106,50);
     Rect JugarZona=>Centrar(MapaH+SelectorH+.608f*PanelCali(H),350,Mathf.Min(67,.245f*PanelCali(H)));
     Rect PieCali(int i)=>new Rect(10+(i==0?0:i==1?2:1)*128,H-60,122,52);
 
     void AbrirCiudad(){
-        bool volver=mode==Mode.Liga || mode==Mode.Patio || mode==Mode.Sapo || enLiga;
+        bool volver=mode==Mode.Liga || mode==Mode.Patio || mode==Mode.Sapo || mode==Mode.Domino || enLiga;
         destinoCali=mode==Mode.Patio?3:zona;
         OcultarSolar();
         SalirLiga();
@@ -100,12 +100,11 @@ public sealed partial class Tejo {
             sonido.Pausar(true);
             return;
         }
-        for(int i=0;i<2;i++){
+        for(int i=0;i<3;i++){
             if(!JuegoCali(i).Contains(p))continue;
-            if(mapaSapo==(i==1))return;
-            mapaSapo=i==1;
-            if(mapaSapo)zona=ligaSapo.ultimaZona;
-            else zona=liga.ultimaZona;
+            if(juegoCali==i)return;
+            juegoCali=i;
+            zona=UltimaCali;
             DatosLocales.SetInt(ClaveJuego,i);
             DatosLocales.Save();
             return;
@@ -181,26 +180,28 @@ public sealed partial class Tejo {
         Text(new Rect(57,perfil.y,55,50),"NIV. "+liga.Nivel,12,paper);
         IconoRocola();
         Fill(new Rect(15,baseY+1,370,52),ink,17);
-        for(int i=0;i<2;i++){
-            bool elegido=mapaSapo==(i==1);
+        for(int i=0;i<3;i++){
+            bool elegido=juegoCali==i;
             var opcion=JuegoCali(i);
             if(elegido)Fill(opcion,gold,14);
             var c=elegido?ink:paper;
-            var centroIcono=new Vector2(opcion.x+45,opcion.center.y);
+            var centroIcono=new Vector2(opcion.x+(i==2?18:24),opcion.center.y);
             if(i==0)IconoCiudad("disco",centroIcono,25,c);
+            else if(i==2)DibujarFicha(new Domino.Ficha(2,3),centroIcono,13,true,paper);
             else{
                 Dot(centroIcono,10,c);
                 Dot(centroIcono,5,elegido?gold:ink);
             }
-            Text(new Rect(opcion.x+56,opcion.y,95,44),i==0?"TEJO":"SAPO",17,c);
+            Text(new Rect(opcion.x+30,opcion.y,86,44),Negocio.Juegos[i],i==2?14:16,c);
         }
         baseY+=SelectorH;
         float y=baseY+panel*.216f;
         float tam=Mathf.Min(102,panel*.37f);
         var centro=new Vector2(72,y);
-        int actual=mapaSapo?RutaSapo.victorias:Ruta.victorias;
-        int rondas=mapaSapo?RutaSapo.rondas:Ruta.rondas;
-        if(Disponible){
+        int actual=DuelosCali;
+        int rondas=mapaDomino?(SeguirMesa?1:0):mapaSapo?RutaSapo.rondas:Ruta.rondas;
+        if(mapaDomino && Disponible)MostrarParejaMapa(y,tam);
+        else if(Disponible){
             int otro=mapaSapo?LigaSapo.Oponente(jugador,zona,actual):Oponente(actual);
             Dibujo(medallas[otro],Cuadro(centro,tam));
             Text(new Rect(126,y-39,248,22),barrios[zona]+"   •   DUELO "+(actual+1)+" DE 5",14,gold);
@@ -214,7 +215,7 @@ public sealed partial class Tejo {
             IconoCiudad("llave",centro,tam*.54f,gold);
             Text(new Rect(126,y-40,248,24),mapaSapo?"GANA EN "+barrios[zona-1]:zona==1?"GANA LA COPA DE SILOÉ":"GANA LA COPA DE ALAMEDA",14,gold);
             Text(new Rect(125,y-19,250,38),barrios[zona],23,paper);
-            Text(new Rect(125,y+17,250,25),mapaSapo?MesasZona[zona]:zona==1?"LA PLAZA · LUCHO":"EL MIRADOR · VICKY",13,paper);
+            Text(new Rect(125,y+17,250,25),mapaDomino?"DOMINÓ • PAÑO "+telas[zona+1]:mapaSapo?MesasZona[zona]:zona==1?"LA PLAZA · LUCHO":"EL MIRADOR · VICKY",13,paper);
         }
         var r=JugarZona;
         Rotulo("boton",r.center.y+1,Mathf.Min(371,panel*1.53f));

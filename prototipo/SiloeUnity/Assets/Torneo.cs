@@ -22,14 +22,15 @@ public sealed partial class Tejo {
         Card(r,ink,17);
         IconoCiudad("mapa",new Vector2(r.x+22,r.center.y),27,gold);
         Text(new Rect(r.x+37,r.y+3,65,24),"CALI",15,gold);
-        Text(new Rect(r.x+37,r.y+24,65,22),(mapaSapo?RutaSapo.victorias:Ruta.victorias)+" / 5",12,paper);
+        Text(new Rect(r.x+37,r.y+24,65,22),DuelosCali+" / 5",12,paper);
     }
     void PrepararLiga(){
         liga=LigaSiloe.Cargar();
         ligaSapo=LigaSapo.Cargar();
         liga.invitadosSapo=ligaSapo.Invitados();
-        mapaSapo=DatosLocales.GetInt(ClaveJuego,0)==1;
-        zona=mapaSapo?ligaSapo.ultimaZona:liga.ultimaZona;
+        juegoCali=DatosLocales.GetInt(ClaveJuego,0);
+        if(juegoCali<0 || juegoCali>2)juegoCali=0;
+        zona=UltimaCali;
         metal=court.discs[0].GetComponent<Renderer>().material;
         metal.SetColor("_Team",LigaSiloe.Tinte(liga.acabado));
     }
@@ -51,7 +52,7 @@ public sealed partial class Tejo {
             AbrirCiudad();return;
         }
         if(!down)return;
-        if(mapaSapo){
+        if(mapaSapo || mapaDomino){
             if(PlayButton.Contains(p))JugarTorneo();
             return;
         }
@@ -65,6 +66,7 @@ public sealed partial class Tejo {
         }
     }
     void JugarTorneo(){
+        if(mapaDomino){JugarMesaDeCali();return;}
         if(mapaSapo){
             PrepararCopaSapo();
             JugarSapo();
@@ -80,6 +82,7 @@ public sealed partial class Tejo {
         Play();
     }
     void PantallaLiga(){
+        if(mapaDomino){RutaDeDomino();return;}
         if(mapaSapo){RutaDeSapo();return;}
         Dibujo(Arte("fondo"),new Rect(0,0,400,H));
         Banderas(-27);

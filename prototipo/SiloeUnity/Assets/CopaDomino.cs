@@ -136,6 +136,6 @@ public sealed partial class Tejo {
         if(retoMesa){
             Button(RepetirPostal,"REPETIR",jade,16);
             Button(CerrarPostal,"MI PATIO",uva,16);
-        }else Button(BackButton,"MI PATIO",ink,16);
+        }else Button(BackButton,mesaDesdeCali?"VOLVER A CALI":"MI PATIO",ink,16);
     }
 }

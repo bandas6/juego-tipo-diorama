@@ -28,7 +28,7 @@ public sealed partial class Tejo {
         int pos=id<6?id:6+LigaSiloe.Etapa(id);
         return IdEn((pos+paso+LigaSiloe.Total)%LigaSiloe.Total);
     }
-    int DestinoFicha=>fichaVista>=11?(liga.Abierta(2)?2:liga.Abierta(1)?1:0):Abierto(1)?1:0;
+    int DestinoFicha=>fichaVista>=11?(liga.Abierta(2)?2:liga.Abierta(1)?1:0):(mapaSapo?ligaSapo.Abierta(1):liga.Abierta(1))?1:0;
     static float Columna(int i)=>i<6?45+i*62:76+62*(LigaSiloe.Etapa(i)%5);
     Rect Miniatura(int i){
         float lado=Mathf.Clamp(H*.075f,44,59);
