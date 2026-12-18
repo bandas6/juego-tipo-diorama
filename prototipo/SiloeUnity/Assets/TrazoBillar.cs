@@ -19,8 +19,8 @@ public sealed class TrazoBillar {
 public sealed partial class Tejo {
     readonly TrazoBillar trazo=new TrazoBillar();
     bool mirandoBillar;
-    Rect BotonRecorrido=>EsperarBillar?new Rect(23,H-61,201,49):Centrar(H-36,306,49);
-    Rect SeguirBillar=>new Rect(237,H-61,140,49);
+    Rect BotonRecorrido=>BillarAncho?new Rect(AnchoVista-(EsperarBillar?270:172),350,160,44):EsperarBillar?new Rect(23,H-61,201,49):Centrar(H-36,306,49);
+    Rect SeguirBillar=>BillarAncho?new Rect(AnchoVista-102,350,90,44):new Rect(237,H-61,140,49);
     static readonly string[] nombreBola={"BLANCA","AMARILLA","ROJA"};
     string MotivoBillar(){
         if(carambola.Tocadas==0)return "SIN CONTACTO";
@@ -32,12 +32,13 @@ public sealed partial class Tejo {
     Vector2 SitioBanda(Vector2 p,Vector2 centro){
         bool vertical=Mathf.Abs(Mathf.Abs(centro.x)-TresBandas.X)<.0001f;
         var normal=vertical?Vector2.right*Mathf.Sign(centro.x):Vector2.down*Mathf.Sign(centro.y);
-        var eje=vertical?Vector2.up:Vector2.right;
+        if(BillarAncho)normal=new Vector2(-normal.y,normal.x);
+        var eje=vertical!=BillarAncho?Vector2.up:Vector2.right;
         Vector2 r=p;
         for(int i=0;i<32;i++){
             float salto=((i+1)/2)*(i%2==0?23:-23);
             r=p+normal*14+eje*salto;
-            if(r.x<14 || r.x>386 || r.y<87 || r.y>H-156)continue;
+            if(r.x<14 || r.x>AnchoVista-14 || r.y<(BillarAncho?63:87) || r.y>H-(BillarAncho?64:156))continue;
             bool libre=true;
             foreach(var otro in rotulosBanda)if((r-otro).sqrMagnitude<22*22){libre=false;break;}
             if(libre)return r;
@@ -52,7 +53,7 @@ public sealed partial class Tejo {
         // bolas físicas siguen quietas en el paño al volver a jugar.
         var fondo=salon.FondoPaño;
         fondo.a=.95f;
-        var pano=Centrar(CentroBillar,EscalaBillar*1.42f,EscalaBillar*2.84f);
+        var pano=BillarAncho?CentroAncho(CentroBillar,EscalaBillar*2.84f,EscalaBillar*1.42f):Centrar(CentroBillar,EscalaBillar*1.42f,EscalaBillar*2.84f);
         pano.center=new Vector2(CentroXBillar,CentroBillar);
         Fill(pano,fondo);
         var previo=inicial;

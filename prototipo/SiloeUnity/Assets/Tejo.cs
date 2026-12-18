@@ -2,7 +2,15 @@ using UnityEngine;
 
 public sealed partial class Tejo : MonoBehaviour {
     enum Mode { Viaje, Parques, Billar, Retos, Ciudad, Patio, NegocioPatio, Sapo, Domino, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
-    Mode mode;
+    Mode modoActual;
+    Mode mode{
+        get=>modoActual;
+        set{
+            bool cambio=(modoActual==Mode.Billar)!=(value==Mode.Billar);
+            modoActual=value;
+            if(cambio)OrientarPantalla();
+        }
+    }
     Cancha court;
     int round,turn;
     const int Rounds=5;
@@ -26,7 +34,7 @@ public sealed partial class Tejo : MonoBehaviour {
     bool Decisiva=>round==Rounds && Mathf.Abs(points[0]-points[1])<=9;
     static readonly int TiempoBarrio=Shader.PropertyToID("_TiempoBarrio");
     float relojBarrio;
-    float Unit=>Screen.width/400f;
+    float Unit=>(BillarAncho?Screen.height:Screen.width)/400f;
     float H=>Screen.height/Unit;
     Transform Disc=>court.discs[turn];
 
@@ -172,6 +180,8 @@ public sealed partial class Tejo : MonoBehaviour {
         Disc.localScale=Vector3.one*readyScale;
     }
     void Update(){
+        ComprobarGiro();
+        if(EnGiroPantalla)return;
         RevisarFormato();
         MedirCuadro();
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -190,6 +200,7 @@ public sealed partial class Tejo : MonoBehaviour {
             revelar=Mathf.Max(0,revelar-Time.unscaledDeltaTime);
             return;
         }
+        if(BillarAncho && AccionPanelAncho(p,down,held,up))return;
         if(viendoRecuerdo){AccionRecuerdo(p,down,held,up);return;}
         if(viendoArgollas){AccionArgollas(p,down,held,up);return;}
         if(leccion>=0){AccionPractica(p,down,held,up);return;}

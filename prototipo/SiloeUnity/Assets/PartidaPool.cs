@@ -50,7 +50,7 @@ public sealed partial class Tejo {
             Expresar(turn==0?Rival:jugador,Animo.Susto);
         }else if(pool.Falta || pool.Ganador>=0)Expresar(actor,Animo.Pena);
         faseBillar=FaseBillar.Resultado;
-        elevarBillar=false;
+        aperturaBillar=1;
         ActualizarVistaBillar();
         esperaBillar=1.75f;
     }
@@ -69,8 +69,8 @@ public sealed partial class Tejo {
         TurnoBillar();
         if(pool.Repite)entregar=false;
     }
-    Rect SeguirPool=>Centrar(H-28,225,43);
-    Rect ConfirmarBlanca=>Centrar(H-44,258,52);
+    Rect SeguirPool=>BillarAncho?new Rect(AnchoVista-136,350,124,44):Centrar(H-28,225,43);
+    Rect ConfirmarBlanca=>BillarAncho?CentroAncho(372,190,44):Centrar(H-44,258,52);
     void MoverBlanca(Vector2 p,bool down,bool held){
         if(down && ConfirmarBlanca.Contains(p)){
             colocandoBlanca=false;
@@ -78,7 +78,7 @@ public sealed partial class Tejo {
             ColocarBillar(RetiroTaco);
             ActualizarVistaBillar();
         }else if((down || held) && ZonaBillar.Contains(p)){
-            var q=new Vector2(p.x-CentroXBillar,CentroBillar-p.y)/EscalaBillar;
+            var q=DesdePano(p);
             if(pool.ColocarBlanca(q)){
                 dirBillar=pool.Apuntar(turn,false,out fuerzaBillar);
                 ColocarBillar(-1);

@@ -162,10 +162,14 @@ public sealed class MuebleBillar {
         local.gameObject.SetActive(sala);
         cam.cullingMask=(1<<Capa)|(sala?1<<CapaSala:0);
     }
-    public void Encuadrar(Camera cam,float alto,float longitud,float centro,float x){
+    public void Encuadrar(Camera cam,float alto,float longitud,float centro,float x,bool horizontal=false){
         Fondo(cam,false);
         cam.orthographic=true;
         cam.orthographicSize=Largo*alto/(2*longitud);
+        if(horizontal){
+            cam.transform.SetPositionAndRotation(Centro+Vector3.up*5,Quaternion.LookRotation(Vector3.down,Vector3.forward));
+            return;
+        }
         var origen=Centro+Vector3.up*5+(Vector3.right*(centro-alto/2)+Vector3.forward*(x-200))*Largo/longitud;
         cam.transform.SetPositionAndRotation(origen,Quaternion.LookRotation(Vector3.down,Vector3.right));
     }

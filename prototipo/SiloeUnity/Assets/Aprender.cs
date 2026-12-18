@@ -44,7 +44,7 @@ public sealed partial class Tejo {
         new Rect(i==0 || i==3?25:204,H*.526f+(i>2?122:0)-25,171,50);
     Rect RegresarPracticaMesa=>new Rect(13,H-65,202,54);
     Rect RepetirPracticaMesa=>new Rect(222,H-65,165,54);
-    Rect SalirEnsayo=>new Rect(12,16,86,51);
+    Rect SalirEnsayo=>BillarAncho?new Rect(7,5,82,44):new Rect(12,16,86,51);
     bool volverAjustes,eraCiudad,compartidoPrevio;
     string RegresoEnsayo=>volverAjustes?VolverDeClase:"MI PATIO";
     void PracticarMesa(int juego,bool desdeAjustes){

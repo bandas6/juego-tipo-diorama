@@ -4,11 +4,11 @@ public sealed partial class Tejo {
     Vector2 efectoTaco,borradorEfecto;
     bool eligiendoEfecto,moviendoEfecto;
     Rect BotonEfecto=>new Rect(BarraBillar.x,BarraBillar.y-74,50,63);
-    float CentroEfecto=>Mathf.Min(H*.59f,H-222);
-    Vector2 BolaEfecto=>new Vector2(200,CentroEfecto-14);
-    Rect FichaEfecto=>Centrar(CentroEfecto,334,404);
-    Rect CentrarEfecto=>new Rect(52,CentroEfecto+130,139,50);
-    Rect UsarEfecto=>new Rect(201,CentroEfecto+130,147,50);
+    float CentroEfecto=>BillarAncho?200:Mathf.Min(H*.59f,H-222);
+    Vector2 BolaEfecto=>new Vector2(AnchoVista*.5f,CentroEfecto-(BillarAncho?18:14));
+    Rect FichaEfecto=>BillarAncho?CentroAncho(199,360,380):Centrar(CentroEfecto,334,404);
+    Rect CentrarEfecto=>new Rect(AnchoVista*.5f-148,CentroEfecto+(BillarAncho?127:130),139,50);
+    Rect UsarEfecto=>new Rect(AnchoVista*.5f+1,CentroEfecto+(BillarAncho?127:130),147,50);
     const float RadioEfecto=80;
     void CerrarEfecto(){eligiendoEfecto=moviendoEfecto=false;}
     void TocarEfecto(Vector2 p,bool down,bool held,bool up){
@@ -46,12 +46,15 @@ public sealed partial class Tejo {
         Dot(c+new Vector2(efectoTaco.x,-efectoTaco.y)*11,5,red);
         Text(new Rect(boton.x,boton.y+40,50,18),"EFECTO",10,paper);
         if(!eligiendoEfecto)return;
-        Fill(new Rect(0,0,400,H),new Color(.045f,.018f,.09f,.64f));
+        Fill(new Rect(0,0,AnchoVista,H),new Color(.045f,.018f,.09f,.64f));
         Card(FichaEfecto,ink,22);
         float y=CentroEfecto;
-        Title("PUNTO DE GOLPE",y-174,21,gold);
-        Title("Arrastra el punto rojo y confirma",y-148,13,paper);
-        Title("SEGUIMIENTO",y-122,12,gold);
+        void RotuloEfecto(string texto,float altura,int tam,Color tono){
+            Text(CentroAncho(altura,328,tam*2),texto,tam,tono);
+        }
+        RotuloEfecto("PUNTO DE GOLPE",y-169,21,gold);
+        RotuloEfecto("Arrastra el punto rojo y confirma",y-148,13,paper);
+        RotuloEfecto("SEGUIMIENTO",y-122,12,gold);
         c=BolaEfecto;
         Dot(c,99,uva);
         Dot(c,94,Color.Lerp(bola,ink,.35f));
@@ -71,8 +74,8 @@ public sealed partial class Tejo {
         Dot(c,4,ink);
         var punto=c+new Vector2(borradorEfecto.x,-borradorEfecto.y)*RadioEfecto;
         Dot(punto,14,ink);Dot(punto,11,red);Dot(punto,4,paper);
-        Title("RETROCESO",y+95,12,gold);
-        Title(borradorEfecto==Vector2.zero?"CENTRO":"INTENSIDAD   "+Mathf.RoundToInt(borradorEfecto.magnitude*100)+" %",y+116,13,paper);
+        RotuloEfecto("RETROCESO",y+95,12,gold);
+        RotuloEfecto(borradorEfecto==Vector2.zero?"CENTRO":"INTENSIDAD   "+Mathf.RoundToInt(borradorEfecto.magnitude*100)+" %",y+116,13,paper);
         Button(CentrarEfecto,"CENTRAR",uva,15);
         Button(UsarEfecto,"LISTO",gold,17);
     }

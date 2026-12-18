@@ -26,7 +26,9 @@ function Invoke-PruebaUnity {
     if(!(Test-Path -LiteralPath $rutaLog)){ throw "Falta el registro de $Registro" }
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
-    $marcas=if($Registro -like 'billar*'){
+    $marcas=if($Registro -like 'paisaje*'){
+        'Billar horizontal OK'
+    }elseif($Registro -like 'billar*'){
         'Billar jugable OK','Pausa de billar OK','Taco OK','Perspectiva OK','Variantes OK','Control de giro OK','Ensayo de billar completo'
     }elseif($Registro -eq 'perfiles'){
         'Perfiles en memoria OK','144 duelos','Guardado aislado OK'
@@ -100,6 +102,9 @@ try {
             $extra=if($RecorridoLargo -and $alto -eq 1025){'-recorridoLargo'}else{''}
             if($Prueba -eq 'Billar'){$registro="billar$id";$extra='-soloBillar'}
             Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "$extra -screen-fullscreen 0 -screen-width $ancho -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
+            if($Prueba -eq 'Billar'){
+                Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "-billarHorizontal -screen-fullscreen 0 -screen-width $alto -screen-height $ancho -force-d3d11 -batchmode -noaudio" "paisaje$id"
+            }
         }
     }
     if($Prueba -notin @('Interfaz','Compacta','Billar')){

@@ -26,6 +26,14 @@ public sealed partial class Tejo {
             Application.Quit();
             yield break;
         }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-billarHorizontal")>=0){
+            juego.bienvenida=0;
+            juego.ciudad.Ocultar();
+            juego.Patio();
+            yield return juego.EnsayoHorizontal();
+            Application.Quit();
+            yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloBillar")>=0){
             juego.bienvenida=0;
             juego.ciudad.Ocultar();
@@ -254,7 +262,7 @@ public sealed partial class Tejo {
             Destroy(owner);
             GL.PopMatrix();
         }
-        string archivo=Path.GetFullPath("Logs/Club/"+nombre+Mathf.RoundToInt(H)+".png");
+        string archivo=Path.GetFullPath("Logs/Club/"+nombre+Mathf.RoundToInt(BillarAncho?AnchoVista:H)+".png");
         var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
         RenderTexture.active=rt;
         tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
@@ -612,7 +620,7 @@ public sealed partial class Tejo {
         for(int k=0;k<8;k++)ResolverBillar(.05f);
         yield return Captura("SubidaTaco");
         for(int j=0;j<310 && faseBillar!=FaseBillar.Final;j++)ResolverBillar(.05f);
-        Ver(court.cam.orthographic && !elevarBillar,"Termina en cenital");
+        Ver(court.cam.orthographic==desdeArriba,"Conservar la cámara de salida");
         Ver(faseBillar==FaseBillar.Final && points[0]==1 && perfil==JsonUtility.ToJson(liga),"Práctica de carambola sin premio");
         Ver(trazo[1].centro==contacto && trazo[1].banda==1,"Coincide el rebote real");
         Debug.Log("Taco OK · rueda, carga, cancelación y primer rebote");

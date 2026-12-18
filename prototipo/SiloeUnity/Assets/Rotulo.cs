@@ -77,7 +77,7 @@ public sealed partial class Tejo {
     }
     Vector2 Project(Vector3 pos){
         Vector3 v=court.cam.WorldToViewportPoint(pos);
-        return new Vector2(v.x*400,(1-v.y)*H);
+        return new Vector2(v.x*AnchoVista,(1-v.y)*H);
     }
     void Dot(Vector2 center,float r,Color c){
         Fill(new Rect(center.x-r,center.y-r,r*2,r*2),c,r);
@@ -211,6 +211,8 @@ public sealed partial class Tejo {
     void OnGUI(){
         if(Event.current.type!=EventType.Repaint || court==null)return;
         GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1));
+        if(EnGiroPantalla){Fill(new Rect(0,0,AnchoVista,H),ink);return;}
+        if(BillarAncho){PintarBillarAncho();return;}
         PintarVista();
         if(bienvenida>0)Portada();
         if(revelar>0)Fundir(revelar/DuracionLlegada);

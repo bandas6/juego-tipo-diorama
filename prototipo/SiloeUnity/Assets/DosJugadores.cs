@@ -30,7 +30,7 @@ public sealed partial class Tejo {
     string TurnoLocal=>"J"+(turn+1)+"  •  "+Nombres[turn==0?jugador:Rival];
     Rect ElegirDos=>new Rect(18,H*.944f-24,156,48);
     Rect SegundoActor=>new Rect(183,H*.944f-24,199,48);
-    Rect RecibirCelular=>Centrar(H*.808f,330,62);
+    Rect RecibirCelular=>BillarAncho?CentroAncho(309,300,54):Centrar(H*.808f,330,62);
     void SelectorDos(){
         bool nivel=!Dos && (lugar==EstacionesPatio.Lugar.Parques || lugar==EstacionesPatio.Lugar.Billar);
         Button(ElegirDos,Dos?"2 PERSONAS":nivel?"CPU • "+TalentoMesa.Nombre(TalentoMesa.Nivel(Rival)):"VS. CPU",Dos?gold:ink,nivel?13:15);

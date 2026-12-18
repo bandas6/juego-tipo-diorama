@@ -7,10 +7,10 @@ public sealed partial class Tejo {
     float fuerzaPrevia,recorridoTaco;
     bool Cargado=>potenciaBillar && recorridoTaco>=.08f;
     float RetiroTaco=>.037f+.15f*(faseBillar==FaseBillar.Apuntar && Humano && !Cargado?0:fuerzaBillar);
-    float AlturaTaco=>Mathf.Min(211,H*.29f);
-    Rect BarraBillar=>new Rect(barraDerecha?344:6,H-AlturaTaco-176,50,AlturaTaco+62);
-    Rect CambiarMano=>new Rect(316,H-85,74,54);
-    Rect CambiarVista=>new Rect(10,H-85,74,54);
+    float AlturaTaco=>BillarAncho?149:Mathf.Min(211,H*.29f);
+    Rect BarraBillar=>BillarAncho?new Rect(barraDerecha?AnchoVista-57:7,130,50,AlturaTaco+62):new Rect(barraDerecha?344:6,H-AlturaTaco-176,50,AlturaTaco+62);
+    Rect CambiarMano=>BillarAncho?new Rect(AnchoVista-91,350,82,44):new Rect(316,H-85,74,54);
+    Rect CambiarVista=>BillarAncho?new Rect(9,350,82,44):new Rect(10,H-85,74,54);
     Vector2 CabezaTaco=>new Vector2(BarraBillar.center.x,BarraBillar.y+27);
     void LeerControlesBillar(){
         var ajustesTaco=DatosLocales.GetInt(PreferenciaTaco,CamaraEstable?2:0);
@@ -70,7 +70,7 @@ public sealed partial class Tejo {
             }else{
                 var delta=p-PosBillar(Tiradora);
                 if(leccionBillar && (p-BlancoLeccion).sqrMagnitude<23*23)dirBillar=RumboLeccion;
-                else if(delta.sqrMagnitude>144)dirBillar=new Vector2(delta.x,-delta.y).normalized;
+                else if(delta.sqrMagnitude>144)dirBillar=(DesdePano(p)-Tiradora).normalized;
             }
         }else if(ajusteBillar!=0 && (down || held)){
             esperaBillar-=dt;
@@ -188,17 +188,21 @@ public sealed partial class Tejo {
             Card(r,afinandoTaco?jade:uva,11);
             float giro=Mathf.Repeat(Mathf.Atan2(dirBillar.x,dirBillar.y)*Mathf.Rad2Deg/.018f+4,8)-4;
             for(int k=-5;k<=5;k++){
-                Fill(new Rect(r.center.x+8*k+giro-1,r.y+8,2,17),paper,1);
+                Fill(new Rect(r.center.x+8*k+giro-1,r.y+(BillarAncho?5:8),2,BillarAncho?14:17),paper,1);
             }
-            Fill(new Rect(r.center.x-2,r.y+4,4,25),gold,2);
-            Text(new Rect(r.x,r.y+28,r.width,24),"AFINAR",13,paper);
+            Fill(new Rect(r.center.x-2,r.y+(BillarAncho?3:4),4,BillarAncho?18:25),gold,2);
+            Text(new Rect(r.x,r.y+(BillarAncho?21:28),r.width,21),"AFINAR",12,paper);
         }
         string ayuda=potenciaBillar?(Cargado?"SUELTA PARA TIRAR • SUBE PARA CANCELAR":"BAJA EL TACO PARA CARGAR"):
             leccionBillar?((dirBillar-RumboLeccion).sqrMagnitude>1e-8f?"1 • TOCA EL ARO DORADO":"2 • BAJA EL TACO AL 91 % Y SUELTA"):
             afinandoTaco || ajusteBillar!=0?"DESLIZA PARA AFINAR • PASOS DE 0,2°":
             VistaTaco?"DESLIZA PARA GIRAR • BAJA EL TACO Y SUELTA":"TOCA PARA APUNTAR • BAJA EL TACO Y SUELTA";
         if(!potenciaBillar && !afinandoTaco && efectoTaco!=Vector2.zero)ayuda=TipoEfecto(efectoTaco)+"   •   BAJA EL TACO Y SUELTA";
-        Title(ayuda,H-11,12,paper);
+        if(BillarAncho){
+            float w=AnchoVista*.5f-216;
+            if(w>=116)Text(new Rect(94,351,w,42),efectoTaco!=Vector2.zero?TipoEfecto(efectoTaco):VistaTaco?"DESLIZA PARA GIRAR":"TOCA PARA APUNTAR",w<155?10:12,paper);
+            if(w>=116)Text(new Rect(AnchoVista-94-w,351,w,42),potenciaBillar?"SUBE PARA CANCELAR":"BAJA EL TACO Y SUELTA",w<155?10:12,gold);
+        }else Title(ayuda,H-11,12,paper);
         if(!leccionBillar)DibujarEfecto();
     }
     void LucesTaco(bool contar){

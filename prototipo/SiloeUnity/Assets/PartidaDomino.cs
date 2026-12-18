@@ -6,7 +6,7 @@ public sealed partial class Tejo {
     bool ultimoIzq;
     float esperaCPU,golpeFicha;
     string mensajeMesa;
-    Rect PausaMesa=>new Rect(14,17,50,48);
+    Rect PausaMesa=>BillarAncho?new Rect(7,5,50,44):new Rect(14,17,50,48);
     Rect Extremo(bool izq)=>new Rect(14+(izq?0:193),H-218,179,52);
     Rect CentroMesa=>Centrar(H-192,264,52);
     Rect Pagina(int dir)=>new Rect(dir<0?13:319,H-59,68,48);

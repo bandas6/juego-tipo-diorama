@@ -2,38 +2,58 @@ using UnityEngine;
 
 public sealed partial class Tejo {
     int barrioBillar;
-    bool elevarBillar;
-    float subidaBillar;
+    float aperturaBillar;
     Vector2 origenCamaraBillar;
     bool VistaTaco=>!colocandoBlanca && !desdeArriba && Humano && faseBillar==FaseBillar.Apuntar;
     Rect OpcionSalon(int i)=>new Rect(10+i*129,Mathf.Max(88,H*.157f-22),122,44);
     void ActualizarVistaBillar(){
         var cam=court.cam;
-        if(!VistaTaco && !elevarBillar){
-            salon.Encuadrar(cam,H,LongitudBillar,CentroBillar,CentroXBillar);
+        cam.nearClipPlane=.04f;
+        if(desdeArriba || colocandoBlanca || mirandoBillar){
+            salon.Encuadrar(cam,H,LongitudBillar,CentroBillar,CentroXBillar,BillarAncho);
             return;
         }
-        // Una sola órbita, anclada al punto de golpeo mientras las bolas ruedan.
-        float t=VistaTaco || faseBillar==FaseBillar.Impulsar?0:Mathf.SmoothStep(0,1,subidaBillar);
-        salon.Fondo(cam,t<.29f);
+        // Durante todo el tiro se conserva el azimut de salida, incluso al
+        // apuntar hacia atrás. Solo cambian la distancia y la inclinación.
+        salon.Fondo(cam,true);
         cam.orthographic=false;
-        float giro=Mathf.Atan2(dirBillar.x,dirBillar.y)*(1-t);
-        var eje=new Vector3(Mathf.Cos(giro),0,-Mathf.Sin(giro));
-        float angulo=Mathf.Lerp(18.5f,90,t)*Mathf.Deg2Rad;
-        var frente=eje*Mathf.Cos(angulo)-Vector3.up*Mathf.Sin(angulo);
-        var arriba=eje*Mathf.Sin(angulo)+Vector3.up*Mathf.Cos(angulo);
-        float distancia=Mathf.Lerp(1.06f,10,t*t*t);
-        float altoFinal=H*MuebleBillar.Largo/LongitudBillar;
-        float altoInicial=1.32f;
-        float alto=Mathf.Lerp(altoInicial,altoFinal,t);
-        float vertical=Mathf.Lerp(.184f,(H*.5f-CentroBillar)/H,t);
-        var punto=salon.Mundo(VistaTaco?Tiradora:origenCamaraBillar);
-        var centro=Vector3.Lerp(punto,salon.Mundo(Vector2.zero),t)+arriba*(vertical*alto);
-        cam.fieldOfView=2*Mathf.Atan(alto/(2*distancia))*Mathf.Rad2Deg;
-        cam.transform.SetPositionAndRotation(centro-frente*distancia,Quaternion.LookRotation(frente,arriba));
+        var eje=new Vector3(dirBillar.y,0,-dirBillar.x).normalized;
+        var inicio=salon.Mundo(faseBillar==FaseBillar.Apuntar?Tiradora:origenCamaraBillar);
+        float a=(BillarAncho?16.5f:18.5f)*Mathf.Deg2Rad;
+        var frente=eje*Mathf.Cos(a)-Vector3.up*Mathf.Sin(a);
+        var arriba=eje*Mathf.Sin(a)+Vector3.up*Mathf.Cos(a);
+        float alto=BillarAncho?1.18f:1.32f;
+        var posicion=inicio+arriba*((BillarAncho?.211f:.184f)*alto)-frente*1.06f;
+        float fov=2*Mathf.Atan(alto/2.12f);
+        float t=Mathf.SmoothStep(0,1,aperturaBillar);
+        if(t>0){
+            // Ajustar las cuatro esquinas al espacio entre marcador y controles.
+            // El plano cercano deja fuera las lámparas y los muros del lado del taco.
+            const float fondo=3.32f,altura=2.52f;
+            float proyeccion=1.58f*Mathf.Abs(eje.x)+.87f*Mathf.Abs(eje.z);
+            float cerca=Mathf.Atan2(altura,fondo-proyeccion),lejos=Mathf.Atan2(altura,fondo+proyeccion);
+            float angulo=(cerca+lejos)*.5f;
+            float ancho=0;
+            for(int x=-1;x<=1;x+=2)for(int z=-1;z<=1;z+=2){
+                float distancia=fondo+1.58f*x*eje.x+.87f*z*eje.z;
+                float lateral=Mathf.Abs(1.58f*x*eje.z-.87f*z*eje.x);
+                ancho=Mathf.Max(ancho,lateral/(distancia*Mathf.Cos(angulo)+altura*Mathf.Sin(angulo)));
+            }
+            float margen=BillarAncho?.70f:.59f;
+            float final=2*Mathf.Atan(Mathf.Max(ancho/(cam.aspect*.92f),Mathf.Tan((cerca-lejos)*.5f)/margen));
+            fov=Mathf.Lerp(fov,final,t);
+            a=Mathf.Lerp(a,angulo,t);
+            frente=eje*Mathf.Cos(a)-Vector3.up*Mathf.Sin(a);
+            arriba=eje*Mathf.Sin(a)+Vector3.up*Mathf.Cos(a);
+            posicion=Vector3.Lerp(posicion,salon.Mundo(Vector2.zero)-eje*fondo+Vector3.up*altura,t);
+            float profundidad=Vector3.Dot(salon.Mundo(Vector2.zero)-posicion,frente)-proyeccion*Mathf.Cos(a);
+            cam.nearClipPlane=Mathf.Max(.04f,profundidad-.29f);
+        }
+        cam.fieldOfView=fov*Mathf.Rad2Deg;
+        cam.transform.SetPositionAndRotation(posicion,Quaternion.LookRotation(frente,arriba));
     }
     void ApuntarEnSala(Vector2 p){
-        var ray=court.cam.ViewportPointToRay(new Vector3(p.x/400,1-p.y/H,0));
+        var ray=court.cam.ViewportPointToRay(new Vector3(p.x/AnchoVista,1-p.y/H,0));
         var centro=salon.Mundo(Tiradora);
         if(!new Plane(Vector3.up,centro).Raycast(ray,out float d))return;
         var delta=ray.GetPoint(d)-centro;
