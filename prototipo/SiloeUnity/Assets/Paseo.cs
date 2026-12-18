@@ -22,7 +22,9 @@ public sealed partial class Tejo {
     }
     void VistaPatio(){
         var cam=court.cam;
-        EstacionesPatio.Encuadrar(cam,lugar,acercamiento,orbit,giroDetalle,mode==Mode.Decorar,EtapaVisible);
+        var encuadre=EnVisita?LugarVisita:lugar;
+        float avance=EnVisita?zoomVisita:acercamiento;
+        EstacionesPatio.Encuadrar(cam,encuadre,avance,EnVisita?giroVisita:orbit,EnVisita?giroJuegoVisita:giroDetalle,mode==Mode.Decorar,EtapaVisible,EnVisita);
         piezas.CambiarAviso(EnVisita?visita.nombre:mode==Mode.NegocioPatio?nombreLocal:Local.letrero,!EstadioSapo);
         piezas.Ampliar(EtapaVisible,EstadioSapo?0:HoraVisible);
         if(EtapaVisible>0){
@@ -56,7 +58,7 @@ public sealed partial class Tejo {
         piezas.solar.SetActive(true);
         piezas.MostrarClub(!EstadioSapo,lugar!=Lugar.Sapo);
         // La mesa del patio es local. Las postales y los torneos conservan su propia preparación.
-        var mesa=!EnDetalle && (mode==Mode.Patio || mode==Mode.NegocioPatio || mode==Mode.Decorar)?MesaDeCasa:lugar;
+        var mesa=EnVisita?LugarVisita:!EnDetalle && (mode==Mode.Patio || mode==Mode.NegocioPatio || mode==Mode.Decorar)?MesaDeCasa:lugar;
         SalonVisible(mesa==Lugar.Billar);
         MostrarParques(mesa==Lugar.Parques);
         for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:Ganadas(i),EnVisita?0:Ganadas(i+3),estante);
@@ -67,7 +69,7 @@ public sealed partial class Tejo {
         if((mode==Mode.Patio || mode==Mode.NegocioPatio) && (!EnDetalle || EnTerraza))
             court.grada.Recibir(jugador,Rival,Local.reputacion,EtapaVisible);
         else court.grada.RetirarClientes();
-        court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,acercamiento),lugar==Lugar.Sapo,EstadioSapo);
+        court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,avance),encuadre==Lugar.Sapo,EstadioSapo);
     }
     void OcultarSolar(){
         court.grada.RetirarClientes();

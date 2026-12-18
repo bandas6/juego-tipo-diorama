@@ -22,7 +22,7 @@ public sealed partial class Tejo {
     Rect RecibirPostal=>Centrar(H*.705f,340,58);
     Rect RecordarPostal=>Centrar(H*.817f,340,49);
     Rect TeclaPostal(int pos)=>new Rect(32+pos%3*114,H*.318f+pos/3*H*.098f,108,H*.098f-8);
-    Rect BotonPostal=>Centrar(H*.828f,333,59);
+    Rect BotonPostal=>EnVisita?new Rect(157,H*.828f-29,226,58):Centrar(H*.828f,333,59);
     Rect OtraPostal=>Centrar(H*.935f,308,48);
     void AbrirRetos(){
         tocandoSolar=false;
@@ -84,27 +84,12 @@ public sealed partial class Tejo {
         if(atras || down && OtraPostal.Contains(p)){
             if(hoja==Hoja.Retos)Patio();
             else{
-                if(EnVisita)piezas.ElegirMesa(tipoMesa);
-                piezas.Aplicar(decorado);
+                if(EnVisita)DespedirVisita();
                 AbrirRetos();
             }
             return;
         }
-        if(EnVisita){
-            if(down && BotonPostal.Contains(p)){
-                piezas.ElegirMesa(tipoMesa);
-                piezas.Aplicar(decorado);
-                IniciarReto(true);
-                return;
-            }
-            if(down){origenGiro=orbit;tocandoSolar=p.y<H*.69f;}
-            if(up || !held || Input.touchCount>1)tocandoSolar=false;
-            if(tocandoSolar){
-                orbit=Mathf.Clamp(origenGiro+(p.x-press.x)*.17f,-22,22);
-                VistaPatio();
-            }
-            return;
-        }
+        if(EnVisita){AccionVisita(p,down,held,up);return;}
         if(!down)return;
         if(hoja==Hoja.Retos){
             for(int i=0;i<5;i++){
@@ -139,11 +124,7 @@ public sealed partial class Tejo {
             notaPostal=faltan==0?"REVISA EL CÓDIGO":faltan==1?"FALTA UN DÍGITO":"FALTAN "+faltan+" DÍGITOS";
             return;
         }
-        notaPostal="";
-        hoja=Hoja.Visita;
-        piezas.ElegirMesa(MesaSapo.Siloe);
-        piezas.Aplicar(visita.aspecto);
-        VistaPatio();
+        RecibirVisita();
     }
     void MostrarNumero(string numero,float y){
         string n=numero.PadRight(16,'-');
@@ -155,6 +136,7 @@ public sealed partial class Tejo {
     }
     void PintarRetos(){
         if(!EnVisita)Fill(new Rect(0,0,400,H),new Color(.09f,.03f,.135f,.935f));
+        else MarcoVisita();
         Card(Volver,paper,15);
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         Title(EnVisita?"DE VISITA":hoja==Hoja.Codigo?"TU CÓDIGO":hoja==Hoja.Digitar?"VISITAR PATIO":"RETOS",48,24,gold);
@@ -167,13 +149,14 @@ public sealed partial class Tejo {
         }else if(hoja==Hoja.Digitar){
             PintarTeclado();
         }else if(EnVisita){
-            var r=Centrar(H*.164f,282,47);
+            var r=Centrar(H*.158f,282,47);
             Card(r,ink,18);
             Text(r,Negocio.Nombres[visita.nombre]+" • NIV. "+(visita.etapa+1),16,paper);
             Card(Centrar(H*.711f,363,66),ink,16);
             Title(Negocio.Juegos[visita.juego]+"  •  SUPERA "+Puntaje(visita.marca),H*.711f-12,18,gold);
             Title(DetalleReto(visita),H*.711f+13,13,paper);
-            Button(BotonPostal,"ACEPTAR EL RETO",gold,18);
+            Button(AcercarVisita,cercaVisita?"VER PATIO":"ACERCAR",jade,15);
+            Button(BotonPostal,"ACEPTAR EL RETO",gold,16);
         }else if(Invitacion.Leer(ultimaPostal,out var postal)){
             Dibujo(insignia,Cuadro(new Vector2(200,H*.208f),86),20);
             Title(Negocio.Nombres[postal.nombre]+"  •  NIV. "+(postal.etapa+1),H*.311f,16,paper);

@@ -13,6 +13,9 @@ $grupos=[ordered]@{
     'Billar'=[ordered]@{ApuntarBillar='Ajuste de puntería';RecorridoBillar0='La ruta de la bola';FinBillar='Resultado del duelo libre'}
     'Parqués'=[ordered]@{DosPeones='Dos fichas en la salida';MitadParques='Elección de ficha';FinParques='Pares y capturas'}
     'Viajes y visitas'=[ordered]@{Gira1='Parada en Bogotá';VitrinaGira='Premios del viaje';Visita='Reto sin conexión'}
+    'En el mismo celular'=[ordered]@{RelevoSapo='Tanda de seis argollas';RelevoBillar='Identificar el color de la bola';ManoOculta='Volver al dominó en privado'}
+    'Retos'=[ordered]@{EditarGrupo='Corrige cuatro dígitos';Teclado='Comprueba la meta';RepetirCodigo='Vuelve a jugar por tu marca'}
+    'En casa de un amigo'=[ordered]@{VisitaDetalle1='Mueble de San Antonio';VisitaDetalle3='Posición inicial del billar';VisitaDetalle4='Tablero de parqués'}
     'Ayudas'=[ordered]@{Ayudas='Preferencias de lectura';GuiaPausa0='Reglas en la pausa';ImpactoFijo='Revisar el lanzamiento'}
 }
 function Read-Captura {

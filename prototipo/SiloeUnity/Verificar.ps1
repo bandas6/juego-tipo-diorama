@@ -47,6 +47,9 @@ function Invoke-PruebaUnity {
         if($inicio -notmatch '(?m)^build-guid=([0-9a-f]{8})[0-9a-f]{24}\r?$'){throw 'Falta el codigo de Windows.'}
         $codigo=$Matches[1].ToUpperInvariant()
         $marcas+=@("BETA $codigo","480 X $alto PX")
+        $visitas=@(Select-String -LiteralPath $rutaLog -Encoding UTF8 -SimpleMatch -Pattern 'Detalle de visita OK' |
+            ForEach-Object { $_.Line } | Sort-Object -Unique)
+        if($visitas.Count -ne 5){throw "Faltan pruebas de la vista de los cinco juegos en $Registro."}
     }
     foreach($marca in $marcas){
         if(!(Select-String -LiteralPath $rutaLog -Encoding UTF8 -SimpleMatch -Pattern $marca -Quiet)){

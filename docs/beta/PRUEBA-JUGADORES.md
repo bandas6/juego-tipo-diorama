@@ -50,6 +50,14 @@ Reserva una segunda sesión de hasta diez minutos para los juegos y retos nuevos
 
 Marca la tarea como terminada cuando la persona complete la acción pedida sin que el observador explique los controles. El indicador de progreso exige comprobar antes y después los datos del perfil. Registra una repetición solo si la elige sin sugerencia. Evita pedir que comparta códigos reales. Si falta una segunda visita deja esa fila sin rellenar.
 
+### Después de registrar la tarea de retos
+
+Si queda tiempo, comprueba estas tres situaciones con perfiles de prueba. Apunta lo que suceda por separado para que las pistas del observador no influyan en las métricas de la tarea R.
+
+1. En el teclado, cambia una cifra de un código de prueba ya escrito. Entrega la tarjeta original y observa si la persona encuentra cómo corregir el grupo sin borrar los demás. Pregunta qué juego espera encontrar y qué resultado debe superar.
+2. Pide ver de cerca la mesa del anfitrión antes de aceptar. Observa si toca el mueble o usa **Acercar**. Al volver a su patio comprueba que mantenga el ángulo y la mesa anteriores. Después de jugar, pregunta cómo intentaría mejorar su marca. Si repite desde **Mi código y mi marca**, verifica que la marca más alta se conserva.
+3. En una mano local de dominó, pausa el juego y consulta las reglas. Al regresar, entrega el teléfono entre dos personas. Comprueba que al arrastrar el dedo fuera de **Ver mis fichas** y soltarlo, la mano siga tapada. Al tocar y soltar dentro, solo debe verse la mano de quien tiene el turno. En Android comprueba también qué pasa al enviar el juego al fondo y volver. Evita exponer notificaciones o abrir otras aplicaciones personales.
+
 ## Recorrido opcional por Mi Patio
 
 Una vez terminada la primera sesión, pide repetir una práctica de su elección sin darle la ruta. Observa si encuentra **Practicar** junto al personaje. Con un ejercicio pendiente, comprueba qué sucede al saltarlo, resolverlo y volver a entrar en el patio. Pregunta qué representa el contador y si reconoce la siguiente sugerencia. Mantén los resultados de este recorrido separados de las prácticas en la primera partida.

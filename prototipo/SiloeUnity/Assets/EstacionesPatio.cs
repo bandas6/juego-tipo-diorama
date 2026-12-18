@@ -37,7 +37,7 @@ public static class EstacionesPatio {
         if(nivel>1 && tarima.IntersectRay(dedo))return Lugar.Tarima;
         return Lugar.Patio;
     }
-    public static void Encuadrar(Camera cam,Lugar sitio,float avance,float giro,float giroDetalle,bool taller=false,int nivel=0){
+    public static void Encuadrar(Camera cam,Lugar sitio,float avance,float giro,float giroDetalle,bool taller=false,int nivel=0,bool visita=false){
         bool vitrina=sitio==Lugar.Vitrina,domino=sitio==Lugar.Domino || sitio==Lugar.Parques || sitio==Lugar.Billar;
         bool anexo=sitio==Lugar.Jugos || sitio==Lugar.Tarima;
         cam.cullingMask=anexo && avance>=1?1<<Anexos:
@@ -47,7 +47,7 @@ public static class EstacionesPatio {
         float f=Mathf.SmoothStep(0,1,avance);
         var origen=Quaternion.Euler(0,giro,0)*new Vector3(4.25f,17.38f,-19);
         var inicial=Quaternion.LookRotation(-origen);
-        var detalle=barra || baile?Quaternion.Euler(barra?19:14,giroDetalle,0):vitrina?Quaternion.Euler(5,0,0):domino?Quaternion.Euler(48,giroDetalle,0):Quaternion.Euler(esTejo?37:40,(esTejo?0:7.334f)+giroDetalle,0);
+        var detalle=barra || baile?Quaternion.Euler(barra?19:14,giroDetalle,0):vitrina?Quaternion.Euler(5,0,0):domino?Quaternion.Euler(visita?72:48,giroDetalle,0):Quaternion.Euler(esTejo?37:40,(esTejo?0:7.334f)+giroDetalle,0);
         var rot=Quaternion.Slerp(inicial,detalle,f);
         // Compensar el aumento de la diagonal al girar y respetar el panel del taller.
         float alto=400/cam.aspect;
@@ -57,9 +57,18 @@ public static class EstacionesPatio {
             ancho=Mathf.Max(ancho,(nivel==1?14.38f:16.91f)+.037f*Mathf.Abs(giro));
         }
         float cerca=barra || baile?Mathf.Max(3.85f,400*4.4f/(alto*.55f)):vitrina?3.59f:sitio==Lugar.Billar?4.14f:sitio==Lugar.Parques?2.62f:domino?3.78f:esTejo?5.25f:2.73f;
+        // Las mesas de visita se ven desde arriba para distinguir las piezas.
+        // Dejar margen al girar el tablero y alinear el mueble con la franja libre.
+        if(visita){
+            if(sitio==Lugar.Billar)cerca=3.88f;
+            if(sitio==Lugar.Domino)cerca=3.17f;
+            if(sitio==Lugar.Sapo)cerca=3.30f;
+            if(sitio==Lugar.Parques)cerca=2.87f;
+        }
         float escala=ancho*Mathf.Pow(cerca/ancho,f);
         cam.orthographicSize=escala/(2*cam.aspect);
         float centro=taller?(espacio*.5f+76)/alto:Mathf.Lerp(.422f,barra || baile?.391f:vitrina?.387f:esTejo?.396f:.446f,f);
+        if(visita)centro=Mathf.Lerp(.422f,domino?Mathf.Lerp(.408f,.383f,Mathf.InverseLerp(640,854,alto)):.423f,f);
         var punto=Vector3.Lerp(new Vector3(nivel==1?-1:0,1.02f,0),barra?Barra:baile?Escenario:vitrina?Repisa:domino?Tablero:esTejo?caja:mesa,f);
         punto+=rot*Vector3.up*((centro-.5f)*2*cam.orthographicSize);
         cam.transform.SetPositionAndRotation(punto-rot*Vector3.forward*19,rot);

@@ -789,6 +789,7 @@ public sealed partial class Tejo {
                 foreach(char c in ultimaPostal)Tocar(TeclaPostal(c=='0'?10:c-'1'));
                 Tocar(BotonPostal);
                 Ver(EnVisita && visita.juego==juego && visita.semilla==clave,"Visita a mesa");
+                yield return EnsayoVistaVisita(juego);
                 Tocar(BotonPostal);
             }
             Tocar(OtraPostal);
@@ -930,6 +931,7 @@ public sealed partial class Tejo {
                 Tocar(BotonPostal);
                 Ver(EnVisita && visita.juego==juego && visita.Barrio==juego+1 && visita.marca==valor,"Visita de tiro");
                 yield return Captura("VisitaTiro"+juego);
+                yield return EnsayoVistaVisita(juego);
                 Tocar(BotonPostal);
             }
             Ver(hoja==Hoja.Retos && !retoIndividual && !retoMesa && mode==Mode.Retos,"Cerrar");
@@ -940,6 +942,61 @@ public sealed partial class Tejo {
         Ver(postales[0]!="" && postales[1]!="" && postales[2]==dominoPrevio,"Conservar los tres códigos");
         ElegirPostal(2);
         Debug.Log("Retos de tiro OK · cinco tejos, seis argollas, comparación, repetición y tres códigos independientes");
+    }
+    IEnumerator EnsayoVistaVisita(int juego){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Visita "+juego+" · "+caso);}
+        void Alternar()=>AccionRetos(AcercarVisita.center,true,true,false);
+        void Girar(){
+            press=new Vector2(130,H*.46f);
+            AccionRetos(press,true,true,false);
+            AccionRetos(press+Vector2.right*60,false,true,false);
+            AccionRetos(press+Vector2.right*60,false,false,true);
+        }
+        Ver(EnVisita && visita.juego==juego && !cercaVisita && zoomVisita==0,"General");
+        Ver(!AcercarVisita.Overlaps(BotonPostal) && !AcercarVisita.Overlaps(OtraPostal),"Acciones separadas");
+        int ayudas=preferenciasVista;
+        string perfil=JsonUtility.ToJson(liga);
+        var vista=(orbit,lugar,acercamiento,giroDetalle,tipoMesa);
+        var general=court.cam.orthographicSize;
+        Ver((salon!=null && salon.Visible)==(juego==3),"Billar de la postal");
+        Ver((placaParques && placaParques.activeInHierarchy)==(juego==4),"Parqués de la postal");
+        Ver(piezas.muestra.activeInHierarchy==(juego<3),"Mesa de dominó");
+        if(juego==1)Ver(Shader.GetGlobalFloat("_MesaAlterna")==1,"Sapo de San Antonio");
+        Girar();
+        Ver(giroVisita>0 && orbit==vista.orbit,"Giro de visita");
+        var vistaDedo=court.cam.WorldToViewportPoint(juego==0?new Vector3(-1.23f,.67f,.446f):
+            juego==1?EstacionesPatio.BaseSapo+Vector3.up*1.22f:EstacionesPatio.Tablero);
+        press=new Vector2(vistaDedo.x*400,(1-vistaDedo.y)*H);
+        AccionRetos(press,true,true,false);
+        AccionRetos(press,false,false,true);
+        Ver(cercaVisita,"Tocar el juego en el patio girado");
+        for(int i=0;i<90 && zoomVisita<1;i++)yield return null;
+        Ver(zoomVisita==1 && court.cam.orthographicSize<general,"Detalle");
+        yield return Captura("VisitaDetalle"+juego);
+        Girar();
+        Ver(giroJuegoVisita>0 && orbit==vista.orbit,"Giro de detalle");
+        if(juego>=2){
+            for(int lado=-1;lado<=1;lado+=2){
+                giroJuegoVisita=lado*14;
+                VistaPatio();
+                float x=juego==3?MuebleBillar.Largo*.5f:juego==4?.68f:.79f;
+                float z=juego==3?.82f:juego==4?.68f:.62f;
+                for(int esquina=0;esquina<4;esquina++){
+                    var mundo=EstacionesPatio.Tablero+new Vector3(esquina<2?-x:x,juego==3?-.116f:0,esquina%2==0?-z:z);
+                    var uv=court.cam.WorldToViewportPoint(mundo);
+                    Ver(uv.x>.02f && uv.x<.98f && uv.y>.36f && uv.y<.79f,"Tablero visible en ambos extremos");
+                }
+            }
+            yield return Captura("VisitaGiro"+juego);
+        }
+        preferenciasVista|=1;
+        Alternar();
+        Ver(zoomVisita==0,"Regreso con cámara fija");
+        Alternar();
+        Ver(zoomVisita==1 && vista.Equals((orbit,lugar,acercamiento,giroDetalle,tipoMesa)) &&
+            perfil==JsonUtility.ToJson(liga),"Acercamiento instantáneo sin tocar la casa");
+        preferenciasVista=ayudas;
+        Debug.Log("Detalle de visita OK · "+Negocio.Juegos[juego]+" · giro, cámara fija y patio intacto");
     }
     IEnumerator EnsayoTeclado(string original){
         void Ver(bool ok,string texto){if(!ok)throw new System.Exception("Teclado · "+texto);}
@@ -1031,6 +1088,7 @@ public sealed partial class Tejo {
             AccionRetos(BotonPostal.center,true,true,false);
             Ver(EnVisita && HoraVisible==2 && EtapaVisible==2 && visita.nombre==1,"Estilo invitado");
             yield return Captura("Visita");
+            yield return EnsayoVistaVisita(2);
             AccionRetos(Volver.center,true,true,false);
             Ver(!EnVisita && EtapaVisible==0 && HoraVisible==0 && JsonUtility.ToJson(liga)==invitado,"Salir de visita");
             AccionRetos(RecibirPostal.center,true,true,false);
