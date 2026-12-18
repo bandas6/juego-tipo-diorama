@@ -146,6 +146,7 @@ public sealed partial class Tejo {
         if(Event.current.type!=EventType.Repaint || court==null)return;
         GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1));
         if(mode==Mode.Ciudad){PintarCiudad();return;}
+        if(mode==Mode.Decorar){PintarTaller();return;}
         if(mode==Mode.Vitrina){PintarVitrina();return;}
         if(mode==Mode.Liga){PantallaLiga();return;}
         if(mode==Mode.Presentacion || mode==Mode.Festejo){PintarDuelo();return;}

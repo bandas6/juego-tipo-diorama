@@ -8,7 +8,16 @@ La aplicación abre **Cali**. Toca **Jugar en Siloé** o **Seguir el duelo** par
 
 [Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
 
-Alameda y San Antonio muestran adelantos. Solo Siloé permite jugar. La decoración de la maqueta web aún no forma parte de la aplicación.
+Alameda y San Antonio muestran adelantos. Solo Siloé permite jugar.
+
+### Decorar Mi Patio
+
+[Capturas del taller, Cali y un duelo libre en el 2201117TL](capturas/mi-patio/Mi-Patio.jpg)
+
+1. En Cali, toca **Mi Patio** y **Decorar mi patio**. Desliza el dedo sobre la cancha para girarla.
+2. Escoge el color del toldo y dónde poner las materas. En **Luces** puedes probar los faroles antes de ganar la primera copa de Siloé. Si ya ganaste una, también puedes instalarlos desde **Mis copas**.
+3. Toca **Ver desde la raya** para mirar la cancha desde el punto de lanzamiento. Toca la pantalla para volver. **Deshacer** recupera el diseño guardado y la flecha sale sin guardar.
+4. **Guardar patio** aplica el diseño a la casita de Cali y al duelo libre de cualquier personaje. Si estás probando un premio bloqueado, **Guardar sin faroles** conserva el toldo y las materas. El torneo se juega en la cancha original del barrio.
 
 ### Patio y partida rápida
 

@@ -149,9 +149,9 @@ public sealed partial class Tejo {
             if(tiene)Dibujo(Arte("corona"),Cuadro(c+Vector2.down*28,29));
             else Fill(Cuadro(c,50),new Color(.08f,.04f,.1f,.65f),25);
         }
-        Text(Centrar(.724f*H,360,60),liga.copas==0?"GANA LOS CINCO DUELOS\nPARA ESTRENAR LA VITRINA":liga.campeones==63?"¡TODO EL BARRIO ES CAMPEÓN!":"¡TEJO DE ORO DESBLOQUEADO!",16,gold);
+        Text(Centrar(.724f*H,360,60),liga.copas==0?"GANA LOS CINCO DUELOS\nPARA GANAR ORO Y FAROLES":liga.campeones==63?"¡TODO EL BARRIO ES CAMPEÓN!":"¡TEJO DE ORO Y FAROLES!",16,gold);
         Rotulo("boton",PlayButton.center.y+2,362);
-        Text(PlayButton,"VOLVER AL TORNEO",19,ink);
+        Text(PlayButton,liga.copas>0?"DECORAR MI PATIO":"VOLVER AL TORNEO",19,ink);
     }
     void Tarima(bool cierre){
         mode=cierre?Mode.Festejo:Mode.Presentacion;

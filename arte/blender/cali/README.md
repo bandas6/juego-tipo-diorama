@@ -2,7 +2,17 @@
 
 [Cali.blend](Cali.blend) contiene la ciudad de la pantalla inicial del prototipo de Android. Abrir con Blender 5.3 y usar la cámara vertical. La escena es una interpretación libre de Cali para un tablero de juego. Las distancias no son geográficas.
 
-La cámara ortográfica cubre 400 × 580 unidades. Las colecciones separan el cielo, las cuadras, el río, las calles, las tres zonas y el patio. Las mallas tienen color por esquina en el atributo **Tinta**. La propiedad entera **efecto** permite identificar las superficies fijas (0), la iluminación (1), los reflejos del río (2) y el camino de copas (3).
+La cámara ortográfica cubre 400 × 580 unidades. Las colecciones separan el cielo, las cuadras, el río, las calles, las tres zonas y el patio. Las mallas tienen color por esquina en el atributo **Tinta**. La propiedad entera **efecto** permite identificar las superficies fijas (0), la iluminación (1), los reflejos del río (2), el camino de copas (3), las franjas del toldo personalizable (4) y los faroles de papel (5).
+
+## Mi Patio
+
+[Premios.blend](Premios.blend) contiene la matera de girasoles y los nueve faroles. Para exportar los cambios guardados, ejecutar desde la raíz del repositorio.
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup arte/blender/cali/Premios.blend --python-exit-code 1 --python arte/blender/cali/crear_premios.py -- --exportar
+```
+
+Conservar los nombres **Matera** y **Faroles**. El generador sin `--exportar` reconstruye el archivo y reemplaza la edición manual. [Decoracion.cs](../../../prototipo/SiloeUnity/Assets/Decoracion.cs) reutiliza las mallas en las dos escalas. La vista `VistasSiloe.RevisarPatio` genera pruebas en `Logs/miPatio`. Los pictogramas del taller se exportan con [taller.cjs](../../../docs/diseno/cali-por-zonas/taller.cjs).
 
 ## Exportar cambios hechos en Blender
 

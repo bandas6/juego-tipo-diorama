@@ -1,12 +1,28 @@
 # El Rey de Siloé
 
+## Mi Patio · 17 de diciembre de 2026
+
+La primera copa de Siloé de cualquier personaje entrega el tejo Oro y una guirnalda de nueve faroles de papel. Las copas anteriores cuentan. La vitrina permite abrir el taller con el premio puesto para probarlo. El jugador decide si lo guarda.
+
+Desde **Cali → Mi Patio → Decorar mi patio** se puede cambiar el toldo entre coral, turquesa, guayaba y mango. Las materas de girasoles pueden ir a la izquierda, a la derecha o a ambos lados. También se pueden quitar. Son posiciones fijas para dejar libre el carril. **Ver desde la raya** utiliza la cámara de lanzamiento sin empezar un duelo.
+
+El [taller](../prototipo/SiloeUnity/Assets/MiPatio.cs) separa la prueba del diseño guardado. [Decoracion.cs](../prototipo/SiloeUnity/Assets/Decoracion.cs) usa una preferencia local, `siloe.patio.v1`, con dos bits para el toldo, dos para las materas y uno para los faroles. Al leer y guardar se valida el premio contra las copas. La casa en Cali y las partidas libres comparten el diseño para todos los personajes. El torneo conserva su escenario, su física y su progreso.
+
+En Unity se simularon las cinco victorias y la recarga del perfil. Se verificaron 32 combinaciones, la protección del premio, los valores inválidos y el espacio libre de las mallas. Las dos piezas de [Premios.blend](../arte/blender/cali/Premios.blend) suman 872 triángulos por matera y 3.348 por guirnalda. Reexportar el archivo guardado produjo los mismos datos. Las imágenes de `VistasSiloe.RevisarPatio` son pruebas de editor con una copa simulada.
+
+### Prueba en Android
+
+[Taller, ciudad tras reiniciar y duelo libre en el 2201117TL](../prototipo/SiloeUnity/capturas/mi-patio/Mi-Patio.jpg)
+
+Con la recompensa disponible en el perfil, se guardó el toldo turquesa con dos materas y los faroles. La casa y el duelo libre conservaron las tres decisiones después de cerrar y abrir la aplicación. Se salió por pausa sin lanzar y se restauró el patio original. A 720 × 1538, Unity registró 20 FPS en el taller y 29,9 FPS en espera del primer lanzamiento. La prueba del bloqueo y del momento de entrega se hizo con un perfil simulado.
+
 ## Ciudad de Cali · entrada actual
 
 El inicio es la [ciudad modelada en Blender](../arte/blender/cali/README.md), basada en la [propuesta A](diseno/cali-por-zonas/Cali.jpg). Tocar la cancha de Siloé o **Ver ruta** abre el torneo. El botón amarillo inicia o reanuda el duelo directamente. El retrato superior cambia el personaje activo y consulta su propia ruta. El marcador y los premios siguen en la clave local original. **Mi patio** conserva el diorama con la partida rápida. Al salir desde la pausa del torneo se vuelve a Cali. Al salir de una partida libre se vuelve al patio.
 
-Las ilustraciones de los futuros barrios muestran la plaza de Alameda y la colina de San Antonio. Ambos indican **Próximamente**. Ganar la copa de Siloé conserva el tejo Oro y la vitrina. Las siguientes zonas y la colocación de decoraciones siguen en la maqueta de evaluación.
+Las ilustraciones de los futuros barrios muestran la plaza de Alameda y la colina de San Antonio. Ambos indican **Próximamente**. La malla actual de la ciudad, con las franjas del toldo que se pueden cambiar de color, tiene 41.293 vértices y 22.608 triángulos. Las piezas del patio se comparten con la cancha.
 
-### Verificación en el 2201117TL
+### Verificación en el 2201117TL antes del taller
 
 [Recorrido grabado sin audio](../prototipo/SiloeUnity/capturas/ciudad/Cali-Siloe.mp4) · [Capturas reales](../prototipo/SiloeUnity/capturas/ciudad/Cali-Android.jpg)
 

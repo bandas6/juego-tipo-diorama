@@ -10,6 +10,7 @@ public sealed class Cali {
     static readonly Quaternion giro=Quaternion.LookRotation(new Vector3(0,-.6f,.8f));
     readonly GameObject ciudad;
     readonly Camera cam;
+    public Transform Maqueta=>ciudad.transform;
     public static Mesh Leer(byte[] datos){
         using(var r=new BinaryReader(new MemoryStream(datos))){
             if(r.ReadUInt32()!=0x314c4143)throw new InvalidDataException("Versión de Cali");

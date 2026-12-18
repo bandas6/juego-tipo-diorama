@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public sealed partial class Tejo : MonoBehaviour {
-    enum Mode { Ciudad, Patio, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
+    enum Mode { Ciudad, Patio, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
     Mode mode;
     Cancha court;
     int round,turn;
@@ -40,6 +40,8 @@ public sealed partial class Tejo : MonoBehaviour {
         PrepararLiga();
         sonido=new Sonidos(court.cam.gameObject);
         ciudad=new Cali(transform,court.cam);
+        piezas=new PiezasPatio(transform,ciudad.Maqueta);
+        decorado=Decoracion.Cargar(liga.copas);
         AbrirCiudad();
     }
     void Patio(){
@@ -47,6 +49,7 @@ public sealed partial class Tejo : MonoBehaviour {
         paused=false;
         sonido.Reiniciar(true);
         mode=Mode.Patio;
+        piezas.Aplicar(decorado);
         ResetShot();
         Application.targetFrameRate=20;
         court.cam.cullingMask=-1;
@@ -59,6 +62,7 @@ public sealed partial class Tejo : MonoBehaviour {
         court.discs[0].localScale=Vector3.one;
     }
     void Play(){
+        piezas.Aplicar(enLiga?default:decorado);
         court.cam.cullingMask=-1;
         fondoPatio.SetActive(false);
         court.grada.EnCancha(jugador,Rival);
@@ -128,8 +132,13 @@ public sealed partial class Tejo : MonoBehaviour {
             return;
         }
         if(mode==Mode.Ciudad){AccionCiudad(p,down);return;}
+        if(mode==Mode.Decorar){AccionTaller(p,down,held);return;}
         if(mode==Mode.Vitrina){
-            if(Input.GetKeyDown(KeyCode.Escape) || (down && (Volver.Contains(p) || PlayButton.Contains(p))))AbrirLiga();
+            if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p)))AbrirLiga();
+            else if(down && PlayButton.Contains(p)){
+                if(liga.copas>0){Patio();AbrirTaller(true);}
+                else AbrirLiga();
+            }
             return;
         }
         if(mode==Mode.Liga){AccionLiga(p,down);return;}
@@ -156,6 +165,7 @@ public sealed partial class Tejo : MonoBehaviour {
                 return;
             }
             if(down && PlayButton.Contains(p)){ Play();return; }
+            if(down && DecorarPatio.Contains(p)){AbrirTaller(false);return;}
             if(down && CambiarRival.Contains(p)){SiguienteRival();return;}
             if(down && Ficha.Contains(p)){
                 mode=Mode.Seleccion;
@@ -264,7 +274,7 @@ public sealed partial class Tejo : MonoBehaviour {
         bool vuelo=mode==Mode.Flying && tiro.golpe==Tiro.Golpe.Ninguno;
         float interes=vuelo?1:(mode==Mode.Aim || mode==Mode.RivalAim)?Mathf.Clamp01(power*1.3f):0;
         float mirada=vuelo?Mathf.Cos(tiro.tiempo/tiro.vuelo.duracion*Mathf.PI*2):interes;
-        if(mode==Mode.Ready || mode==Mode.Patio) court.grada.Espera(Time.deltaTime,mode==Mode.Ready && Decisiva);
+        if(mode==Mode.Ready || mode==Mode.Patio || mode==Mode.Decorar) court.grada.Espera(Time.deltaTime,mode==Mode.Ready && Decisiva);
         court.grada.Actualizar(Time.deltaTime,interes,mirada);
         if(mode==Mode.Impact){
             // Mantener el detalle del contacto, luego revelar la reacción de la grada.

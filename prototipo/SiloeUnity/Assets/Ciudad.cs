@@ -29,6 +29,7 @@ public sealed partial class Tejo {
     void AbrirCiudad(){
         SalirLiga();
         mode=Mode.Ciudad;
+        piezas.Aplicar(decorado);
         paused=false;
         seleccionCiudad=false;
         zona=0;entrar=0;

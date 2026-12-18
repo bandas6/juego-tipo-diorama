@@ -311,14 +311,15 @@ for i in (-10,9,25):cubo(-18.25,i,15,1,5,11,'814142')
 pieza('Jardín de la colina')
 arbol(-49,5,1,15,True);arbol(49,-3,1,13,True);arbol(-49,-23,1,7)
 palma(55,24,1,.89)
-def toldo(x,y,z,w,d,h,n):
+def toldo(x,y,z,w,d,h,n,personal=False):
     for i in range(n):
         a=p(x-w/2+i*w/n,y-d,z);b=p(x-w/2+i*w/n,y,z+h)
         l=U*w/n
         c='fde6af' if i%2 else 'f2442e'
-        cara([a,b,b+l,a+l],c)
-        cara([a,a+l,a+l-5*Z,a-5*Z],mul(c,.83))
-        tubo(a-4.7*Z,a+l-4.7*Z,1.1,mul(c,.85))
+        e=4 if personal and not i%2 else 0
+        cara([a,b,b+l,a+l],c,e)
+        cara([a,a+l,a+l-5*Z,a-5*Z],mul(c,.83),e)
+        tubo(a-4.7*Z,a+l-4.7*Z,1.1,mul(c,.85),e=e)
 zona('05 · Alameda')
 pieza('Plaza')
 base(288,336,151,84,'bc6847',-.27)
@@ -406,7 +407,7 @@ tejas(1,4,40,76,50,14)
 cubo(13,-19,1,15,2,26,'54223a')
 cubo(-14,-19,6,24,2,17,'421d3c')
 cubo(-14,-21,8,21,2,12,'ffa847',1)
-toldo(1,-17,26,71,14,8,11)
+toldo(1,-17,26,71,14,8,11,True)
 cubo(1,-24,41,38,3,18,'472245')
 cubo(1,-26,42,36,2,16,'ffc92d')
 cara([p(x,-27.3,z+3) for x,z in [(-9,52),(-4,47),(1,53),(6,47),(11,52),(9,43),(-7,43)]],'70203a')

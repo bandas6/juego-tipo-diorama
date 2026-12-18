@@ -59,6 +59,36 @@ public static class VistasSiloe {
         }
         c.targetTexture=null;rt.Release();
     }
+    public static void RevisarPatio(){
+        destino="Logs/miPatio";
+        Directory.CreateDirectory(destino);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var go=new GameObject("Personalizar");
+        var cancha=new Cancha(go.transform);
+        var c=cancha.cam;
+        var ciudad=new Cali(go.transform,c);
+        var piezas=new PiezasPatio(go.transform,ciudad.Maqueta);
+        var rt=new RenderTexture(720,1538,24,RenderTextureFormat.ARGB32);
+        c.enabled=false;c.allowHDR=false;c.targetTexture=rt;
+        cancha.discs[1].gameObject.SetActive(false);
+        cancha.discs[0].position=new Vector3(0,.02f,-2.68f);
+        cancha.grada.EnCancha(2,5);
+        for(int i=0;i<20;i++)cancha.grada.Actualizar(1/30f,0,0);
+        Shader.SetGlobalVector("_Discos",new Vector4(9,9,9,9));
+        foreach(int valor in new[]{0,13,30}){
+            piezas.Aplicar(Decoracion.Leer(valor,1));
+            cancha.Diorama(true);
+            Foto(c,"patio"+valor);
+            cancha.Diorama(false);
+            Foto(c,"cancha"+valor);
+        }
+        c.targetTexture=null;rt.Release();
+        var vertical=new RenderTexture(800,1160,24,RenderTextureFormat.ARGB32);
+        c.targetTexture=vertical;
+        ciudad.Mostrar(1);
+        Foto(c,"mapa");
+        c.targetTexture=null;vertical.Release();
+    }
     public static void RevisarCali(){
         destino="Logs/cali";
         Directory.CreateDirectory(destino);

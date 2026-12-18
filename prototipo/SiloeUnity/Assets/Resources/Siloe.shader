@@ -19,6 +19,7 @@ Shader "Tejo/Siloe" {
    half4 _Team;
    float4 _Cara;
    float4 _PatioSiloe;
+   float4 _ColorToldo;
    struct vin { float4 pos:POSITION; float3 normal:NORMAL; float4 col:COLOR; float2 uv:TEXCOORD0; };
    struct vary { float4 pos:SV_POSITION; float4 col:COLOR; float2 uv:TEXCOORD0; float3 p:TEXCOORD1; half3 n:TEXCOORD2; };
    vary vert(vin v){
@@ -31,6 +32,8 @@ Shader "Tejo/Siloe" {
       v.pos.x+=.048*brisa;
       v.pos.z+=.077*brisa;
       v.pos.y+=.023*brisa*brisa;
+     }else if(v.uv.x>3.5){
+      if(_ColorToldo.a>.5)v.col.rgb=_ColorToldo.rgb;
      }else if(v.uv.x>2.5){
       v.pos.x+=.021*brisa;
       v.pos.y+=.01*sin(fase*.82);

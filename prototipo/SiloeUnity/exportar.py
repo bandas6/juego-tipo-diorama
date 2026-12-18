@@ -68,6 +68,7 @@ for obj in sc.objects:
             if bandera and p.z<punta+.01:uv=(1,0)
             if bombillo:uv=(2,luces)
             if follaje:uv=(3,0)
+            if obj.name.startswith(('Toldo','Faldón')) and colors[t.material_index][1]<160:uv=(4,0)
             packed=struct.pack('<8f4B',p.x,p.z,p.y,round(n.x,3),round(n.z,3),round(n.y,3),*uv,*colors[t.material_index])
             idx.append(vtx.setdefault(packed,len(vtx)))
     ob.to_mesh_clear()

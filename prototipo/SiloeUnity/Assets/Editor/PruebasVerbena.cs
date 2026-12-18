@@ -4,7 +4,7 @@ public static class PruebasVerbena {
         if(!ok)throw new System.Exception("Verbena: "+caso);
     }
     public static void Ejecutar(){
-        foreach(var n in new[]{"fondo","banderas","aviso","patio","titulo","jugar","revancha","boton","victoria","derrota","empate","corona","cambio","flecha","volver","listo","disco","casa","mapa","cali","llave","copa"})
+        foreach(var n in new[]{"fondo","banderas","aviso","patio","titulo","jugar","revancha","boton","victoria","derrota","empate","corona","cambio","flecha","volver","listo","disco","casa","mapa","cali","llave","copa","pincel","toldo","flores","luces"})
             Exigir(Resources.Load<Texture2D>("Verbena/"+n),n);
         for(int i=0;i<Tejo.Nombres.Length;i++){
             foreach(var n in new[]{"cara","cinta","medalla"})
@@ -14,9 +14,9 @@ public static class PruebasVerbena {
         var ciudad=Cali.Leer(Resources.Load<TextAsset>("Cali").bytes);
         try{
             Exigir(ciudad.vertexCount>0 && ciudad.subMeshCount==1,"malla de Cali");
-            int[] usos=new int[4];
+            int[] usos=new int[5];
             foreach(var c in ciudad.colors32)usos[c.a]++;
-            foreach(var n in usos)Exigir(n>0,"luces, río y ruta");
+            foreach(var n in usos)Exigir(n>0,"luces, río, ruta y toldo");
             var anclas=new[]{new Vector2(95,531),new Vector2(293,381),new Vector2(103,256),new Vector2(308,538)};
             foreach(float h in new[]{380f,490f,575f,655f}){
                 for(int i=0;i<4;i++){
@@ -27,6 +27,27 @@ public static class PruebasVerbena {
             }
             Debug.Log($"Siloe OK: Cali en un lote, {ciudad.vertexCount} vértices, {ciudad.triangles.Length/3} triángulos y cuatro accesos.");
         }finally{Object.DestroyImmediate(ciudad);}
+        var perfil=LigaSiloe.Leer("");
+        for(int i=0;i<5;i++){
+            var p=perfil.Finalizar(0,true,4,2);
+            Exigir(p.copa==(i==4) && Decoracion.Leer(16,perfil.copas).luces==p.copa,"premio de la final");
+        }
+        int copas=LigaSiloe.Leer(JsonUtility.ToJson(perfil)).copas;
+        for(int k=0;k<32;k++){
+            var estilo=Decoracion.Leer(k,copas);
+            Exigir(estilo.Codigo(copas)==k,"recuperación de adornos");
+            Exigir(estilo.Codigo(0)==(k&15) && !Decoracion.Leer(k,0).luces,"faroles bloqueados");
+        }
+        Exigir(Decoracion.Leer(-1,1).Codigo(1)==0 && Decoracion.Leer(32,1).Codigo(1)==0,"datos inválidos");
+        foreach(string nombre in new[]{"Matera","Faroles"}){
+            var pieza=Cali.Leer(Resources.Load<TextAsset>(nombre).bytes);
+            try{
+                Exigir(pieza.vertexCount>0 && pieza.triangles.Length<12000,nombre);
+                var b=pieza.bounds;
+                Exigir(nombre=="Faroles"?b.min.y>2f:Mathf.Max(-b.min.x,b.max.x)<.33f,"espacio libre en el carril");
+            }finally{Object.DestroyImmediate(pieza);}
+        }
+        Debug.Log("Mi Patio OK: primera copa, 32 combinaciones, bloqueo y mallas");
         var r=new ResumenSiloe();
         r.Anotar(9,false);r.Anotar(6,false);r.Anotar(9,false);r.Anotar(6,false);r.Anotar(0,true);
         Exigir(r.Cantidad(0)==2 && r.Cantidad(1)==2 && r.Cantidad(2)==1 && r.Etiqueta(2)=="FUERA","partida de referencia");

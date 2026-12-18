@@ -63,7 +63,7 @@ public sealed partial class Tejo {
         var tr=cam.transform;
         cam.orthographicSize=Mathf.Lerp(4.03f,4.38f,Mathf.Abs(orbit)/22)/(cam.aspect*Escala);
         float h=cam.orthographicSize;
-        tr.position-=tr.up*(.046f*h);
+        tr.position-=tr.up*((mode==Mode.Decorar?.36f:.046f)*h);
         fondoPatio.SetActive(true);
         fondoPatio.transform.localScale=new Vector3(h*cam.aspect,h,1);
     }
@@ -76,7 +76,7 @@ public sealed partial class Tejo {
         float t=Time.time;
         Rotulo("aviso",H*.196f+1.8f*Mathf.Sin(t*2),375*Escala);
         IconoRocola();
-        Rotulo("patio",H*.649f,400*Escala);
+        EntradaTaller();
         Rect r=Ficha;
         Fill(r,new Color(.98f,.83f,.65f,.4f),35);
         r.xMin+=2;r.xMax-=2;r.yMin+=2;r.yMax-=2;
