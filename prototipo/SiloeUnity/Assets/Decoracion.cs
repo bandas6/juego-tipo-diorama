@@ -34,6 +34,21 @@ public sealed class PiezasPatio {
         return m;
     }
     public readonly GameObject solar;
+    GameObject mesaAlameda;
+    public void MesaAlameda(bool activa){
+        if(activa && !mesaAlameda){
+            mesaAlameda=new GameObject("Alameda · tres sapos");
+            mesaAlameda.transform.SetParent(solar.transform,false);
+            mesaAlameda.layer=EstacionesPatio.Capa;
+            mesaAlameda.AddComponent<MeshFilter>().sharedMesh=Pieza("SapoAlameda");
+            var r=mesaAlameda.AddComponent<MeshRenderer>();
+            r.sharedMaterial=solar.GetComponent<MeshRenderer>().sharedMaterial;
+            r.shadowCastingMode=ShadowCastingMode.Off;
+            r.receiveShadows=false;
+        }
+        if(mesaAlameda)mesaAlameda.SetActive(activa);
+        Shader.SetGlobalFloat("_MesaAlameda",activa?1:0);
+    }
     public PiezasPatio(Transform cancha,Transform mapa){
         flor=Pieza("Matera");
         canasta=Pieza("Canasta");

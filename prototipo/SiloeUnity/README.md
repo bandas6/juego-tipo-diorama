@@ -30,6 +30,17 @@ En **Cali → Mi Patio**, pulsa la caja, el carril o la mesa de sapo para acerca
 
 ### Sapo · duelo de argollas
 
+[Mesa de Alameda en Android](capturas/sapo/Alameda.jpg)
+
+En **Mi Patio → Sapo** puedes alternar entre las dos mesas antes de elegir la duración. La selección se mantiene durante la sesión. Ambas están disponibles en el duelo libre, independientemente del progreso en el torneo de tejo.
+
+| Mesa | Paño | Huecos | Bocas y fuerza de referencia |
+| --- | --- | --- | --- |
+| Siloé | Verde | 13 | Centro de 50 al 65 % |
+| Alameda | Vinotinto | 11 | Centro de 50 al 65 % y dos laterales de 80 al 72 % |
+
+Para buscar la boca derecha en Alameda, jala hacia abajo y a la izquierda. Invierte el gesto para la izquierda. Con la guía activa, la marca verde señala la fuerza de los laterales y la blanca la del centro.
+
 [Tanda en el 2201117TL](capturas/sapo/Tanda.mp4) · [Capturas del juego](capturas/sapo/Seis.jpg) · [Prueba de carambola en Unity a un tercio de velocidad](capturas/sapo/Carambola-Unity.mp4)
 
 En **Mi Patio → Sapo** elige una ronda rápida o cinco rondas y pulsa **¡A jugar!** Cada jugador tiene **seis argollas consecutivas por turno**. Lanzas primero desde la raya situada a 3,50 m y después juega tu rival con la mesa despejada. Puedes acelerar sus tiros con **Rival ×2**. Gana quien acumule más puntos. El duelo libre deja intactos los torneos, la experiencia y los desbloqueos. Las [referencias colombianas y las adaptaciones para móvil](../../docs/REY-DE-SILOE.md) están en la bitácora.

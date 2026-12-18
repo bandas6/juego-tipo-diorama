@@ -1,12 +1,16 @@
 """Hornea el patio inicial como geometría CAL1. Ejecución en Blender 5.3."""
 from pathlib import Path
 import struct
+import sys
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 base = Path(__file__).resolve().parent
 destino = base.parents[2] / 'prototipo/SiloeUnity/Assets/Resources/PatioD.bytes'
+alameda = '--alameda' in sys.argv
+if alameda:
+    destino=destino.with_name('SapoAlameda.bytes')
 bpy.ops.wm.open_mainfile(filepath=str(base/'D-Mi-Patio.blend'))
 escena = bpy.data.scenes['D · 01 · Primeros juegos']
 bpy.context.window.scene = escena
@@ -16,7 +20,11 @@ def acabado(nombre,rgb):
     material.diffuse_color=tuple((c/255)**2.2 for c in rgb)+(1,)
     return material
 
-pano=acabado('Paño de billar',(20,143,102))
+pano=acabado('Paño de billar',(152,33,60) if alameda else (20,143,102))
+azul=acabado('Azul de la galería',(14,79,103))
+turquesa=acabado('Esmalte turquesa',(12,165,166))
+cobre=acabado('Cobre',(233,126,57))
+brillo=acabado('Cobre pulido',(255,173,101))
 pino=acabado('Pino lacado',(184,87,36))
 miel=acabado('Pino claro',(231,145,67))
 
@@ -28,6 +36,8 @@ def numerar(rotulo):
             if fila==2 and columna==0:
                 continue
             valor=50 if fila==1 and columna==0 else 10*(fila+1)
+            if alameda and fila==2 and abs(columna)==2:
+                valor=80
             n=rotulo.copy()
             n.data=rotulo.data.copy()
             n.data.body=str(valor)
@@ -63,9 +73,12 @@ def tablero(tapa):
             indices.append(len(v))
             v.append((px,py,h))
         return indices
-    limites = [-.62,-.225,.144,.62]
-    for j,y in enumerate([-.388,-.062,.361]):
+    limites = [-.62,-.31,.11,.62] if alameda else [-.62,-.225,.144,.62]
+    filas = [-.441,-.18,.388] if alameda else [-.388,-.062,.361]
+    for j,y in enumerate(filas):
         xs = [-.59,-.372,0,.372,.59] if j else [i*.279 for i in range(-2,3)]
+        if alameda and j:
+            xs=[-.59,-.308,0,.308,.59] if j==1 else [-.258,0,.258]
         cortes = [-.76]+[(a+b)/2 for a,b in zip(xs,xs[1:])]+[.76]
         for i,x in enumerate(xs):
             contorno = borde(x,y,0,1.11,(cortes[i],cortes[i+1],limites[j],limites[j+1]))
@@ -93,6 +106,29 @@ def tablero(tapa):
     tapa.scale=(1,1,1)
     tapa.data=mesh
 
+def tres_bocas():
+    # Transformar la figura completa respecto al paño, incluidas patas y pupilas.
+    for o in list(objetos):
+        x,y,z=o.location
+        if o.type=='FONT':
+            o.data.body='ALAMEDA'
+            o.data.size=.36
+        elif abs(z-1.48)<.001 or abs(z-1.67)<.001:
+            o.material_slots[0].link='OBJECT'
+            o.material_slots[0].material=azul if z>1.6 else turquesa
+        elif z>1.13 and z<1.60 and abs(x)<.40 and abs(y)<.37:
+            for lado in [-1,1]:
+                copia=o.copy()
+                copia.location=(lado*.462+.56*x,.15+.56*y,1.11+.56*(z-1.11))
+                copia.scale*=.56
+                if abs(z-1.374)>.0001 and abs(z-1.576)>.0001:
+                    copia.material_slots[0].link='OBJECT'
+                    copia.material_slots[0].material=brillo if abs(z-1.375)<.001 else cobre
+                escena.collection.objects.link(copia)
+                objetos.append(copia)
+            o.location=(.72*x,.72*y,1.11+.72*(z-1.11))
+            o.scale*=.72
+
 # Descartar el estudio y las láminas. En el teléfono los cuatro puestos usan los
 # esqueletos animados de la partida. Las sombras de sus pies sí van en el suelo.
 objetos = []
@@ -100,6 +136,8 @@ for o in escena.objects:
     if o.type not in ('MESH','FONT') or o.name in ('Don Efra','La Caleña','Nina','El Coste'):
         continue
     if o.dimensions.x > 100:
+        continue
+    if alameda and not (o.parent and o.parent.name.startswith('Sapo')):
         continue
     if o.parent and o.parent.name.startswith('Sapo'):
         x,y,z = o.location
@@ -134,6 +172,8 @@ for o in escena.objects:
     objetos.append(o)
 
 tablero(tapa)
+if alameda:
+    tres_bocas()
 numerar(rotulo)
 dg = bpy.context.evaluated_depsgraph_get()
 sol = Vector((-.54,-.62,1)).normalized()
@@ -165,6 +205,8 @@ for original in objetos:
                       (padre.name.startswith('Matera') and abs(padre.location.x-1.728)<.001) or
                       (padre.name.startswith('Pedestal') and abs(original.location.y+4.985)<.001)):
             tipo=10  # despejar el carril del sapo durante el duelo
+        if not alameda and padre and padre.name.startswith('Sapo'):
+            tipo=11  # retirar la mesa local al elegir la de Alameda
         if sombra:
             # Cuatro sombras de contacto en el mismo orden que Grada.EnPatio.
             x,y,_=obj.matrix_world.translation
@@ -203,4 +245,4 @@ with destino.open('wb') as f:
     f.write(struct.pack('<4sII',b'CAL1',len(vertices),len(indices)))
     f.writelines(vertices)
     f.write(struct.pack('<%dI'%len(indices),*indices))
-print('Mi Patio D:',len(vertices),'vértices,',len(indices)//3,'triángulos,',destino.stat().st_size,'bytes')
+print(destino.name,len(vertices),'vértices,',len(indices)//3,'triángulos,',destino.stat().st_size,'bytes')

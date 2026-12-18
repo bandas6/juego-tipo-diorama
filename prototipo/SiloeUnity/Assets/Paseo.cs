@@ -80,7 +80,7 @@ public sealed partial class Tejo {
                 if(AccesoJuego(true).Contains(p)){Visitar(Lugar.Tejo);return;}
                 if(AccesoJuego(false).Contains(p)){Visitar(Lugar.Sapo);return;}
             }else{
-                if(lugar==Lugar.Sapo && ElegirRondasSapo(p))return;
+                if(lugar==Lugar.Sapo && ElegirOpcionSapo(p))return;
                 if(PlayButton.Contains(p)){
                     if(lugar==Lugar.Sapo)JugarSapo();else Play();
                     return;

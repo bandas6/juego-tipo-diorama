@@ -14,7 +14,38 @@ public sealed class Argolla {
     static readonly float cruce=(subida+Mathf.Sqrt(subida*subida-2*G*(Altura-Inicio.y)))/G;
     public static readonly float Centro=Inicio.z+(Boca-Inicio.z)*Tiempo/cruce;
     public const int Huecos=13;
-    public static Vector2 Hueco(int i){
+    public readonly struct Figura {
+        public readonly float x,z,escala;
+        public readonly Vector3 boca;
+        public readonly Vector2 objetivo;
+        public readonly int valor;
+        public Figura(float x,float z,float escala,int valor){
+            this.x=x;this.z=z;this.escala=escala;this.valor=valor;
+            boca=new Vector3(x,Tabla+escala*(Altura-Tabla),z+Boca*escala);
+            // El blanco de la mira está en el plano del paño. Calcular el
+            // alcance necesario para cruzar la boca durante el descenso.
+            float t=(subida+Mathf.Sqrt(subida*subida-2*G*(boca.y-Inicio.y)))/G;
+            objetivo=new Vector2(x*Tiempo/t,Inicio.z+(boca.z-Inicio.z)*Tiempo/t);
+        }
+    }
+    static readonly Figura[] siloe={new Figura(0,0,1,50)};
+    static readonly Figura[] alameda={new Figura(0,0,.72f,50),new Figura(-.462f,.15f,.56f,80),new Figura(.462f,.15f,.56f,80)};
+    static Figura[] Figuras(bool triple)=>triple?alameda:siloe;
+    public static Figura BocaCercana(Vector2 meta,bool triple){
+        var figuras=Figuras(triple);
+        Figura mejor=figuras[0];
+        foreach(var figura in figuras)
+            if((figura.objetivo-meta).sqrMagnitude<(mejor.objetivo-meta).sqrMagnitude)mejor=figura;
+        return mejor;
+    }
+    public static float FuerzaLateral=>.65f+(alameda[1].objetivo.y-Centro)/2.15f;
+    public static int NumeroHuecos(bool triple)=>triple?11:Huecos;
+    public static Vector2 Hueco(int i,bool triple=false){
+        if(triple){
+            if(i<5)return new Vector2((i-2)*.279f,-.441f);
+            if(i>=9)return new Vector2(i==9?-.258f:.258f,.388f);
+            return new Vector2((i<7?-1:1)*(i==5 || i==8?.59f:.308f),-.18f);
+        }
         if(i<5)return new Vector2((i-2)*.279f,-.388f);
         int n=(i-5)%4;
         return new Vector2((n<2?-1:1)*(n==0 || n==3?.59f:.372f),i<9?-.062f:.361f);
@@ -22,28 +53,30 @@ public sealed class Argolla {
     public static int Valor(int i)=>i<5?10:i<9?20:30;
     public static Vector2 Apuntar(float lado,float fuerza,float pulso)=>
         new Vector2((lado+.63f*pulso)*.006f,Centro+(fuerza-.65f)*2.15f);
-    public static Vector2 ApuntarJugador(float lado,float fuerza,float pulso,bool guia){
+    public static Vector2 ApuntarJugador(float lado,float fuerza,float pulso,bool guia,bool triple=false){
         // El pulso desplazado sigue siendo visible. Con guía se amortigua el
         // movimiento fino del pulgar antes de soltar, nunca durante el vuelo.
         float desvio=guia?pulso*(.35f+.45f*Mathf.InverseLerp(12,44,Mathf.Abs(pulso))):pulso;
         var meta=Apuntar(lado,fuerza,desvio);
         if(!guia)return meta;
-        var centro=new Vector2(0,Centro);
-        var cercano=centro;
-        for(int i=0;i<Huecos;i++){
-            var h=Hueco(i);
+        var cercano=BocaCercana(meta,triple).objetivo;
+        for(int i=0;i<NumeroHuecos(triple);i++){
+            var h=Hueco(i,triple);
             if((h-meta).sqrMagnitude<(cercano-meta).sqrMagnitude)cercano=h;
         }
         var delta=cercano-meta;
         float ayuda=.44f*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.055f,.116f,delta.magnitude)));
         return meta+ayuda*delta;
     }
-    public static Vector2 Rival(System.Random azar,int rival,int diferencia,int ronda){
+    public static Vector2 Rival(System.Random azar,int rival,int diferencia,int ronda,bool triple=false){
         // El rival que necesita remontar arriesga más tiros a la boca.
         bool boca=azar.Next(100)<(diferencia>=30 && ronda>=4?73:21+5*(rival%4));
-        Vector2 meta=boca?new Vector2(0,Centro):Hueco(azar.Next(rival%3==1?5:0,Huecos));
+        int figura=triple && boca && azar.Next(100)<(diferencia>=60?75:48)?azar.Next(1,3):0;
+        Vector2 meta=boca?Figuras(triple)[figura].objetivo:Hueco(azar.Next(rival%3==1?5:0,NumeroHuecos(triple)),triple);
         float Error()=>(float)(azar.NextDouble()+azar.NextDouble()-1);
-        return meta+new Vector2(Error()*(boca?.20f:.086f),Error()*(boca?.154f:.088f));
+        // La mesa triple exige más precisión para compensar el tamaño de las bocas.
+        float dispersion=triple?(boca?.72f:.86f):1;
+        return meta+dispersion*new Vector2(Error()*(boca?.20f:.086f),Error()*(boca?.154f:.088f));
     }
     public static Vector3 Trayectoria(Vector2 meta,float t)=>
         Inicio+Velocidad(meta)*t-Vector3.up*(.5f*G*t*t);
@@ -62,7 +95,11 @@ public sealed class Argolla {
     public bool EnMesa=>!fuera && puntos==0 && p.y>=Tabla;
     public bool TocoBronce {get;private set;}
     bool fuera;
-    public Argolla(Vector2 meta){v=Velocidad(meta);}
+    readonly bool triple;
+    public Argolla(Vector2 meta,bool triple=false){
+        this.triple=triple;
+        v=Velocidad(meta);
+    }
     internal void IniciarCuadro(){contacto=Contacto.Ninguno;}
     internal void Integrar(){
         if(fin)return;
@@ -139,6 +176,31 @@ public sealed class Argolla {
         p=salida;
         Rebotar(Vector3.Scale(q,inv).normalized,.51f,.78f,Contacto.Bronce);
     }
+    bool GolpearFigura(Figura f,Vector3 anterior){
+        float s=f.escala;
+        if(p.z<f.boca.z || Mathf.Abs(p.x-f.x)>.39f*s+Radio)return false;
+        // Comprobar cada abertura antes del metal, a la altura real de su labio.
+        if(anterior.z<f.boca.z){
+            var paso=Vector3.Lerp(anterior,p,(f.boca.z-anterior.z)/(p.z-anterior.z));
+            var q=new Vector2((paso.x-f.x)/(.124f*s),(paso.y-f.boca.y)/(.044f*s));
+            if(q.sqrMagnitude<=1){
+                p=paso;
+                Anotar(f.valor,f.boca+Vector3.forward*(.2f*s));
+                return true;
+            }
+        }
+        float lado=Mathf.Sign(p.x-f.x);
+        void Metal(float x,float y,float z,float rx,float ry,float rz){
+            Bronce(f.x+s*x,Tabla+(y-Tabla)*s,f.z+s*z,rx*s,ry*s,rz*s);
+        }
+        Metal(0,1.298f,-.176f,.245f,.035f,.135f);
+        Metal(0,1.375f,-.065f,.291f,.154f,.198f);
+        Metal(0,1.29f,.084f,.275f,.217f,.273f);
+        Metal(lado*.165f,1.535f,-.078f,.097f,.097f,.097f);
+        Metal(lado*.212f,1.213f,.10f,.1f,.12f,.164f);
+        Metal(lado*.238f,1.175f,-.20f,.051f,.063f,.076f);
+        return false;
+    }
     void Simular(){
         Vector3 anterior=p;
         p+=v*Paso-Vector3.up*(.5f*G*Paso*Paso);
@@ -165,35 +227,18 @@ public sealed class Argolla {
             p.x=lado*(.6965f-Radio);
             Rebotar(Vector3.left*lado,.54f,.8f,Contacto.Baranda);
         }
-        // Intersección del segmento con el plano de la boca antes de resolver
-        // el metal. El óvalo útil descuenta el borde exterior de la argolla.
-        if(anterior.z<Boca && p.z>=Boca){
-            var paso=Vector3.Lerp(anterior,p,(Boca-anterior.z)/(p.z-anterior.z));
-            var q=new Vector2(paso.x/.124f,(paso.y-Altura)/.044f);
-            if(q.sqrMagnitude<=1){
-                p=paso;
-                Anotar(50,new Vector3(0,Altura,-.10f));
-                return;
-            }
-        }
-        if(p.z>=Boca && Mathf.Abs(p.x)<.44f){
-            Bronce(0,1.298f,-.176f,.245f,.035f,.135f);
-            Bronce(0,1.375f,-.065f,.291f,.154f,.198f);
-            Bronce(0,1.29f,.084f,.275f,.217f,.273f);
-            Bronce(lado*.165f,1.535f,-.078f,.097f,.097f,.097f);
-            Bronce(lado*.212f,1.213f,.10f,.1f,.12f,.164f);
-            Bronce(lado*.238f,1.175f,-.20f,.051f,.063f,.076f);
-        }
+        foreach(var figura in Figuras(triple))
+            if(GolpearFigura(figura,anterior))return;
         if(p.y>Base || v.y>=0)return;
         p.y=Base;
         Vector2 pos=new Vector2(p.x,p.z);
         int cercano=0;
         float d=float.MaxValue;
-        for(int i=0;i<Huecos;i++){
-            float distancia=(pos-Hueco(i)).sqrMagnitude;
+        for(int i=0;i<NumeroHuecos(triple);i++){
+            float distancia=(pos-Hueco(i,triple)).sqrMagnitude;
             if(distancia<d){d=distancia;cercano=i;}
         }
-        var centro=Hueco(cercano);
+        var centro=Hueco(cercano,triple);
         const float margen=.092f-Radio;
         if(d<=margen*margen){
             Anotar(Valor(cercano),new Vector3(centro.x,1.056f,centro.y));

@@ -19,9 +19,12 @@ La [escena inicial en Unity](../../../prototipo/SiloeUnity/README.md#mi-patio--t
 
 ```powershell
 & 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --alameda
 ```
 
 El exportador usa la escena 01, hornea luz y oclusión y crea `PatioD.bytes`. Los personajes y los premios se colocan en Unity. Si se mueven los muebles, revisar las posiciones de cámara y los volúmenes táctiles en `EstacionesPatio.cs`, así como los anclajes de `Grada.EnPatio`.
+
+El segundo comando genera `SapoAlameda.bytes` con la mesa de tres bocas en coordenadas del mismo patio. Cada rana conserva sus ojos y patas al cambiar de escala respecto al plano del paño. Las figuras de cobre usan el 56 % del tamaño de Siloé y la central el 72 %. La malla de Alameda se carga al elegirla y sustituye visualmente al mueble original marcado con el identificador 11 de `Barrio.shader`. El resto del patio se comparte.
 
 Para el [duelo de sapo](../../../prototipo/SiloeUnity/README.md#sapo--duelo-de-argollas), `exportar.py` sustituye la tapa de exhibición por una malla con 13 perforaciones de radio 0,092, retira la pila de fichas y recoge las patas y el cuerpo de bronce. Añade paño verde, un marco de pino y la puntuación de cada entrada en el frente. Los ajustes se hacen en memoria y conservan la propuesta original en el archivo D. El patio exportado suma 64.095 triángulos. Si cambian los aros o la figura, actualizar también `Argolla.cs` y ejecutar `PruebasSapo.Ejecutar` en Unity.
 

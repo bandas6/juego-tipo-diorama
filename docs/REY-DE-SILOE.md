@@ -1,5 +1,25 @@
 # El Rey de Siloé
 
+## Sapo de Alameda · tres bocas · 17 de diciembre de 2026
+
+[Selector y vista de lanzamiento en el 2201117TL](../prototipo/SiloeUnity/capturas/sapo/Alameda.jpg). Se comprobó la entrada desde Mi Patio, el cambio a la música de Galería y el encuadre desde la raya. El registro de Unity indicó 29,8 a 29,9 FPS a la espera del primer lanzamiento.
+
+En **Mi Patio → Sapo** el jugador cambia de mueble antes del duelo libre. La elección de mesa es independiente de la ruta del torneo. La primera mesa sigue siendo Siloé. Alameda usa el mismo carril, el rival elegido y las seis argollas. Cambian la superficie, las posiciones de las entradas, las figuras y la música. La tanda se recoge en cada cambio de jugador.
+
+| Objetivo de Alameda | Puntos por entrada | Referencia de tiro |
+| --- | ---: | --- |
+| 5 perforaciones cercanas | 10 | Delante de las figuras |
+| 4 perforaciones intermedias | 20 | A cada lado del sapo central |
+| 2 perforaciones del fondo | 30 | Detrás de las figuras |
+| Sapo dorado | 50 | Al medio con 65 % de fuerza |
+| Sapos de cobre | 80 cada uno | Hacia un lateral con 72 % de fuerza |
+
+Las dos figuras pequeñas están retrasadas y dejan menos espacio para la argolla. La ayuda calcula el alcance de cada boca con la trayectoria de descenso. Solo corrige la mira antes de soltar. La marca blanca corresponde al centro y la verde a los costados. Se conserva el puntaje de los rebotes y de las argollas que entran tras un empujón.
+
+**Comprobaciones.** El editor contrasta las posiciones de los 11 aros con la geometría exportada y comprueba tiros directos a los 14 blancos con el control real. En 240 tandas de seis tiros simuladas a 20 y 60 FPS coincidieron puntos y choques. Con la dispersión original la CPU obtuvo 11,79 puntos por tiro en Alameda. Se redujo el margen de error al apuntar en esa mesa y obtuvo 16,25 con la misma semilla, con 79 bocas centrales, 108 laterales y 63 choques. El conjunto de pruebas de Siloé mantuvo su media de 17,34. Las dos muestras corresponden a simulaciones distintas.
+
+**Criterio de dificultad.** Los tres primeros duelos manuales registrados en Siloé terminaron 30 a 160, 20 a 60 y 250 a 140. En el último el jugador anotó cinco bocas. Se conserva el comportamiento de Siloé hasta disponer de una muestra más amplia.
+
 ## Sapo en Mi Patio · tandas de seis · 17 de diciembre de 2026
 
 [Mesa, puntería y caída en Android](../prototipo/SiloeUnity/capturas/sapo/Seis.jpg) · [Vídeo del cambio de turno](../prototipo/SiloeUnity/capturas/sapo/Tanda.mp4) · [Carambola en el editor a un tercio de velocidad](../prototipo/SiloeUnity/capturas/sapo/Carambola-Unity.mp4)

@@ -176,7 +176,7 @@ public sealed class Sonidos {
             entro?.86f:a.rebotes<2?.65f:.28f);
         if(!entro)return;
         tiempoGolpe=.55f;
-        publico.PlayOneShot(clips["Palmas"],a.puntos==50?.8f:.37f);
+        publico.PlayOneShot(clips["Palmas"],a.puntos>=50?.8f:.37f);
 
     }
     public void Impacto(Golpe golpe,int puntos,Vector2 punto,int turno,Grada grada){

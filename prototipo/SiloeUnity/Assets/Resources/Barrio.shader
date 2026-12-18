@@ -9,7 +9,7 @@ Shader "Tejo/Barrio" {
    #pragma target 3.0
    #include "UnityCG.cginc"
    float4 _ColorToldo, _PasoPatio;
-   float _CarrilSapo;
+   float _CarrilSapo, _MesaAlameda;
    struct entrada { float4 p:POSITION; float4 c:COLOR; };
    struct salida { float4 pos:SV_POSITION; half3 c:COLOR; };
    salida vert(entrada v) {
@@ -18,6 +18,7 @@ Shader "Tejo/Barrio" {
       int id=int(round(v.c.a*255.));
       float3 p=v.p.xyz;
       half luz=1;
+      if(id==11 && _MesaAlameda>.5)p=float3(0,0,0);
       if(id==10)p.y-=_CarrilSapo;
       if(id==1) luz=.93+.12*sin(p.x*.032+p.z*.11+t*2.2);
       if(id==2){

@@ -157,6 +157,14 @@ public static class VistasSiloe {
         }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-verCarambola")>=0)
             GrabarCarambola(c,mesa);
+        piezas.MesaAlameda(true);
+        CarrilSapo.Encuadrar(c,mesa,1);
+        Foto(c,"TresSapos");
+        CarrilSapo.Encuadrar(c,mesa,0);
+        cancha.grada.EnPatio(c.transform.rotation,0,true);
+        cancha.grada.Actualizar(1/30f,0,0);
+        Foto(c,"TresSaposRaya");
+        piezas.MesaAlameda(false);
         Shader.SetGlobalFloat("_CarrilSapo",0);
         Object.DestroyImmediate(mesa.gameObject);
         piezas.Aplicar(Decoracion.Leer(63,1,1));

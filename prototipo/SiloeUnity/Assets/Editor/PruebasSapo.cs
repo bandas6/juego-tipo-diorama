@@ -16,16 +16,16 @@ public static class PruebasSapo {
         Comprobar(p==a.posicion && puntos==a.puntos && a.contacto==Argolla.Contacto.Ninguno,"entrada repetida");
         return a;
     }
-    static void VerificarMesa(){
-        var m=Cali.Leer(Resources.Load<TextAsset>("PatioD").bytes);
+    static void VerificarMesa(bool triple=false){
+        var m=Cali.Leer(Resources.Load<TextAsset>(triple?"SapoAlameda":"PatioD").bytes);
         try{
-            int[] aros=new int[Argolla.Huecos];
+            int[] aros=new int[Argolla.NumeroHuecos(triple)];
             var inv=Quaternion.Inverse(EstacionesPatio.GiroSapo);
             foreach(var vertice in m.vertices){
                 var p=inv*(vertice-EstacionesPatio.BaseSapo)/EstacionesPatio.EscalaSapo;
                 if(Mathf.Abs(p.y-1.118f)>.0001f)continue;
                 for(int i=0;i<aros.Length;i++){
-                    float d=Vector2.Distance(new Vector2(p.x,p.z),Argolla.Hueco(i));
+                    float d=Vector2.Distance(new Vector2(p.x,p.z),Argolla.Hueco(i,triple));
                     if(Mathf.Abs(d-.092f)<.0001f)aros[i]++;
                 }
             }
@@ -136,7 +136,60 @@ public static class PruebasSapo {
         Debug.Log($"Sapo · 600 gestos simulados, {libres} con puntos sin guía, {guiados} con guía");
         Comprobar(guiados>libres && guiados<600,"precisión de la ayuda");
     }
+    static void ProbarAlameda(){
+        VerificarMesa(true);
+        var tanda=new TandaSapo();
+        int directos=0;
+        for(int i=-3;i<11;i++){
+            var boca=Argolla.BocaCercana(new Vector2((i+2)*.5f,0),true);
+            Vector2 meta=i<0?boca.objetivo:Argolla.Hueco(i,true);
+            float fuerza=.65f+(meta.y-Argolla.Centro)/2.15f;
+            var mira=Argolla.ApuntarJugador(meta.x/.006f,fuerza,0,true,true);
+            int premio=i<0?(i==-2?50:80):Argolla.Valor(i);
+            tanda.Recoger(true);
+            var ficha=tanda.Lanzar(mira);
+            tanda.Avanzar(4);
+            if(ficha.rebotes==0 && tanda.Premio==premio && fuerza<=1 && fuerza>=.12f)directos++;
+            else Debug.Log($"Revisar Alameda {i}, mira {mira}, fuerza {fuerza}, puntos {ficha.puntos}, impacto {ficha.impacto}");
+        }
+        Debug.Log($"Sapo Alameda · {directos}/14 directos, fuerza lateral {Argolla.FuerzaLateral:P1}");
+        Comprobar(directos==14,"blancos Alameda");
+        // El usuario ve porcentajes redondeados en el teléfono.
+        foreach(int gesto in new[]{-80,0,80}){
+            tanda.Recoger(true);
+            var mira=Argolla.ApuntarJugador(gesto,gesto==0?.65f:.72f,0,true,true);
+            tanda.Lanzar(mira);
+            tanda.Avanzar(4);
+            Comprobar(tanda.Premio==(gesto==0?50:80),"referencia visible Alameda");
+        }
+        var rng=new System.Random(423);
+        var espejo=new TandaSapo();
+        int centros=0,lados=0,choques=0,puntos=0;
+        for(int serie=0;serie<240;serie++){
+            tanda.Recoger(true);
+            espejo.Recoger(true);
+            int total=0;
+            for(int i=0;i<6;i++){
+                var meta=Argolla.Rival(rng,serie%11,serie%100,serie%5+1,true);
+                var ficha=tanda.Lanzar(meta);
+                espejo.Lanzar(meta);
+                while(tanda.EnJuego)tanda.Avanzar(1f/20);
+                while(espejo.EnJuego)espejo.Avanzar(1f/60);
+                Comprobar(tanda.Tiempo<3.4f && ficha.fin,"atasco Alameda "+meta);
+                Comprobar(tanda.Premio==espejo.Premio && tanda.Choques==espejo.Choques,"FPS Alameda");
+                total+=tanda.Premio;
+                choques+=tanda.Choques;
+                if(ficha.puntos==50)centros++;
+                if(ficha.puntos==80)lados++;
+            }
+            Comprobar(tanda.Completa && tanda.Puntos==total,"suma Alameda");
+            puntos+=total;
+        }
+        Comprobar(centros>0 && lados>0 && choques>0,"variedad de tiros Alameda");
+        Debug.Log($"Sapo Alameda · 240 tandas, {centros} centros, {lados} laterales, {choques} choques, media CPU {puntos/1440f:F2}");
+    }
     public static void Ejecutar(){
+        ProbarAlameda();
         VerificarGuia();
         VerificarTandas();
         VerificarRaya();

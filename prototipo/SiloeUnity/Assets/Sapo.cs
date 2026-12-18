@@ -9,13 +9,21 @@ public sealed partial class Tejo {
     readonly System.Random azarSapo=new System.Random();
     readonly Transform[] anteriores=new Transform[TandaSapo.Capacidad];
     int rondasSapo=1;
+    bool tresSapos;
+    Rect SelectorMesa(int i)=>new Rect(28+i*176,Mathf.Max(115,H*.16f)-23,168,46);
+    static string PorcentajeLateral=>Mathf.RoundToInt(100*Argolla.FuerzaLateral)+"%";
     float ultimoChoque,zoomSalidaSapo;
     bool rapidoSapo,guiaSapo=true;
     Vector3 destello,salidaVisual;
     Rect AcelerarSapo=>Centrar(H-44,144,48);
     Rect DuracionSapo(int i)=>new Rect(28+i*176,H*.722f-23,168,46);
-    bool ElegirRondasSapo(Vector2 p){
+    bool ElegirOpcionSapo(Vector2 p){
         for(int i=0;i<2;i++){
+            if(SelectorMesa(i).Contains(p)){
+                tresSapos=i==1;
+                piezas.MesaAlameda(tresSapos);
+                return true;
+            }
             if(!DuracionSapo(i).Contains(p))continue;
             rondasSapo=i==0?1:Rounds;
             return true;
@@ -23,6 +31,8 @@ public sealed partial class Tejo {
         return false;
     }
     void OpcionesSapo(){
+        Button(SelectorMesa(0),"SILOÉ",tresSapos?ink:gold,16);
+        Button(SelectorMesa(1),"ALAMEDA",tresSapos?gold:ink,16);
         Button(DuracionSapo(0),"1 RONDA",rondasSapo==1?gold:ink,15);
         Button(DuracionSapo(1),Rounds+" RONDAS",rondasSapo==Rounds?gold:ink,15);
     }
@@ -44,12 +54,12 @@ public sealed partial class Tejo {
         Shader.SetGlobalFloat("_CarrilSapo",1);
         mode=Mode.Sapo;
         giroDetalle=0;
-        sonido.Reiniciar(false);
+        sonido.Reiniciar(false,tresSapos);
         Application.targetFrameRate=30;
         points[0]=points[1]=turn=0;
         round=1;
         zoom=1;
-        tanda.Recoger();
+        tanda.Recoger(tresSapos);
         PrepararArgolla();
         VistaSapo();
     }
@@ -61,7 +71,7 @@ public sealed partial class Tejo {
         punteria=new Punteria(0,1+tanda.Cantidad+(round-1)*TandaSapo.Capacidad,false,false);
         if(turn==1){
             int tramo=round==rondasSapo && tanda.Cantidad>=3?5:Mathf.Min(round,3);
-            target=Argolla.Rival(azarSapo,Rival,points[0]-points[1],tramo);
+            target=Argolla.Rival(azarSapo,Rival,points[0]-points[1],tramo,tresSapos);
             if(tanda.Cantidad==0)sonido.Turno(Rival,round);
         }
     }
@@ -111,7 +121,7 @@ public sealed partial class Tejo {
                 if(up){
                     if(power<.12f)PrepararArgolla();
                     else{
-                        target=Argolla.ApuntarJugador(lateral,power,desvio,guiaSapo);
+                        target=Argolla.ApuntarJugador(lateral,power,desvio,guiaSapo,tresSapos);
                         SoltarArgolla();
                     }
                 }
@@ -132,8 +142,8 @@ public sealed partial class Tejo {
                 }
                 if(!tanda.EnJuego){
                     points[turn]+=tanda.Premio;
-                    bool especial=tanda.Choques>0 || argolla.puntos==50;
-                    court.grada.ReaccionSapo(turn,tanda.Premio,argolla.puntos==50,tanda.Choques>0,argolla.TocoBronce);
+                    bool especial=tanda.Choques>0 || argolla.puntos>=50;
+                    court.grada.ReaccionSapo(turn,tanda.Premio,argolla.puntos>=50,tanda.Choques>0,argolla.TocoBronce);
                     sonido.ReaccionSapo(turn==0?jugador:Rival,turn,tanda.Premio,
                         especial || (argolla.TocoBronce && tanda.Cantidad%3==0));
                     Debug.Log($"Siloe Sapo R{round} jugador {turn} tiro {tanda.Cantidad} +{tanda.Premio} choques {tanda.Choques} tanda {tanda.Puntos} marcador {points[0]}-{points[1]}");
@@ -153,7 +163,7 @@ public sealed partial class Tejo {
                     }
                     if(turn==1)round++;
                     turn=1-turn;
-                    tanda.Recoger();
+                    tanda.Recoger(tresSapos);
                 }
                 PrepararArgolla();
                 break;
@@ -217,7 +227,7 @@ public sealed partial class Tejo {
         int n=NumeroSapo;
         var barra=Centrar(108,312,32);
         Fill(barra,ink,10);
-        Text(new Rect(48,94,85,28),rondasSapo==1?"SAPO":"RONDA "+round+"/"+rondasSapo,12,paper);
+        Text(new Rect(48,94,85,28),rondasSapo==1?(tresSapos?"ALAMEDA":"SAPO"):"RONDA "+round+"/"+rondasSapo,12,paper);
         for(int i=0;i<TandaSapo.Capacidad;i++){
             var p=new Vector2(146+21*i,108);
             var a=tanda[i];
@@ -230,8 +240,13 @@ public sealed partial class Tejo {
         Text(new Rect(263,94,86,28),"+"+tanda.Puntos,15,gold);
     }
     string ConsejoSapo(){
-        if(argolla.TocoBronce && Mathf.Abs(target.x)<.23f)
-            return Mathf.Abs(target.x)>.105f?"APUNTA MÁS AL CENTRO":target.y<Argolla.Centro?"UN POCO MÁS DE FUERZA":"UN POCO MENOS DE FUERZA";
+        var figura=Argolla.BocaCercana(target,tresSapos);
+        var error=target-figura.objetivo;
+        if(argolla.TocoBronce && Mathf.Abs(error.x)<.23f*figura.escala){
+            if(Mathf.Abs(error.x)>.105f*figura.escala)
+                return error.x<0?"MUEVE LA MIRA A LA DERECHA":"MUEVE LA MIRA A LA IZQUIERDA";
+            return error.y<0?"UN POCO MÁS DE FUERZA":"UN POCO MENOS DE FUERZA";
+        }
         if(Mathf.Abs(target.x)>.645f)return target.x<0?"MUEVE LA MIRA A LA DERECHA":"MUEVE LA MIRA A LA IZQUIERDA";
         if(target.y<-.43f)return "TE QUEDASTE CORTO";
         if(target.y>.41f)return "PRUEBA CON MENOS FUERZA";
@@ -251,29 +266,32 @@ public sealed partial class Tejo {
         if(faseSapo==FaseSapo.Apunte){
             Medidor(Mathf.Clamp(H*.46f-181,138,alto),power<.29f || power>.94f);
             if(guiaSapo && power>=.12f){
-                var mira=Argolla.ApuntarJugador(lateral,power,desvio,true);
+                var mira=Argolla.ApuntarJugador(lateral,power,desvio,true,tresSapos);
                 for(int i=1;i<=8;i++){
                     float t=Argolla.Tiempo*i/12;
                     var punto=PantallaMesa(PosicionVuelo(Argolla.Trayectoria(mira,t),t));
                     Dot(punto,3.3f,ink);Dot(punto,2.2f,paper);
                 }
-                bool boca=Mathf.Abs(mira.x)<.15f && Mathf.Abs(mira.y-Argolla.Centro)<.07f;
-                var meta=PantallaMesa(boca?new Vector3(mira.x,1.374f+mira.y-Argolla.Centro,Argolla.Boca):
+                var figura=Argolla.BocaCercana(mira,tresSapos);
+                var desajuste=mira-figura.objetivo;
+                bool boca=Mathf.Abs(desajuste.x)<.15f*figura.escala && Mathf.Abs(desajuste.y)<.07f*figura.escala;
+                var meta=PantallaMesa(boca?figura.boca+new Vector3(desajuste.x,desajuste.y,0):
                     new Vector3(mira.x,Argolla.Tabla,mira.y));
                 Dot(meta,7,ink);Dot(meta,5,gold);Dot(meta,2,ink);
-                Title("BOCA 65%   •   ARGOLLA "+(tanda.Cantidad+1)+"/6",H*.685f,14,paper);
+                string referencia=figura.valor==80?"LATERAL "+PorcentajeLateral:"BOCA 65%";
+                Title(referencia+"   •   ARGOLLA "+NumeroSapo+"/6",H*.685f,14,paper);
             }
         }else if(faseSapo==FaseSapo.Listo){
             if(zoom>0){ControlesTiro();return;}
             Title("TU ARGOLLA "+(tanda.Cantidad+1)+" / 6",alto-5,19,gold);
-            Title("BOCA +50   •   FUERZA 65%",alto+17,14,paper);
+            Title(tresSapos?"CENTRO +50 AL 65%   •   LADOS +80 AL "+PorcentajeLateral:"BOCA +50   •   FUERZA 65%",alto+17,tresSapos?12:14,paper);
             Title("FILAS   10   /   20   /   30",alto+38,12,paper);
             Title("JALA HACIA ABAJO Y SUELTA",H*.855f,16,paper);
         }else{
             Title((turn==0?"TU TIRO":Nombres[Rival])+"  "+NumeroSapo+"/6",alto,18,paper);
             if(faseSapo==FaseSapo.Resultado){
                 string marca=tanda.Premio==0?(tanda.Choques>0?"¡CHOQUE!":"SIN PUNTOS"):
-                    (tanda.Premio>argolla.puntos?"¡CARAMBOLA!":argolla.puntos==50?"¡SAPO!":
+                    (tanda.Premio>argolla.puntos?"¡CARAMBOLA!":argolla.puntos==80?"¡LATERAL!":argolla.puntos==50?"¡SAPO!":
                     tanda.Choques>0 || argolla.rebotes>0?"¡DE REBOTE!":"¡ENTRÓ!")+" +"+tanda.Premio;
                 Title(marca,H*.744f,23,tanda.Premio>0?gold:paper);
                 if(tanda.Completa)Title("TOTAL DEL TURNO   "+tanda.Puntos,H*.811f,17,gold);

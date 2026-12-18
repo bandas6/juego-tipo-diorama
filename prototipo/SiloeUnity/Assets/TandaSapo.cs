@@ -19,7 +19,9 @@ public sealed class TandaSapo {
     float resto,ultimo;
     int previo;
 
-    public void Recoger(){
+    bool triple;
+    public void Recoger(bool alameda=false){
+        triple=alameda;
         System.Array.Clear(fichas,0,Capacidad);
         Cantidad=Puntos=previo=Choques=0;
         EnJuego=Tintineo=false;
@@ -32,7 +34,7 @@ public sealed class TandaSapo {
         Tiempo=resto=0;
         ultimo=-1;
         Choques=0;
-        return fichas[Cantidad++]=new Argolla(meta);
+        return fichas[Cantidad++]=new Argolla(meta,triple);
     }
     public void Avanzar(float dt){
         Tintineo=false;
