@@ -1,10 +1,12 @@
-# Una ruta vertical entre ciudades
+# Una ruta vertical entre ciudades, pueblos y corregimientos
 
-**Propuesta para probar.** El juego sigue abriendo en Cali. La primera prueba conectaría Cali y Medellín y mantendría el botón Viajar para llegar a cualquier destino.
+**Propuesta para probar.** El juego sigue abriendo en Cali. La primera prueba conectaría Cali y Medellín y mantendría el botón Viajar para llegar a cualquier destino. Antes de modelar toda la ruta, evaluar si la gente puede encontrar un juego, retomar un duelo y llegar a un patio por su nombre.
+
+[Maqueta interactiva de navegación](ux/ruta.html) · [Diagnóstico y prueba con jugadores](ux/PRUEBA.md) · [Investigación de patios, juegos y personajes](PATIOS-DE-LA-RUTA.md)
 
 ## La experiencia
 
-Desde Cali se alcanza a ver el letrero del próximo destino y un tramo del camino. Deslizar hacia arriba trae Medellín. Al soltar, la cámara termina el recorrido o vuelve a Cali. Cada gesto recorre como máximo una ciudad. El movimiento se limita al diorama. El panel inferior mantiene el juego, el rival y la acción principal al alcance del pulgar.
+Desde Cali se ve el letrero del próximo destino. La primera parada propuesta es Salento. Le siguen Altagracia, Caldas y Medellín. Al deslizar hacia arriba y soltar, la cámara avanza una parada o vuelve al punto de partida. El movimiento se limita al diorama. El panel inferior mantiene el juego, el rival y la acción principal al alcance del pulgar.
 
 En Medellín, el cable lleva la vista hasta Javier el Paisa y el Mirador de Flores. El anfitrión invita al reto local. Quien prefiera tejo o dominó puede cambiar de juego antes de entrar. De vuelta de la partida se conserva el destino, con el sello ganado y la próxima parada a la vista. Mi Patio y los duelos pendientes siguen accesibles desde cualquier parada.
 
@@ -26,6 +28,6 @@ La dificultad puede subir por decisiones del rival, precisión o formato de mesa
 ## Primer prototipo y criterios de prueba
 
 1. Separar toque y arrastre en `Ciudad.cs`. Ahora un toque sobre el barrio activo o Mi Patio inicia el viaje al presionar. Reservar esa decisión hasta soltar dentro del mismo objetivo. Cancelar al superar el umbral de arrastre, al perder el foco o al aparecer otro dedo. Los controles inferiores conservan su comportamiento.
-2. Reutilizar la entrada de `Gira.cs` y las marcas de `Pasaporte.cs`. Cali ya tiene un diorama de ciudad. Para Medellín hacen falta una vista de llegada y el enlace visual con el escenario existente. Usar una transición corta entre ambas vistas, con solo el destino actual y el vecino cargados. Con Cámara estable cambiar de vista sin desplazamiento.
+2. Probar primero Cali y Salento con el tejo existente. Reutilizar la entrada de `Gira.cs` y conservar las marcas de `Pasaporte.cs`. Para Medellín hacen falta una vista de llegada y el enlace visual con el escenario existente. Usar una transición corta entre ambas vistas, con solo el destino actual y el vecino cargados. Con Cámara estable cambiar de vista sin desplazamiento.
 3. Comparar en el 2201117TL la ruta vertical y el acceso directo. Probar el gesto desde cada barrio, cambios de dirección, desplazamientos cortos y vuelta a la partida pendiente. Verificar que ningún arrastre abra un duelo, que el sello se conserve y que se pueda volver al patio con un toque. Medir los tiempos de cuadro y la memoria al hacer diez viajes de ida y vuelta.
-4. Evaluar si alguien que ve el mapa por primera vez encuentra Medellín, identifica el juego destacado y vuelve a Cali sin ayuda. Decidir después si conviene producir el resto de las vistas en Blender.
+4. Evaluar si alguien que ve el mapa por primera vez encuentra la siguiente parada, identifica el juego destacado y vuelve a Cali sin ayuda. Decidir después si conviene producir el resto de las vistas en Blender.
