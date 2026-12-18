@@ -18,7 +18,7 @@ public sealed partial class Tejo {
     }
     void AvisarCambio(){
         Fill(new Rect(0,0,400,H),new Color(.075f,.035f,.105f,.82f));
-        Board();
+        if(mode==Mode.Domino)ClasificacionSala();else Board();
         Title("PASA EL CELULAR",H*.288f,27,gold);
         var centro=new Vector2(200,H*.47f);
         float lado=Mathf.Min(H*.237f,190);

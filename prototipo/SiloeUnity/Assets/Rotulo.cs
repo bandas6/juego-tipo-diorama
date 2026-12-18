@@ -182,6 +182,7 @@ public sealed partial class Tejo {
         if(leccion>=0){PintarPractica();return;}
         if(ajustes){Preferencias();return;}
         if(entregar){if(paused)PanelSonido();else AvisarCambio();return;}
+        if(mode==Mode.Retos){PintarRetos();return;}
         if(mode==Mode.NegocioPatio){PintarNegocio();return;}
         if(mode==Mode.Ciudad){PintarCiudad();return;}
         if(mode==Mode.Domino){if(paused)PanelSonido();else PintarDomino();return;}

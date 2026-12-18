@@ -21,6 +21,7 @@ public sealed class Domino {
     readonly Stack<Ficha> pozo=new Stack<Ficha>();
     int pases;
     public IReadOnlyList<Ficha> Mano=>manos[0];
+    internal IReadOnlyList<Ficha> VerMano(int puesto)=>manos[puesto];
     public IReadOnlyList<Ficha> Mesa=>cadena;
     public int Reservas=>pozo.Count;
     public int Rival=>manos[1].Count;

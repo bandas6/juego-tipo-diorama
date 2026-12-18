@@ -1,18 +1,18 @@
 using UnityEngine;
 
 public sealed partial class Tejo {
-    static readonly string[] partidasMesa={"INDIVIDUAL","PAREJAS","COPA"};
+    static readonly string[] partidasMesa={"1 VS. CPU","PAREJAS","COPA","2 LOCAL"};
     static readonly string[] telas={"VERDE","VINOTINTO","AZUL","VIOLETA"};
     readonly int[] sillas=new int[4];
     int modalidadMesa,zonaMesa,salidaMesa,dueloMesa;
     int tela{get=>LigaMesa.pano;set=>LigaMesa.pano=value;}
     string balanceMesa;
     bool EnCopaMesa=>modalidadMesa==2;
-    bool PorParejas=>modalidadMesa>0;
+    bool PorParejas=>modalidadMesa==1 || EnCopaMesa;
     LigaDomino LigaMesa=>liga.dominos;
     LigaDomino.Ruta RutaMesa=>LigaMesa.Actual(jugador,zonaMesa);
     LigaDomino.Ruta.Resultado pasoMesa;
-    Rect ModalidadMesa(int i)=>new Rect(15+i*125,Mathf.Max(94,H*.134f),120,46);
+    Rect ModalidadMesa(int i)=>new Rect(13+i*95,Mathf.Max(94,H*.134f),89,46);
     Rect BarrioMesa(int i)=>new Rect(15+i*125,ModalidadMesa(i).yMax+8,120,44);
     Rect CambiarEquipo=>new Rect(14,H*.945f-23,184,46);
     Rect CambiarTela=>new Rect(208,H*.945f-23,178,46);
@@ -21,14 +21,14 @@ public sealed partial class Tejo {
         LigaDomino.Sentar(sillas,jugador,Rival,EnCopaMesa?zonaMesa:-1,dueloMesa);
     }
     bool ElegirDomino(Vector2 p){
-        for(int i=0;i<3;i++){
+        for(int i=0;i<4;i++){
             if(ModalidadMesa(i).Contains(p)){
                 modalidadMesa=i;
                 zonaMesa=LigaMesa.ultimaZona;
                 ReunirMesa();
                 return true;
             }
-            if(EnCopaMesa && BarrioMesa(i).Contains(p)){
+            if(EnCopaMesa && i<3 && BarrioMesa(i).Contains(p)){
                 if(LigaMesa.Abierta(i))zonaMesa=i;
                 ReunirMesa();
                 return true;
@@ -46,23 +46,23 @@ public sealed partial class Tejo {
         return false;
     }
     void ReglasDomino(){
-        for(int i=0;i<3;i++){
-            Button(ModalidadMesa(i),partidasMesa[i],modalidadMesa==i?gold:ink,14);
-            if(!EnCopaMesa)continue;
+        for(int i=0;i<4;i++){
+            Button(ModalidadMesa(i),partidasMesa[i],modalidadMesa==i?gold:ink,12);
+            if(!EnCopaMesa || i==3)continue;
             bool abierta=LigaMesa.Abierta(i);
             Button(BarrioMesa(i),abierta?barrios[i]:"GANA EN "+barrios[i-1],zonaMesa==i?gold:uva,abierta?12:10);
         }
         float y=(EnCopaMesa?BarrioMesa(0):ModalidadMesa(0)).yMax+26;
         Card(Centrar(y,366,34),ink,13);
         Text(Centrar(y,366,34),EnCopaMesa?"DUELO "+(RutaMesa.victorias+1)+" / 5  •  "+RutaMesa.nuestro+" A "+RutaMesa.rivales+"  •  GANA 2 MANOS":
-            PorParejas?"TÚ Y TU SOCIO CONTRA DOS RIVALES":"ABRES TÚ • UNE NÚMEROS IGUALES",14,gold);
+            EsSala?"DOS PERSONAS • UN CELULAR":PorParejas?"TÚ Y TU SOCIO CONTRA DOS RIVALES":"ABRES TÚ • UNE NÚMEROS IGUALES",14,gold);
         Card(Centrar(H*.707f,370,76),ink,16);
-        Text(Centrar(H*.707f-21,362,24),PorParejas?"CON "+Nombres[sillas[2]]+" VS.":"GANA QUIEN SE QUEDE SIN FICHAS",14,gold);
-        Text(Centrar(H*.707f+2,362,22),PorParejas?Nombres[sillas[1]]+" Y "+Nombres[sillas[3]]:"Si no encajas, roba hasta poder jugar.",13,paper);
-        Text(Centrar(H*.707f+22,362,22),PorParejas?"7 por persona. 4 pases cierran. Gana la menor suma.":"Sin pozo, pasa. Al cierre gana la menor suma.",11,paper);
+        Text(Centrar(H*.707f-21,362,24),EsSala?"PÁSENSE EL CELULAR EN CADA TURNO":PorParejas?"CON "+Nombres[sillas[2]]+" VS.":"GANA QUIEN SE QUEDE SIN FICHAS",14,gold);
+        Text(Centrar(H*.707f+2,362,22),EsSala?"Solo quien juega ve sus fichas.":PorParejas?Nombres[sillas[1]]+" Y "+Nombres[sillas[3]]:"Si no encajas, roba hasta poder jugar.",13,paper);
+        Text(Centrar(H*.707f+22,362,22),EsSala?"3 por ganar y 1 por empatar. Sin monedas ni copas.":PorParejas?"7 por persona. 4 pases cierran. Gana la menor suma.":"Sin pozo, pasa. Al cierre gana la menor suma.",11,paper);
         if(EnCopaMesa){
             Text(CambiarEquipo,LigaMesa.Campeon(zonaMesa)?"¡COPA GANADA!":"PREMIO • "+telas[zonaMesa+1],13,gold,true);
-        }else Button(CambiarEquipo,PorParejas?"CAMBIAR EQUIPO":"VS. "+Nombres[Rival],uva,13);
+        }else Button(CambiarEquipo,EsSala?"J2 • "+Nombres[Rival]:PorParejas?"CAMBIAR EQUIPO":"VS. "+Nombres[Rival],uva,13);
         if(LigaMesa.Campeon(0))Button(CambiarTela,"PAÑO • "+telas[tela],jade,13);
         else Text(CambiarTela,"PAÑOS EN LA COPA",12,paper,true);
     }
@@ -70,7 +70,11 @@ public sealed partial class Tejo {
         ReunirMesa();
         int cantidad=PorParejas?4:2;
         int semilla=UnityEngine.Random.Range(1,int.MaxValue);
-        if(EnCopaMesa){
+        if(EsSala){AbrirSala(semilla,revancha);return;}
+        if(retoMesa){
+            semilla=semillaReto;
+            salidaMesa=0;
+        }else if(EnCopaMesa){
             LigaMesa.ultimaZona=zonaMesa;
             semilla=RutaMesa.Repartir(semilla);
             salidaMesa=RutaMesa.salida;
@@ -80,6 +84,8 @@ public sealed partial class Tejo {
         balanceMesa="";
     }
     void CerrarMano(){
+        if(EsSala)return;
+        if(retoMesa){SellarPostal();return;}
         int ganador=domino.Ganador;
         bool copa=false;
         if(EnCopaMesa){
@@ -113,6 +119,7 @@ public sealed partial class Tejo {
         }
     }
     void ResultadoMesa(){
+        if(EsSala){ResultadoSala();return;}
         var d=domino;
         bool copa=EnCopaMesa && pasoMesa==LigaDomino.Ruta.Resultado.Copa;
         Card(Centrar(H*.658f,350,142),ink,22);
@@ -120,8 +127,9 @@ public sealed partial class Tejo {
             (PorParejas?"¡GANARON!":"¡GANASTE!"):PorParejas?"GANARON LOS RIVALES":"GANÓ "+Nombres[Rival];
         Title(titulo,H*.658f-43,titulo.Length>16?17:22,gold);
         Title((d.Estado==Domino.Fin.Cierre?"CIERRE":"SALIDA")+" • "+d.PuntosEquipo(0)+" A "+d.PuntosEquipo(1)+" EN MANO",H*.658f-3,15,paper);
-        Title(copa?"PAÑO • "+telas[tela]:EnCopaMesa?balanceMesa:PorParejas?"TU PAREJA • "+Nombres[sillas[2]]:"GANA LA SUMA MÁS BAJA",H*.658f+37,14,gold);
-        if(EnCopaMesa){
+        Title(retoMesa?(aceptado?"TU MARCA "+Puntaje(marcaReto)+"   •   RETO "+Puntaje(visita.marca):"SIN MONEDAS NI COPAS"):copa?"PAÑO • "+telas[tela]:EnCopaMesa?balanceMesa:PorParejas?"TU PAREJA • "+Nombres[sillas[2]]:"GANA LA SUMA MÁS BAJA",H*.658f+37,14,gold);
+        if(retoMesa)Button(PlayButton,"VER MI CÓDIGO",gold,18);
+        else if(EnCopaMesa){
             string accion=copa?(zonaMesa<2?"IR A "+barrios[zonaMesa+1]:"DEFENDER LA COPA"):
                 pasoMesa==LigaDomino.Ruta.Resultado.Derrota?"REINTENTAR DUELO":pasoMesa==LigaDomino.Ruta.Resultado.Victoria?"SIGUIENTE DUELO":"SIGUIENTE MANO";
             Button(PlayButton,accion,gold,19);

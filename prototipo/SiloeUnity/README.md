@@ -8,6 +8,22 @@ La aplicación abre **Cali**. Elige **Tejo** o **Sapo** debajo del mapa. Toca un
 
 [Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
 
+### Retos y visitas sin conexión
+
+En **Mi Patio → Retos**, juega una mano de dominó contra la CPU y toca **Ver mi código**. La marca es la diferencia entre los puntos que conservó el rival y los que conservaste tú, más uno si ganas o menos uno si pierdes. El empate vale cero. Un número negativo es válido. Se conserva solo tu último código.
+
+Para aceptar una invitación, entra en **Visitar con código**, escribe las 16 cifras o toca **Pegar**. Puedes girar el patio y repetir el mismo reparto para superar la marca. Las fichas iniciales, el pozo y la estrategia de la CPU son iguales. Las decisiones pueden cambiar el desenlace. Los dos teléfonos pueden jugar en momentos distintos.
+
+El código contiene el reparto, la marca, el nombre predefinido del local, el nivel del patio, la hora ambiental y la decoración. Excluye identificadores, contactos, saldos, copas y archivos de guardado. La vitrina y los visitantes quedan fuera de la visita. El control de errores detecta fallos de transcripción. La marca es amistosa y no sirve para clasificaciones competitivas. El juego solo toca el portapapeles al pulsar copiar o pegar. No manda mensajes ni sincroniza resultados.
+
+### Dominó para dos en un teléfono
+
+En **Mi Patio → Dominó → 2 local**, pasa el teléfono en cada turno. La siguiente mano se oculta hasta pulsar **¡Estoy listo!**. Cada victoria suma tres puntos en la sala y un empate suma uno para cada persona. Las revanchas alternan la salida. La tabla se borra al cerrar la sala. Tanto las salas como los retos dejan intactos el saldo y las copas.
+
+[Retos y visitas en Unity](capturas/club/Retos-Unity.jpg) · [Dos jugadores en Unity](capturas/club/Sala-Unity.jpg)
+
+La prueba de escritorio usa dos conexiones TCP al propio equipo durante doce manos. Solo el editor incluye ese transporte. El APK permite los códigos y compartir un teléfono. Las salas en vivo entre dispositivos y las tablas públicas quedan pendientes.
+
 ### Copa de tejo en San Antonio
 
 **Android 2201117TL** · [Viaje de cámara](capturas/mirador/Viaje-Android.mp4) · [Selector y ruta](capturas/mirador/Ruta-Android.jpg) · [La Caleña contra Meli](capturas/mirador/Duelo-Android.jpg) · [Premio en el taller](capturas/mirador/Premio-Android.jpg)

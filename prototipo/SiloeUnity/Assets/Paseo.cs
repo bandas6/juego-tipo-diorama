@@ -20,7 +20,7 @@ public sealed partial class Tejo {
     void VistaPatio(){
         var cam=court.cam;
         EstacionesPatio.Encuadrar(cam,lugar,acercamiento,orbit,giroDetalle,mode==Mode.Decorar,EtapaVisible);
-        piezas.CambiarAviso(mode==Mode.NegocioPatio?nombreLocal:Local.letrero,!EnCopaSapo);
+        piezas.CambiarAviso(EnVisita?visita.nombre:mode==Mode.NegocioPatio?nombreLocal:Local.letrero,!EnCopaSapo);
         piezas.Ampliar(EtapaVisible,EnCopaSapo?0:HoraVisible);
         if(mode==Mode.Decorar && seccion==1){
             var rot=Quaternion.Euler(61,0,0);
@@ -31,7 +31,7 @@ public sealed partial class Tejo {
         }
         piezas.solar.SetActive(true);
         piezas.MostrarClub(!EnCopaSapo,lugar!=Lugar.Sapo);
-        for(int i=0;i<3;i++)piezas.Premios(i,liga.Copas(i),ligaSapo.Copas(i));
+        for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:liga.Copas(i),EnVisita?0:ligaSapo.Copas(i));
         fondoPatio.layer=lugar==Lugar.Vitrina?EstacionesPatio.Exhibicion:EstacionesPatio.Capa;
         fondoPatio.SetActive(true);
         float h=cam.orthographicSize;
@@ -85,6 +85,7 @@ public sealed partial class Tejo {
                 return;
             }
             if(!EnDetalle){
+                if(EntradaRetos.Contains(p)){AbrirRetos();return;}
                 if(EntradaNegocio.Contains(p)){AbrirNegocio();return;}
                 if(EntradaCopas.Contains(p)){Visitar(Lugar.Vitrina);return;}
                 if(DecorarPatio.Contains(p)){AbrirTaller(false);return;}
@@ -150,6 +151,7 @@ public sealed partial class Tejo {
             InsigniaTorneo();
             IconoRocola();
             RotuloNegocio();
+            Button(EntradaRetos,"RETOS",jade,16);
             for(int i=0;i<3;i++)OpcionJuego(i);
             AccesoColeccion();
             EntradaTaller();
@@ -164,7 +166,7 @@ public sealed partial class Tejo {
         bool tejo=lugar==Lugar.Tejo;
         Card(Centrar(52,184,60),ink,16);
         Text(Centrar(40,177,28),tejo?"TEJO":lugar==Lugar.Domino?"DOMINÓ":"SAPO",22,gold);
-        Text(Centrar(67,177,19),lugar==Lugar.Domino && EnCopaMesa?"COPA POR PAREJAS":Dos?"MISMO CELULAR":"DUELO LIBRE",12,paper);
+        Text(Centrar(67,177,19),lugar==Lugar.Domino && EnCopaMesa?"COPA POR PAREJAS":lugar==Lugar.Domino && EsSala?"SALA LOCAL":Dos?"MISMO CELULAR":"DUELO LIBRE",12,paper);
         if(tejo){
             for(int i=0;i<3;i++)Button(OpcionCancha(i),barrios[i],canchaLibre==i?gold:ink,i==2?12:15);
             Title("5 RONDAS • "+barrios[canchaLibre],H*.733f,16,paper);

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public sealed partial class Tejo : MonoBehaviour {
-    enum Mode { Ciudad, Patio, NegocioPatio, Sapo, Domino, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
+    enum Mode { Retos, Ciudad, Patio, NegocioPatio, Sapo, Domino, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
     Mode mode;
     Cancha court;
     int round,turn;
@@ -53,6 +53,8 @@ public sealed partial class Tejo : MonoBehaviour {
         AbrirCiudad();
     }
     void Patio(){
+        retoMesa=false;
+        if(sala!=null)CerrarSala();
         if(mesaSapo!=null)mesaSapo.gameObject.SetActive(false);
         SalirLiga();
         paused=false;
@@ -166,6 +168,7 @@ public sealed partial class Tejo : MonoBehaviour {
             return;
         }
         if(entregar){AccionCambio(p,down);return;}
+        if(mode==Mode.Retos){AccionRetos(p,down,held,up);return;}
         if(mode==Mode.NegocioPatio){AccionNegocio(p,down);return;}
         if(mode==Mode.Domino){AccionDomino(p,down);return;}
         if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
@@ -281,6 +284,7 @@ public sealed partial class Tejo : MonoBehaviour {
     void OnApplicationPause(bool value){
         if(value){tensando=false;tocandoSolar=false;moviendo=-1;girando=false;}
         if(value && mode==Mode.Sapo && faseSapo==FaseSapo.Apunte)PrepararArgolla();
+        if(value && mode==Mode.Domino && EsSala && domino.Estado==Domino.Fin.EnJuego)entregar=true;
         if(value && mode==Mode.Aim)mode=Mode.Ready;
         if(sonido!=null)sonido.Pausar(paused,value);
     }
@@ -299,7 +303,7 @@ public sealed partial class Tejo : MonoBehaviour {
             court.grada.Actualizar(Time.deltaTime,foco,argolla==null?foco:Mathf.Cos(tanda.Tiempo*6));
             return;
         }
-        if(mode==Mode.Patio || mode==Mode.NegocioPatio || (mode==Mode.Decorar && !vistaTiro)){
+        if(mode==Mode.Patio || mode==Mode.Retos || mode==Mode.NegocioPatio || (mode==Mode.Decorar && !vistaTiro)){
             court.grada.Espera(Time.deltaTime,false);
             court.grada.Actualizar(Time.deltaTime,0,0);
             court.grada.AnimarClientes(court.cam.transform.rotation,Time.deltaTime);

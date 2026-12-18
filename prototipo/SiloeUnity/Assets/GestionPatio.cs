@@ -8,9 +8,9 @@ public sealed partial class Tejo {
     string notaLocal;
     Negocio.Pago pago;
     string Recibo=>"+"+pago.monedas+" MONEDAS   •   +"+pago.rep+" FAMA"+(pago.xp==0?"":"   •   +"+pago.xp+" XP");
-    int EtapaVisible=>EnCopaSapo?0:mode==Mode.NegocioPatio?vistaLocal:Local.etapa;
-    int HoraVisible=>mode==Mode.NegocioPatio?horaLocal:Local.ambiente;
-    Rect EntradaNegocio=>Centrar(H*.155f,266,46);
+    int EtapaVisible=>EnVisita?visita.etapa:EnCopaSapo?0:mode==Mode.NegocioPatio?vistaLocal:Local.etapa;
+    int HoraVisible=>EnVisita?visita.ambiente:mode==Mode.NegocioPatio?horaLocal:Local.ambiente;
+    Rect EntradaNegocio=>new Rect(17,H*.155f-23,241,46);
     float InicioLocal=>H-Mathf.Clamp(H*.38f,258,338);
     float PasoLocal=>(H-InicioLocal-149)/3;
     Rect PestanaLocal(int i)=>new Rect(15+i*125,InicioLocal+11,119,46);
@@ -32,13 +32,13 @@ public sealed partial class Tejo {
     }
     void RotuloNegocio(){
         string nombre=Negocio.Nombres[Local.letrero];
-        Title(nombre,H*.081f,nombre.Length>10?18:23,gold);
+        Text(new Rect(122,H*.081f-20,201,40),nombre,nombre.Length>10?17:22,gold,true);
         var r=EntradaNegocio;
         Card(r,ink,19);
         Dot(new Vector2(r.x+19,r.center.y),10,gold);
         Dot(new Vector2(r.x+19,r.center.y),6,new Color32(218,128,24,255));
         Text(new Rect(r.x+31,r.y,64,46),Local.monedas.ToString(),Local.monedas>9999?11:16,gold);
-        Text(new Rect(r.x+96,r.y,158,46),"MI LOCAL • NIV. "+(Local.etapa+1),14,paper);
+        Text(new Rect(r.x+90,r.y,145,46),"MI LOCAL • NIV. "+(Local.etapa+1),14,paper);
     }
     void AbrirNegocio(){
         Local.NuevoDia(Negocio.Hoy);

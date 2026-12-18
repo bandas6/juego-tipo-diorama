@@ -40,6 +40,9 @@ public static class VistasSiloe {
         IconoPatio.Configurar();
         PruebasNegocio.Ejecutar();
         PruebasDomino.Ejecutar();
+        PruebasRetos.Ejecutar();
+        PruebasSala.Ejecutar();
+        PruebasSala.DosConexiones();
         var informe=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
             scenes=new[]{"Assets/Patio.unity"},target=BuildTarget.StandaloneWindows64,
             extraScriptingDefines=new[]{"PRUEBA_PATIO"},locationPathName="Logs/Ensayo/Patio.exe"

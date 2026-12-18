@@ -100,6 +100,102 @@ public sealed partial class Tejo {
         Destroy(tex);
         Debug.Log(archivo);
     }
+    IEnumerator EnsayoSala(){
+        void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
+        string perfil=JsonUtility.ToJson(liga);
+        Visitar(EstacionesPatio.Lugar.Domino);
+        while(EnMovimiento)yield return null;
+        AccionPatio(ModalidadMesa(3).center,true,true,false);
+        yield return Captura("AbrirSala");
+        AccionPatio(PlayButton.center,true,true,false);
+        for(int m=0;m<2;m++){
+            Ver(EsSala && sala!=null && sala.Ronda==m+1 && entregar && turn==m,"Inicio sala");
+            bool recibir=true;
+            for(int k=0;k<120 && domino.Estado==Domino.Fin.EnJuego;k++){
+                Ver(turn==domino.Turno && recibir==entregar && ManoVisible.Count==puestos[turn].Ver().mano.Length,"Privacidad del turno");
+                if(entregar){
+                    if(m==1 && k==0)yield return Captura("PasarSala");
+                    AccionCambio(RecibirCelular.center,true);
+                }
+                if(m==0 && k==1)yield return Captura("SegundoSala");
+                int id=sala.Version;
+                int anterior=turn;
+                int i=domino.Elegir(out bool izq);
+                if(i<0)AccionDomino(CentroMesa.center,true);
+                else{
+                    for(int x=0;x<4 && pagina!=i/7;x++)AccionDomino(Pagina(i/7>pagina?1:-1).center,true);
+                    AccionDomino(LugarFicha(i).center,true);
+                    AccionDomino(domino.Mesa.Count==0?CentroMesa.center:Extremo(izq).center,true);
+                }
+                Ver(sala.Version==id+1,"Movimiento de la sala");
+                recibir=turn!=anterior;
+            }
+            Ver(domino.Estado!=Domino.Fin.EnJuego && !entregar && sala.Puntos(0)+sala.Puntos(1)>=2*(m+1),"Fin de sala");
+            if(m==0)AccionDomino(PlayButton.center,true);
+        }
+        yield return Captura("TablaSala");
+        AccionDomino(BackButton.center,true);
+        Ver(sala==null && !EsSala && !entregar && perfil==JsonUtility.ToJson(liga),"Restaurar tras sala");
+        Debug.Log("Sala jugable OK · dos clientes, manos privadas, cambio, revancha y tabla");
+    }
+    IEnumerator EnsayoRetos(){
+        void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
+        string original=JsonUtility.ToJson(liga);
+        var estilo=decorado;
+        yield return Captura("AccesoRetos");
+        AccionPatio(EntradaRetos.center,true,true,false);
+        Ver(mode==Mode.Retos,"Entrar en retos");
+        yield return Captura("Invitar");
+        AccionRetos(CrearPostal.center,true,true,false);
+        semillaReto=7923;NuevaMano(false);
+        int marcaAnterior=0;
+        for(int intento=0;intento<2;intento++){
+            Ver(retoMesa && !EnCopaMesa && domino.Turno==0 && aceptado==(intento==1),"Reto individual");
+            for(int n=0;n<120 && domino.Estado==Domino.Fin.EnJuego;n++){
+                if(domino.Turno!=0){esperaCPU=0;AccionDomino(default,false);continue;}
+                int i=domino.Elegir(out bool izq);
+                if(i<0){AccionDomino(CentroMesa.center,true);continue;}
+                if(pagina!=i/7)AccionDomino(Pagina(i/7>pagina?1:-1).center,true);
+                AccionDomino(LugarFicha(i).center,true);
+                AccionDomino(domino.Mesa.Count==0?CentroMesa.center:Extremo(izq).center,true);
+            }
+            Ver(domino.Estado!=Domino.Fin.EnJuego,"Terminar reto");
+            if(intento==1){
+                Ver(marcaAnterior==marcaReto && semillaReto==7923 && visita.marca==marcaAnterior,"Repetición y marca");
+                yield return Captura("Comparar");
+                AccionDomino(BackButton.center,true);
+                break;
+            }
+            marcaAnterior=marcaReto;
+            AccionDomino(PlayButton.center,true);
+            Ver(hoja==Hoja.Codigo && !retoMesa && ultimaPostal.Length==16,"Código terminado");
+            yield return Captura("Postal");
+            string invitacion=ultimaPostal;
+            AccionRetos(OtraPostal.center,true,true,false);
+            AccionRetos(RecibirPostal.center,true,true,false);
+            AccionRetos(TeclaPostal(0).center,true,true,false);
+            AccionRetos(BotonPostal.center,true,true,false);
+            Ver(hoja==Hoja.Digitar && notaPostal!="","Rechazar código truncado");
+            AccionRetos(TeclaPostal(11).center,true,true,false);
+            foreach(char digito in invitacion)AccionRetos(TeclaPostal(digito=='0'?10:digito-'1').center,true,true,false);
+            yield return Captura("Teclado");
+            Local.etapa=0;Local.letrero=4;Local.ambiente=0;
+            string invitado=JsonUtility.ToJson(liga);
+            AccionRetos(BotonPostal.center,true,true,false);
+            Ver(EnVisita && HoraVisible==2 && EtapaVisible==2 && visita.nombre==1,"Estilo invitado");
+            yield return Captura("Visita");
+            AccionRetos(Volver.center,true,true,false);
+            Ver(!EnVisita && EtapaVisible==0 && HoraVisible==0 && JsonUtility.ToJson(liga)==invitado,"Salir de visita");
+            AccionRetos(RecibirPostal.center,true,true,false);
+            entradaPostal=invitacion;
+            AccionRetos(BotonPostal.center,true,true,false);
+            AccionRetos(BotonPostal.center,true,true,false);
+            Ver(JsonUtility.ToJson(liga)==invitado,"Entrar sin alterar el perfil local");
+        }
+        Local.etapa=2;Local.letrero=1;Local.ambiente=2;
+        Ver(!retoMesa && mode==Mode.Patio && JsonUtility.ToJson(liga)==original && estilo.Equals(decorado),"Perfil intacto tras dos partidas");
+        Debug.Log("Visitas OK · teclado, salida, aceptación, mismo reparto y marca sin pagar premios");
+    }
     IEnumerator Ensayo(){
         void Exigir(bool ok,string msg){if(!ok)throw new System.Exception(msg);}
         bienvenida=1;
@@ -162,6 +258,8 @@ public sealed partial class Tejo {
         AccionNegocio(AccionLocal.center,true);
         Exigir(Local.ambiente==2 && Local.letrero==1,"Estilo");
         yield return Captura("Noche");
+        yield return EnsayoRetos();
+        yield return EnsayoSala();
         liga.negocio=viejoNegocio;
         Patio();
         int floresIniciales=decorado.flores;

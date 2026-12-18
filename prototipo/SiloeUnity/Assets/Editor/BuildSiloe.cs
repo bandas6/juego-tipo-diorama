@@ -11,6 +11,8 @@ public static class BuildSiloe {
         IconoPatio.Configurar();
         PruebasNegocio.Ejecutar();
         PruebasDomino.Ejecutar();
+        PruebasRetos.Ejecutar();
+        PruebasSala.Ejecutar();
         PruebasLiga.Ejecutar();
         BalanceSiloe.Medir();
         PruebasVerbena.Ejecutar();
