@@ -121,6 +121,8 @@ public sealed partial class Tejo {
             return;
         }
         mode=Mode.Patio;VistaPatio();
+        if(fichaLocal==0 && vistaLocal>0)
+            Visitar(vistaLocal==1?EstacionesPatio.Lugar.Jugos:EstacionesPatio.Lugar.Tarima);
     }
     void PintarNegocio(){
         Card(Volver,paper,15);
@@ -153,8 +155,9 @@ public sealed partial class Tejo {
                 vistaLocal<Local.etapa?"YA CONSTRUIDO":"NIVEL ACTUAL";
             Text(Centrar(medio-13,370,26),linea,16,gold);
             Text(Centrar(medio+12,370,22),vistaLocal==0?"La casa donde empezó todo":vistaLocal==1?
-                "Abre una barra de jugos en el costado":"Suma una tarima con música y luces",13,paper);
+                "Elige la bebida de la casa":"Pon a bailar al barrio con tu rocola",13,paper);
             if(falta)accion=salta?"VER NIVEL 2":Local.Disponible(vistaLocal)?"AMPLIAR MI LOCAL":"CÓMO GANAR MONEDAS";
+            else if(vistaLocal>0)accion=vistaLocal==1?"IR AL PUESTO DE JUGOS":"IR A LA TARIMA";
         }else if(fichaLocal==1){
             PintarCalendario();
             accion=vistaSemana?"VOLVER AL PATIO":"ELEGIR JUEGO";

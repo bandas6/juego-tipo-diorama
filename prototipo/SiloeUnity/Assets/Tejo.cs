@@ -345,7 +345,10 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Patio || mode==Mode.Retos || mode==Mode.NegocioPatio || (mode==Mode.Decorar && !vistaTiro)){
             court.grada.Espera(Time.deltaTime,false);
             court.grada.Actualizar(Time.deltaTime,0,0);
-            court.grada.AnimarClientes(court.cam.transform.rotation,Time.deltaTime);
+            float pulso=EtapaVisible>=2 && !CamaraEstable?sonido.musica.Pulso(relojBarrio):0;
+            court.grada.AnimarClientes(court.cam.transform.rotation,Time.deltaTime,pulso);
+            if(lugar==EstacionesPatio.Lugar.Jugos && !regresando && !CamaraEstable)
+                piezas.ArrimarVaso(Mathf.Clamp01((servirHasta-relojBarrio)*3));
             if(!EnDetalle && mode==Mode.Patio && Local.reputacion>=2 && !CamaraEstable && salon!=null && salon.Visible)
                 salon.Exhibicion(Time.deltaTime);
             return;

@@ -5,7 +5,7 @@ public static class PruebasNegocio {
     public static void Ejecutar(){
         var anterior=LigaSiloe.Leer("{\"experiencia\":170,\"copas\":1,\"copasPlaza\":1}");
         var n=anterior.negocio;
-        Ver(n.mesa==0 && n.monedas==60 && n.reputacion==10 && anterior.experiencia==170,"migración");
+        Ver(n.bebida==0 && n.mesa==0 && n.monedas==60 && n.reputacion==10 && anterior.experiencia==170,"migración");
         n.monedas=9;
         Ver(LigaSiloe.Leer(JsonUtility.ToJson(anterior)).negocio.monedas==9,"migración sin repetir bonos");
         n=LigaSiloe.Leer("").negocio;
@@ -33,12 +33,12 @@ public static class PruebasNegocio {
         for(int i=0;i<6;i++)n.Completar(1,1,true,4);
         int antes=n.monedas;
         Ver(n.Ampliar(2) && n.monedas==antes-220 && !n.Ampliar(3),"último local");
-        n.letrero=5;n.ambiente=2;n.mesa=1;
+        n.letrero=5;n.ambiente=2;n.mesa=1;n.bebida=2;
         anterior.negocio=n;
         var copia=LigaSiloe.Leer(JsonUtility.ToJson(anterior)).negocio;
-        Ver(copia.mesa==1 && copia.etapa==2 && copia.letrero==5 && copia.ambiente==2 && copia.monedas==n.monedas,"persistencia");
-        var roto=LigaSiloe.Leer("{\"negocio\":{\"monedas\":-20,\"etapa\":15,\"letrero\":98,\"ambiente\":99,\"mesa\":-5}}").negocio;
-        Ver(roto.mesa==0 && roto.etapa==0 && roto.monedas==0 && roto.ambiente==0 && roto.letrero==0,"límites");
+        Ver(copia.bebida==2 && copia.mesa==1 && copia.etapa==2 && copia.letrero==5 && copia.ambiente==2 && copia.monedas==n.monedas,"persistencia");
+        var roto=LigaSiloe.Leer("{\"negocio\":{\"monedas\":-20,\"etapa\":15,\"letrero\":98,\"ambiente\":99,\"mesa\":-5,\"bebida\":9}}").negocio;
+        Ver(roto.bebida==0 && roto.mesa==0 && roto.etapa==0 && roto.monedas==0 && roto.ambiente==0 && roto.letrero==0,"límites");
         foreach(string json in new[]{JsonUtility.ToJson(anterior),JsonUtility.ToJson(LigaSapo.Leer(""))}){
             const string rotoJSON="{\"rutas\":[";
             Ver(Respaldo.Elegir(json,"","",out var ok)==Respaldo.Origen.Principal && ok==json,"leer original");

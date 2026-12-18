@@ -11,6 +11,14 @@ public sealed class Rocola {
     int zona,actual=-1;
     float nivel,atenuacion=1;
     public string Titulo=>Titulos[elegidas[zona]];
+    // Pulsos por minuto de los arreglos propios en arte/audio/siloe/musica.
+    static readonly int[] tempos={103,96,114,108,144,120,90,100};
+    public float Pulso(float reloj){
+        int i=elegidas[zona];
+        var fuente=fuentes[i];
+        float t=fuente.isPlaying?(float)fuente.timeSamples/fuente.clip.frequency:reloj;
+        return t*(tempos[i]/60f);
+    }
     public static Pista Resultado(int jugador,int rival)=>jugador>rival?Pista.Victoria:jugador<rival?Pista.Derrota:Pista.Empate;
     public static int Siguiente(int indice,int paso)=>(indice+paso+Titulos.Length)%Titulos.Length;
     public static bool Bucle(Pista p)=>(int)p<Titulos.Length;

@@ -46,6 +46,15 @@ Reserva una segunda sesión de hasta diez minutos para los juegos y retos nuevos
 
 Marca la tarea como terminada cuando la persona complete la acción pedida sin que el observador explique los controles. El indicador de progreso exige comprobar antes y después los datos del perfil. Registra una repetición solo si la elige sin sugerencia. Evita pedir que comparta códigos reales. Si falta una segunda visita deja esa fila sin rellenar.
 
+## Recorrido opcional por Mi Patio
+
+Haz esta observación al terminar las tareas de la sesión. Usa un perfil de prueba que ya tenga los dos anexos y alguna copa de sapo. Si falta un desbloqueo, omite esa tarea. Conserva las preferencias iniciales y el volumen. Anota lo observado aparte de los indicadores de primera partida.
+
+1. Pide que dejen la mesa de parqués en el patio. Observa si encuentran cómo cambiar el mueble, guardarlo y entrar tocándolo. Después pide abrir dominó. Comprueba si identifican que los cinco botones siguen funcionando.
+2. Pide elegir una bebida y cambiar la canción del patio. Observa si tocan el puesto y la tarima o si les resulta más fácil entrar por Mi local. Comprueba que entienden cómo cancelar un cambio de bebida y que el saldo se mantiene.
+3. Pide que reconozcan su premio de sapo, lo equipen y lancen una argolla. Pregunta qué creen que cambia al equiparlo. Anota si esperan una ventaja y si distinguen la pieza en la mesa de su barrio.
+4. Vuelve al patio y restaura las preferencias del perfil de prueba. Si la música estaba silenciada, respeta esa elección durante todo el recorrido.
+
 ## Comprobación opcional de las ayudas
 
 Usa [ayudas.csv](ayudas.csv) en una visita posterior, con tejo (T) o sapo (S). Anota la versión, el modelo y las preferencias iniciales para restaurarlas al terminar. Deja la vibración y el volumen como estaban. Si alguien prefiere evitar una cámara en movimiento, omite esa comparación.

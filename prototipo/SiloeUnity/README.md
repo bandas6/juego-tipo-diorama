@@ -176,6 +176,13 @@ Durante el resultado toca **Ver jugada** para repetir ese tiro en tres segundos 
 
 En **Mi Patio → Mi local** puedes comparar la casa, la barra de jugos y la tarima. El nivel 2 requiere 75 monedas y 5 de fama. El nivel 3 requiere otras 220 monedas y 25 de fama. Solo gastas monedas. La vista previa no cambia los adornos ni el saldo. En **Estilo** elige entre nueve nombres y tres momentos del día. El letrero cambia en la fachada.
 
+Cuando termines una ampliación, toca el puesto o la tarima en el diorama. También puedes abrirlos desde **Mi local → Ampliar** eligiendo el nivel construido.
+
+- **Puesto de jugos**. Prueba la lulada, el champús o el cholado. Pulsa **Servir** para conservar el vaso en el patio o vuelve con la flecha para descartar el cambio. Es un adorno local gratuito.
+- **Tarima de salsa**. Las flechas cambian la canción de Mi Patio entre las ocho pistas de la rocola. El personaje sigue el pulso de la pista. El control de volumen sigue en la nota musical.
+
+[El puesto y la tarima en Unity para Windows](capturas/club/Terraza-Unity.jpg) · [Modelos de los refrescos en Blender](../../arte/blender/mi-patio/Refrescos.blend)
+
 Cada duelo individual ordinario terminado contra la CPU paga 10, 14 o 20 monedas por derrota, empate o victoria, respectivamente. En **Metas**, la primera partida de cada juego del día suma 10 más, el primer triunfo de cada juego suma 15 una vez y completar una copa aporta 30. Las copas previas de tejo se reconocen una vez al migrar el perfil. La fama atrae visitantes. Ninguna mejora altera las físicas.
 
 En **Mi local → Metas → Hoy**, la primera partida de tejo del día en la que explotes una mecha suma otras 5 monedas. Una moñona también cuenta. En **Semana** consigues 40 monedas si completas al menos una partida de cada uno de los cinco juegos y juegas en tres días distintos entre el lunes y el domingo. Puedes tocar el nombre del juego para ir a la mesa. El premio llega con el resultado que completa la vuelta. El recibo final ya incluye los bonos. Las prácticas, el juego entre dos personas y los códigos amistosos quedan fuera de estas metas.

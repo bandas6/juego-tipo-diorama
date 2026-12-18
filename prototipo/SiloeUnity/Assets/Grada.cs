@@ -405,7 +405,10 @@ public sealed class Grada {
             clientes[nClientes++]=elenco[Indice(id)];
         }
     }
-    public void AnimarClientes(Quaternion camara,float dt){
+    public void Brindar(){
+        if(nClientes>=3)clientes[2].Gesticular(Gesto.Festejar,0);
+    }
+    public void AnimarClientes(Quaternion camara,float dt,float pulso=0){
         if(nClientes==0)return;
         int saludo=Mathf.FloorToInt(reloj/1.83f);
         if(saludo!=ultimoSaludo){
@@ -424,14 +427,16 @@ public sealed class Grada {
             else if(i==2){
                 float t=reloj*1.16f;
                 float movimiento=Mathf.Cos(t);
-                izquierda=movimiento>=0;
+                izquierda=true;
                 float peso=Mathf.Abs(movimiento);
                 actor.Caminar(4.2f*reloj,peso);
-                pos=new Vector3(-5.34f+.58f*Mathf.Sin(t),.068f+.037f*peso*Mathf.Abs(Mathf.Sin(4.2f*reloj)),-1.49f);
+                pos=new Vector3(-5.835f+.082f*Mathf.Sin(t),.068f+.029f*peso*Mathf.Abs(Mathf.Sin(4.2f*reloj)),-1.49f);
             }else{
-                pos=new Vector3(5.39f+.11f*Mathf.Sin(reloj*4),.565f,-.73f);
+                float fase=Mathf.PI*pulso;
+                actor.Caminar(fase,pulso>0?.49f:0);
+                pos=new Vector3(5.39f+.21f*Mathf.Sin(fase),.565f+.069f*Mathf.Abs(Mathf.Sin(fase)),-.73f);
             }
-            actor.Ubicar(izquierda,pos,i==3?1.76f:1.62f,camara,EstacionesPatio.Capa);
+            actor.Ubicar(izquierda,pos,i==3?1.76f:1.62f,camara,i>=2?EstacionesPatio.Anexos:EstacionesPatio.Capa);
             actor.Animar(reloj,dt,0,0);
         }
     }

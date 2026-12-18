@@ -52,7 +52,7 @@ public sealed partial class Tejo {
                     float dt=visitas?.05f:1f/30;
                     if(j%60==0)g.Mano((j/60)%2);
                     g.Actualizar(dt,j%60>38?.63f:0,.14f);
-                    if(visitas)g.AnimarClientes(camara,dt);
+                    if(visitas)g.AnimarClientes(camara,dt,j*.08f);
                 }
                 cronometro.Stop();
                 if(ronda<0)continue;
@@ -162,6 +162,7 @@ public sealed partial class Tejo {
             Local.Equipar(i%4);
             Local.ambiente=(i/3)%3;
             Local.mesa=(i/9)%3;
+            Local.bebida=(i/4)%3;
             Local.letrero=i%Negocio.Nombres.Length;
             VistaPatio();
             yield return new WaitForSeconds(.36f);
@@ -1054,6 +1055,7 @@ public sealed partial class Tejo {
         yield return EnsayoGiraMesa();
         yield return EnsayoArgollas();
         yield return EnsayoMesaPatio();
+        yield return EnsayoTerraza();
         ciudad.Ocultar();
         Patio();
         yield return Captura("Local");

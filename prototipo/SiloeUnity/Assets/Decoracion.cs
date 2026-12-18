@@ -59,6 +59,17 @@ public sealed class PiezasPatio {
     public readonly GameObject solar;
     public readonly GameObject vitrina,domino,muestra;
     readonly GameObject[] alas=new GameObject[2];
+    readonly Mesh[] refrescos=new Mesh[3];
+    readonly MeshFilter vaso;
+    static readonly string[] sabores={"Lulada","Champus","Cholado"};
+    public Mesh BebidaVisible=>vaso.sharedMesh;
+    public void Servir(int sabor){
+        if(!refrescos[sabor])refrescos[sabor]=Pieza(sabores[sabor]);
+        if(vaso.sharedMesh!=refrescos[sabor])vaso.sharedMesh=refrescos[sabor];
+    }
+    public void ArrimarVaso(float t){
+        vaso.transform.localPosition=new Vector3(-.22f*t,.884f+.08f*t*(1-t),.14f*t);
+    }
     readonly Material materialPatio;
     readonly MeshFilter aviso;
     readonly Mesh[] letreros=new Mesh[Negocio.Nombres.Length];
@@ -167,7 +178,7 @@ public sealed class PiezasPatio {
         estrellas=Pieza("Estrellas");
         var material=materialPatio=new Material(Resources.Load<Shader>("Barrio"));
         GameObject Colocar(Transform padre,Mesh m,Vector3 pos,float escala){
-            var o=new GameObject(m.name);
+            var o=new GameObject(m?m.name:"Refresco");
             o.layer=padre.gameObject.layer;
             o.transform.SetParent(padre,false);
             o.transform.localPosition=pos;
@@ -185,6 +196,9 @@ public sealed class PiezasPatio {
         solar.SetActive(false);
         alas[0]=Colocar(solar.transform,Pieza("JugosPatio"),Vector3.zero,1);
         alas[1]=Colocar(solar.transform,Pieza("TarimaPatio"),Vector3.zero,1);
+        alas[0].layer=alas[1].layer=EstacionesPatio.Anexos;
+        var mesita=Colocar(alas[0].transform,Pieza("MesaJugos"),new Vector3(-5.035f,.048f,-1.85f),.94f);
+        vaso=Colocar(mesita.transform,null,Vector3.up*.884f,1).GetComponent<MeshFilter>();
         letreros[0]=Pieza("AvisoPatio0");
         aviso=Colocar(solar.transform,letreros[0],Vector3.zero,1).GetComponent<MeshFilter>();
         Ampliar(0,0);

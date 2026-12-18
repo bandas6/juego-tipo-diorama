@@ -24,6 +24,10 @@ public sealed partial class Tejo {
         EstacionesPatio.Encuadrar(cam,lugar,acercamiento,orbit,giroDetalle,mode==Mode.Decorar,EtapaVisible);
         piezas.CambiarAviso(EnVisita?visita.nombre:mode==Mode.NegocioPatio?nombreLocal:Local.letrero,!EstadioSapo);
         piezas.Ampliar(EtapaVisible,EstadioSapo?0:HoraVisible);
+        if(EtapaVisible>0){
+            piezas.Servir(lugar==Lugar.Jugos && !regresando?bebidaVista:EnVisita?0:Local.bebida);
+            piezas.ArrimarVaso(0);
+        }
         // La postal no contiene premios privados. Ocultar la cometa al acercarse a una mesa.
         bool estiloLocal=mode==Mode.NegocioPatio && fichaLocal==2;
         piezas.Volar(EnVisita || EnDetalle || mode==Mode.Decorar?0:estiloLocal?cometaLocal:Local.cometa);
@@ -55,11 +59,11 @@ public sealed partial class Tejo {
         SalonVisible(mesa==Lugar.Billar);
         MostrarParques(mesa==Lugar.Parques);
         for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:Ganadas(i),EnVisita?0:Ganadas(i+3),estante);
-        fondoPatio.layer=lugar==Lugar.Vitrina?EstacionesPatio.Exhibicion:EstacionesPatio.Capa;
+        fondoPatio.layer=EnTerraza?EstacionesPatio.Anexos:lugar==Lugar.Vitrina?EstacionesPatio.Exhibicion:EstacionesPatio.Capa;
         fondoPatio.SetActive(true);
         float h=cam.orthographicSize;
         fondoPatio.transform.localScale=new Vector3(h*cam.aspect,h,1);
-        if((mode==Mode.Patio || mode==Mode.NegocioPatio) && !EnDetalle)
+        if((mode==Mode.Patio || mode==Mode.NegocioPatio) && (!EnDetalle || EnTerraza))
             court.grada.Recibir(jugador,Rival,Local.reputacion,EtapaVisible);
         else court.grada.RetirarClientes();
         court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,acercamiento),lugar==Lugar.Sapo,EstadioSapo);
@@ -79,6 +83,7 @@ public sealed partial class Tejo {
         if(!regresando)lugar=destino;
         if(destino==Lugar.Billar && salon!=null)salon.Colocar(new TresBandas(),0,Vector2.up,-1);
         if(destino==Lugar.Vitrina)SugerirCopa();
+        if(destino==Lugar.Jugos){bebidaVista=Local.bebida;servirHasta=0;}
         if(destino==Lugar.Domino){modalidadMesa=0;zonaMesa=LigaMesa.ultimaZona;ReunirMesa();}
         Application.targetFrameRate=30;
     }
@@ -127,6 +132,7 @@ public sealed partial class Tejo {
                 if(AccesoJuego(3).Contains(p)){Visitar(Lugar.Billar);return;}
                 if(AccesoJuego(4).Contains(p)){Visitar(Lugar.Parques);return;}
             }else{
+                if(EnTerraza){TocarTerraza(p);return;}
                 if(lugar==Lugar.Vitrina){TocarColeccion(p);return;}
                 if(lugar==Lugar.Domino && ElegirDomino(p))return;
                 if((lugar==Lugar.Billar || lugar==Lugar.Parques) && EntrenarBillar.Contains(p)){
@@ -167,7 +173,7 @@ public sealed partial class Tejo {
         tocandoSolar=false;
         if(arrastre || EnDetalle)return;
         var rayo=court.cam.ViewportPointToRay(new Vector3(p.x/400,1-p.y/H,0));
-        var destino=EstacionesPatio.Tocar(rayo);
+        var destino=EstacionesPatio.Tocar(rayo,Local.etapa);
         Visitar(destino==Lugar.Domino?MesaDeCasa:destino);
     }
     void OpcionJuego(int i){
@@ -194,6 +200,7 @@ public sealed partial class Tejo {
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         if(EnMovimiento)return;
         IconoRocola();
+        if(EnTerraza){PintarTerraza();return;}
         if(lugar==Lugar.Vitrina){MostrarColeccion();return;}
         bool tejo=lugar==Lugar.Tejo;
         Card(Centrar(52,184,60),ink,16);
