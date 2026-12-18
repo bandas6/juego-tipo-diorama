@@ -9,6 +9,8 @@ public sealed partial class Tejo {
     float acercamiento,giroDetalle,origenGiro;
     bool regresando,tocandoSolar,arrastre;
     bool EnDetalle=>lugar!=Lugar.Patio;
+    bool EnMesaPatio=>lugar==Lugar.Domino || lugar==Lugar.Billar || lugar==Lugar.Parques;
+    const float GiroMaxMesa=11;
     bool EnMovimiento=>regresando || (EnDetalle && acercamiento<1);
     Rect AccesoJuego(int i)=>new Rect(10+i*78,H*.708f-30,69,60);
     void ReiniciarPaseo(){
@@ -70,7 +72,7 @@ public sealed partial class Tejo {
         if((mode==Mode.Patio || mode==Mode.NegocioPatio) && (!EnDetalle || EnTerraza))
             court.grada.Recibir(jugador,Rival,Local.reputacion,EtapaVisible);
         else court.grada.RetirarClientes();
-        court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,avance),encuadre==Lugar.Sapo,EstadioSapo,EnVisita);
+        court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,avance),encuadre==Lugar.Sapo,EstadioSapo,EnVisita,EnMesaPatio && !EnVisita);
     }
     void OcultarSolar(){
         court.grada.RetirarClientes();
@@ -170,7 +172,8 @@ public sealed partial class Tejo {
         if(!held && !up){tocandoSolar=false;return;}
         if((p-press).sqrMagnitude>64)arrastre=true;
         if(arrastre){
-            float angulo=Mathf.Clamp(origenGiro+(p.x-press.x)*.17f,-22,22);
+            float limite=EnMesaPatio?GiroMaxMesa:22;
+            float angulo=Mathf.Clamp(origenGiro+(p.x-press.x)*.17f,-limite,limite);
             if(EnDetalle)giroDetalle=angulo;else orbit=angulo;
             VistaPatio();
         }
@@ -202,7 +205,7 @@ public sealed partial class Tejo {
             ResumenEscuela();
             return;
         }
-        if(lugar==Lugar.Domino || lugar==Lugar.Billar || lugar==Lugar.Parques){
+        if(EnMesaPatio){
             // Reservar una franja limpia para las reglas y la modalidad.
             float avance=Mathf.SmoothStep(0,1,acercamiento);
             float alto=H*.306f;

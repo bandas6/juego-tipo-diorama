@@ -1161,6 +1161,45 @@ public sealed partial class Tejo {
         AbrirNegocio();CambiarPaginaLocal(1);actualizarMetas=0;
         Debug.Log("Cometas OK · bloqueo, tres premios, ahorro, cancelar, ocultar y retirar");
     }
+    IEnumerator EnsayoAbonos(){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Monedas · "+caso);}
+        void Tocar(Rect r)=>AccionNegocio(r.center,true);
+        var guardado=pago;
+        var anterior=Local;
+        liga.negocio=new Negocio{etapa=1};
+        RevisarFecha(5);
+        actualizarMetas=Time.unscaledTime+90;
+        CambiarPaginaLocal(1);
+        vistaSemana=false;
+        Ver(!VerAbono.Overlaps(Volver) && VerAbono.yMax<InicioLocal-45,"Cabecera accesible");
+        pago=default;
+        Tocar(VerAbono);
+        Ver(viendoAbono && pago.bruto==0,"Guía sin partidas");
+        yield return Captura("ComoGanar");
+        Tocar(Volver);
+        Ver(!viendoAbono && mode==Mode.NegocioPatio,"Flecha sin abandonar el local");
+        for(int i=1;i<5;i++)Local.Completar(i,0,false,i<3?5:6);
+        int saldo=Local.monedas;
+        pago=Local.Completar(0,1,true,7,true);
+        Ver(pago.monedas==120 && pago.bruto==120 && saldo+120==Local.monedas,"Seis conceptos");
+        string perfil=JsonUtility.ToJson(liga);
+        Tocar(VerAbono);
+        yield return Captura("AbonoCompleto");
+        Tocar(FilaLocal(1));
+        Ver(viendoAbono && mode==Mode.NegocioPatio,"Sin tocar los botones del fondo");
+        Tocar(CerrarAbono);Tocar(VerAbono);Tocar(CerrarAbono);
+        Ver(!viendoAbono && perfil==JsonUtility.ToJson(liga) && fichaLocal==1,"Sin abono duplicado");
+        pago=Local.Completar(1,-1,false,7);
+        Ver(pago.monedas==20 && pago.hoy && !pago.primera && !pago.copa,"Derrota y bono diario");
+        Tocar(VerAbono);
+        yield return Captura("AbonoSapo");
+        Tocar(CerrarAbono);
+        pago=guardado;
+        liga.negocio=anterior;
+        actualizarMetas=0;
+        VistaPatio();
+        Debug.Log("Abonos OK · guía, seis conceptos, derrota, cierre sin duplicar y perfil");
+    }
     IEnumerator EnsayoMetasPatio(){
         void Ver(bool ok,string paso){if(!ok)throw new System.Exception("Metas · "+paso);}
         void Tocar(Rect r)=>AccionNegocio(r.center,true);
@@ -1254,6 +1293,7 @@ public sealed partial class Tejo {
             AccionNegocio(PestanaLocal(1).center,true);
         }
         yield return EnsayoMetasPatio();
+        yield return EnsayoAbonos();
         liga.negocio=original;
         actualizarMetas=0;
         VistaPatio();

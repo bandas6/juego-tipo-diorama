@@ -51,7 +51,7 @@ public sealed partial class Tejo {
     }
     void AbrirNegocio(){
         RevisarFecha(Negocio.Hoy);
-        fichaLocal=0;confirmarObra=vistaSemana=false;
+        fichaLocal=0;viendoAbono=confirmarObra=vistaSemana=false;
         horaLocal=Local.ambiente;nombreLocal=Local.letrero;cometaLocal=Local.cometa;
         vistaLocal=Mathf.Min(Local.etapa+1,2);
         finMensaje=0;
@@ -70,6 +70,11 @@ public sealed partial class Tejo {
     }
     void AccionNegocio(Vector2 p,bool down){
         if(Time.unscaledTime>=actualizarMetas)RevisarFecha(Negocio.Hoy);
+        if(viendoAbono){
+            if(Input.GetKeyDown(KeyCode.Escape) || down && (Volver.Contains(p) || CerrarAbono.Contains(p)))viendoAbono=false;
+            return;
+        }
+        if(!confirmarObra && down && VerAbono.Contains(p)){viendoAbono=true;return;}
         if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p))){
             if(confirmarObra){confirmarObra=false;return;}
             mode=Mode.Patio;VistaPatio();return;
@@ -125,11 +130,12 @@ public sealed partial class Tejo {
             Visitar(vistaLocal==1?EstacionesPatio.Lugar.Jugos:EstacionesPatio.Lugar.Tarima);
     }
     void PintarNegocio(){
+        if(viendoAbono){PintarAbono();return;}
         Card(Volver,paper,15);
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         string nombre=Negocio.Nombres[nombreLocal];
         Title(nombre,38,nombre.Length>11?21:25,gold);
-        Text(Centrar(73,330,26),Local.monedas+" MONEDAS    •    "+Local.reputacion+" FAMA",15,paper,true);
+        SaldoLocal();
         string aviso=fichaLocal==0?(vistaLocal==Local.etapa?"TU LOCAL":"VISTA PREVIA")+"   •   "+Negocio.Locales[vistaLocal]:
             fichaLocal==1?EncabezadoMetas():"VISTA PREVIA • "+Negocio.Ambientes[horaLocal];
         Card(Centrar(InicioLocal-25,346,33),ink,15);

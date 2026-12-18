@@ -106,8 +106,14 @@ public sealed partial class Tejo {
                 while(EnMovimiento)yield return null;
                 Visible(m);
                 if(giro!=0){
-                    giroDetalle=giro*22;
-                    VistaPatio();
+                    press=new Vector2(200,H*.46f);
+                    Vector2 fin=press+Vector2.right*giro*140;
+                    AccionPatio(press,true,true,false);AccionPatio(fin,false,true,false);AccionPatio(fin,false,false,true);
+                    Ver(giroDetalle==giro*GiroMaxMesa && Shader.GetGlobalFloat("_FondoPatio")>1.5f,"Giro y grada");
+                    for(int id=1;id<=2;id++){
+                        var pie=Grada.PosicionPatio(id,Shader.GetGlobalVector("_PasoPatio"),Shader.GetGlobalFloat("_FondoPatio"));
+                        Ver(court.cam.WorldToViewportPoint(pie).y>.70f,"Vecino tras la cabecera");
+                    }
                     yield return Captura("EncuadreMesa"+m+(giro<0?"Izq":"Der"));
                 }
                 if(giro==0){

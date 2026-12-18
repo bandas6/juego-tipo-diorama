@@ -7,6 +7,8 @@ $logs=(Get-Item -LiteralPath $Directorio).FullName
 $grupos=[ordered]@{
     'Cali'=[ordered]@{CaliTejo='Elige un barrio';CincoDuelos='Retoma un duelo';EscuelaInicio='Practica los cinco juegos'}
     'Mi Patio'=[ordered]@{MiMesa1='El billar en casa';Noche='Terraza de noche';TarimaPatio0='La tarima de salsa'}
+    'Metas'=[ordered]@{Diarias='Juegos del día';Semana='Progreso de la semana';GanasteCometa='Prueba la cometa antes de guardarla'}
+    'Mis monedas'=[ordered]@{ComoGanar='Cómo se ganan las monedas';AbonoSapo='Un duelo perdido en sapo';AbonoCompleto='Los seis conceptos del abono'}
     'Tejo'=[ordered]@{TejoViaje2='Tiro en Cartagena';Metro='Distancia al bocín';FinDos='Serie en un celular'}
     'Sapo'=[ordered]@{Viaje0='Desde la raya';PlanSapo='El rival apunta';GuiaTanda1='Puntos de las seis argollas'}
     'Dominó'=[ordered]@{Socio='Mesa de cuatro';SumaParejas0='Conteo por parejas';PasarSala='Cambio de mano en la sala'}

@@ -94,12 +94,21 @@ public sealed class Negocio {
         if((fecha+2)/7!=(dia+2)/7){diasSemana=0;juegosSemana=0;}
         dia=fecha;diarias=0;mechaDiaria=false;
     }
+    public const int BonoDia=10,BonoVictoria=15,BonoCopa=30;
+    public static int PorJugar(int resultado)=>resultado>0?20:resultado==0?14:10;
     public readonly struct Pago {
-        public readonly int monedas,rep,xp;
-        public readonly bool primera,hoy,mecha,vuelta;
-        public Pago(int monedas,int rep,int xp,bool primera,bool hoy,bool mecha,bool vuelta){
-            this.monedas=monedas;this.rep=rep;this.xp=xp;this.primera=primera;this.hoy=hoy;
-            this.mecha=mecha;this.vuelta=vuelta;
+        public readonly int monedas,rep,xp,bruto,porJugar,juego,resultado;
+        public readonly bool primera,hoy,mecha,vuelta,copa;
+        public Pago(int juego,int resultado,bool copa,bool primera,bool hoy,bool mecha,bool vuelta,int saldo,int fama){
+            this.juego=juego;this.resultado=resultado;this.copa=copa;
+            this.primera=primera;this.hoy=hoy;this.mecha=mecha;this.vuelta=vuelta;
+            porJugar=PorJugar(resultado);
+            bruto=porJugar+(hoy?BonoDia:0)+(primera?BonoVictoria:0)+(copa?BonoCopa:0)
+                +(mecha?BonoMecha:0)+(vuelta?BonoVuelta:0);
+            monedas=Math.Min(Maximo-saldo,bruto);
+            rep=Math.Min(Maximo-fama,(resultado>0?3:1)+(copa?5:0));
+            // LigaSiloe.Finalizar ya liquida la experiencia del tejo.
+            xp=juego==0?0:(resultado>0?18:10)+(copa?30:0);
         }
     }
     public Pago Completar(int juego,int resultado,bool copa,int fecha,bool revento=false){
@@ -121,13 +130,9 @@ public sealed class Negocio {
         if(vuelta)semanasCompletas=Math.Min(Maximo,semanasCompletas+1);
         jugados|=bit;
         if(gana)triunfos|=bit;
-        int ingreso=(gana?20:resultado==0?14:10)+(hoy?10:0)+(primera?15:0)+(copa?30:0);
-        ingreso+=(mecha?BonoMecha:0)+(vuelta?BonoVuelta:0);
-        int fama=(gana?3:1)+(copa?5:0);
-        // El torneo y los duelos de tejo ya liquidan su XP en LigaSiloe.Finalizar.
-        int xp=juego==0?0:(gana?18:10)+(copa?30:0);
-        monedas=Math.Min(Maximo,monedas+ingreso);
-        reputacion=Math.Min(Maximo,reputacion+fama);
-        return new Pago(ingreso,fama,xp,primera,hoy,mecha,vuelta);
+        var pago=new Pago(juego,resultado,copa,primera,hoy,mecha,vuelta,monedas,reputacion);
+        monedas+=pago.monedas;
+        reputacion+=pago.rep;
+        return pago;
     }
 }

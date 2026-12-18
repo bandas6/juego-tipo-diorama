@@ -11,6 +11,7 @@ Shader "Tejo/Barrio" {
    float4 _ColorToldo, _PasoPatio, _HoraPatio;
    float _CarrilSapo, _MesaAlterna, _TiempoBarrio, _FijarCadena;
    float4 _Peones[4];
+   float _FondoPatio;
    struct entrada { float4 p:POSITION; float4 c:COLOR; };
    struct salida { float4 pos:SV_POSITION; half3 c:COLOR; };
    salida vert(entrada v) {
@@ -30,6 +31,7 @@ Shader "Tejo/Barrio" {
       if(id==4 && _ColorToldo.a>.5) v.c.rgb=_ColorToldo.rgb*v.c.r;
       if(id==5) luz=1.03+.19*sin(t*4.1+p.x*3.1);
       if(id>=6 && id<=9)p.x+=_PasoPatio[id-6];
+      if(id==7 || id==8)p.z+=_FondoPatio;
       // El reloj de partida se detiene al pausar. Solo los vértices marcados
       // desde Blender reciben viento o luz variable.
       if(id==35 || id==36){

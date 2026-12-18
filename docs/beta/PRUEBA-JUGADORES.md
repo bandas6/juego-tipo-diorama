@@ -69,6 +69,14 @@ Haz esta observación al terminar las tareas de la sesión. Usa un perfil de pru
 3. Pide que reconozcan su premio de sapo, lo equipen y lancen una argolla. Pregunta qué creen que cambia al equiparlo. Anota si esperan una ventaja y si distinguen la pieza en la mesa de su barrio.
 4. Vuelve al patio y restaura las preferencias del perfil de prueba. Si la música estaba silenciada, respeta esa elección durante todo el recorrido.
 
+### Monedas y metas
+
+Usa una sesión aparte y un perfil de prueba. Pregunta «¿Cómo podrías conseguir monedas?» antes de dar instrucciones. Observa si la persona encuentra la cifra de monedas en la cabecera de **Mi local** y si distingue lo que recibe por terminar una partida de los bonos por juego o victoria.
+
+1. Anota el saldo y pide elegir una meta del día. Observa si toca una fila o usa el botón del juego sugerido. Jueguen contra la CPU hasta terminar. Al volver al patio, pregunta cuánto recibió y por qué.
+2. Pide buscar el detalle del último abono en la misma sesión. Compara el cambio del saldo con el total y anota si se entiende la diferencia. Vuelve a abrir la pantalla y comprueba que la cifra se mantenga. Una partida local compartida, una práctica o un reto no reemplazan el último abono.
+3. En **Semana**, pregunta qué juegos y cuántos días faltan. Si el perfil ya completó una vuelta con cometa, pide verla y regresar sin equiparla. Si la semana está terminando, observa si reconoce cuándo podrá volver a intentarlo. Conserva la fecha y la hora del dispositivo.
+
 ## Interrupción de una copa
 
 En una sesión opcional usa [reanudacion.csv](reanudacion.csv). T, S y D indican tejo, sapo y dominó. Para U prepara un perfil de prueba con un único duelo en curso. Para V deja al menos dos duelos a medias con personajes distintos. Si falta una condición, omite esa prueba. Hay cinco plazas por combinación. Trabaja solo en las copas de Cali.

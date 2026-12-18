@@ -3,6 +3,10 @@ using UnityEngine;
 public static class PruebasNegocio {
     static void Ver(bool ok,string caso){if(!ok)throw new Exception("Mi negocio · "+caso);}
     public static void Ejecutar(){
+        var limite=new Negocio{monedas=Negocio.Maximo-3,reputacion=Negocio.Maximo-1};
+        var parcial=limite.Completar(0,1,true,5,true);
+        Ver(parcial.bruto==80 && parcial.monedas==3 && parcial.rep==1 && limite.monedas==Negocio.Maximo &&
+            limite.reputacion==Negocio.Maximo && limite.Completar(1,0,false,6).monedas==0,"abono limitado al saldo disponible");
         var anterior=LigaSiloe.Leer("{\"experiencia\":170,\"copas\":1,\"copasPlaza\":1}");
         var n=anterior.negocio;
         Ver(n.bebida==0 && n.mesa==0 && n.monedas==60 && n.reputacion==10 && anterior.experiencia==170,"migración");
