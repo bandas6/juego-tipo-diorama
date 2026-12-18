@@ -90,6 +90,7 @@ public sealed partial class Tejo {
         }
         if(Input.GetKeyDown(KeyCode.Escape) || (down && PausaMesa.Contains(p))){
             if(fin){VolverDeMesa();return;}
+            OcultarManoLocal();
             paused=true;sonido.Pausar(true);return;
         }
         if(fin){

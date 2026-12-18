@@ -414,7 +414,7 @@ public sealed partial class Tejo {
             AccionPatio(PlayButton.center,true,true,false);
             if(local==1){
                 IniciarParques(311);
-                AccionCambio(RecibirCelular.center,true);
+                TocarRelevo();
                 Ver(parques.Lanzar(4,4),"Liberar las dos fichas");
                 AccionParques(DadoParques(0).center,true);
                 var una=CentroPeon(0,0,out _);
@@ -437,7 +437,7 @@ public sealed partial class Tejo {
             bool planVisto=false;
             bool gestoVisto=false;
             while(!cierreParques && acciones<1200){
-                if(entregar){AccionCambio(RecibirCelular.center,true);cambios++;}
+                if(entregar){if(local==1 && cambios==1)yield return Captura("RelevoParques");TocarRelevo();cambios++;}
                 if(pausaParques>0){
                     bool tirar=leyendoDados;
                     AnimarParques(1);
@@ -562,7 +562,8 @@ public sealed partial class Tejo {
         AccionPatio(PlayButton.center,true,true,false);
         for(int i=0;i<10;i++){
             Ver(mode==Mode.Billar && faseBillar==FaseBillar.Apuntar && entregar && turn==i%2 && round==1+i/2,"Turnos de billar");
-            AccionCambio(RecibirCelular.center,true);
+            if(i==1)yield return Captura("RelevoBillar");
+            TocarRelevo();
             if(i==0){
                 float a=Mathf.Deg2Rad;
                 Tocar(PosBillar(carambola.p[0]+new Vector2(Mathf.Sin(a),Mathf.Cos(a))));
@@ -649,6 +650,12 @@ public sealed partial class Tejo {
             (EsSala && tabla!=TablaSala) || perfil!=JsonUtility.ToJson(liga))throw new System.Exception("Cerrar conteo sin alterar la mano");
         Debug.Log("Conteo OK · "+vista+" "+domino.Estado);
     }
+    void TocarRelevo(){
+        AccionCambio(RecibirCelular.center,true,true,false);
+        if(!entregar || !recibiendo)throw new System.Exception("Respetar el relevo hasta soltar");
+        AccionCambio(RecibirCelular.center,false,false,true);
+        if(entregar || recibiendo || manoOculta)throw new System.Exception("Recibir con un toque completo");
+    }
     IEnumerator EnsayoSala(){
         void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
         string perfil=JsonUtility.ToJson(liga);
@@ -665,15 +672,37 @@ public sealed partial class Tejo {
                 Ver(turn==domino.Turno && recibir==entregar && ManoVisible.Count==puestos[turn].Ver().mano.Length,"Privacidad del turno");
                 if(entregar){
                     if(m==1 && k==0)yield return Captura("PasarSala");
-                    AccionCambio(RecibirCelular.center,true);
+                    if(m==0 && k==0){
+                        var boton=RecibirCelular.center;
+                        AccionCambio(boton,false,false,true);
+                        Ver(entregar,"Soltar sin tocar");
+                        AccionCambio(boton,true,true,false);
+                        AccionCambio(Vector2.zero,false,true,false);
+                        AccionCambio(boton,false,false,true);
+                        Ver(entregar && !recibiendo,"Cancelar al arrastrar");
+                        AccionCambio(boton,true,true,false);
+                        OnApplicationFocus(false);OnApplicationFocus(true);
+                        AccionCambio(boton,false,false,true);
+                        Ver(entregar && !recibiendo,"Interrumpir el toque");
+                    }
+                    TocarRelevo();
                 }
                 if(m==0 && k==1){
                     OnApplicationPause(true);OnApplicationPause(false);
-                    Ver(entregar,"Ocultar las fichas al salir de la app");
-                    AccionCambio(RecibirCelular.center,true);
+                    Ver(entregar && manoOculta,"Ocultar las fichas al salir de la app");
+                    yield return Captura("ManoOculta");
+                    TocarRelevo();
+                    int version=sala.Version;
+                    AccionDomino(PausaMesa.center,true);
+                    Ver(paused && entregar && manoOculta,"Privacidad en pausa");
+                    AccionPausa(BotonReglas.center,true,false);
+                    AccionPausa(FinPractica.center,true,false);
+                    Ver(!paused && entregar && manoOculta && sala.Version==version,"Volver de las reglas sin descubrir fichas");
+                    Debug.Log("Relevo OK · arrastre, foco, suspensión, pausa y reglas sin revelar fichas");
+                    TocarRelevo();
                     OnApplicationFocus(false);OnApplicationFocus(true);
                     Ver(entregar && serieLocal.Total==0 && turn==domino.Turno,"Privacidad al perder el foco");
-                    AccionCambio(RecibirCelular.center,true);
+                    TocarRelevo();
                     yield return Captura("SegundoSala");
                 }
                 int id=sala.Version;
@@ -912,6 +941,43 @@ public sealed partial class Tejo {
         ElegirPostal(2);
         Debug.Log("Retos de tiro OK · cinco tejos, seis argollas, comparación, repetición y tres códigos independientes");
     }
+    IEnumerator EnsayoTeclado(string original){
+        void Ver(bool ok,string texto){if(!ok)throw new System.Exception("Teclado · "+texto);}
+        void Tocar(Rect r)=>AccionRetos(r.center,true,true,false);
+        void Digitar(string texto){
+            foreach(char c in texto)Tocar(TeclaPostal(c=='0'?10:c-'1'));
+        }
+        Ver(entradaPostal==original && !EditandoGrupo,"Entrada de 16 cifras");
+        for(int i=0;i<4;i++){
+            var bloque=GrupoEntrada(i);
+            Ver(bloque.height>=48 && !bloque.Overlaps(TeclaPostal(0)) && !bloque.Overlaps(Volver),"Altura del grupo");
+            string grupo=original.Substring(i*4,4);
+            Tocar(bloque);Digitar("03");
+            Tocar(TeclaPostal(11));
+            Ver(grupoPostal==i && reemplazoPostal=="0" && entradaPostal==original,"Editar sin confirmar");
+            Tocar(i%2==0?BotonPostal:Volver);
+            Ver(hoja==Hoja.Digitar && !EditandoGrupo && entradaPostal==original,"Cancelar");
+            Tocar(bloque);
+            Digitar((grupo[0]=='0'?"1":"0")+grupo.Substring(1));
+            Ver(!EditandoGrupo && !Invitacion.Leer(entradaPostal,out _),"Detectar una cifra alterada");
+            Tocar(BotonPostal);
+            Ver(hoja==Hoja.Digitar && notaPostal!="","No visitar");
+            if(i==2)yield return Captura("CodigoErrado");
+            Tocar(bloque);Digitar(grupo.Substring(0,2));
+            if(i==2)yield return Captura("EditarGrupo");
+            Digitar(grupo.Substring(2));
+            Ver(entradaPostal==original && !EditandoGrupo,"Cambiar solo ese grupo");
+        }
+        Tocar(TeclaPostal(11));Tocar(BotonPostal);
+        Ver(notaPostal=="FALTA UN DÍGITO","Falta una cifra");
+        PegarNumero("un texto inválido");
+        Ver(entradaPostal==original.Substring(0,15),"Mantener al pegar texto incompleto");
+        PegarNumero("1025 0640-1285 1277");
+        Ver(Invitacion.Leer(entradaPostal,out var anterior) && anterior.juego==2 && anterior.semilla==7923,"Invitación anterior");
+        PegarNumero(original);
+        Ver(entradaPostal==original && notaPostal=="" && !EnVisita,"Pegar sin aceptar");
+        Debug.Log("Teclado OK · corregir cuatro grupos, cancelar, borrar, pegar, leer código anterior");
+    }
     IEnumerator EnsayoRetos(){
         void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
         string original=JsonUtility.ToJson(liga);
@@ -958,6 +1024,7 @@ public sealed partial class Tejo {
             Ver(hoja==Hoja.Digitar && notaPostal!="","Rechazar código truncado");
             AccionRetos(TeclaPostal(11).center,true,true,false);
             foreach(char digito in invitacion)AccionRetos(TeclaPostal(digito=='0'?10:digito-'1').center,true,true,false);
+            yield return EnsayoTeclado(invitacion);
             yield return Captura("Teclado");
             Local.etapa=0;Local.letrero=4;Local.ambiente=0;
             string invitado=JsonUtility.ToJson(liga);
@@ -1057,7 +1124,7 @@ public sealed partial class Tejo {
         void Ver(bool ok,string detalle){if(!ok)throw new System.Exception("Jugada · "+detalle);}
         for(int i=0;i<6;i++){
             Ver(mode==Mode.Ready && entregar && turn==i%2,"Cambio de turno");
-            AccionCambio(RecibirCelular.center,true);
+            TocarRelevo();
             power=.68f;zoom=1;
             PositionDisc();
             target=i==0?new Vector2(.31f,.02f):i==1?new Vector2(-.24f,-.03f):
@@ -1569,7 +1636,7 @@ public sealed partial class Tejo {
         for(int i=0;i<10;i++){
             Exigir(turn==i%2 && mode==Mode.Ready && entregar && Humano,"Turno de tejo "+i);
             if(i==1)yield return Captura("Pasar");
-            AccionCambio(RecibirCelular.center,true);
+            TocarRelevo();
             power=.68f;target=Tiro.Apuntar(0,power);
             PositionDisc();Fire();
             for(int j=0;mode==Mode.Flying && j<3000;j++)Simulate();
@@ -1598,7 +1665,8 @@ public sealed partial class Tejo {
         AccionPatio(PlayButton.center,true,true,false);
         for(int i=0;i<24;i++){
             Exigir(turn==i%12/6 && faseSapo==FaseSapo.Listo && entregar==(i%6==0) && Humano,"Turno de sapo "+i);
-            if(entregar)AccionCambio(RecibirCelular.center,true);
+            if(i==6)yield return Captura("RelevoSapo");
+            if(entregar)TocarRelevo();
             if(i==6)yield return Captura("SapoDos");
             power=.65f;target=Argolla.ApuntarJugador(0,power,0,true,tipoMesa);
             SoltarArgolla();
@@ -1608,7 +1676,7 @@ public sealed partial class Tejo {
             if(i==11){
                 Exigir(faseSapo==FaseSapo.Final && serieLocal.empates==1,"Primer empate");
                 AccionSapo(PlayButton.center,true,true,false);
-                AccionCambio(BackButton.center,true);
+                AccionCambio(BackButton.center,true,true,false);
                 Exigir(paused,"Pausa en el relevo");
                 OnApplicationPause(true);OnApplicationPause(false);
                 AccionPausa(PlayButton.center,true,false);

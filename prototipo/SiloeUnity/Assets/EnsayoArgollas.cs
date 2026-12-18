@@ -92,7 +92,7 @@ public sealed partial class Tejo {
         string estado=JsonUtility.ToJson(ligaSapo)+JsonUtility.ToJson(liga);
         Tocar(DuracionSapo(0));Tocar(ElegirDos);Tocar(PlayButton);
         for(int i=0;i<12;i++){
-            if(entregar)AccionCambio(RecibirCelular.center,true);
+            if(entregar)TocarRelevo();
             Ver(Dos && turn==i/6,"pasar teléfono");
             Comprobar(1);
             power=.65f;target=Argolla.ApuntarJugador(0,power,0,true,tipoMesa);SoltarArgolla();

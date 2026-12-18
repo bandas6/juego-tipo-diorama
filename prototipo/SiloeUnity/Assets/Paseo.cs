@@ -13,7 +13,7 @@ public sealed partial class Tejo {
     Rect AccesoJuego(int i)=>new Rect(10+i*78,H*.708f-30,69,60);
     void ReiniciarPaseo(){
         Shader.SetGlobalFloat("_CarrilSapo",0);
-        mismoCelular=entregar=false;
+        mismoCelular=recibiendo=manoOculta=entregar=false;
         serieLocal=default;
         estante=PiezasPatio.Estante.Copas;
         lugar=Lugar.Patio;

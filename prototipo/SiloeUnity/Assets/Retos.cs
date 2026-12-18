@@ -79,7 +79,9 @@ public sealed partial class Tejo {
         hoja=Hoja.Codigo;
     }
     void AccionRetos(Vector2 p,bool down,bool held,bool up){
-        if(Input.GetKeyDown(KeyCode.Escape) || down && (Volver.Contains(p) || OtraPostal.Contains(p))){
+        bool atras=Input.GetKeyDown(KeyCode.Escape) || down && Volver.Contains(p);
+        if(atras && hoja==Hoja.Digitar && EditandoGrupo){SeleccionarGrupo();return;}
+        if(atras || down && OtraPostal.Contains(p)){
             if(hoja==Hoja.Retos)Patio();
             else{
                 if(EnVisita)piezas.ElegirMesa(tipoMesa);
@@ -110,7 +112,7 @@ public sealed partial class Tejo {
                 if(juegoPostal<2 && i<3 && LugarReto(i).Contains(p)){zonaPostal=i;return;}
             }
             if(CrearPostal.Contains(p))IniciarReto(false);
-            else if(RecibirPostal.Contains(p)){hoja=Hoja.Digitar;entradaPostal="";}
+            else if(RecibirPostal.Contains(p))AbrirTeclado();
             else if(ultimaPostal!="" && RecordarPostal.Contains(p))hoja=Hoja.Codigo;
             return;
         }
@@ -130,22 +132,11 @@ public sealed partial class Tejo {
             }
             return;
         }
-        for(int i=0;i<12;i++)if(TeclaPostal(i).Contains(p)){
-            notaPostal="";
-            if(i==9){
-#if !PRUEBA_PATIO
-                string copia=Invitacion.Digitos(GUIUtility.systemCopyBuffer);
-                if(copia.Length==16)entradaPostal=copia;
-                else notaPostal="COPIA LOS 16 DÍGITOS";
-#endif
-            }else if(i==11){
-                if(entradaPostal.Length>0)entradaPostal=entradaPostal.Substring(0,entradaPostal.Length-1);
-            }else if(entradaPostal.Length<16)entradaPostal+=i==10?"0":(i+1).ToString();
-            return;
-        }
+        if(EditarNumero(p))return;
         if(!BotonPostal.Contains(p))return;
         if(!Invitacion.Leer(entradaPostal,out visita)){
-            notaPostal=entradaPostal.Length<16?"FALTAN "+(16-entradaPostal.Length)+" DÍGITOS":"REVISA EL CÓDIGO";
+            int faltan=16-entradaPostal.Length;
+            notaPostal=faltan==0?"REVISA EL CÓDIGO":faltan==1?"FALTA UN DÍGITO":"FALTAN "+faltan+" DÍGITOS";
             return;
         }
         notaPostal="";
@@ -157,7 +148,7 @@ public sealed partial class Tejo {
     void MostrarNumero(string numero,float y){
         string n=numero.PadRight(16,'-');
         for(int i=0;i<4;i++){
-            var r=new Rect(15+i*94,y-24,88,48);
+            var r=GrupoNumero(i,y);
             Card(r,paper,10);
             Text(r,n.Substring(i*4,4),20,ink);
         }
@@ -174,12 +165,7 @@ public sealed partial class Tejo {
             if(ultimaPostal!="")Button(RecordarPostal,"MI CÓDIGO Y MI MARCA",uva,15);
             else Title("Sin internet, monedas ni copas.",H*.817f,14,paper);
         }else if(hoja==Hoja.Digitar){
-            Title("CÓDIGO DE 16 DÍGITOS",H*.155f,14,paper);
-            MostrarNumero(entradaPostal,H*.231f);
-            for(int i=0;i<12;i++)
-                Button(TeclaPostal(i),i==9?"PEGAR":i==11?"BORRAR":i==10?"0":(i+1).ToString(),i==9 || i==11?jade:uva,i==9 || i==11?14:21);
-            Title(notaPostal,H*.742f,15,gold);
-            Button(BotonPostal,"VISITAR PATIO",gold,18);
+            PintarTeclado();
         }else if(EnVisita){
             var r=Centrar(H*.164f,282,47);
             Card(r,ink,18);

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public sealed partial class Tejo {
-    bool mismoCelular,entregar;
+    bool mismoCelular,entregar,recibiendo,manoOculta;
     // Solo vive mientras la pareja siga en la mesa. Cada partida admite un cierre.
     struct SerieLocal {
         public int uno,dos,empates;
@@ -19,7 +19,11 @@ public sealed partial class Tejo {
         balance[0]=balance[1]=default;
     }
     void OcultarManoLocal(){
-        if(mode==Mode.Domino && EsSala && domino!=null && domino.Estado==Domino.Fin.EnJuego)entregar=true;
+        recibiendo=false;
+        if(mode==Mode.Domino && EsSala && domino!=null && domino.Estado==Domino.Fin.EnJuego){
+            if(!entregar)manoOculta=true;
+            entregar=true;
+        }
     }
     bool Dos=>mismoCelular && !enLiga;
     bool Humano=>turn==0 || Dos;
@@ -41,22 +45,38 @@ public sealed partial class Tejo {
         Fill(new Rect(0,0,400,H),new Color(.075f,.035f,.105f,.82f));
         if(mode==Mode.Domino)ClasificacionSala();else if(mode==Mode.Billar)MarcadorBillar();
         else if(mode==Mode.Parques)MarcadorParques();else Board();
-        Title("PASA EL CELULAR",H*.288f,27,gold);
-        var centro=new Vector2(200,H*.47f);
-        float lado=Mathf.Min(H*.237f,190);
+        bool mesa=mode==Mode.Domino;
+        bool inicio=mesa?domino.Mesa.Count==0:mode==Mode.Parques?parques.Tiradas==0:round==1 && turn==0;
+        Title(mesa && manoOculta?"MANO OCULTA":inicio?"EMPIEZA J"+(turn+1):"PASA EL CELULAR",H*.261f,26,gold);
+        var centro=new Vector2(200,H*.429f);
+        float lado=Mathf.Min(H*.223f,190);
         Fill(Cuadro(centro,lado+9),turn==0?gold:red,lado);
         Dibujo(caras[turn==0?jugador:Rival],Cuadro(centro,lado),lado*.5f);
-        bool revancha=mode!=Mode.Domino && serieLocal.Total>0;
-        Title(TurnoLocal,H*(revancha?.637f:.65f),(turn==0?jugador:Rival)==10?18:21,paper);
-        if(revancha)Title($"SERIE   •   J1  {serieLocal.uno}    J2  {serieLocal.dos}    EMPATES  {serieLocal.empates}",H*.70f,14,gold);
-        Button(RecibirCelular,"¡ESTOY LISTO!",gold);
+        bool revancha=!mesa && serieLocal.Total>0;
+        Title(TurnoLocal,H*.593f,(turn==0?jugador:Rival)==10?18:21,paper);
+        string aviso=mesa?"MIRA TUS FICHAS EN PRIVADO":
+            mode==Mode.Billar?(turn==0?"JUEGAS CON LA BLANCA":"JUEGAS CON LA AMARILLA"):
+            mode==Mode.Parques?(turn==0?"TUS FICHAS SON AMARILLAS":"TUS FICHAS SON ROJAS"):
+            mode==Mode.Sapo?"LANZAS SEIS ARGOLLAS SEGUIDAS":"LANZAS UN TEJO";
+        Title(aviso,H*.655f,14,gold);
+        if(revancha)Title($"SERIE   •   J1  {serieLocal.uno}    J2  {serieLocal.dos}    EMPATES  {serieLocal.empates}",H*.71f,13,paper);
+        Button(RecibirCelular,mesa?"VER MIS FICHAS":"¡A JUGAR!",recibiendo?jade:gold);
         Text(BackButton,"PAUSA",14,paper);
     }
-    void AccionCambio(Vector2 p,bool down){
+    // Una pulsación iniciada antes del relevo o arrastrada fuera del botón
+    // nunca descubre las fichas. La acción se confirma al soltar.
+    void AccionCambio(Vector2 p,bool down,bool held,bool up){
         if(Input.GetKeyDown(KeyCode.Escape) || (down && BackButton.Contains(p))){
+            recibiendo=false;
             paused=true;sonido.Pausar(true);return;
         }
-        if(down && RecibirCelular.Contains(p))entregar=false;
+        if(Input.touchCount>1 || (Input.touchCount==1 && Input.GetTouch(0).phase==TouchPhase.Canceled) ||
+           !RecibirCelular.Contains(p) || (!down && !held && !up)){
+            recibiendo=false;
+            return;
+        }
+        if(down)recibiendo=true;
+        if(recibiendo && up)recibiendo=manoOculta=entregar=false;
     }
     void CambioTejo(){
         turn=1;

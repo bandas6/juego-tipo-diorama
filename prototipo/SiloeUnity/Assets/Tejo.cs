@@ -195,7 +195,7 @@ public sealed partial class Tejo : MonoBehaviour {
             AccionPausa(p,down,Input.GetKeyDown(KeyCode.Escape));
             return;
         }
-        if(entregar){AccionCambio(p,down);return;}
+        if(entregar){AccionCambio(p,down,held,up);return;}
         if(mode==Mode.Retos){AccionRetos(p,down,held,up);return;}
         if(mode==Mode.NegocioPatio){AccionNegocio(p,down);return;}
         if(mode==Mode.Parques){AccionParques(p,down);return;}
