@@ -112,9 +112,11 @@ public sealed partial class Tejo {
             }
             return;
         }
-        if(faseBillar!=FaseBillar.Resultado || mirandoBillar)return;
+        if(faseBillar!=FaseBillar.Resultado || mirandoBillar || EsperarBillar)return;
         esperaBillar-=dt;
-        if(esperaBillar>0)return;
+        if(esperaBillar<=0)CerrarTiroBillar();
+    }
+    void CerrarTiroBillar(){
         if(retoIndividual){
             if(round==TandasBillar){faseBillar=FaseBillar.Final;FinRetoIndividual();}
             else{round++;TurnoBillar();}
@@ -144,9 +146,13 @@ public sealed partial class Tejo {
             paused=true;sonido.Pausar(true);
             return;
         }
+        if(EsperarBillar && down && SeguirBillar.Contains(p)){
+            CerrarTiroBillar();
+            return;
+        }
         if(faseBillar==FaseBillar.Resultado && down && BotonRecorrido.Contains(p)){
             mirandoBillar=!mirandoBillar;
-            if(!mirandoBillar)esperaBillar=0;
+            if(!mirandoBillar && !PausaDeTiro)esperaBillar=0;
             return;
         }
         if(fin){
@@ -301,7 +307,8 @@ public sealed partial class Tejo {
                 if(mirandoBillar)DibujarRecorrido();
                 Title(MotivoBillar(),H-118,18,gold);
                 Title(carambola.Bandas+" BANDAS   •   "+carambola.Tocadas+" DE 2 BOLAS",H-88,15,paper);
-                Button(BotonRecorrido,mirandoBillar?"SEGUIR":"VER RECORRIDO",mirandoBillar?gold:uva,16);
+                Button(BotonRecorrido,mirandoBillar?(PausaDeTiro?"VOLVER":"SEGUIR"):"VER RECORRIDO",mirandoBillar?gold:uva,16);
+                if(EsperarBillar)Button(SeguirBillar,"SEGUIR",gold,16);
                 return;
             }
             string texto=listo?Nombres[Rival]+" APUNTA":(Dos?"J"+(turn+1):turn==0?"TÚ":"CPU")+(turn==0?" • BLANCA":" • AMARILLA");

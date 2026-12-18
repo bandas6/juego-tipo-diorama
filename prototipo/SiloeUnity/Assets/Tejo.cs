@@ -256,6 +256,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Impact){
             if(down && VerJugada.Contains(p)){AccionJugada();return;}
             if(Repitiendo){Reproducir(Time.deltaTime);return;}
+            if(EsperarTejo){ConsultarImpacto(p,down);return;}
         }
         if(mode!=Mode.Aim && down && HelpButton.Contains(p)){assist=!assist;return;}
         elapsed+=Time.deltaTime;
@@ -304,20 +305,24 @@ public sealed partial class Tejo : MonoBehaviour {
                 Simulate();
                 break;
             case Mode.Impact:
-                if(elapsed<1.23f)break;
-                if(retoIndividual){
-                    if(round==Rounds){
-                        mode=Mode.Finished;
-                        court.Zoom(0);
-                        FinRetoIndividual();
-                    }else NewRound();
-                }else if(turn==0)CambioTejo();
-                else if(round==Rounds){
-                    Terminar();
-                }
-                else NewRound();
+                if(elapsed>=1.23f)CerrarImpacto();
                 break;
         }
+    }
+    void ConsultarImpacto(Vector2 p,bool down){
+        if(down && HelpButton.Contains(p))CerrarImpacto();
+        else elapsed=Mathf.Min(2,elapsed+Time.deltaTime);
+    }
+    void CerrarImpacto(){
+        if(retoIndividual){
+            if(round==Rounds){
+                mode=Mode.Finished;
+                court.Zoom(0);
+                FinRetoIndividual();
+            }else NewRound();
+        }else if(turn==0)CambioTejo();
+        else if(round==Rounds)Terminar();
+        else NewRound();
     }
     void SalirDelDuelo(){
         if(Repitiendo)CerrarCopia();

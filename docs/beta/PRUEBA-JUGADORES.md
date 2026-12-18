@@ -18,7 +18,7 @@ Busca quince personas familiarizadas con alguno de los juegos tradicionales y qu
 2. Invita a jugar los tres juegos en el orden asignado. En tejo observa los primeros cinco lanzamientos y pregunta «¿Quién ganó ese punto y por qué?». En sapo comprueba si entiende cuántas argollas quedan y cuándo se recoge la mesa. En dominó observa si reconoce el socio, los extremos y el pase.
 3. Al terminar la primera partida completa, espera unos segundos. Anota si busca otra partida voluntariamente. Evita sugerir la revancha.
 4. Pide que descubra qué le falta para ampliar el patio. Comprueba si distingue fama y monedas y si sabe cancelar una mejora. Para comparar los niveles basta previsualizarlos.
-5. En parejas, juega una ronda compartida y observa si el cambio de turno se entiende al pasar el teléfono. Vuelve al mapa y abre el mismo barrio. Comprueba que el marcador de copa previo se conserve.
+5. En parejas, juega una ronda compartida y observa si el cambio de turno se entiende al pasar el teléfono. Si terminan una partida rápida de sapo, pide que expliquen por separado el tanteo y la cuenta de victorias de la serie. Si deciden jugar otra vez, comprueba si reconocen el balance en el relevo. Vuelve al mapa y abre el mismo barrio. Comprueba que el marcador de copa previo se conserve.
 6. Pregunta «¿Qué fue lo más divertido?», «¿Qué te confundió?» y «¿Qué harías la próxima vez?». Anota problemas concretos y su frecuencia.
 
 ### Cómo comprobar si se entiende una jugada
@@ -28,7 +28,7 @@ Haz las preguntas después de observar la primera reacción. Evita señalar el b
 - En tejo espera una mano sin mecha ni embocinada y pregunta cómo se decidió el punto. Para `entiende_mano`, acepta la explicación de qué tejo quedó más cerca del bocín o cuál quedó en la caja. Registra si alcanzó a abrir la repetición y si necesitó más tiempo.
 - En sapo pregunta cuánto vale una boca, una entrada del espaldar y un hueco del frente. Observa si encuentra el detalle de su tanda y entiende que otra argolla puede entrar tras un choque.
 - En dominó pide explicar el resultado. En una salida importa quién se quedó sin fichas y en un cierre se comparan los puntos de las manos. En parejas comprueba si sumó las fichas del socio.
-- En la segunda visita, en billar pide identificar qué contactos contaron. En parqués observa cómo elige la segunda ficha cuando ambas comparten la salida. Registra cualquier movimiento involuntario.
+- En la segunda visita, en billar pide identificar qué contactos contaron. En parqués observa cómo elige la segunda ficha cuando ambas comparten la salida. Registra cualquier movimiento involuntario. Si terminan un duelo libre contra la CPU, pregunta qué acción creen que inclinó el marcador. Observa si distinguen los tiros que tocaron dos bolas de los que puntuaron en billar, o las capturas de las fichas en meta en parqués.
 
 ## Comparación opcional de rivales
 
@@ -84,7 +84,8 @@ Usa [ayudas.csv](ayudas.csv) en una visita posterior, con tejo (T) o sapo (S). A
 1. Pide encontrar cómo ajustar la cámara y el texto. Anota si llega sin instrucciones. Si necesita ayuda, muestra la ruta desde la rocola.
 2. Mantén la cámara fija. En la misma cancha y con el mismo personaje, realiza un tiro por condición en el orden de la plantilla. A corresponde al texto normal y B al fondo oscuro. Después de cada impacto pide leer el aviso. Marca 1 si identifica correctamente lo ocurrido y los puntos, 0 si lo interpreta mal. Pregunta qué texto prefiere.
 3. Con el texto elegido, prueba un tiro con cada cámara. Empieza por la automática en AB y por la fija en BA. Pregunta cuál usaría para jugar otra vez. En ambas preferencias registra 1 si elige el ajuste indicado en la columna, 0 si elige el otro y deja vacío si no hay preferencia o no se compararon.
-4. Vuelve al menú con la configuración elegida. Cierra y abre el juego de prueba y comprueba si los ajustes se conservaron. Restaura las preferencias iniciales.
+4. Si la persona desea comparar el ritmo, mantén la cámara y el texto elegidos. Repite en la misma cancha con **Pausa tras el tiro** desactivada y luego activada en AB. Invierte el orden en BA. Anota en `lee_auto` y `lee_pausa` si interpreta el aviso y el puntaje en cada caso. En `sigue_sin_ayuda` marca 1 si reanuda por su cuenta con la pausa activada o 0 si necesita ayuda. En `prefiere_pausa` marca 1 si prefiere tomarse su tiempo y 0 si prefiere el avance automático. Deja en blanco si no puede comparar o no tiene preferencia.
+5. Vuelve al menú con la configuración elegida. Cierra y abre el juego de prueba y comprueba si los ajustes se conservaron. Restaura las preferencias iniciales.
 
 El resumen agrupa las observaciones por juego y orden. Compara la lectura de los avisos por separado de la preferencia personal.
 

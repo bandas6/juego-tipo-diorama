@@ -19,7 +19,8 @@ public sealed class TrazoBillar {
 public sealed partial class Tejo {
     readonly TrazoBillar trazo=new TrazoBillar();
     bool mirandoBillar;
-    Rect BotonRecorrido=>Centrar(H-36,306,49);
+    Rect BotonRecorrido=>EsperarBillar?new Rect(23,H-61,201,49):Centrar(H-36,306,49);
+    Rect SeguirBillar=>new Rect(237,H-61,140,49);
     static readonly string[] nombreBola={"BLANCA","AMARILLA","ROJA"};
     string MotivoBillar(){
         if(carambola.Tocadas==0)return "SIN CONTACTO";

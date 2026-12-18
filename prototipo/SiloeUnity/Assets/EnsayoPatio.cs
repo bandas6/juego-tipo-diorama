@@ -506,7 +506,14 @@ public sealed partial class Tejo {
                 SoltarArgolla();
             }else{
                 Ver(faseSapo==FaseSapo.Rival && IntencionSapo.Length>0,"Plan de lanzamiento");
-                if(i==6)yield return Captura("PlanSapo");
+                if(i==6){
+                    Ver(!AcelerarSapo.Overlaps(HelpButton) && !AcelerarSapo.Overlaps(PauseButton),"Acelerador sin solapes");
+                    bool guia=guiaSapo,velocidad=rapidoSapo;
+                    AccionSapo(AcelerarSapo.center,true,true,false);
+                    Ver(guiaSapo==guia && rapidoSapo!=velocidad,"Acelerar al rival sin cambiar la ayuda");
+                    AccionSapo(AcelerarSapo.center,true,true,false);
+                    yield return Captura("PlanSapo");
+                }
                 elapsed=2;AccionSapo(default,false,false,false);
             }
             for(int k=0;k<3500 && faseSapo==FaseSapo.Vuelo;k++)AccionSapo(default,false,false,false);
@@ -575,6 +582,9 @@ public sealed partial class Tejo {
                 Ver(points[0]==1 && carambola.Bandas>=3,"Punto de tres bandas");
                 Ver(mesaAnimo[jugador]==Animo.Aplauso && mesaAnimo[Rival]==Animo.Susto,"Reacción en billar");
                 yield return new WaitForSeconds(.31f);
+                preferenciasVista|=8;
+                ResolverBillar(6);
+                Ver(EsperarBillar && turn==0,"Esperar al lector de billar");
                 yield return Captura("PuntoBillar");
             }
             if(i<=2){
@@ -586,6 +596,13 @@ public sealed partial class Tejo {
                 yield return Captura("RecorridoBillar"+i);
                 Tocar(BotonRecorrido.center);
                 Ver(!mirandoBillar && carambola.p[tirador]==origen && points[tirador]==ahora,"Mismas posiciones y marcador");
+                if(i==0){
+                    Ver(EsperarBillar && turn==0,"La pausa sobrevive al trazado");
+                    Tocar(SeguirBillar.center);
+                    Ver(turn==1 && entregar && points[0]==1,"Seguir tras leer la carambola");
+                    preferenciasVista&=~8;
+                    Debug.Log("Pausa de billar OK · recorrido, lectura y relevo");
+                }
             }else ResolverBillar(2);
         }
         Ver(faseBillar==FaseBillar.Final && perfil==JsonUtility.ToJson(liga),"Fin del billar local");
@@ -1046,8 +1063,9 @@ public sealed partial class Tejo {
         yield return Captura("VersionBeta");
         Debug.Log("Pantalla de beta OK · "+formatoBeta);
         Tocar(AbrirAyudas);
-        for(int i=0;i<3;i++)Tocar(AyudaJuego(i));
-        Ver(viendoAyudas && AltoContraste && CamaraEstable && !Vibracion,"Conmutadores");
+        for(int i=0;i<4;i++)Tocar(AyudaJuego(i));
+        preferenciasVista=0;LeerAyudas();
+        Ver(viendoAyudas && AltoContraste && CamaraEstable && !Vibracion && PausaDeTiro,"Conmutadores y guardado");
         yield return Captura("Ayudas");
         Tocar(FinPractica);Tocar(FinPractica);
         Ver(!viendoAyudas && !ajustes,"Volver a la rocola");
@@ -1059,10 +1077,10 @@ public sealed partial class Tejo {
         yield return Captura("Contraste");
         float fijo=court.cam.fieldOfView;
         zoom=1;power=.68f;lateral=0;
-        preferenciasVista=6;PositionDisc();
+        preferenciasVista=14;PositionDisc();
         var desde=SalidaFisica;
         Ver(fijo>court.cam.fieldOfView,"Zoom normal");
-        preferenciasVista=7;PositionDisc();
+        preferenciasVista=15;PositionDisc();
         Ver(Vector3.Distance(SalidaFisica,desde)<.00001f && Mathf.Abs(fijo-court.cam.fieldOfView)<.001f,"Misma salida sin zoom");
         target=Tiro.Apuntar(lateral,power);
         Fire();
@@ -1071,7 +1089,16 @@ public sealed partial class Tejo {
             Ver(Mathf.Abs(fijo-court.cam.fieldOfView)<.001f,"Cámara fija al impacto");
         }
         Ver(mode==Mode.Impact && points[0]==6,"Embocinada sin alterar el premio");
+        elapsed=5;
+        yield return null;
+        Ver(EsperarTejo && turn==0,"Sin avance por tiempo en tejo");
+        AccionJugada();AccionJugada();
+        yield return null;
+        Ver(EsperarTejo && points[0]==6,"La repetición vuelve a la pausa de lectura");
         yield return Captura("ImpactoFijo");
+        bool guia=assist;
+        ConsultarImpacto(HelpButton.center,true);
+        Ver(mode==Mode.RivalAim && turn==1 && assist==guia,"Seguir sin cambiar la guía");
         SalirDelDuelo();
         AccionViaje(JuegoGira(1).center,true);
         IniciarEscala();revelar=0;
@@ -1082,11 +1109,21 @@ public sealed partial class Tejo {
             Ver(zoom==0 && Mathf.Abs(sapo-court.cam.fieldOfView)<.001f,"Sapo sin zoom");
         }
         Ver(faseSapo==FaseSapo.Resultado && points[0]==50,"Boca de sapo");
+        elapsed=5;
+        yield return null;
+        Ver(EsperarSapo && tanda.Cantidad==1,"Leer la argolla sin límite");
+        guia=guiaSapo;
+        AccionSapo(AbrirPuntos.center,true,true,false);
+        Ver(puntosAbiertos,"Consultar la tanda");
+        AccionSapo(CerrarPuntos.center,true,true,false);
         yield return Captura("SapoFijo");
+        AccionSapo(HelpButton.center,true,true,false);
+        Ver(!EsperarSapo && faseSapo==FaseSapo.Listo && guiaSapo==guia && points[0]==50,"Segunda argolla");
+        Debug.Log("Lectura OK · tejo, repetición, puntajes de sapo y seguir sin cambiar la guía");
         SalirDelDuelo();SalirPasaporte();revelar=0;mapaSapo=juego;
         paused=ajustes=true;
         Tocar(AbrirAyudas);
-        for(int i=0;i<3;i++)Tocar(AyudaJuego(i));
+        for(int i=0;i<4;i++)Tocar(AyudaJuego(i));
         Tocar(FinPractica);Tocar(FinPractica);
         paused=false;
         Ver(preferenciasVista==0 && perfil==JsonUtility.ToJson(liga),"Restaurar sin pago");
@@ -1555,7 +1592,7 @@ public sealed partial class Tejo {
         yield return Captura("PremioMesa");
         Exigir(LigaSiloe.Leer(JsonUtility.ToJson(liga)).dominos.pano==1,"Conservar premio");
         Patio();
-        Debug.Log("Dos OK · tejo 10 lanzamientos, sapo 12 argollas, cambio, empate y revancha");
+        Debug.Log("Dos OK · tejo 10 lanzamientos, sapo 24 argollas, cambio, empate y revancha");
     }
 }
 #endif

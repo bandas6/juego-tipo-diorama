@@ -25,7 +25,7 @@ public sealed partial class Tejo {
     float ultimoChoque,zoomSalidaSapo;
     bool rapidoSapo,guiaSapo=true;
     Vector3 destello,salidaVisual;
-    Rect AcelerarSapo=>Centrar(H-44,144,48);
+    Rect AcelerarSapo=>AbrirPuntos;
     Rect DuracionSapo(int i)=>new Rect(15+i*117,H*.722f-23,107,46);
     bool ElegirOpcionSapo(Vector2 p){
         if(ElegirArgollas.Contains(p)){AbrirArgollas(ligaSapo.Acabado);return true;}
@@ -131,7 +131,7 @@ public sealed partial class Tejo {
             sonido.Pausar(true);
             return;
         }
-        if(down && HelpButton.Contains(p) && faseSapo!=FaseSapo.Apunte){guiaSapo=!guiaSapo;return;}
+        if(down && HelpButton.Contains(p) && !EsperarSapo && faseSapo!=FaseSapo.Apunte){guiaSapo=!guiaSapo;return;}
         if(!Humano && down && AcelerarSapo.Contains(p)){rapidoSapo=!rapidoSapo;return;}
         float dt=Time.deltaTime*(!Humano && rapidoSapo?2:1);
         elapsed+=dt;
@@ -200,7 +200,7 @@ public sealed partial class Tejo {
                 }
                 break;
             case FaseSapo.Resultado:
-                if(elapsed<(tanda.Completa?1.42f:Humano?1.06f:.88f))break;
+                if(EsperarSapo?!(down && HelpButton.Contains(p)):elapsed<(tanda.Completa?1.42f:Humano?1.06f:.88f))break;
                 if(tanda.Completa){
                     if(retoIndividual){
                         faseSapo=FaseSapo.Final;
@@ -364,8 +364,13 @@ public sealed partial class Tejo {
             Title("FILAS 10 / 20 / 30    •    PARED +40 AL 94%",alto+(EstadioSapo?31:38),12,paper);
             Title("JALA HACIA ABAJO Y SUELTA",H*.855f,16,paper);
         }else{
-            Title((Dos?"J"+(turn+1):turn==0?"TU TIRO":Nombres[Rival])+"  "+NumeroSapo+"/6",alto,18,paper);
-            if(!Humano && (faseSapo==FaseSapo.Rival || faseSapo==FaseSapo.Vuelo))Title(IntencionSapo,H*.76f,15,paper);
+            bool plan=!Humano && (faseSapo==FaseSapo.Rival || faseSapo==FaseSapo.Vuelo);
+            string tirador=(Dos?"J"+(turn+1):turn==0?"TU TIRO":Nombres[Rival])+"  "+NumeroSapo+"/6";
+            if(plan){
+                Fill(Centrar(156,288,55),ink,13);
+                Text(Centrar(144,280,24),tirador,16,paper);
+                Text(Centrar(168,280,22),IntencionSapo,13,gold);
+            }else Title(tirador,alto,18,paper);
             if(faseSapo==FaseSapo.Resultado){
                 string marca=tanda.Premio==0?(tanda.Choques>0?"¡CHOQUE!":"SIN PUNTOS"):
                     (tanda.Premio>argolla.puntos?"¡CARAMBOLA!":argolla.puntos==40?"¡PARED!":

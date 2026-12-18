@@ -276,7 +276,7 @@ public sealed partial class Tejo {
                         if(pistaImpacto!=null)Title(pistaImpacto,H*.73f+33,14,paper);
                     }
                 }
-                Button(VerJugada,Repitiendo?"SEGUIR":"VER JUGADA",ink,14);
+                Button(VerJugada,Repitiendo?(PausaDeTiro?"VOLVER":"SEGUIR"):"VER JUGADA",ink,14);
             }
         }
         ControlesTiro();
@@ -284,6 +284,10 @@ public sealed partial class Tejo {
     void ControlesTiro(){
         Card(PauseButton,ink);
         for(int j=0;j<2;j++)Fill(new Rect(30+j*12,H-54,6,20),paper,1);
+        if(EsperarTejo || (mode==Mode.Sapo && EsperarSapo)){
+            Button(HelpButton,"SEGUIR",gold,15);
+            return;
+        }
         bool ayuda=mode==Mode.Sapo?guiaSapo:assist;
         Button(HelpButton,ayuda?"GUÍA   SÍ":"GUÍA   NO",ayuda?gold:ink,14);
     }

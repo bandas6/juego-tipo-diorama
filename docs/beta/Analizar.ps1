@@ -67,9 +67,17 @@ $ayudas=@()
 $indicadoresAyuda=@('encuentra_ayudas','lee_normal','lee_con_fondo','prefiere_fondo','prefiere_camara_fija','conserva_ajustes')
 if(Test-Path -LiteralPath (Join-Path $Directorio 'ayudas.csv')){
     $ayudas=@(Read-Registros 'ayudas.csv')
+    # Las plantillas iniciales no incluian la comparacion de ritmo.
+    $ritmo=@('lee_auto','lee_pausa','sigue_sin_ayuda','prefiere_pausa')
+    if($ayudas.Count -and ($ritmo | Where-Object { $ayudas[0].PSObject.Properties.Name -contains $_ })){
+        $indicadoresAyuda+=$ritmo
+    }
     foreach($fila in $ayudas){
         if($fila.orden -notin @('AB','BA') -or $fila.juego -notin @('T','S')){
             throw "Orden o juego de ayudas incorrecto en la fila $($fila.id)"
+        }
+        if($fila.prefiere_pausa -match '\S' -and ($fila.lee_auto -notmatch '\S' -or $fila.lee_pausa -notmatch '\S')){
+            throw "Falta una condicion de lectura al elegir el ritmo, fila $($fila.id)"
         }
     }
 }
