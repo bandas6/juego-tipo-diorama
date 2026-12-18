@@ -164,6 +164,7 @@ public sealed partial class Tejo : MonoBehaviour {
             revelar=Mathf.Max(0,revelar-Time.unscaledDeltaTime);
             return;
         }
+        if(viendoArgollas){AccionArgollas(p,down,held,up);return;}
         if(leccion>=0){AccionPractica(p,down,held,up);return;}
         if(paused){
             if(ajustes){AccionPreferencias(p,down);return;}
@@ -321,6 +322,7 @@ public sealed partial class Tejo : MonoBehaviour {
     }
     void LateUpdate(){
         if(paused || court==null || mode==Mode.Seleccion || mode==Mode.Domino || mode==Mode.Billar || mode==Mode.Parques)return;
+        if(viendoArgollas){EncuadrarArgollas();return;}
         relojBarrio+=Time.deltaTime;
         Shader.SetGlobalFloat(TiempoBarrio,relojBarrio);
         if(mode==Mode.Ciudad || mode==Mode.Liga || mode==Mode.Vitrina)return;

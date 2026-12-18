@@ -96,6 +96,7 @@ public sealed partial class Tejo {
     }
     void ResultadoCopaSapo(){
         bool gana=points[0]>points[1];
+        if(copaSapo)Button(PremioArgolla,(ligaSapo.Acabado==zona+1?"EQUIPADA • ":"VER ARGOLLA • ")+FichaSapo.Nombres[zona+1],jade,15);
         string titulo=copaSapo?"¡COPA DE "+barrios[zona]+"!":gana?"¡DUELO GANADO!":points[0]==points[1]?"¡EMPATE!":"GANÓ "+Nombres[Rival];
         float y=H*.674f;
         Card(Centrar(y,360,116),ink,18);

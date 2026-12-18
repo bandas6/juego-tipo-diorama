@@ -15,6 +15,25 @@ public static class PruebasLigaSapo {
         var migrada=Recargar(LigaSapo.Leer("{\"ultimaZona\":2,\"rutas\":["+string.Join(",",viejas)+"]}"));
         Exigir(migrada.ultimaZona==2 && migrada.Actual(10,1).propio==50 &&
             migrada.Actual(1,2).contrario==70 && migrada.Actual(11,0).copas==0,"preservar bloques v1");
+        Exigir(migrada.Acabado==0 && migrada.Equipar(1) && migrada.Equipar(2) && !migrada.Equipar(3),"copas anteriores y acabados");
+        Exigir(Recargar(migrada).Acabado==2 && !migrada.Equipar(-1) && !migrada.Equipar(4),"persistir, rechazar fuera de rango");
+        Exigir(LigaSapo.Leer("{\"acabado\":3}").Acabado==0,"recuperar latón sin copa");
+        var baseAro=FichaSapo.Modelo(0);
+        var verts=baseAro.vertices;
+        var tri=baseAro.triangles;
+        var baseColor=baseAro.colors32;
+        for(int i=1;i<=3;i++){
+            var m=FichaSapo.Modelo(i);
+            var v=m.vertices;var t=m.triangles;var color=m.colors32;
+            Exigir(v.Length==verts.Length && t.Length==tri.Length && m==FichaSapo.Modelo(i),"reutilizar malla");
+            int distintos=0;
+            for(int j=0;j<v.Length;j++){
+                Exigir(v[j]==verts[j],"misma forma");
+                if(!color[j].Equals(baseColor[j]))distintos++;
+            }
+            for(int j=0;j<t.Length;j++)Exigir(t[j]==tri[j],"misma topología");
+            Exigir(distintos>100,"esmalte distinto");
+        }
         var tejo=LigaSiloe.Leer("");
         var antes=JsonUtility.ToJson(tejo);
         var liga=LigaSapo.Leer("");

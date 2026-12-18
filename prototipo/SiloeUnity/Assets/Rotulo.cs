@@ -218,6 +218,7 @@ public sealed partial class Tejo {
         if(alpha>0)Fill(new Rect(0,0,400,H),new Color(ink.r,ink.g,ink.b,alpha));
     }
     void PintarVista(){
+        if(viendoArgollas){PintarArgollas();return;}
         if(leccion>=0){PintarPractica();return;}
         if(ajustes){Preferencias();return;}
         if(entregar){if(paused)PanelSonido();else AvisarCambio();return;}

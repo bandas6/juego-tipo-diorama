@@ -98,7 +98,8 @@ public sealed partial class Tejo {
                 throw new System.Exception("Recuperación del perfil de tejo y mesas");
         }
         void ComprobarSapo(int copas){
-            if(LigaSapo.Cargar().Actual(0,0).copas!=copas)throw new System.Exception("Recuperación de la copa de sapo");
+            var recuperada=LigaSapo.Cargar();
+            if(recuperada.Acabado!=1 || recuperada.Actual(0,0).copas!=copas)throw new System.Exception("Recuperación de la copa de sapo");
         }
         var perfil=LigaSiloe.Leer("");
         perfil.negocio.monedas=134;
@@ -111,6 +112,7 @@ public sealed partial class Tejo {
         perfil.Guardar();
         var otra=LigaSapo.Leer("");
         otra.Actual(0,0).copas=1;
+        otra.Equipar(1);
         otra.Guardar();
         otra.Actual(0,0).copas=2;
         otra.Guardar();
@@ -1049,6 +1051,7 @@ public sealed partial class Tejo {
         yield return EnsayoPrimerGesto();
         yield return EnsayoMapaMesa();
         yield return EnsayoGiraMesa();
+        yield return EnsayoArgollas();
         ciudad.Ocultar();
         Patio();
         yield return Captura("Local");

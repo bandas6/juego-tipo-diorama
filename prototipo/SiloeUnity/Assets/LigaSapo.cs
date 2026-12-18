@@ -48,6 +48,14 @@ public sealed class LigaSapo {
         }
     }
     public int ultimaZona;
+    [SerializeField] int acabado;
+    public int Acabado=>acabado;
+    public bool Disponible(int modelo)=>modelo==0 || modelo>0 && modelo<=Zonas && Copas(modelo-1)>0;
+    public bool Equipar(int modelo){
+        if(!Disponible(modelo))return false;
+        acabado=modelo;
+        return true;
+    }
     [SerializeField] Ruta[] rutas;
     public Ruta Actual(int id,int zona)=>rutas[zona*LigaSiloe.Total+id];
     public int Copas(int zona){
@@ -81,6 +89,7 @@ public sealed class LigaSapo {
             var r=liga.rutas[i];
             if(r==null || !r.Valida() || !liga.Abierta(i/LigaSiloe.Total))liga.rutas[i]=new Ruta();
         }
+        if(!liga.Disponible(liga.acabado))liga.acabado=0;
         if(!liga.Abierta(liga.ultimaZona))liga.ultimaZona=0;
         return liga;
     }

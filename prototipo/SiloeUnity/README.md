@@ -222,6 +222,8 @@ En **Mi Patio → Tejo**, elige **Siloé**, **Alameda** o **San Antonio** antes 
 
 ### Sapo · duelo de argollas
 
+En **Mi Patio → Sapo → Argollas** puedes girar los cuatro acabados y elegir uno para las seis argollas. Las copas de Siloé, Alameda y San Antonio desbloquean Lucero, Lulada y Farol respectivamente. Cuenta cualquier copa anterior. También puedes ver la recompensa al ganar una final o volver al latón inicial. Se conserva el tamaño, la física y la puntuación. [Los tres premios y la gira en Unity para Windows](capturas/club/Argollas-Unity.jpg) con perfiles de prueba.
+
 Toca **Puntajes** antes de lanzar o mientras se muestra tu resultado para consultar el valor de cada entrada del mueble. El turno queda en pausa. Abajo se ven las seis argollas con sus puntos actuales. Si una argolla empuja a otra hacia un hueco, se actualiza el valor de la que entró. **Volver a la raya** conserva el turno. [Los tres muebles y una tanda en Unity para Windows](capturas/club/Puntajes-Unity.jpg).
 
 [Las tres mesas en Android](capturas/sapo/Proporcion.jpg) · [Doble desde la raya](capturas/sapo/Doble.jpg)

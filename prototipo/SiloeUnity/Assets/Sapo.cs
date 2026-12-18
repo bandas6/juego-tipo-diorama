@@ -18,8 +18,9 @@ public sealed partial class Tejo {
     bool rapidoSapo,guiaSapo=true;
     Vector3 destello,salidaVisual;
     Rect AcelerarSapo=>Centrar(H-44,144,48);
-    Rect DuracionSapo(int i)=>new Rect(28+i*176,H*.722f-23,168,46);
+    Rect DuracionSapo(int i)=>new Rect(15+i*117,H*.722f-23,107,46);
     bool ElegirOpcionSapo(Vector2 p){
+        if(ElegirArgollas.Contains(p)){AbrirArgollas(ligaSapo.Acabado);return true;}
         for(int i=0;i<nombresMesa.Length;i++){
             if(SelectorMesa(i).Contains(p)){
                 tipoMesa=(MesaSapo)i;
@@ -35,6 +36,7 @@ public sealed partial class Tejo {
     void OpcionesSapo(){
         for(int i=0;i<nombresMesa.Length;i++)
             Button(SelectorMesa(i),nombresMesa[i],(int)tipoMesa==i?gold:ink,14);
+        Button(ElegirArgollas,"ARGOLLAS",uva,14);
         Button(DuracionSapo(0),"1 RONDA",rondasSapo==1?gold:ink,15);
         Button(DuracionSapo(1),Rounds+" RONDAS",rondasSapo==Rounds?gold:ink,15);
     }
@@ -52,6 +54,9 @@ public sealed partial class Tejo {
             for(int i=0;i<anteriores.Length;i++)
                 anteriores[i]=Instantiate(fichaSapo,mesaSapo,false);
         }
+        var modelo=FichaSapo.Modelo(ligaSapo.Acabado);
+        fichaSapo.GetComponent<MeshFilter>().sharedMesh=modelo;
+        foreach(var anterior in anteriores)anterior.GetComponent<MeshFilter>().sharedMesh=modelo;
         CarrilSapo.Colorear(carril,retoIndividual?zonaPostal:EnGira?escalaViaje:EnCopaSapo?zona:-1);
         mesaSapo.gameObject.SetActive(true);
         Shader.SetGlobalFloat("_CarrilSapo",1);
@@ -104,6 +109,7 @@ public sealed partial class Tejo {
         if(faseSapo==FaseSapo.Final){
             if(retoIndividual){AccionFinReto(p,down);return;}
             if(EnGira){AccionResultadoViaje(p,down);return;}
+            if(EnCopaSapo && copaSapo && down && PremioArgolla.Contains(p)){AbrirArgollas(zona+1);return;}
             if(atras || (down && BackButton.Contains(p)))SalirDelDuelo();
             else if(down && PlayButton.Contains(p)){
                 if(EnCopaSapo)ContinuarCopaSapo();else JugarSapo();
