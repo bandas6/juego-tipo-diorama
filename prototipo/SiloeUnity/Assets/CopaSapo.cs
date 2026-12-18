@@ -87,11 +87,11 @@ public sealed partial class Tejo {
         Card(Centrar(y,356,Mathf.Min(108,H*.161f)),uva,18);
         Text(Centrar(y-29,350,25),MesasZona[zona]+"   •   "+(paso==4?"FINAL":"DUELO "+(paso+1)+" DE 5"),14,gold);
         Text(Centrar(y,348,31),Nombres[Rival],22,paper);
-        string pista=RutaSapo.rondas>0?"RONDA "+(RutaSapo.rondas+1)+" DE "+rondasSapo+"   •   "+RutaSapo.propio+" - "+RutaSapo.contrario:
+        string pista=RutaSapo.Jugadas>0?RutaSapo.Avance:RutaSapo.rondas>0?"RONDA "+(RutaSapo.rondas+1)+" DE "+rondasSapo+"   •   "+RutaSapo.propio+" - "+RutaSapo.contrario:
             rondasSapo+" RONDAS   •   6 ARGOLLAS POR TURNO";
         Text(Centrar(y+29,350,24),pista,13,paper);
         Rotulo("boton",PlayButton.center.y+2,350);
-        Text(PlayButton,RutaSapo.rondas>0?"SEGUIR EL DUELO":paso==4?"JUGAR LA FINAL":"JUGAR DUELO "+(paso+1),21,ink);
+        Text(PlayButton,RutaSapo.EnCurso?"SEGUIR EL DUELO":paso==4?"JUGAR LA FINAL":"JUGAR DUELO "+(paso+1),21,ink);
         Text(BackButton,"VOLVER A CALI",15,paper);
     }
     void ResultadoCopaSapo(){

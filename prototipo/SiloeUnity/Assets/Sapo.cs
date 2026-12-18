@@ -72,12 +72,12 @@ public sealed partial class Tejo {
         round=1;
         if(EnCopaSapo){
             round+=RutaSapo.rondas;
-            points[0]=RutaSapo.propio;
-            points[1]=RutaSapo.contrario;
+            if(RutaSapo.Reanudar(tanda,tipoMesa,points))turn=RutaSapo.Turno;
+
             Debug.Log($"Siloe Copa Sapo {barrios[zona]} mesa {tipoMesa} duelo {paso+1} rival {Nombres[Rival]} ronda {round}");
         }
-        zoom=Dos?0:1;
-        tanda.Recoger(tipoMesa);
+        zoom=Dos || (EnCopaSapo && RutaSapo.Jugadas>0)?0:1;
+        if(!EnCopaSapo)tanda.Recoger(tipoMesa);
         PrepararArgolla();
         if(!Dos)Ensenar(1);
         VistaSapo();
@@ -91,7 +91,7 @@ public sealed partial class Tejo {
         punteria=new Punteria(EstadioSapo?dificultad/3:0,1+tanda.Cantidad+(round-1)*TandaSapo.Capacidad,false,false,retoIndividual?semillaReto+1:0);
         if(!Humano){
             int tramo=round==rondasSapo && tanda.Cantidad>=3?5:Mathf.Min(round,3);
-            target=Argolla.Rival(azarSapo,Rival,points[0]-points[1],tramo,tipoMesa,dificultad);
+            target=Argolla.Rival(EnCopaSapo?RutaSapo.AzarRival():azarSapo,Rival,points[0]-points[1],tramo,tipoMesa,dificultad);
             if(tanda.Cantidad==0)sonido.Turno(Rival,round);
         }
     }
@@ -168,7 +168,14 @@ public sealed partial class Tejo {
                 }
                 if(!tanda.EnJuego){
                     points[turn]+=tanda.Premio;
-                    if(EnCopaSapo && turn==1 && tanda.Completa)GuardarCopaSapo();
+                    if(EnCopaSapo){
+                        if(turn==1 && tanda.Completa)GuardarCopaSapo();
+                        else{
+                            RutaSapo.Anotar(target,points[0],points[1],azarSapo);
+                            ligaSapo.ultimaZona=zona;
+                            ligaSapo.Guardar();
+                        }
+                    }
                     if(!Dos && turn==1 && tanda.Completa && round==rondasSapo){
                         if(EnGira)selloNuevo=Libreta.Registrar(escalaViaje,points[0],points[1]);
                         Pagar(1,points[0].CompareTo(points[1]),EnCopaSapo && copaSapo);

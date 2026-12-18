@@ -96,7 +96,7 @@ En **Cali → Sapo → Ver ruta** puedes reconocer la mesa y los cinco rivales. 
 | Alameda | Tres en línea | Prueba las bocas de cobre, que son más pequeñas |
 | San Antonio | Doble | Alterna entre el sapo de abajo y la boca superior del espaldar |
 
-Cada duelo tiene dos rondas y cada final tiene tres. Cada ronda incluye seis argollas tuyas y seis del rival. Puedes salir por **Pausa → Volver a Cali**. La última ronda completa queda guardada. Si pierdes o empatas, puedes repetir el duelo. Los resultados de sapo se guardan aparte de los torneos y la experiencia de tejo. En **Mi Patio** siguen disponibles los tres muebles para practicar.
+Cada duelo tiene dos rondas y cada final tiene tres. Cada ronda incluye seis argollas tuyas y seis del rival. Puedes salir por **Pausa → Volver a Cali**. Cada argolla resuelta se guarda por personaje y barrio. **Seguir el duelo** devuelve las piezas a la mesa y retoma el siguiente lanzamiento tuyo o del rival. Si sales con una argolla en el aire, vuelves a lanzar esa pieza. Si pierdes o empatas, puedes repetir el duelo. Los resultados de sapo se guardan aparte de los torneos y la experiencia de tejo. En **Mi Patio** siguen disponibles los tres muebles para practicar.
 
 ### Parqués rápido para dos
 

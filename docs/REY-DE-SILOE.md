@@ -71,7 +71,7 @@ El escenario y el mueble de cada barrio comparten una malla con iluminación hor
 - Cada uno de los tres barrios tiene cuatro duelos de dos rondas y una final de tres. En cada ronda cada jugador tira seis argollas. Gana el mayor acumulado. Un empate o derrota conserva las victorias previas de esa ruta.
 - La primera copa de Siloé abre Alameda y la de Alameda abre San Antonio para todos los personajes. Cada personaje conserva sus propios duelos por barrio. Al ganar una copa se puede repetir el circuito. El número de copas se conserva.
 - Las victorias de Alameda desbloquean a los mismos invitados en ambos juegos. El orden coincide con el de tejo. Se toma el mayor avance entre juegos para evitar contar dos veces a una persona. San Antonio enfrenta a una selección de rivales de los barrios anteriores. Cuando el jugador está en esa lista se usa un suplente.
-- El progreso se escribe en `siloe.sapo.liga.v1` al asentarse la sexta argolla del rival. Salir durante una ronda descarta solo esa ronda. Los resultados del sapo no conceden XP de tejo ni modifican el historial, las copas o las rondas de ese torneo.
+- El progreso se escribe en `siloe.sapo.liga.v1` cuando se detienen las piezas de cada lanzamiento. Al reanudar se reconstruye la ronda con las mismas coordenadas y se verifica el marcador. Los puntos de las rondas completas se conservan por separado. La sexta argolla del rival cierra la ronda. Los resultados del sapo no conceden XP de tejo ni modifican el historial, las copas o las rondas de ese torneo.
 
 ### Dificultad medida
 

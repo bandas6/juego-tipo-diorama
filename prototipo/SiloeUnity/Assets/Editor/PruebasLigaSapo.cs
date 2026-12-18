@@ -74,7 +74,53 @@ public static class PruebasLigaSapo {
         liga=Recargar(liga);
         Exigir(liga.Actual(1,0).rondas==0 && liga.Copas(2)==1,"recuperación parcial");
         Debug.Log("Liga Sapo · 15 duelos, empates, derrotas, reanudación, copas, invitados y 16 personajes verificados");
+        Interrupciones();
         Medir();
+    }
+    static void Interrupciones(){
+        var azar=new System.Random(91225);
+        var a=new TandaSapo();
+        var b=new TandaSapo();
+        int pruebas=0,golpes=0,empujadas=0;
+        for(int z=0;z<3;z++){
+            var mueble=LigaSapo.Mesa(z);
+            for(int serie=0;serie<30;serie++){
+                var ruta=new LigaSapo.Ruta{victorias=serie%5,rondas=1,propio=50,contrario=40};
+                a.Recoger(mueble);
+                int[] puntos={50,40},copia=new int[2];
+                for(int k=0;k<12;k++){
+                    int j=k/6;
+                    var meta=new Vector2((float)azar.NextDouble()*.55f+.08f,(float)azar.NextDouble()*.85f-.45f);
+                    var ficha=a.Lanzar(meta);
+                    while(a.EnJuego)a.Avanzar(1f/(k%2==0?60:20));
+                    puntos[j]+=a.Premio;
+                    golpes+=a.Choques;
+                    if(a.Premio>ficha.puntos)empujadas++;
+                    if(k==11){
+                        ruta.Registrar(puntos[0],puntos[1]);
+                        Exigir(ruta.Jugadas==0 && ruta.Valida(),"cerrar al duodécimo tiro");
+                        break;
+                    }
+                    ruta.Anotar(meta,puntos[0],puntos[1],azar);
+                    if(k==5)a.Recoger(mueble);
+                    int semilla=ruta.AzarRival().Next();
+                    ruta=JsonUtility.FromJson<LigaSapo.Ruta>(JsonUtility.ToJson(ruta));
+                    ruta.RevisarTanda();
+                    Exigir(ruta.Reanudar(b,mueble,copia) && ruta.Jugadas==k+1 && ruta.Turno==(k+1)/6,"turno");
+                    Exigir(semilla==ruta.AzarRival().Next(),"rival estable");
+                    Exigir(copia[0]==puntos[0] && copia[1]==puntos[1] && a.Cantidad==b.Cantidad,"marcador");
+                    for(int i=0;i<a.Cantidad;i++)Exigir(a[i].posicion==b[i].posicion && a[i].puntos==b[i].puntos &&
+                        a[i].rebotes==b[i].rebotes && a[i].EnMesa==b[i].EnMesa,"recuperar contactos y entradas");
+                    pruebas++;
+                }
+            }
+        }
+        foreach(var mal in new[]{"[1]","[2143289344,0]","[0,2139095040]","[1077936128,0]"}){
+            var rota=LigaSapo.Leer("{\"rutas\":[{\"victorias\":2,\"rondas\":1,\"propio\":60,\"semilla\":1,\"blancos\":"+mal+"}]}").Actual(0,0);
+            Exigir(rota.Jugadas==0 && rota.propio==60 && rota.rondas==1 && rota.victorias==2,"descartar solo el parcial ilegible");
+        }
+        Exigir(empujadas>0,"cobertura empujones");
+        Debug.Log($"Reanudar sapo OK · {pruebas} cortes en 90 rondas, {golpes} choques y {empujadas} entradas por empuje");
     }
     static void Medir(){
         var t=new TandaSapo();

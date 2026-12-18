@@ -200,6 +200,7 @@ public sealed partial class Tejo {
         var centro=new Vector2(72,y);
         int actual=DuelosCali;
         int rondas=mapaDomino?(SeguirMesa?1:0):mapaSapo?RutaSapo.rondas:Ruta.rondas;
+        bool continuar=mapaDomino?SeguirMesa:mapaSapo?RutaSapo.EnCurso:Ruta.rondas>0;
         if(mapaDomino && Disponible)MostrarParejaMapa(y,tam);
         else if(Disponible){
             int otro=mapaSapo?LigaSapo.Oponente(jugador,zona,actual):Oponente(actual);
@@ -207,7 +208,7 @@ public sealed partial class Tejo {
             Text(new Rect(126,y-39,248,22),barrios[zona]+"   •   DUELO "+(actual+1)+" DE 5",14,gold);
             Text(new Rect(125,y-19,250,38),Nombres[otro],otro==10?19:otro>=4?23:26,paper);
             string detalle=Ruta.rondas>0?"RONDA "+(Ruta.rondas+1)+"    •    "+Ruta.propio+" - "+Ruta.contrario:otro>=8 && otro<11?Rivales.Origen[otro-6]:Rivales.Rasgo[otro];
-            if(mapaSapo)detalle=rondas>0?"RONDA "+(rondas+1)+"   •   "+RutaSapo.propio+" - "+RutaSapo.contrario:
+            if(mapaSapo)detalle=RutaSapo.Jugadas>0?RutaSapo.Avance:rondas>0?"RONDA "+(rondas+1)+"   •   "+RutaSapo.propio+" - "+RutaSapo.contrario:
                 MesasZona[zona]+"   •   "+LigaSapo.Rondas(actual)+" RONDAS";
             Text(new Rect(125,y+18,250,23),detalle,mapaSapo?12:14,paper);
         }else{
@@ -219,7 +220,7 @@ public sealed partial class Tejo {
         }
         var r=JugarZona;
         Rotulo("boton",r.center.y+1,Mathf.Min(371,panel*1.53f));
-        Text(r,!Disponible?"VOLVER A "+barrios[ZonaPrevia]:rondas>0?"SEGUIR EL DUELO":actual==4?"JUGAR LA FINAL":"JUGAR EN "+barrios[zona],zona==2?17:zona==1?19:21,ink);
+        Text(r,!Disponible?"VOLVER A "+barrios[ZonaPrevia]:continuar?"SEGUIR EL DUELO":actual==4?"JUGAR LA FINAL":"JUGAR EN "+barrios[zona],zona==2?17:zona==1?19:21,ink);
         for(int i=0;i<3;i++){
             var pie=PieCali(i);
             if(i==2)Fill(new Rect(pie.x,pie.y+4,pie.width,43),jade,14);
