@@ -20,6 +20,12 @@ public sealed partial class Tejo {
         yield return null;
         yield return null;
         var juego=FindFirstObjectByType<Tejo>();
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloPortadas")>=0){
+            juego.bienvenida=0;
+            yield return juego.CompararPortadas();
+            Application.Quit();
+            yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloNavegacion")>=0){
             juego.bienvenida=0;
             yield return juego.EnsayarNavegacion();
@@ -264,11 +270,41 @@ public sealed partial class Tejo {
         Debug.Log("40 ciclos completos");
     }
     string vistaAuditada;
-    IEnumerator Captura(string nombre){
+    // Maquetas de identidad. Ninguna imagen de docs se incluye en el APK.
+    IEnumerator CompararPortadas(){
+        foreach(var id in new[]{"A","B","C"}){
+            var nombre="PortadaPatio"+id;
+            var logo=new Texture2D(2,2,TextureFormat.RGBA32,true);
+            if(!logo.LoadImage(File.ReadAllBytes("../../docs/beta/identidad-patio/logo-"+id+".png"),true))
+                throw new System.Exception("No se pudo cargar "+nombre);
+            logo.filterMode=FilterMode.Trilinear;
+            yield return Captura(nombre,logo);
+            Destroy(logo);
+        }
+        Debug.Log("Portadas OK");
+    }
+    void RotuloPortada(Texture2D logo){
+        GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1))*Matrix4x4.Translate(margenUI);
+        Fill(new Rect(0,0,400,H),new Color32(32,12,43,62));
+        Banderas(-37);
+        float w=Mathf.Min(382,H*.52f);
+        float y=H*.22f;
+        float alto=w*logo.height/logo.width;
+        Dibujo(logo,Centrar(y,w,alto));
+        float pie=H-56;
+        Fill(Centrar(pie+4,342,49),new Color32(23,10,32,205),22);
+        Fill(Centrar(pie,342,49),ink,22);
+        Text(Centrar(pie,323,32),"7 JUEGOS  •  UNA RUTA POR COLOMBIA",14,paper);
+    }
+    IEnumerator Captura(string nombre,Texture2D marca=null){
         var rt=new RenderTexture(Screen.width,Screen.height,24);
         court.cam.targetTexture=rt;
         yield return null;
         yield return new WaitForEndOfFrame();
+        if(marca){
+            ciudad.Mostrar(1);
+            AnimarParadas();
+        }
         court.cam.Render();
         court.cam.targetTexture=null;
         RenderTexture.active=rt;
@@ -285,7 +321,7 @@ public sealed partial class Tejo {
             GUI.skin=null;
             GUI.BeginClip(new Rect(0,0,Screen.width,Screen.height));
             vistaAuditada=nombre;
-            OnGUI();
+            if(marca)RotuloPortada(marca);else OnGUI();
             GUI.EndClip();
         }finally{
             vistaAuditada=null;

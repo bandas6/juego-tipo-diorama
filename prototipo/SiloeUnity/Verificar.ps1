@@ -1,6 +1,6 @@
 # Ejecución local en Windows. No instala ni cambia datos del dispositivo.
 param(
-    [ValidateSet('Todo','Interfaz','Android','Perfiles','Compacta','Billar','Domino','Parques','Navegacion')][string]$Prueba='Todo',
+    [ValidateSet('Todo','Interfaz','Android','Perfiles','Compacta','Billar','Domino','Parques','Navegacion','Portadas')][string]$Prueba='Todo',
     [switch]$RecorridoLargo,
     [switch]$PantallasExtra,
     [switch]$EnsayoBundle,
@@ -29,7 +29,9 @@ function Invoke-PruebaUnity {
     if(!(Test-Path -LiteralPath $rutaLog)){ throw "Falta el registro de $Registro" }
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
-    $marcas=if($Registro -like 'navegacion*'){
+    $marcas=if($Registro -like 'portadas*'){
+        'Portadas OK','PortadaPatioA','PortadaPatioB','PortadaPatioC'
+    }elseif($Registro -like 'navegacion*'){
         'Navegacion OK','Salento OK','Norte OK','Recuerdos OK','Vida OK','Sabana OK','Ayuda de ruta OK'
     }elseif($Registro -like 'parques*'){
         'Arrastre de peones OK','Familia OK'
@@ -94,7 +96,7 @@ try {
             return
         }
         $formatos=@(@{Ancho=480;Alto=768},@{Ancho=480;Alto=1025})
-        if($Prueba -in @('Billar','Domino','Parques','Navegacion')){
+        if($Prueba -in @('Billar','Domino','Parques','Navegacion','Portadas')){
             $formatos=@(@{Ancho=480;Alto=720},@{Ancho=480;Alto=1025})
         }elseif($Prueba -eq 'Compacta'){
             $formatos=@(@{Ancho=480;Alto=720})
@@ -113,6 +115,7 @@ try {
             if($Prueba -eq 'Billar'){$registro="billar$id";$extra='-soloBillar'}
             if($Prueba -eq 'Domino'){$registro="domino$id";$extra='-soloDomino'}
             if($Prueba -eq 'Navegacion'){$registro="navegacion$id";$extra='-soloNavegacion'}
+            if($Prueba -eq 'Portadas'){$registro="portadas$id";$extra='-soloPortadas'}
             if($Prueba -eq 'Parques'){$registro="parques$id";$extra='-soloParques'}
             if($Prueba -eq 'Parques' -and $VideoFichas -and $id -eq 600){$extra+=' -videoFichas'}
             Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "$extra -screen-fullscreen 0 -screen-width $ancho -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
@@ -125,7 +128,7 @@ try {
             }
         }
     }
-    if($Prueba -notin @('Interfaz','Compacta','Billar','Domino','Parques','Navegacion')){
+    if($Prueba -notin @('Interfaz','Compacta','Billar','Domino','Parques','Navegacion','Portadas')){
         $orden=$comun+' -buildTarget Android -executeMethod BuildSiloe.Android'
         if($EnsayoBundle){
             Invoke-PruebaUnity $Unity ($orden+' -ensayoBundle') 'bundle'
