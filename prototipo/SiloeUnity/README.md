@@ -1,6 +1,6 @@
 # Tejo Siloé · prueba de Android
 
-La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar de tres bandas y parqués. Incluye tres barrios de Cali, una gira por Medellín, Bogotá y Cartagena, dieciséis personajes y un patio que se puede ampliar.
+La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar y parqués. Incluye tres barrios de Cali, una gira por Medellín, Bogotá y Cartagena, dieciséis personajes y un patio que se puede ampliar.
 
 ![El patio ampliado y los cinco juegos en el reproductor de Unity para Windows](capturas/club/Cinco-Unity.jpg)
 
@@ -132,9 +132,22 @@ En dominó el rival puede preferir dobles, soltar puntos altos, cerrar las punta
 
 [Gestos y estilos en Unity para Windows](capturas/club/Rivales-Unity.jpg) · [Retrato de tejo, grada y rocola en pantalla alta](capturas/club/Rotulos-Unity.jpg)
 
-### Billar de tres bandas
+### Billar en los tres barrios
 
-En **Mi Patio → Billar** puedes elegir salón, ensayar un tiro sin premios, jugar contra la CPU o compartir el teléfono con otra persona. J1 usa la blanca y J2 la amarilla. Las mesas comparten las medidas, las bandas y las reglas.
+En **Mi Patio → Billar** elige salón, modalidad y rival. Puedes jugar contra la CPU o con otra persona en el mismo teléfono. El taco, la cámara y la sensibilidad se conservan al cambiar de modalidad. El botón **Ensayar** está en tres bandas. La escuela y las postales mantienen esa variante.
+
+| Modalidad | Objetivo | Mesa |
+| --- | --- | --- |
+| Tres bandas | Toca ambas bolas con tres o más rebotes antes del segundo contacto. | Cerrada, cinco tiros por persona |
+| Carambola libre | Toca ambas bolas en cualquier orden. Puedes sumar sin tocar banda. | Cerrada, cinco tiros por persona |
+| Bola 8 | Completa tus lisas o rayadas y mete la negra en un tiro posterior. | Seis troneras, triángulo de quince |
+| Bola 9 | Toca primero la menor. Emboca la 9 legalmente, incluso por combinación. | Seis troneras, rombo de nueve |
+
+En carambola J1 tira con la blanca y J2 con la amarilla. En bola 8 y bola 9 ambos usan la blanca. El marcador amplía la bola que vas a tocar. Su aro verde indica que es válida y el rojo avisa de un primer contacto incorrecto. Una falta permite al rival tocar el paño para colocar la blanca y confirmar con **Apuntar**.
+
+**Reglas de casa** inspiradas en las [reglas de pool de la WPA](https://www.wpapool.com/wp-content/uploads/2026/01/2026.01.02-WPA-Rules.pdf#page=20) y las [reglas de carambola de la RFEB](https://fab.es/wp-content/uploads/2018/01/Reglas-del-Juego-de-Carambola.pdf#page=10). En el saque debe entrar alguna bola de color o cuatro distintas deben llegar a banda. Un saque corto deja la blanca en mano y se conservan las posiciones. Luego hay que embocar o tocar banda tras el primer contacto. En bola 8 el saque deja la mesa abierta. La primera bola embocada en un tiro válido posterior define los grupos. Meter una propia permite repetir. La negra vuelve al paño si entra en el saque. Después del saque, adelantarla o meterla con falta da la victoria al rival. En bola 9 cualquier bola embocada legalmente da otro tiro. Si la 9 cae con falta, vuelve al paño. Se juega a una partida sin anunciar tronera, sin tiro de empuje ni eliminación por tres faltas consecutivas.
+
+Los [insertos de las troneras](../../arte/blender/mi-patio/Troneras.blend) se generan con [Blender](../../arte/blender/mi-patio/troneras.py). Las seis bocas se abren en las mismas mesas que usa la carambola. Los centros y radios de recorte de `SalonBillar.shader` corresponden a `PoolBarrio.Boca` y `Apertura`. El contacto entre bolas usa la misma transferencia de impulso en los cuatro juegos.
 
 | Salón | Paño y sello | Detalles al girar |
 | --- | --- | --- |
@@ -147,14 +160,14 @@ En **Mi Patio → Billar** puedes elegir salón, ensayar un tiro sin premios, ju
 La beta `91FF2FEE` se instaló en el 2201117TL. [Capturas reales del selector, la práctica de Siloé y la consulta de otro tiro](capturas/club/Billar3D-Android.png), reducidas y sin la barra de estado. SurfaceFlinger registró 29,93 fps en una muestra de 127 cuadros durante la sesión de práctica. La muestra incluye una vista de resultado y no permite estimar por separado el rendimiento de la cámara en movimiento.
 
 1. **Apunta** tocando el paño. En 3D puedes deslizar el dedo a los lados para girar alrededor de la bola. La rueda **Afinar** permite ajustes pequeños. Cada toque en los botones de menos y más gira el taco 0,2 grados. Mantén el botón pulsado para seguir girando.
-2. **Elige la vista** con **Arriba** o **3D**. Conservas la dirección. La línea llega al primer contacto o al final del alcance. La flecha dorada anticipa la salida de tu bola y la otra flecha indica el rumbo inicial de la bola que tocas.
+2. **Elige la vista** con **Arriba** o **3D**. Conservas la dirección. En carambola la guía anticipa el primer contacto o el final del alcance. En pool muestra la dirección hacia la primera bola o banda, independientemente de la fuerza.
 3. **Baja el taco lateral y suelta** para tirar. La fuerza depende del recorrido del dedo. Para cancelar, regresa al inicio antes de soltar o aparta el dedo hacia el centro. Un toque accidental, una segunda pulsación simultánea o perder el foco cancelan el golpe. **Taco der.** y **Taco izq.** cambian la barra de lado. El juego recuerda la mano y la vista en el teléfono.
 4. **Practica** tocando el aro dorado y bajando el taco hasta la marca del 91 %. Solo en el ensayo se facilita acertar esas dos marcas.
-5. **Revisa el tiro** desde arriba. La cámara sube tras el golpe en 3D. Si el giro de retorno superaría los 90 grados o está activa la cámara fija, pasa directamente a la vista superior. Se iluminan los indicadores de bandas y bolas a medida que ocurren los contactos. **Ver recorrido** detiene el cambio de turno para leer los rebotes numerados. **Seguir** conserva el resultado y la posición de las bolas.
+5. **Revisa el tiro** desde arriba. La cámara sube tras el golpe en 3D. Si el giro de retorno superaría los 90 grados o está activa la cámara fija, pasa directamente a la vista superior. En carambola se iluminan los indicadores de bandas y bolas a medida que ocurren los contactos. **Ver recorrido** detiene el cambio de turno para leer los rebotes numerados. **Seguir** conserva el resultado y la posición de las bolas.
 
 El gesto lateral sigue la [guía de controles móviles de Miniclip](https://support.miniclip.com/hc/en-us/articles/35451942766865-Basic-Controls-Improving-your-skills-8-Ball-Pool). La separación visual de paño, bandas y marco toma como referencia las [capturas de 8 Ball Pool](https://play.google.com/store/apps/details?id=com.miniclip.eightballpool). Los salones y los muebles son modelos originales de Blender. La rueda también se inspira en [3 Cushion Billiards: Systems](https://play.google.com/store/apps/details?id=com.fntuna.ucbant).
 
-Para probar el billar por separado, ejecuta `.\Verificar.ps1 -Prueba Billar` desde esta carpeta. Comprueba las cámaras, la carga, la cancelación, la coincidencia del primer rebote, la revancha y la CPU en 480 × 720 y 480 × 1025. Los perfiles de ensayo de Windows viven en memoria.
+Para probar el billar por separado, ejecuta `.\Verificar.ps1 -Prueba Billar` desde esta carpeta. Comprueba las cuatro modalidades, las seis troneras, la blanca en mano, las cámaras, la carga, la cancelación, la coincidencia del primer rebote, la revancha y la CPU en 480 × 720 y 480 × 1025. Los perfiles de ensayo de Windows viven en memoria.
 
 Se alternan cinco tiros por persona y se conservan las posiciones entre tiros. La bola que golpeas debe tocar las otras dos. Consigues un punto si tu bola ya había rebotado tres veces o más en las bandas cuando toca la segunda bola distinta. Los rebotes posteriores no cambian el resultado. La modalidad es una adaptación corta, con movimiento plano y sin efecto lateral. La CPU evalúa direcciones con la misma simulación. El duelo individual da monedas, fama y experiencia. Las partidas compartidas dejan intactas las ligas.
 
@@ -487,3 +500,7 @@ La portada y la partida comparten las mallas. La cámara cambia de ortográfica 
 Los dos jugadores aparecen en el marcador. Los ojos de la grada se completan en el material con coordenadas del atlas original. Si pintas las pupilas en Krita, retira las correspondientes del material para evitar duplicarlas. Los jugadores del marcador conservan los retratos originales.
 
 Antes de ampliar la cancha, probar diez lanzamientos con guía y diez sin ella. Registrar cuántos se salen por exceso de fuerza, si se puede cancelar a tiempo y si se distingue qué mecha se activó. Repetir la medición de fluidez en una sesión prolongada.
+
+[Carambola libre en Siloé, bola 8 en Alameda y bola 9 en San Antonio, capturadas en el reproductor de Windows](capturas/club/Modalidades-Unity.png). Las tres vistas corresponden a pruebas de juego local.
+
+La beta `5D51120D` se instaló en el 2201117TL. [Selector y saque de bola 8 en el teléfono](capturas/club/Pool-Android.png), con la barra de estado recortada. Unity registró 360 cuadros en 12,03 segundos de billar, unos 29,93 fps con tope de 30. De ellos, 106 correspondieron a impulso o rodaje. El percentil 95 fue de 34 ms en los tres bloques de 120 cuadros. Es una muestra breve de una partida.

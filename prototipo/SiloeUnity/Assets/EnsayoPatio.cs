@@ -31,6 +31,7 @@ public sealed partial class Tejo {
             juego.ciudad.Ocultar();
             juego.Patio();
             yield return juego.EnsayoBillar();
+            yield return juego.EnsayarVariantes();
             Debug.Log("Ensayo de billar completo");
             Application.Quit();
             yield break;

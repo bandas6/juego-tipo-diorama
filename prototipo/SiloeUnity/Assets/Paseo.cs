@@ -88,7 +88,7 @@ public sealed partial class Tejo {
         if(destino==Lugar.Patio && !EnDetalle)return;
         regresando=destino==Lugar.Patio;
         if(!regresando)lugar=destino;
-        if(destino==Lugar.Billar && salon!=null)salon.Colocar(new TresBandas(),0,Vector2.up,-1);
+        if(destino==Lugar.Billar)MostrarVariante();
         if(destino==Lugar.Vitrina)SugerirCopa();
         if(destino==Lugar.Jugos){bebidaVista=Local.bebida;servirHasta=0;}
         if(destino==Lugar.Domino){modalidadMesa=0;zonaMesa=LigaMesa.ultimaZona;ReunirMesa();}
@@ -143,11 +143,16 @@ public sealed partial class Tejo {
                 if(EnTerraza){TocarTerraza(p);return;}
                 if(lugar==Lugar.Vitrina){TocarColeccion(p);return;}
                 if(lugar==Lugar.Domino && ElegirDomino(p))return;
-                if((lugar==Lugar.Billar || lugar==Lugar.Parques) && EntrenarBillar.Contains(p)){
+                if((lugar==Lugar.Billar && variante==VarianteBillar.Bandas || lugar==Lugar.Parques) && EntrenarBillar.Contains(p)){
                     PracticarMesa(lugar==Lugar.Billar?3:4,false);return;
                 }
                 if(lugar==Lugar.Sapo && ElegirOpcionSapo(p))return;
                 if(lugar==Lugar.Billar){
+                    for(int i=0;i<4;i++)if(OpcionBillar(i).Contains(p)){
+                        variante=(VarianteBillar)i;
+                        MostrarVariante();
+                        return;
+                    }
                     for(int i=0;i<3;i++)if(OpcionSalon(i).Contains(p)){
                         barrioBillar=i;
                         salon.Vestir(i);
@@ -197,7 +202,7 @@ public sealed partial class Tejo {
         Card(r,i==0?gold:i==1?jade:i==2?uva:i==3?new Color32(16,87,148,255):new Color32(181,41,76,255),12);
         Color c=i==0?ink:paper;
         Text(new Rect(r.x,r.y+3,r.width,33),Negocio.Juegos[i],i==4?11:13,c);
-        Text(new Rect(r.x,r.y+33,r.width,22),i==3?"3 BANDAS":i==4?"RÁPIDO":"DUELO",10,c);
+        Text(new Rect(r.x,r.y+33,r.width,22),i==3?"4 MODOS":i==4?"RÁPIDO":"DUELO",10,c);
     }
     void Inicio(){
         if(!EnDetalle){

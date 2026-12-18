@@ -11,7 +11,7 @@ public sealed partial class Tejo {
     float fuerzaBillar,esperaBillar,bancoBillar,puntajeCPU;
     Vector2 dirBillar;
     bool indicando,leccionBillar;
-    Rect EntrenarBillar=>Centrar(Mathf.Max(lugar==EstacionesPatio.Lugar.Billar?163:0,H*.257f),208,46);
+    Rect EntrenarBillar=>lugar==EstacionesPatio.Lugar.Billar?new Rect(254,H*.697f-24,126,48):Centrar(H*.257f,208,46);
     Vector2 RumboLeccion=>GirarBillar(Vector2.up,1);
     Vector2 BlancoLeccion{
         get{
@@ -26,7 +26,7 @@ public sealed partial class Tejo {
     float EscalaBillar=>LongitudBillar/MuebleBillar.Largo;
     float CentroXBillar{
         get{
-            if(!Humano)return 200;
+            if(!Humano || colocandoBlanca)return 200;
             float lateral=barraDerecha?-28:28;
             if(faseBillar==FaseBillar.Apuntar || (CamaraEstable && desdeArriba))return 200+lateral;
             return faseBillar==FaseBillar.Impulsar?200+lateral*Mathf.SmoothStep(0,1,esperaBillar/.17f):200;
@@ -52,7 +52,9 @@ public sealed partial class Tejo {
         leccionBillar=practicar;
         if(practicar)mismoCelular=false;
         PrepararMarcador();
-        carambola=retoIndividual?TresBandas.Postal(semillaReto):new TresBandas();
+        modalidadActiva=practicar || retoIndividual?VarianteBillar.Bandas:variante;
+        pool=EsPool(modalidadActiva)?new PoolBarrio(modalidadActiva==VarianteBillar.Nueve):null;
+        carambola=retoIndividual?TresBandas.Postal(semillaReto):new TresBandas(modalidadActiva==VarianteBillar.Libre);
         carambola.Trazo=trazo;
         turn=0;round=1;points[0]=points[1]=0;
         piezas.Ampliar(0,0);
@@ -77,13 +79,15 @@ public sealed partial class Tejo {
         puntajeCPU=-1;
         fuerzaBillar=.84f;
         entregar=Dos;
-        dirBillar=GirarBillar((carambola.p[2]-carambola.p[turn]).normalized,1.4f);
-        salon.Colocar(carambola,turn,dirBillar,RetiroTaco);
+        colocandoBlanca=pool!=null && pool.Falta && Humano;
+        dirBillar=pool!=null?pool.Apuntar(turn,!Humano,out fuerzaBillar):
+            GirarBillar((carambola.p[2]-Tiradora).normalized,1.4f);
+        ColocarBillar(RetiroTaco);
         ActualizarVistaBillar();
     }
     void DarTaco(){
         elevarBillar=VistaTaco;
-        origenCamaraBillar=carambola.p[turn];
+        origenCamaraBillar=Tiradora;
         subidaBillar=0;
         faseBillar=FaseBillar.Impulsar;
         potenciaBillar=false;
@@ -94,6 +98,13 @@ public sealed partial class Tejo {
         // Dos soluciones por fotograma. Se dispone del mismo paño, sin cambiar
         // el movimiento final según el marcador.
         int nivel=TalentoMesa.Nivel(Rival);
+        if(pool!=null){
+            if(esperaBillar<.85f+.28f*Rivales.Ritmo[Rival])return;
+            float error=TalentoMesa.Margen(nivel);
+            dirBillar=GirarBillar(dirBillar,Random.Range(-error,error));
+            DarTaco();
+            return;
+        }
         int limite=TalentoMesa.Candidatas(nivel);
         for(int prueba=0;prueba<2 && ensayoCPU<limite;prueba++){
             int corte=TalentoMesa.Corte(ensayoCPU++,TalentoMesa.Tipo(Rival));
@@ -112,14 +123,14 @@ public sealed partial class Tejo {
         if(faseBillar==FaseBillar.Impulsar){
             esperaBillar=Mathf.Max(0,esperaBillar-dt);
             if(!elevarBillar && Humano && !CamaraEstable)ActualizarVistaBillar();
-            salon.Colocar(carambola,turn,dirBillar,RetiroTaco*(1-Mathf.Pow(1-esperaBillar/.17f,2)));
+            ColocarBillar(RetiroTaco*(1-Mathf.Pow(1-esperaBillar/.17f,2)));
             if(esperaBillar>0)return;
-            if(!carambola.Tirar(turn,dirBillar,fuerzaBillar)){TurnoBillar();return;}
+            if(!(pool?.Tirar(turn,dirBillar,fuerzaBillar) ?? carambola.Tirar(turn,dirBillar,fuerzaBillar))){TurnoBillar();return;}
             faseBillar=FaseBillar.Rodar;
             if(CamaraEstable || Vector2.Dot(dirBillar,Vector2.up)<0)elevarBillar=false;
             ActualizarVistaBillar();
-            sonido.ToqueBillar(fuerzaBillar*4,false,carambola.p[turn].x);
-            salon.Colocar(carambola,turn,dirBillar,-1);
+            sonido.ToqueBillar(fuerzaBillar*4,false,Tiradora.x);
+            ColocarBillar(-1);
             return;
         }
         if(faseBillar==FaseBillar.Rodar){
@@ -130,14 +141,17 @@ public sealed partial class Tejo {
             }
             bancoBillar+=dt*1.55f;
             float mayor=0;bool bola=false;
-            while(bancoBillar>=TresBandas.Paso && carambola.Rodando){
+            bool Rodando()=>pool?.Rodando ?? carambola.Rodando;
+            while(bancoBillar>=TresBandas.Paso && Rodando()){
                 bancoBillar-=TresBandas.Paso;
-                carambola.Actualizar();
-                if(carambola.Impulso>mayor){mayor=carambola.Impulso;bola=carambola.Choque;}
+                if(pool!=null)pool.Actualizar();else carambola.Actualizar();
+                float f=pool?.Impulso ?? carambola.Impulso;
+                if(f>mayor){mayor=f;bola=pool?.Choque ?? carambola.Choque;}
             }
-            if(mayor>.2f)sonido.ToqueBillar(mayor,bola,carambola.p[turn].x);
-            salon.Colocar(carambola,turn,dirBillar,-1);
-            if(!carambola.Rodando){
+            if(mayor>.2f)sonido.ToqueBillar(mayor,bola,Tiradora.x);
+            ColocarBillar(-1);
+            if(!Rodando()){
+                if(pool!=null){FinGolpePool();return;}
                 balance[turn].CerrarTiro(carambola);
                 if(carambola.Punto){points[turn]++;sonido.CelebrarDomino(turn==0?jugador:Rival);}
                 ReaccionBolas();
@@ -153,6 +167,7 @@ public sealed partial class Tejo {
         if(esperaBillar<=0)CerrarTiroBillar();
     }
     void CerrarTiroBillar(){
+        if(pool!=null){SiguientePool();return;}
         if(retoIndividual){
             if(round==TandasBillar){faseBillar=FaseBillar.Final;FinRetoIndividual();}
             else{round++;TurnoBillar();}
@@ -182,11 +197,11 @@ public sealed partial class Tejo {
             paused=true;sonido.Pausar(true);
             return;
         }
-        if(EsperarBillar && down && SeguirBillar.Contains(p)){
+        if(EsperarBillar && down && (pool!=null?SeguirPool:SeguirBillar).Contains(p)){
             CerrarTiroBillar();
             return;
         }
-        if(faseBillar==FaseBillar.Resultado && down && BotonRecorrido.Contains(p)){
+        if(pool==null && faseBillar==FaseBillar.Resultado && down && BotonRecorrido.Contains(p)){
             mirandoBillar=!mirandoBillar;
             if(!mirandoBillar && !PausaDeTiro)esperaBillar=0;
             return;
@@ -203,17 +218,11 @@ public sealed partial class Tejo {
         if(Input.touchCount>1 || (Input.touchCount==1 && Input.GetTouch(0).phase==TouchPhase.Canceled)){
             CancelarTaco();return;
         }
+        if(colocandoBlanca){MoverBlanca(p,down,held);return;}
         ControlarTaco(p,down,held,up,dt);
     }
-    void SalidaBillar(){
-        Button(EntrenarBillar,"ENSAYAR UN TIRO",jade,15);
-        for(int i=0;i<3;i++)Button(OpcionSalon(i),barrios[i],barrioBillar==i?gold:ink,i==2?12:14);
-        Card(Centrar(H*.697f,376,86),ink,14);
-        Title("TRES BANDAS • 5 TIROS POR PERSONA",H*.697f-24,15,gold);
-        Title("Toca ambas bolas. Rebota 3 veces antes de la segunda.",H*.697f,11,paper);
-        Title(Dos?"J1 juega con la blanca. J2, con la amarilla.":"Tú juegas con la blanca. Tu rival, con la amarilla.",H*.697f+22,12,paper);
-    }
     void MarcadorBillar(){
+        if(pool!=null){MarcadorPool();return;}
         Card(new Rect(72,13,314,55),ink,15);
         for(int i=0;i<2;i++){
             float x=104+i*173;
@@ -267,6 +276,7 @@ public sealed partial class Tejo {
             ResultadoLibre();
             return;
         }
+        if(pool!=null){PintarPool(listo);return;}
         if(listo && Humano){
             Fill(new Rect(0,H-97,400,100),ink,17);
             GuiaBillar();
@@ -286,7 +296,7 @@ public sealed partial class Tejo {
             Title(texto,H-103,20,gold);
             bool contar=faseBillar==FaseBillar.Rodar;
             LucesTaco(contar);
-            Title(listo?TalentoMesa.Pista(Rival,3)+" • "+TalentoMesa.Nombre(TalentoMesa.Nivel(Rival)):"TOCA LA SEGUNDA TRAS TRES BANDAS",H-27,13,paper);
+            Title(listo?TalentoMesa.Pista(Rival,3)+" • "+TalentoMesa.Nombre(TalentoMesa.Nivel(Rival)):carambola.Libre?"TOCA LAS OTRAS DOS BOLAS":"TOCA LA SEGUNDA TRAS TRES BANDAS",H-27,13,paper);
         }
     }
 }

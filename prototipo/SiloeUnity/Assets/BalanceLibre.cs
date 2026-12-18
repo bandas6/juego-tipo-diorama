@@ -3,7 +3,7 @@ using UnityEngine;
 public sealed partial class Tejo {
     // Datos de esta partida. Solo se leen en la pantalla de duelo libre.
     struct Balance {
-        public int aciertos,bocas,dosBolas,bandas,pares,capturas;
+        public int aciertos,faltas,bocas,dosBolas,bandas,pares,capturas;
         public void CerrarTanda(TandaSapo tanda){
             // Una argolla que quedó sobre la mesa puede entrar varios tiros después.
             for(int i=0;i<tanda.Cantidad;i++){
@@ -28,6 +28,8 @@ public sealed partial class Tejo {
             return "PRUEBA LOS HUECOS DE LA PARED AL 94%";
         }
         if(mode==Mode.Billar){
+            if(pool!=null)return pool.Motivo;
+            if(carambola.Libre)return "ROZA LA PRIMERA PARA LLEGAR A LA SEGUNDA";
             if(yo.dosBolas>points[0])return "ROZA LA PRIMERA PARA BUSCAR MÁS BANDAS";
             if(yo.bandas>points[0])return "AJUSTA EL ÁNGULO DE 0,2° EN 0,2°";
             return points[0]>0?"MIRA LOS REBOTES EN VER RECORRIDO":"EMPIEZA ROZANDO EL BORDE DE UNA BOLA";
@@ -49,7 +51,7 @@ public sealed partial class Tejo {
             Text(new Rect(x-62,y-49,124,24),j==0?"TÚ":Nombres[id],id==10 && j==1?11:13,paper);
         }
         Text(Centrar(y-78,156,41),a+" - "+b,sapo?23:29,paper);
-        Text(Centrar(y-43,152,23),fichas?parques.Tiradas+" TIRADAS":sapo?"PUNTOS":"CARAMBOLAS",13,gold);
+        Text(Centrar(y-43,152,23),fichas?parques.Tiradas+" TIRADAS":sapo?"PUNTOS":pool!=null?NombreBillar:"CARAMBOLAS",13,gold);
         void Fila(float alto,string titulo,int propio,int rival){
             Fill(Centrar(alto,330,31),uva,8);
             Text(Centrar(alto,186,28),titulo,13,paper);
@@ -63,6 +65,9 @@ public sealed partial class Tejo {
         }else if(sapo){
             Fila(y-3,"ARGOLLAS CON PUNTOS",yo.aciertos,otro.aciertos);
             Fila(y+34,"EN LA BOCA",yo.bocas,otro.bocas);
+        }else if(pool!=null){
+            Fila(y-3,"EMBOCADAS",yo.aciertos,otro.aciertos);
+            Fila(y+34,"FALTAS",yo.faltas,otro.faltas);
         }else{
             Fila(y-3,"AMBAS BOLAS",yo.dosBolas,otro.dosBolas);
             Fila(y+34,"3 O MÁS BANDAS",yo.bandas,otro.bandas);

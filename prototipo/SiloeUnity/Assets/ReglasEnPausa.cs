@@ -76,6 +76,23 @@ public sealed partial class Tejo {
             if(PorParejas)PasoRegla(2,EnCopaMesa?"GANA DOS MANOS":"JUEGAS EN PAREJA","Si no tienes jugada, pasa.","Cuatro pases seguidos cierran la mano.");
             else PasoRegla(2,"SI NO ENCAJA NINGUNA","Roba hasta que puedas jugar.","Si se acaba el pozo, pasa.");
             PasoRegla(3,"QUÉDATE SIN FICHAS","Si la mesa se cierra, gana quien",PorParejas?"sume menos puntos en pareja.":"tenga menos puntos en la mano.");
+        }else if(j==3 && pool!=null){
+            for(int i=1;i<=9;i++)FichaPool(new Vector2(24+(i-1)*44,y-16),i,16);
+            Title(NombreBillar+" • REGLAS DE CASA",y+25,16,gold);
+            PasoRegla(1,"BAJA EL TACO Y SUELTA","Al sacar, mete una o lleva cuatro a banda.","Después del contacto, mete o toca banda.");
+            if(pool.nueve)PasoRegla(2,"PRIMERO LA MENOR","Si metes una, repites. Ganas con la 9.","Con falta, la 9 vuelve al paño.");
+            else PasoRegla(2,"LISAS O RAYADAS","Tras el saque, la primera que metas define","tu grupo. Mete las tuyas y luego la 8.");
+            PasoRegla(3,"FALTA • BLANCA EN MANO","Si fallas el primer toque o cae la blanca,",pool.nueve?"tu rival puede reubicarla.":"cede el turno. La 8 con falta pierde.");
+        }else if(j==3 && carambola.Libre){
+            Card(Centrar(y,304,104),jade,9);
+            Segmento(new Vector2(95,y+15),new Vector2(192,y-10),2,paper);
+            Segmento(new Vector2(192,y-10),new Vector2(296,y+20),2,paper);
+            Dot(new Vector2(95,y+15),13,paper);
+            Dot(new Vector2(192,y-36),13,red);
+            Dot(new Vector2(296,y+20),13,gold);
+            PasoRegla(1,"CARAMBOLA LIBRE","J1 usa la blanca y J2 la amarilla.","Tienen cinco tiros cada uno.");
+            PasoRegla(2,"BAJA EL TACO Y SUELTA","Desliza para apuntar. Afina con la rueda.","Para cancelar, sube el taco al inicio.");
+            PasoRegla(3,"UN PUNTO","Toca las otras dos bolas en un tiro.","Puedes hacerlo sin tocar banda.");
         }else if(j==3){
             Card(Centrar(y,304,104),jade,9);
             var inicio=new Vector2(63,y+6);

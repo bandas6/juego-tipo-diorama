@@ -5,7 +5,7 @@ public sealed partial class Tejo {
     bool elevarBillar;
     float subidaBillar;
     Vector2 origenCamaraBillar;
-    bool VistaTaco=>!desdeArriba && Humano && faseBillar==FaseBillar.Apuntar;
+    bool VistaTaco=>!colocandoBlanca && !desdeArriba && Humano && faseBillar==FaseBillar.Apuntar;
     Rect OpcionSalon(int i)=>new Rect(10+i*129,Mathf.Max(88,H*.157f-22),122,44);
     void ActualizarVistaBillar(){
         var cam=court.cam;
@@ -27,14 +27,14 @@ public sealed partial class Tejo {
         float altoInicial=1.32f;
         float alto=Mathf.Lerp(altoInicial,altoFinal,t);
         float vertical=Mathf.Lerp(.184f,(H*.5f-CentroBillar)/H,t);
-        var punto=salon.Mundo(VistaTaco?carambola.p[turn]:origenCamaraBillar);
+        var punto=salon.Mundo(VistaTaco?Tiradora:origenCamaraBillar);
         var centro=Vector3.Lerp(punto,salon.Mundo(Vector2.zero),t)+arriba*(vertical*alto);
         cam.fieldOfView=2*Mathf.Atan(alto/(2*distancia))*Mathf.Rad2Deg;
         cam.transform.SetPositionAndRotation(centro-frente*distancia,Quaternion.LookRotation(frente,arriba));
     }
     void ApuntarEnSala(Vector2 p){
         var ray=court.cam.ViewportPointToRay(new Vector3(p.x/400,1-p.y/H,0));
-        var centro=salon.Mundo(carambola.p[turn]);
+        var centro=salon.Mundo(Tiradora);
         if(!new Plane(Vector3.up,centro).Raycast(ray,out float d))return;
         var delta=ray.GetPoint(d)-centro;
         if(delta.sqrMagnitude>.003f)dirBillar=new Vector2(-delta.z,delta.x).normalized;
@@ -42,7 +42,7 @@ public sealed partial class Tejo {
     void GuiaPerspectiva(){
         Vector2 Proyectar(Vector2 p)=>Project(salon.Mundo(p));
         float RadioEn(Vector2 p)=>Vector2.Distance(Proyectar(p),Project(salon.Mundo(p)+court.cam.transform.right*TresBandas.Radio));
-        var origen=carambola.p[turn];
+        var origen=Tiradora;
         var marca=previa.Trazo[1];
         var desde=Proyectar(origen);
         var hasta=Proyectar(marca.centro);

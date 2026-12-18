@@ -32,6 +32,13 @@ public static class PruebasBillar {
         mesa.p[2]=new Vector2(.26f,.28f);
         mesa.Tirar(0,Vector2.right,1);Resolver(mesa);
         Ver(mesa.Tocadas==2 && mesa.Bandas==0 && !mesa.Punto,"carambola prematura");
+        var libre=new TresBandas(true);
+        libre.p[0]=new Vector2(-.34f,0);
+        libre.p[1]=new Vector2(0,-.044f);
+        libre.p[2]=new Vector2(.26f,.28f);
+        libre.Tirar(0,Vector2.right,1);Resolver(libre);
+        Ver(libre.Punto && libre.Bandas==0,"libre sin bandas");
+        PruebasPool.Ejecutar();
         int aciertos=0;
         var registro=new TrazoBillar();
         for(int i=0;i<720;i++){

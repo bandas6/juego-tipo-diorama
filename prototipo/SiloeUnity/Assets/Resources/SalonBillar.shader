@@ -9,7 +9,9 @@ Shader "Tejo/SalonBillar" {
    #pragma fragment frag
    #pragma target 3.0
    #include "UnityCG.cginc"
-   float _Pieza;
+   float _Pieza, _Pool, _Numero;
+   sampler2D _Cifras;
+   half4 _Tinte;
    float4 _Blanca, _Amarilla, _Roja;
    half4 _PanoOscuro, _PanoClaro;
    half sombraBola(float2 delta){
@@ -18,7 +20,7 @@ Shader "Tejo/SalonBillar" {
        half suave=saturate(1-dot(desplazada,desplazada)*355);
        return 1-.42*apoyo-.51*suave*suave;
    }
-   struct entrada { float4 pos:POSITION; half4 col:COLOR; };
+   struct entrada { float4 pos:POSITION; half4 col:COLOR; float2 uv:TEXCOORD0; };
    struct salida { float4 pos:SV_POSITION; float3 p:TEXCOORD0; half4 col:COLOR; };
    salida vert(entrada v){
        salida o;
@@ -29,6 +31,7 @@ Shader "Tejo/SalonBillar" {
            o.p=mul((float3x3)UNITY_MATRIX_MV,v.pos.xyz);
            o.col.a=step(.03085,length(v.pos.xyz));
        }
+       if(_Pieza>6.5)o.p.xy=v.uv;
        return o;
    }
    half4 frag(salida i):SV_Target{
@@ -37,6 +40,10 @@ Shader "Tejo/SalonBillar" {
        if(_Pieza<.5){
            float2 borde=float2(.71,1.42)-abs(p);
            float d=min(borde.x,borde.y);
+           if(_Pool>.5){
+               float2 lateral=float2(borde.x,p.y);
+               clip(min(dot(borde,borde)-.098*.098,dot(lateral,lateral)-.09*.09));
+           }
            // La tinta del sello procede de una segunda superficie del paño.
            if(i.p.y>=.79998 && i.p.y<.80055 && d>=0){
                float2 uv=p*float2(1.16,.59);
@@ -46,7 +53,7 @@ Shader "Tejo/SalonBillar" {
                c*=.60+.27*smoothstep(0,.036,d)+.13*smoothstep(0,.15,d);
                if(i.p.y>.8002)c*=.835;
                c+=grano*.038;
-               c*=sombraBola(p-_Blanca.xy)*sombraBola(p-_Amarilla.xy)*sombraBola(p-_Roja.xy);
+               if(_Pool<.5)c*=sombraBola(p-_Blanca.xy)*sombraBola(p-_Amarilla.xy)*sombraBola(p-_Roja.xy);
            }else if(i.p.y>.82){
                float2 rail=borde.x<borde.y?p:p.yx;
                float ancho=-d;
@@ -66,10 +73,20 @@ Shader "Tejo/SalonBillar" {
        }else if(_Pieza<3.5){
            half3 n=normalize(i.p);
            half3 color=_Pieza<1.5?half3(1,.985,.88):_Pieza<2.5?half3(1,.77,.045):half3(1,.1,.15);
+           if(_Numero>.5){
+               color=_Tinte.rgb;
+               if(_Numero>8.5 && abs(n.y)>.58)color=half3(1,.99,.9);
+               if(dot(n.xy,n.xy)<.25){
+                   float2 uv=clamp(n.xy*.88+.56,.01,.99);
+                   uv.x=(uv.x+_Numero)/16;
+                   color=lerp(half3(1,.99,.93),half3(.045,.026,.09),tex2D(_Cifras,uv).a);
+               }
+           }
            half l=saturate(dot(n,half3(-.43,.54,.72)));
            half reflejo=saturate(dot(n,half3(-.34,.42,.84)));
            c=color*(.41+.68*l)+.14*pow(1-saturate(n.z),3);
-           c=lerp(c,i.col.rgb,i.col.a*.78)+.90*pow(reflejo,45);
+           if(_Numero<.5)c=lerp(c,i.col.rgb,i.col.a*.78);
+           c+=.90*pow(reflejo,45);
            c+=half3(.14,.28,.26)*pow(saturate(dot(n,half3(.51,-.72,.47))),9);
        }else if(_Pieza<4.5){
            c*=1.12-.35*saturate(abs(i.p.x)/(.006-.007*i.p.z));
@@ -84,6 +101,9 @@ Shader "Tejo/SalonBillar" {
            c=lerp(half3(.175,.088,.14),half3(.33,.155,.155),madera*.7+.1*veta);
            c*=.61+.39*sombra;
            c*=1-.35*step(.48,junta.x)-.25*step(.495,junta.y);
+       }else if(_Pieza>6.5){
+           clip(.82-dot(i.p.xy,i.p.xy));
+           c=_PanoOscuro.rgb*(.24+.76*dot(i.p.xy,i.p.xy));
        }
        return half4(c,1);
    }

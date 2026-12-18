@@ -8,7 +8,8 @@ public sealed class TresBandas {
     public int Tiradora{get;private set;}
     public int Bandas{get;private set;}
     public int Tocadas{get;private set;}
-    public bool Punto=>Tocadas==2 && Bandas>=3;
+    public bool Libre{get;private set;}
+    public bool Punto=>Tocadas==2 && (Libre || Bandas>=3);
     public bool Rodando{get;private set;}
     public float Impulso{get;private set;}
     public bool Choque{get;private set;}
@@ -17,7 +18,8 @@ public sealed class TresBandas {
     public TrazoBillar Trazo{get;set;}
     public int Primera=>primera;
     int primera;
-    public TresBandas(){
+    public TresBandas(bool libre=false){
+        Libre=libre;
         p[0]=new Vector2(-.20f,-.71f);
         p[1]=new Vector2(0,-.71f);
         p[2]=new Vector2(0,.71f);
@@ -77,17 +79,18 @@ public sealed class TresBandas {
         }
         p[i]=q;v[i]=u;
     }
-    void Contacto(int a,int b){
+    internal static float Chocar(Vector2[] p,Vector2[] v,int a,int b,out float tiempo){
+        tiempo=0;
         var delta=p[b]-p[a];
         float d2=delta.sqrMagnitude;
-        if(d2>=4*Radio*Radio)return;
+        if(d2>=4*Radio*Radio)return 0;
         // Reconstruir la normal en el instante de contacto, antes de que
         // el solapamiento de un paso altere el ángulo de un roce fino.
         var dv=v[a]-v[b];
         float proyeccion=Vector2.Dot(dv,delta);
         float velocidad2=dv.sqrMagnitude;
         float resto=4*Radio*Radio-d2;
-        float tiempo=proyeccion>0 && velocidad2>1e-8f?
+        tiempo=proyeccion>0 && velocidad2>1e-8f?
             Mathf.Min(Paso,resto/(Mathf.Sqrt(proyeccion*proyeccion+velocidad2*resto)+proyeccion)):0;
         var inicial=delta+dv*tiempo;
         float d=inicial.magnitude;
@@ -95,10 +98,15 @@ public sealed class TresBandas {
         var apartar=normal*((2*Radio-d)*.5f);
         p[a]-=apartar;p[b]+=apartar;
         float relativo=Vector2.Dot(dv,normal);
-        if(relativo<=0)return;
+        if(relativo<=0)return 0;
         var impulso=normal*(relativo*.978f);
         v[a]-=impulso;v[b]+=impulso;
         p[a]-=impulso*tiempo;p[b]+=impulso*tiempo;
+        return relativo;
+    }
+    void Contacto(int a,int b){
+        float relativo=Chocar(p,v,a,b,out float tiempo);
+        if(relativo<=0)return;
         Impacto(relativo,true);
         if(Tocadas==2 || (a!=Tiradora && b!=Tiradora))return;
         int otra=Tiradora==a?b:a;
@@ -118,10 +126,11 @@ public sealed class TresBandas {
             if(v[i].sqrMagnitude>.000025f)Rodando=true;else v[i]=Vector2.zero;
         }
         if(!Rodando && Tocadas<2)Trazo?.Agregar(p[Tiradora]);
-        if(Tocadas==1 && Bandas>=3)DistanciaFinal=Mathf.Min(DistanciaFinal,(p[Tiradora]-p[3-Tiradora-primera]).magnitude);
+        if(Tocadas==1 && (Libre || Bandas>=3))DistanciaFinal=Mathf.Min(DistanciaFinal,(p[Tiradora]-p[3-Tiradora-primera]).magnitude);
     }
     // La guía puede reiniciar un ensayo en pleno movimiento al cambiar de rumbo.
     internal void CopiarReposo(TresBandas original){
+        Libre=original.Libre;
         Rodando=false;
         for(int i=0;i<3;i++){p[i]=original.p[i];v[i]=Vector2.zero;}
     }

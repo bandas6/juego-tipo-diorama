@@ -67,7 +67,7 @@ public sealed partial class Tejo {
                     else ApuntarEnSala(p);
                 }
             }else{
-                var delta=p-PosBillar(carambola.p[turn]);
+                var delta=p-PosBillar(Tiradora);
                 if(leccionBillar && (p-BlancoLeccion).sqrMagnitude<23*23)dirBillar=RumboLeccion;
                 else if(delta.sqrMagnitude>144)dirBillar=new Vector2(delta.x,-delta.y).normalized;
             }
@@ -76,7 +76,7 @@ public sealed partial class Tejo {
             if(down || esperaBillar<0)dirBillar=GirarBillar(dirBillar,ajusteBillar*(down?.20f:dt*7.5f)).normalized;
         }
         if(up || !held)CancelarTaco();
-        salon.Colocar(carambola,turn,dirBillar,RetiroTaco);
+        ColocarBillar(RetiroTaco);
         if(!rumboPrevio.Equals(dirBillar) && (down || held || up))ActualizarVistaBillar();
     }
 
@@ -198,9 +198,9 @@ public sealed partial class Tejo {
     }
     void LucesTaco(bool contar){
         float y=H-63;
-        Text(new Rect(20,y-15,88,30),"BANDAS",15,paper);
+        Text(new Rect(20,y-15,88,30),carambola.Libre?"LIBRE":"BANDAS",15,paper);
         Text(new Rect(202,y-15,86,30),"BOLAS",15,paper);
-        for(int i=0;i<3;i++){
+        for(int i=0;!carambola.Libre && i<3;i++){
             var p=new Vector2(122+i*25,y);
             bool activa=contar && carambola.Bandas>i;
             Dot(p,10,activa?gold:uva);

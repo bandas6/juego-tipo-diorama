@@ -38,7 +38,9 @@ public sealed partial class Tejo {
         Card(r,uva,14);
         Dibujo(caras[Rival],Cuadro(new Vector2(r.x+23,r.center.y),39),20);
         Text(new Rect(r.x+46,r.y,120,nivel?27:r.height),Nombres[Rival],Rival==10?11:13,paper);
-        if(nivel)Text(new Rect(r.x+44,r.y+22,131,22),TalentoMesa.Pista(Rival,lugar==EstacionesPatio.Lugar.Billar?3:4),11,gold);
+        if(nivel)Text(new Rect(r.x+44,r.y+22,131,22),lugar==EstacionesPatio.Lugar.Billar && EsPool(variante)?
+            "PUNTERÍA "+(TalentoMesa.Nivel(Rival)==0?"BAJA":TalentoMesa.Nivel(Rival)==1?"MEDIA":"ALTA"):
+            TalentoMesa.Pista(Rival,lugar==EstacionesPatio.Lugar.Billar?3:4),11,gold);
         Dibujo(Arte("cambio"),Cuadro(new Vector2(r.xMax-19,r.center.y),21));
     }
     void AvisarCambio(){
@@ -55,6 +57,7 @@ public sealed partial class Tejo {
         bool revancha=!mesa && serieLocal.Total>0;
         Title(TurnoLocal,H*.593f,(turn==0?jugador:Rival)==10?18:21,paper);
         string aviso=mesa?"MIRA TUS FICHAS EN PRIVADO":
+            mode==Mode.Billar && pool!=null?ObjetivoPool(turn):
             mode==Mode.Billar?(turn==0?"JUEGAS CON LA BLANCA":"JUEGAS CON LA AMARILLA"):
             mode==Mode.Parques?(turn==0?"TUS FICHAS SON AMARILLAS":"TUS FICHAS SON ROJAS"):
             mode==Mode.Sapo?"LANZAS SEIS ARGOLLAS SEGUIDAS":"LANZAS UN TEJO";
@@ -104,7 +107,7 @@ public sealed partial class Tejo {
     void ResultadoDos(){
         bool fichas=mode==Mode.Parques;
         int a=fichas?parques.EnMeta(0):points[0],b=fichas?parques.EnMeta(1):points[1];
-        string juego=fichas?"FICHAS EN META":mode==Mode.Billar?"TRES BANDAS":mode==Mode.Sapo?"SAPO":"TEJO";
+        string juego=fichas?"FICHAS EN META":mode==Mode.Billar?NombreBillar:mode==Mode.Sapo?"SAPO":"TEJO";
         float y=H*.487f;
         Card(Centrar(y,356,294),ink,21);
         Text(Centrar(y-114,340,44),a==b?"¡EMPATE!":a>b?"¡GANÓ J1!":"¡GANÓ J2!",27,gold);
