@@ -130,7 +130,7 @@ public sealed partial class Tejo {
         Title(titulo,H*(retoMesa?.626f:.658f)-43,titulo.Length>16?17:22,gold);
         Title((d.Estado==Domino.Fin.Cierre?"CIERRE":"SALIDA")+" • "+d.PuntosEquipo(0)+" A "+d.PuntosEquipo(1)+" EN MANO",H*(retoMesa?.626f:.658f)-3,15,paper);
         Title(retoMesa?(aceptado?"TU MARCA "+Puntaje(marcaReto)+"   •   RETO "+Puntaje(visita.marca):"SIN MONEDAS NI COPAS"):copa?"PAÑO • "+telas[tela]:EnCopaMesa?balanceMesa:PorParejas?"TU PAREJA • "+Nombres[sillas[2]]:d.Estado==Domino.Fin.Cierre?"GANA LA SUMA MÁS BAJA":"GANA QUIEN SALE PRIMERO",H*(retoMesa?.626f:.658f)+37,14,gold);
-        if(retoMesa)Button(MostrarPostal,"VER MI CÓDIGO",gold,18);
+        if(retoMesa)Button(MostrarPostal,AccionCodigo,gold,18);
         else if(EnCopaMesa){
             string accion=copa?(zonaMesa<2?"IR A "+barrios[zonaMesa+1]:"DEFENDER LA COPA"):
                 pasoMesa==LigaDomino.Ruta.Resultado.Derrota?"REINTENTAR DUELO":pasoMesa==LigaDomino.Ruta.Resultado.Victoria?"SIGUIENTE DUELO":"SIGUIENTE MANO";

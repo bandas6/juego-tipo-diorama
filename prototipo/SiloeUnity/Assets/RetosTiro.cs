@@ -78,7 +78,7 @@ public sealed partial class Tejo {
         if(Input.GetKeyDown(KeyCode.Escape) || down && CerrarPostal.Contains(p)){SalirRetoIndividual(false);return;}
         if(!down)return;
         if(MostrarPostal.Contains(p))SalirRetoIndividual(true);
-        else if(RepetirPostal.Contains(p))ReintentarPostal();
+        else if(RepetirPostal.Contains(p))RepetirDesafio();
     }
     void MarcadorReto(){
         bool tejo=juegoPostal==0;
@@ -98,8 +98,8 @@ public sealed partial class Tejo {
         Card(Centrar(y,364,133),ink,20);
         Title(Comparacion,y-37,18,gold);
         Title(aceptado?"TÚ  "+marcaReto+"   •   META  "+visita.marca:juegoPostal==3?"CARAMBOLAS EN CINCO TIROS":juegoPostal==4?"VENTAJA EN CASILLAS":Negocio.Juegos[juegoPostal]+"   •   "+barrios[zonaPostal],y,17,paper);
-        Title("SIN MONEDAS NI COPAS",y+35,13,paper);
-        Button(MostrarPostal,"VER MI CÓDIGO",gold,19);
+        Title(mejorMarca>marcaReto?"TU MEJOR MARCA   "+Puntaje(mejorMarca):"SIN MONEDAS NI COPAS",y+35,13,paper);
+        Button(MostrarPostal,AccionCodigo,gold,19);
         Button(RepetirPostal,"REPETIR",jade,16);
         Button(CerrarPostal,"RETOS",uva,16);
     }

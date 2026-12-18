@@ -95,7 +95,7 @@ public sealed partial class Tejo {
         if(fin){
             if(retoMesa){
                 if(down && MostrarPostal.Contains(p))VerCodigo();
-                else if(down && RepetirPostal.Contains(p))JugarDomino(true);
+                else if(down && RepetirPostal.Contains(p))RepetirDesafio();
                 else if(down && CerrarPostal.Contains(p))Patio();
                 return;
             }

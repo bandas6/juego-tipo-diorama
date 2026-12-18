@@ -8,7 +8,10 @@ public sealed partial class Tejo {
     Hoja hoja;
     Invitacion visita;
     bool EnVisita=>mode==Mode.Retos && hoja==Hoja.Visita;
-    bool retoMesa,aceptado;
+    bool retoMesa,aceptado,marcaPropia;
+    int mejorMarca;
+    string AccionCodigo=>mejorMarca>marcaReto?"VER MI MEJOR MARCA":"VER MI CÓDIGO";
+    Rect MejorarPostal=>Centrar(H*.704f,333,58);
     int semillaReto,marcaReto;
     string entradaPostal="",notaPostal="";
     string Comparacion=>!aceptado?"TU MARCA   "+Puntaje(marcaReto):
@@ -27,8 +30,9 @@ public sealed partial class Tejo {
         ElegirPostal(juegoPostal);
         VistaPatio();
     }
-    void IniciarReto(bool competir){
+    void IniciarReto(bool competir,bool propio=false){
         aceptado=competir;
+        marcaPropia=propio;
         if(competir){
             ElegirPostal(visita.juego);
             if(juegoPostal<2)zonaPostal=visita.Barrio;
@@ -45,9 +49,29 @@ public sealed partial class Tejo {
         GuardarPostal();
     }
     void GuardarPostal(){
-        ultimaPostal=new Invitacion(semillaReto,marcaReto,Local.etapa,Local.ambiente,Local.letrero,decorado,juegoPostal).Codigo();
+        // Crear una prueba nueva inicia otra marca. Repetir conserva el mejor
+        // resultado propio de esta semilla, incluso si el juego admite negativos.
+        mejorMarca=marcaReto;
+        if(aceptado && Invitacion.Leer(ultimaPostal,out var anterior) &&
+           anterior.juego==juegoPostal && anterior.semilla==semillaReto && anterior.marca>=marcaReto){
+            mejorMarca=anterior.marca;
+            return;
+        }
+        ultimaPostal=marcaPropia?
+            new Invitacion(semillaReto,marcaReto,visita.etapa,visita.ambiente,visita.nombre,visita.aspecto,juegoPostal).Codigo():
+            new Invitacion(semillaReto,marcaReto,Local.etapa,Local.ambiente,Local.letrero,decorado,juegoPostal).Codigo();
         DatosLocales.SetString(clavesPostal[juegoPostal],ultimaPostal);
         DatosLocales.Save();
+    }
+    void RepetirDesafio(){
+        // La meta de una visita la fija el anfitrión durante todos los intentos.
+        if(!aceptado || marcaPropia){
+            if(!Invitacion.Leer(ultimaPostal,out var propia) || propia.juego!=juegoPostal || propia.semilla!=semillaReto)return;
+            visita=propia;
+            marcaPropia=aceptado=true;
+        }
+        if(retoMesa)JugarDomino(true);
+        else ReintentarPostal();
     }
     void VerCodigo(){
         Patio();
@@ -91,6 +115,13 @@ public sealed partial class Tejo {
             return;
         }
         if(hoja==Hoja.Codigo){
+            if(MejorarPostal.Contains(p)){
+                if(Invitacion.Leer(ultimaPostal,out var propia) && propia.juego==juegoPostal){
+                    visita=propia;
+                    IniciarReto(true,true);
+                }
+                return;
+            }
             if(BotonPostal.Contains(p)){
 #if !PRUEBA_PATIO
                 GUIUtility.systemCopyBuffer=ultimaPostal;
@@ -140,7 +171,7 @@ public sealed partial class Tejo {
             CabeceraRetos();
             Button(CrearPostal,"JUGAR Y CREAR UN RETO",gold,17);
             Button(RecibirPostal,"VISITAR CON CÓDIGO",jade,17);
-            if(ultimaPostal!="")Button(RecordarPostal,"VER MI ÚLTIMO CÓDIGO",uva,15);
+            if(ultimaPostal!="")Button(RecordarPostal,"MI CÓDIGO Y MI MARCA",uva,15);
             else Title("Sin internet, monedas ni copas.",H*.817f,14,paper);
         }else if(hoja==Hoja.Digitar){
             Title("CÓDIGO DE 16 DÍGITOS",H*.155f,14,paper);
@@ -158,14 +189,14 @@ public sealed partial class Tejo {
             Title(DetalleReto(visita),H*.711f+13,13,paper);
             Button(BotonPostal,"ACEPTAR EL RETO",gold,18);
         }else if(Invitacion.Leer(ultimaPostal,out var postal)){
-            Dibujo(insignia,Cuadro(new Vector2(200,H*.245f),96),21);
-            Title(Negocio.Nombres[postal.nombre]+"  •  NIV. "+(postal.etapa+1),H*.362f,17,paper);
-            Title(Negocio.Juegos[postal.juego]+"  •  TU MARCA "+Puntaje(postal.marca),H*.427f,19,gold);
-            MostrarNumero(ultimaPostal,H*.534f);
-            Title("Dale el código a quien quieras retar.",H*.632f,14,paper);
-            Title(DetalleReto(postal),H*.68f,13,paper);
-            Title(notaPostal,H*.742f,15,gold);
-            Button(BotonPostal,"COPIAR CÓDIGO",gold,18);
+            Dibujo(insignia,Cuadro(new Vector2(200,H*.208f),86),20);
+            Title(Negocio.Nombres[postal.nombre]+"  •  NIV. "+(postal.etapa+1),H*.311f,16,paper);
+            Title(Negocio.Juegos[postal.juego]+"  •  TU MARCA "+Puntaje(postal.marca),H*.371f,19,gold);
+            MostrarNumero(ultimaPostal,H*.465f);
+            Title(DetalleReto(postal),H*.554f,13,paper);
+            Title(notaPostal==""?"SE CONSERVA TU MEJOR RESULTADO":notaPostal,H*.608f,14,gold);
+            Button(MejorarPostal,"REPETIR MI RETO",gold,18);
+            Button(BotonPostal,"COPIAR CÓDIGO",jade,17);
         }
         Button(OtraPostal,hoja==Hoja.Retos?"MI PATIO":"VOLVER A RETOS",uva,15);
     }
