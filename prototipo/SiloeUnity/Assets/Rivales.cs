@@ -5,24 +5,31 @@ using UnityEngine;
 public static class Rivales {
     public enum Plan { Centro, Monona, Mecha, Choque, Mano }
     public static readonly string[] Rasgo={
-        "EL VETERANO","LA ARRIESGADA","EL ACELERADO","EL PICADO","EL CALCULADOR","LA FIRME","LA CHISPA","EL PATRÓN","EL DEL VAIVÉN","EL ESTRATEGA","EL REMATADOR"
+        "EL VETERANO","LA ARRIESGADA","EL ACELERADO","EL PICADO","EL CALCULADOR","LA FIRME","LA CHISPA","EL PATRÓN","EL DEL VAIVÉN","EL ESTRATEGA","EL REMATADOR","LA MURALISTA","EL BAILARÍN","LA FLORISTA","EL CAFETERO","LA REINA"
     };
-    public static readonly string[] Origen={"ALAMEDA","ALAMEDA","COSTA CARIBE","BUENAVENTURA","MEDELLÍN"};
+    public static readonly string[] Origen={"ALAMEDA","ALAMEDA","COSTA CARIBE","BUENAVENTURA","MEDELLÍN","SAN ANTONIO","SAN ANTONIO","SAN ANTONIO","SAN ANTONIO","SAN ANTONIO"};
     public static string Perfil(int id)=>id<6?Rasgo[id]:Origen[id-6]+" • "+Rasgo[id];
     public static readonly string[] Pista={
         "Apunta al centro con calma","Se la juega por la moñona","Lanza fuerte a la mecha",
         "Intenta sacar tu tejo","Busca ganar por cercanía","Busca la mecha más libre",
         "Alterna entre mecha y bocín","Busca el centro si vas ganando",
-        "Prefiere las mechas de arriba","Si fallas, asegura la mano","Arriesga más al cerrar el duelo"
+        "Prefiere las mechas de arriba","Si fallas, asegura la mano","Arriesga más al cerrar el duelo",
+        "Pinta las mechas de abajo","Alterna el bocín y la moñona","Busca el lado contrario a tu tejo",
+        "Defiende el centro si va ganando","Ataca la moñona al cierre"
     };
     public static readonly string[] Intencion={"AL BOCÍN","POR LA MOÑONA","A LA MECHA","AL CHOQUE","POR LA MANO"};
-    public static readonly float[] Ritmo={1.03f,.98f,.56f,.81f,.92f,.89f,.74f,1.10f,.94f,1.06f,.84f};
-    public static readonly string[] Estilo={"PULSO DE ORO","CON TUMBAO","A TODA MECHA","CON PIQUE","AL MILÍMETRO","MANO FIRME","CON SABOR","PULSO DE PLAZA","DE LADO A LADO","AL CÁLCULO","AL REMATE"};
+    public static readonly float[] Ritmo={1.03f,.98f,.56f,.81f,.92f,.89f,.74f,1.10f,.94f,1.06f,.84f,.76f,.87f,1.12f,.96f,.81f};
+    public static readonly string[] Estilo={"PULSO DE ORO","CON TUMBAO","A TODA MECHA","CON PIQUE","AL MILÍMETRO","MANO FIRME","CON SABOR","PULSO DE PLAZA","DE LADO A LADO","AL CÁLCULO","AL REMATE","A PINCEL","EN CLAVE","CON FLORES","BIEN CARGADO","CON CORONA"};
     // Acentos de muñeca en el plano de la cámara. Al soltar se conserva exactamente el tiro elegido.
     public static Vector3 Muneca(int id,float t){
         if(t<=0 || t>=1)return Vector3.zero;
         float peso=Mathf.Sin(t*Mathf.PI),doble=Mathf.Sin(t*2*Mathf.PI);
         switch(id){
+            case 11:return new Vector3(.12f*doble,.07f*doble,-17)*peso;
+            case 12:return new Vector3(.072f*doble,.09f*Mathf.Abs(doble),35*doble)*peso;
+            case 13:return new Vector3(-.05f,-.064f,18)*peso;
+            case 14:return new Vector3(.018f,.044f,-8*doble)*peso;
+            case 15:return new Vector3(-.083f*doble,.103f,32)*peso;
             case 0:return new Vector3(0,.035f,12)*peso;
             case 1:return new Vector3(.085f*doble,.028f*Mathf.Cos(t*4*Mathf.PI),24*doble)*peso;
             case 2:return new Vector3(-.038f,.115f,-31)*peso;
@@ -43,9 +50,10 @@ public static class Rivales {
     }
     // Radio máximo de error en metros. El segundo y tercer rival pueden variar con el personaje elegido.
     static readonly float[] radio={.338f,.267f,.212f,.151f,.098f};
-    static readonly float[] dispersion={1.035f,1f,.99f,.87f,1.02f,.89f,1,1,1,1,1};
+    static readonly float[] dispersion={1.035f,1f,.99f,.87f,1.02f,.89f,1,1,1,1,1,1,1,1,1,1};
+    static readonly float[] radioTerraza={.182f,.145f,.112f,.092f,.076f};
     static readonly float[] radioPlaza={.225f,.180f,.141f,.110f,.082f};
-    public static Decision Elegir(System.Random azar,int id,int etapa,int mascara,Tiro.Disco otro,int desventaja,int rondas,bool alameda=false){
+    public static Decision Elegir(System.Random azar,int id,int etapa,int mascara,Tiro.Disco otro,int desventaja,int rondas,bool alameda=false,bool mirador=false){
         bool libre=!otro.dentro;
         bool mover=!otro.fuera && libre && Tiro.Extremo(otro.p)<.37f;
         bool remontar=desventaja>=3*rondas && libre;
@@ -59,6 +67,8 @@ public static class Rivales {
             float distancia=otro.fuera?1:Vector2.Distance(Tiro.Mecha(i),otro.p);
             float valor=distancia+(float)azar.NextDouble()*(id==5?.015f:.18f);
             if(id==8 && Tiro.Mecha(i).y>0 && distancia>.12f)valor+=1;
+            if(id==11 && Tiro.Mecha(i).y<0 && distancia>.12f)valor+=1;
+            if(id==13 && otro.p.x*Tiro.Mecha(i).x<0)valor+=1;
             if(valor>mejor){mejor=valor;elegido=i;}
         }
         Vector2 mecha=Tiro.Mecha(Mathf.Max(0,elegido));
@@ -66,6 +76,11 @@ public static class Rivales {
         double r=azar.NextDouble();
         if(libre){
             switch(id){
+                case 11:plan=r<.75?Plan.Mecha:Plan.Centro;break;
+                case 12:plan=rondas%2==1?Plan.Centro:Plan.Monona;break;
+                case 13:plan=otro.fuera?Plan.Centro:Plan.Mecha;break;
+                case 14:plan=desventaja<=0?Plan.Centro:Plan.Monona;break;
+                case 15:plan=rondas<=2 || desventaja>0?Plan.Monona:Plan.Centro;break;
                 case 0:plan=r<.79?Plan.Centro:Plan.Mecha;break;
                 case 1:plan=r<.87?Plan.Monona:Plan.Mecha;break;
                 case 2:plan=r<.80?Plan.Mecha:Plan.Monona;break;
@@ -98,7 +113,7 @@ public static class Rivales {
             case Plan.Mano:punto=new Vector2(otro.p.x>0?-.176f:.176f,-.022f);break;
             default:punto=mecha*(id==2?1.18f:1)+Vector2.up*.013f;break;
         }
-        float error=(alameda?radioPlaza:radio)[Mathf.Clamp(etapa,0,4)]*dispersion[id];
+        float error=(mirador?radioTerraza:alameda?radioPlaza:radio)[Mathf.Clamp(etapa,0,4)]*dispersion[id];
         float angulo=(float)azar.NextDouble()*Mathf.PI*2;
         punto+=new Vector2(Mathf.Cos(angulo),Mathf.Sin(angulo))*Mathf.Sqrt((float)azar.NextDouble())*error;
         // Invertir la curva de arrastre del jugador, incluidos sus límites de potencia.

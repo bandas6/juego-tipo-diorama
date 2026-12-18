@@ -1,5 +1,27 @@
 # El Rey de Siloé
 
+## Copa San Antonio y viajes desde Cali · 18 de diciembre de 2026
+
+[Elenco en Unity](../prototipo/SiloeUnity/capturas/mirador/Elenco-Unity.jpg) · [Animaciones de entrada](../prototipo/SiloeUnity/capturas/mirador/Tarima-Unity.mp4) · [Estrellas en el editor](../prototipo/SiloeUnity/capturas/mirador/Estrellas-Unity.jpg) · [Fuentes de los personajes y reproducción del arte](../arte/krita/grada/Mirador.md) · [Guirnalda de Blender](../arte/blender/cali/Estrellas.blend)
+
+Al ganar la copa de tejo de Alameda se abre San Antonio para todo el perfil. Sus cinco duelos tienen cinco rondas cada uno. Se conserva el progreso por personaje. Cada victoria de la ruta suma al rival al selector compartido con sapo. Jugar con un rival ya ganado activa un suplente de Alameda en su lugar. Las derrotas y los empates conservan las victorias anteriores. Los duelos libres quedan fuera de este avance.
+
+| Duelo | Rival | Intención habitual | Victorias del jugador simulado |
+| --- | --- | --- | ---: |
+| 1 | Meli | Apunta a las mechas de abajo | 73,9 % |
+| 2 | Toto | Alterna bocín y moñona | 57,6 % |
+| 3 | Doña Luz | Busca el lado opuesto al primer disco | 46,4 % |
+| 4 | Beto | Defiende el centro cuando lleva ventaja | 33,0 % |
+| 5 | Vicky | Busca la moñona al cerrar o ir perdiendo | 21,5 % |
+
+Resultados de `BalanceSiloe.Mirador` con 800 duelos por etapa, error de puntería de referencia y desfase de 100 ms en el barrido. La prueba completa incluye otros 12.000 duelos con tres precisiones. Son estimaciones de simulación y queda medir la dificultad con personas. La CPU usa los mismos límites de potencia y la física normal de la caja.
+
+**Premio.** En el taller, la opción **Luces → Estrellas** sustituye a los faroles por cinco estrellas doradas y cuatro rombos de vidrio. Se puede previsualizar desde el primer día. Antes de ganar San Antonio, guardar mantiene la luz que ya estaba instalada. Se muestra en la casa de Cali, en el patio y en tejo libre.
+
+**Viajes.** Una sola cámara se desplaza al lugar elegido y amplía el mapa a pantalla completa. Un fundido breve oculta el cambio de escala entre la maqueta y la escena del juego. Un toque adelanta el recorrido. Atrás invierte la salida. El regreso desde el duelo, la ruta o Mi Patio vuelve a encuadrar la ciudad. El viaje no consume tiempo del turno.
+
+**Verificación.** La migración de sapo separa los tres bloques antiguos de once fichas antes de ampliar cada bloque a dieciséis. Las pruebas conservan marcadores en curso, los cruces anteriores de tejo, las copas y los premios. Se revisan las 240 parejas posibles sin duplicar jugadores en la grada. El video de tarima reúne recortes de las cámaras de Unity sin interfaz y una mezcla de las cinco llamadas con *Luna del mirador*.
+
 ## Movimiento, sonido y canchas de barrio · 18 de diciembre de 2026
 
 [Selector y primer turno en el 2201117TL](../prototipo/SiloeUnity/capturas/sapo/Terraza-Android.jpg) · [Video de los seis escenarios en Unity](../prototipo/SiloeUnity/capturas/sapo/Vida-Barrios.mp4) · [Fuentes de Blender](../arte/blender/mi-patio/README.md#canchas-de-tejo-y-movimiento)
@@ -17,6 +39,10 @@ Los [ambientes](../arte/audio/siloe/Ambientes.mp3) se funden al cambiar de lugar
 **Pruebas.** Unity comprobó las marcas de movimiento, las cinco canciones, los tres ambientes, la geometría de las mesas y la progresión. Los 400 turnos simulados de sapo produjeron 1.001 choques. En el 2201117TL se verificaron la selección libre, la entrada de la música de San Antonio y el primer turno a 720 × 1538. Se midieron entre 29,6 y 29,9 FPS a la espera del lanzamiento. No se efectuó el tiro de la persona que juega.
 
 **Video.** `VistasSiloe.RevisarBarrios` captura en el editor cinco segundos por zona a 24 cuadros por segundo, con tejo a la izquierda y copa de sapo a la derecha. Omite interfaz y ficha en mano. La pista sonora combina por separado la música y el ambiente de cada lugar. Las dos capturas del teléfono sí incluyen la interfaz y la decoración del perfil.
+
+**Android 2201117TL.** El perfil de nivel 18 conservó los once personajes iniciales y de Alameda, así como el acceso al mirador por su copa anterior. Se comprobó el selector, la ruta, la previsualización bloqueada de las estrellas y el primer duelo entre La Caleña y Meli. A 720 × 1538, Unity registró 29,6 FPS esperando el lanzamiento y 29,9 FPS al apuntar. Los siguientes cuatro duelos y la entrega del premio se verificaron en simulación. La grabación del viaje es de Android, sin audio, con el área del sistema recortada y cadencia media de 23,2 cuadros por segundo.
+
+[Viaje en Android](../prototipo/SiloeUnity/capturas/mirador/Viaje-Android.mp4) · [Ruta y selector](../prototipo/SiloeUnity/capturas/mirador/Ruta-Android.jpg) · [Primer duelo](../prototipo/SiloeUnity/capturas/mirador/Duelo-Android.jpg) · [Prueba del premio](../prototipo/SiloeUnity/capturas/mirador/Premio-Android.jpg)
 
 ## Escenarios de la copa de sapo · 18 de diciembre de 2026
 

@@ -13,7 +13,7 @@ public static class PruebasSonido {
     public static void Ejecutar(){
         foreach(string n in Sonidos.Efectos)Revisar(n);
         for(int i=0;i<Tejo.Nombres.Length;i++)Revisar("Turno"+i,true);
-        Verificar(Resources.LoadAll<AudioClip>("Audio").Length==89,"banco inesperado");
+        Verificar(Resources.LoadAll<AudioClip>("Audio").Length==Sonidos.Efectos.Length+7*Tejo.Nombres.Length,"banco inesperado");
         foreach(Golpe g in System.Enum.GetValues(typeof(Golpe))){
             if(g!=Golpe.Ninguno)Revisar(g.ToString());
         }
@@ -60,6 +60,6 @@ public static class PruebasSonido {
         Verificar(Rocola.Resultado(1,9)==Rocola.Pista.Derrota,"derrota");
         Verificar(Rocola.Resultado(4,4)==Rocola.Pista.Empate,"empate");
         Verificar(Rocola.Siguiente(0,-1)==4 && Rocola.Siguiente(4,1)==0,"volver al principio");
-        Debug.Log("Siloe OK: 12 efectos, 11 llamadas, 66 reacciones, 11 personajes, rocola, 5 canciones, 3 ambientes de barrio y 3 remates.");
+        Debug.Log("Siloe OK: 12 efectos, 16 llamadas, 96 reacciones, 16 personajes, rocola, 5 canciones, 3 ambientes de barrio y 3 remates.");
     }
 }

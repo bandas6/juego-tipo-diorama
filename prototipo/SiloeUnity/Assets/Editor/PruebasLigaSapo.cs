@@ -7,6 +7,14 @@ public static class PruebasLigaSapo {
     }
     static LigaSapo Recargar(LigaSapo liga)=>LigaSapo.Leer(JsonUtility.ToJson(liga));
     public static void Ejecutar(){
+        var viejas=new string[33];
+        for(int i=0;i<viejas.Length;i++)viejas[i]="{}";
+        viejas[0]=viejas[11]="{\"copas\":1}";
+        viejas[21]="{\"victorias\":2,\"rondas\":1,\"propio\":50}";
+        viejas[23]="{\"victorias\":4,\"rondas\":2,\"contrario\":70}";
+        var migrada=Recargar(LigaSapo.Leer("{\"ultimaZona\":2,\"rutas\":["+string.Join(",",viejas)+"]}"));
+        Exigir(migrada.ultimaZona==2 && migrada.Actual(10,1).propio==50 &&
+            migrada.Actual(1,2).contrario==70 && migrada.Actual(11,0).copas==0,"preservar bloques v1");
         var tejo=LigaSiloe.Leer("");
         var antes=JsonUtility.ToJson(tejo);
         var liga=LigaSapo.Leer("");
@@ -46,12 +54,13 @@ public static class PruebasLigaSapo {
         liga.Actual(1,0).rondas=9;
         liga=Recargar(liga);
         Exigir(liga.Actual(1,0).rondas==0 && liga.Copas(2)==1,"recuperación parcial");
-        Debug.Log("Liga Sapo · 15 duelos, empates, derrotas, reanudación, copas, invitados y 11 personajes verificados");
+        Debug.Log("Liga Sapo · 15 duelos, empates, derrotas, reanudación, copas, invitados y 16 personajes verificados");
         Medir();
     }
     static void Medir(){
         var t=new TandaSapo();
-        const int series=180;
+        // Igual cantidad de tandas para cada personaje, incluidos los nuevos.
+        const int series=60*LigaSiloe.Total;
         float anterior=0;
         int anteriorDuelo=0;
         for(int zona=0;zona<3;zona++){

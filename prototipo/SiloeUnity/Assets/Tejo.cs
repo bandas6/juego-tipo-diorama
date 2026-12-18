@@ -45,7 +45,7 @@ public sealed partial class Tejo : MonoBehaviour {
         sonido=new Sonidos(court.cam.gameObject);
         ciudad=new Cali(transform,court.cam);
         piezas=new PiezasPatio(transform,ciudad.Maqueta);
-        decorado=Decoracion.Cargar(liga.copas,liga.copasPlaza);
+        decorado=Decoracion.Cargar(liga.copas,liga.copasPlaza,liga.copasTerraza);
         AbrirCiudad();
     }
     void Patio(){
@@ -69,7 +69,7 @@ public sealed partial class Tejo : MonoBehaviour {
         court.discs[0].localScale=Vector3.one;
     }
     void LlenarGrada(){
-        court.grada.EnCancha(jugador,Rival,liga.Nivel,enLiga?paso:0,enLiga && Alameda);
+        court.grada.EnCancha(jugador,Rival,liga.Nivel,enLiga?paso:0,enLiga?Alameda:canchaLibre==1,enLiga?Mirador:canchaLibre==2);
     }
     void Play(){
         OcultarSolar();
@@ -92,7 +92,7 @@ public sealed partial class Tejo : MonoBehaviour {
     }
     void NewRound(){
         round++;
-        punteria=new Punteria(paso,round,enLiga && Alameda,
+        punteria=new Punteria(paso,round,enLiga && zona>0,
             enLiga && !Alameda && paso==0 && round<=2 && liga.experiencia==0);
         ResetShot();
         turn=0;
@@ -136,6 +136,10 @@ public sealed partial class Tejo : MonoBehaviour {
         bool down=Input.GetMouseButtonDown(0),held=Input.GetMouseButton(0),up=Input.GetMouseButtonUp(0);
         if(down && mode!=Mode.Aim && !(mode==Mode.Sapo && faseSapo==FaseSapo.Apunte))press=p;
         if(!paused)sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying || (mode==Mode.Sapo && (faseSapo==FaseSapo.Apunte || faseSapo==FaseSapo.Vuelo)));
+        if(revelar>0){
+            revelar=Mathf.Max(0,revelar-Time.unscaledDeltaTime);
+            return;
+        }
         if(paused){
             sonido.musica.Actualizar(Time.unscaledDeltaTime,false);
             if((down && PlayButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape)){
@@ -169,7 +173,12 @@ public sealed partial class Tejo : MonoBehaviour {
             if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p)))CerrarSeleccion();
             else if(down && PlayButton.Contains(p)){
                 if(!liga.Disponible(fichaVista)){
-                    zona=Abierto(1)?1:0;
+                    zona=DestinoFicha;
+                    if(fichaVista>=11){
+                        mapaSapo=false;
+                        PlayerPrefs.SetInt(ClaveJuego,0);
+                        PlayerPrefs.Save();
+                    }
                     AbrirCiudad();
                 }else CerrarSeleccion();
             }
@@ -242,7 +251,7 @@ public sealed partial class Tejo : MonoBehaviour {
                 if(elapsed<1.23f)break;
                 if(turn==0){
                     turn=1;
-                    decision=Rivales.Elegir(dado,Rival,paso,activas,previo,points[0]-points[1],Rounds-round+1,enLiga && Alameda);
+                    decision=Rivales.Elegir(dado,Rival,paso,activas,previo,points[0]-points[1],Rounds-round+1,enLiga && Alameda,enLiga && Mirador);
                     target=decision.blanco;
                     power=lateral=elapsed=0;
                     Disc.gameObject.SetActive(true);

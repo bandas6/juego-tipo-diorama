@@ -8,13 +8,27 @@ La aplicación abre **Cali**. Elige **Tejo** o **Sapo** debajo del mapa. Toca un
 
 [Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
 
+### Copa de tejo en San Antonio
+
+**Android 2201117TL** · [Viaje de cámara](capturas/mirador/Viaje-Android.mp4) · [Selector y ruta](capturas/mirador/Ruta-Android.jpg) · [La Caleña contra Meli](capturas/mirador/Duelo-Android.jpg) · [Premio en el taller](capturas/mirador/Premio-Android.jpg)
+
+En **Cali → Tejo → San Antonio**, toca **Ver ruta** para revisar los cinco duelos. Gana la copa de tejo de Alameda para entrar. Se reconocen las copas que ya tenías. El mapa recuerda el último barrio jugado en cada minijuego. Al viajar puedes tocar otra vez para saltar el acercamiento o pulsar Atrás para invertirlo.
+
+Meli prefiere las mechas bajas, Toto alterna el bocín y la moñona, doña Luz busca el lado opuesto, Beto protege su ventaja y Vicky arriesga en el cierre. Cada victoria de torneo habilita al rival en ambos juegos. Si compites con uno de ellos, un suplente de Alameda ocupa su puesto. Las rondas completas y el historial de cada pareja se guardan por barrio.
+
+Completa los cinco duelos para guardar la guirnalda **Cinco estrellas**. Pruébala en **Mi Patio → Decorar mi patio → Luces → Estrellas**. Sustituye a los faroles y se puede combinar con las canastas o los girasoles. Durante una prueba sin desbloquear el premio, guardar conserva la iluminación anterior.
+
+[Cinco rivales](capturas/mirador/Elenco-Unity.jpg) · [Tarima en movimiento](capturas/mirador/Tarima-Unity.mp4) · [Premio en el patio y la cancha](capturas/mirador/Estrellas-Unity.jpg) · [Modelos y fuentes](../../arte/krita/grada/Mirador.md)
+
+Las comparaciones muestran las mallas del editor de Unity sin interfaz. El video combina las entradas animadas con la música y las llamadas de percusión del juego.
+
 ### Copa de tejo en Alameda
 
 [Selector de once personajes, presentación y grada en Android](capturas/alameda/Elenco.jpg) · [Movimientos en el editor de Unity](capturas/alameda/Animaciones-Editor.mp4)
 
 Vence a cada rival de Alameda en tejo o en sapo para sumarlo al selector de ambos juegos. Las victorias anteriores cuentan. Al tocar una ficha bloqueada puedes ver a quién debes vencer. Cada personaje tiene sus propias rutas, incluso si ya ganaste la copa con otro. Cuando llegas al duelo que normalmente disputaría tu personaje, entra un suplente de Siloé.
 
-Gana la copa de Siloé con cualquier personaje y toca la plaza de **Alameda** en Cali. Las copas anteriores también cuentan. **Ver ruta** muestra los cinco rivales del barrio seleccionado. Puedes volver a Siloé sin perder las rondas completas de Alameda. En tejo, San Antonio sigue como adelanto.
+Gana la copa de Siloé con cualquier personaje y toca la plaza de **Alameda** en Cali. Las copas anteriores también cuentan. **Ver ruta** muestra los cinco rivales del barrio seleccionado. Puedes volver a Siloé sin perder las rondas completas de Alameda. La copa de tejo de Alameda abre San Antonio para todo el perfil.
 
 La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **Mi Patio → Decorar mi patio → Frutas** puedes probarlas y elegir su posición en **Lados**.
 
@@ -44,7 +58,7 @@ En **Cali → Mi Patio**, pulsa la caja, el carril o la mesa de sapo para acerca
 
 **Tejo** y **Sapo** permiten elegir rival y jugar un duelo libre. El selector de personaje confirma la elección y vuelve al patio. Para cambiar el toldo y las piezas decorativas, abre el taller desde la vista general.
 
-En **Mi Patio → Tejo**, elige **Siloé**, **Alameda** o **San Antonio** antes de tocar **¡A jugar!**. La cámara sigue en tu patio hasta la presentación del duelo. Puedes probar las tres canchas desde el inicio. Las copas de tejo siguen en Siloé y Alameda. [Comparar los tres barrios en tejo y la copa de sapo](capturas/sapo/Vida-Barrios.mp4) en el editor de Unity, sin interfaz y con una mezcla de los audios del juego.
+En **Mi Patio → Tejo**, elige **Siloé**, **Alameda** o **San Antonio** antes de tocar **¡A jugar!**. La cámara sigue en tu patio hasta la presentación del duelo. Puedes probar las tres canchas desde el inicio. El duelo libre deja intactos los marcadores de las tres copas. [Comparar los tres barrios en tejo y la copa de sapo](capturas/sapo/Vida-Barrios.mp4) en el editor de Unity, sin interfaz y con una mezcla de los audios del juego.
 
 ### Sapo · duelo de argollas
 
@@ -94,7 +108,7 @@ a la versión anterior al retoque de los ojos. El video empieza 9 a 0, termina
 24 a 12 y se grabó sin audio en el 2201117TL.
 
 La interfaz sigue la [propuesta A, Verbena](../../docs/diseno/siloe-interfaz/laminas/Verbena.jpg).
-Toca **Tu personaje** para elegir entre los seis iniciales y los cinco de Alameda.
+Toca **Tu personaje** para elegir entre los seis iniciales, los cinco de Alameda y los cinco de San Antonio.
 La selección se guarda en el teléfono. Toca **5 rondas · VS.** debajo del botón de jugar para recorrer
 los rivales disponibles. Si escoges al rival como tu personaje, ambos intercambian
 el puesto. La grada cambia según el nivel, el barrio y el duelo.
@@ -150,12 +164,11 @@ Ajusta **Golpes**, **Grada**, **Ambiente** y **Música** por separado. **Silenci
 
 [Don Efra y La Caleña en Blender](../../arte/blender/cancha-siloe/Pareja-Siloe.blend) · [Lámina de cuerpo entero](Assets/Resources/Pareja.png)
 
-Los once personajes tienen 13 huesos cada uno. Se animan los dos contrincantes
+Los dieciséis personajes tienen 13 huesos cada uno. Se animan los dos contrincantes
 en la tarima y los cuatro espectadores en la cancha. Don Efra y La Caleña ocupan los lugares libres
 y miran hacia el centro. La sombra pertenece al puesto. Los dos nuevos cuerpos
 usan las pupilas de su dibujo y el material anima los párpados. Sus gestos
-corporales usan los seis movimientos de Blender. Comparten temporalmente
-los sonidos de Gilberto y Marleny con una variación de tono.
+corporales usan los seis movimientos de Blender. Cada personaje dispone de dos variantes por reacción y una entrada de percusión.
 
 Para exportar las poses guardadas de la pareja desde la raíz del repositorio usa
 

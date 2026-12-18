@@ -70,7 +70,13 @@ public sealed class LigaSapo {
             catch(ArgumentException){Debug.LogWarning("Sapo · guardado ilegible");}
         }
         if(liga==null)liga=new LigaSapo();
-        Array.Resize(ref liga.rutas,Zonas*LigaSiloe.Total);
+        // v1 guardaba tres bloques de 11 jugadores. Ampliar cada barrio por separado.
+        int ancho=liga.rutas==null?0:liga.rutas.Length/Zonas;
+        if(ancho==11 && liga.rutas.Length==Zonas*ancho){
+            var previas=liga.rutas;
+            liga.rutas=new Ruta[Zonas*LigaSiloe.Total];
+            for(int z=0;z<Zonas;z++)Array.Copy(previas,z*ancho,liga.rutas,z*LigaSiloe.Total,ancho);
+        }else Array.Resize(ref liga.rutas,Zonas*LigaSiloe.Total);
         for(int i=0;i<liga.rutas.Length;i++){
             var r=liga.rutas[i];
             if(r==null || !r.Valida() || !liga.Abierta(i/LigaSiloe.Total))liga.rutas[i]=new Ruta();

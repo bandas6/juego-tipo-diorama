@@ -5,7 +5,8 @@ from mathutils import Vector, Quaternion
 import bpy, struct, sys
 
 base=Path(__file__).resolve().parent
-plaza='--alameda' in sys.argv
+mirador='--mirador' in sys.argv
+plaza=mirador or '--alameda' in sys.argv
 pareja='--pareja' in sys.argv or plaza
 scene=bpy.context.scene if pareja else bpy.data.scenes['02 · Vista de tiro']
 bpy.context.window.scene=scene
@@ -25,6 +26,12 @@ if plaza:
           ('Javier el Paisa',.079,.399,.65,.232,.46)]
     recortes=[(627,0,1254),(627,627,1254),(512,0,1024),(512,512,1024),(512,1024,1024)]
 
+if mirador:
+    cast=[('Meli',.084,.467,.688,.2,.44),('Toto',.075,.458,.691,.175,.48),
+          ('Doña Luz',.078,.451,.666,.25,.44),('Beto',.088,.436,.673,.28,.46),
+          ('Vicky',.096,.483,.674,.18,.41)]
+    recortes=[(512,0,1024),(512,480,1024),(512,990,1024),(627,0,1254),(627,627,1254)]
+
 def preparar_pareja():
     # Lámina a escala de un metro. Unity ubica cada cuerpo en el puesto que queda libre.
     bpy.ops.object.select_all(action='SELECT')
@@ -32,8 +39,9 @@ def preparar_pareja():
     if plaza:
         for i,(lado,x,h) in enumerate(recortes):
             archivo=base.parents[1]/'krita/grada'/('Alameda.png' if i<2 else 'Invitados.png')
+            if mirador:archivo=archivo.with_name('Mirador.png' if i<3 else 'Finalistas.png')
             material=lamina(archivo)
-            actor_plano(i,material,x,x+lado,0,h,lado*(2 if i<2 else 3),h)
+            actor_plano(i,material,x,x+lado,0,h,lado*(2 if lado==627 else 3),h)
     else:
         material=lamina(base.parents[2]/'prototipo/SiloeUnity/Assets/Resources/Pareja.png')
         for i,(left,right,top,bottom) in enumerate([(108,599,0,1246),(655,1147,5,1245)]):
@@ -191,7 +199,7 @@ def build(index,actor):
     sign=1 if index<2 else -1
     if plaza:
         sign=-1
-        strength=(1.02,.65,1.04,.92,.79)[index]
+        strength=((1.13,.95,.72,.63,.97) if mirador else (1.02,.65,1.04,.92,.79))[index]
     elif pareja:
         sign=1 if index==0 else -1
         strength=(.74,1.03)[index]
@@ -210,7 +218,7 @@ def build(index,actor):
             f=starts[clip]+k
             bend*=strength
             if plaza:
-                salto=(1.08,.18,.64,.89,.29)[index]
+                salto=((.81,.52,.26,.17,.73) if mirador else (1.08,.18,.64,.89,.29))[index]
                 # Hombros y manos conservan el contacto al cruzar los brazos o usar los bolsillos.
                 arms*=(.65,.21,.95,.20,.38)[index]
                 acento=sin(pi*k/keys[-1][0])**2
@@ -238,8 +246,8 @@ def build(index,actor):
 
 def export():
     dest=base.parents[2]/'prototipo'/'SiloeUnity'/'Assets'/'Resources'/'GradaAnimada.bytes'
-    if pareja:dest=dest.with_name('ParejaAnimada.bytes')
-    if plaza:dest=dest.with_name('AlamedaAnimada.bytes')
+    if pareja:dest = dest.with_name('ParejaAnimada.bytes')
+    if plaza:dest=dest.with_name('MiradorAnimado.bytes' if mirador else 'AlamedaAnimada.bytes')
     scene.frame_set(1)
     with dest.open('wb') as out:
         def put(fmt,*args):out.write(struct.pack('<'+fmt,*args))
@@ -297,5 +305,5 @@ if '--exportar' not in sys.argv:
     for i,(name,*_) in enumerate(cast):build(i,scene.objects[name])
     scene.frame_set(1)
     bpy.context.preferences.filepaths.save_version=0
-    bpy.ops.wm.save_as_mainfile(filepath=str(base/('Grada-Alameda.blend' if plaza else 'Pareja-Siloe.blend' if pareja else 'Grada-Siloe.blend')))
+    bpy.ops.wm.save_as_mainfile(filepath=str(base/('Grada-Mirador.blend' if mirador else 'Grada-Alameda.blend' if plaza else 'Pareja-Siloe.blend' if pareja else 'Grada-Siloe.blend')))
 export()

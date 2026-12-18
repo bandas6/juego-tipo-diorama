@@ -12,7 +12,7 @@ public sealed class Sonidos {
     readonly float[] mezcla=new float[Fondos.Length];
     int espacio;
     // En orden de los archivos de animación de la grada.
-    public static readonly string[] Actores={"Flaco","Mono","Gilberto","Marleny","Efra","Calena","Nina","Lucho","Coste","Tureno","Javier"};
+    public static readonly string[] Actores={"Flaco","Mono","Gilberto","Marleny","Efra","Calena","Nina","Lucho","Coste","Tureno","Javier","Meli","Toto","Luz","Beto","Vicky"};
     static readonly string[] reacciones={"Fiesta","Susto","Pena"};
     public static readonly string[] Efectos={"Vuelo","Estallido","Borde","Bocin","Tejo","Madera","Greda","Piso","Vasos","Destape","Palmas","Patio"};
     readonly int[] niveles=new int[claves.Length];

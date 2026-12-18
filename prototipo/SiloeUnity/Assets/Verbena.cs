@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public sealed partial class Tejo {
     const string Preferencia="siloe.jugador";
-    public static readonly string[] Nombres={"DON EFRA","LA CALEÑA","EL FLACO","EL MONO","DON GILBERTO","DOÑA MARLENY","NINA","LUCHO","EL COSTE","EL TUREÑO","JAVIER EL PAISA"};
+    public static readonly string[] Nombres={"DON EFRA","LA CALEÑA","EL FLACO","EL MONO","DON GILBERTO","DOÑA MARLENY","NINA","LUCHO","EL COSTE","EL TUREÑO","JAVIER EL PAISA","MELI","TOTO","DOÑA LUZ","BETO","VICKY"};
     int jugador,fichaVista;
     const string ClaveRival="siloe.rival";
     int Rival;
@@ -28,9 +28,11 @@ public sealed partial class Tejo {
         int pos=id<6?id:6+LigaSiloe.Etapa(id);
         return IdEn((pos+paso+LigaSiloe.Total)%LigaSiloe.Total);
     }
+    int DestinoFicha=>fichaVista>=11?(liga.Abierta(2)?2:liga.Abierta(1)?1:0):Abierto(1)?1:0;
+    static float Columna(int i)=>i<6?45+i*62:76+62*(LigaSiloe.Etapa(i)%5);
     Rect Miniatura(int i){
-        float lado=Mathf.Clamp(H*.072f,45,60);
-        return Cuadro(new Vector2(i<6?45+i*62:76+62*LigaSiloe.Etapa(i),H*(i<6?.626f:.718f)),lado);
+        float lado=Mathf.Clamp(H*.075f,44,59);
+        return Cuadro(new Vector2(Columna(i),H*(i<6?.588f:i<11?.673f:.758f)),lado);
     }
     static Rect Cuadro(Vector2 c,float lado)=>new Rect(c.x-lado*.5f,c.y-lado*.5f,lado,lado);
     static Rect Centrar(float y,float w,float h)=>new Rect(200-w*.5f,y-h*.5f,w,h);
@@ -125,11 +127,11 @@ public sealed partial class Tejo {
         Card(Volver,paper,15);
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         Rotulo("titulo",H*.135f,350*Escala);
-        Medalla(fichaVista,H*.338f,244*Escala,Time.time-cambio);
+        Medalla(fichaVista,H*.316f,224*Escala,Time.time-cambio);
         bool libre=liga.Disponible(fichaVista);
-        string pista=libre?"PERSONAJES  •  "+(6+liga.Ganados)+" / 11":
-            "VENCE A "+Nombres[fichaVista]+" EN ALAMEDA";
-        var aviso=Centrar(H*.552f,libre?218:368,30);
+        string pista=libre?"PERSONAJES  •  "+(6+liga.Ganados)+" / "+Nombres.Length:
+            "VENCE A "+Nombres[fichaVista]+(fichaVista>=11?" EN SAN ANTONIO":" EN ALAMEDA");
+        var aviso=Centrar(H*.514f,libre?218:368,30);
         Fill(aviso,ink,15);
         Text(aviso,pista,libre?14:13,gold);
         for(int paso=-1;paso<=1;paso+=2){
@@ -155,7 +157,7 @@ public sealed partial class Tejo {
             }
         }
         Rotulo("boton",PlayButton.center.y+2,370);
-        Text(PlayButton,!libre?(Abierto(1)?"IR A ALAMEDA":"IR A SILOÉ"):
+        Text(PlayButton,!libre?"IR A "+barrios[DestinoFicha]:
             "ELEGIR A "+Nombres[jugador],jugador==10?15:jugador>=4?17:20,ink);
     }
     readonly ResumenSiloe resumen=new ResumenSiloe();
@@ -196,7 +198,7 @@ public sealed partial class Tejo {
         }
         var banda=Centrar(H*.043f,premio.nuevoJugador?365:premio.desbloqueo?342:premio.subio?313:225,33);
         Fill(banda,ink,16);
-        Text(banda,premio.nuevoJugador?"¡YA PUEDES JUGAR CON "+Nombres[Rival]+"!":premio.copa?(Alameda?"¡COPA ALAMEDA!   +":"¡REY DE SILOÉ!   +")+premio.xp+" XP":
+        Text(banda,premio.nuevoJugador?"¡YA PUEDES JUGAR CON "+Nombres[Rival]+"!":premio.copa?(Mirador?"¡COPA SAN ANTONIO!   +":Alameda?"¡COPA ALAMEDA!   +":"¡REY DE SILOÉ!   +")+premio.xp+" XP":
             "+"+premio.xp+" XP   •   NIVEL "+liga.Nivel+(premio.desbloqueo?"   •   NUEVO TEJO":premio.subio?"   •   ¡SUBISTE!":""),premio.nuevoJugador?13:14,gold);
         if(!enLiga)Rotulo("revancha",PlayButton.center.y+2,350);
         else{

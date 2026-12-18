@@ -5,7 +5,7 @@ public sealed partial class Tejo {
                    gold=new Color32(255,202,46,255),red=new Color32(207,43,43,255);
     GUIStyle type;
     Rect PlayButton=>paused?new Rect(68,H-164,264,64):
-        mode==Mode.Seleccion?new Rect(23,H*.87f-36,354,74):
+        mode==Mode.Seleccion?new Rect(23,H*.898f-36,354,74):
         new Rect(35,H*.845f-38,330,76);
     Rect BackButton=>paused?new Rect(94,H-85,212,48):new Rect(50,H*.95f-26,300,52);
     Rect PauseButton=>new Rect(14,H-68,50,48);
@@ -171,6 +171,13 @@ public sealed partial class Tejo {
     void OnGUI(){
         if(Event.current.type!=EventType.Repaint || court==null)return;
         GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1));
+        PintarVista();
+        if(revelar>0)Fundir(revelar/DuracionLlegada);
+    }
+    void Fundir(float alpha){
+        if(alpha>0)Fill(new Rect(0,0,400,H),new Color(ink.r,ink.g,ink.b,alpha));
+    }
+    void PintarVista(){
         if(mode==Mode.Ciudad){PintarCiudad();return;}
         if(mode==Mode.Decorar){PintarTaller();return;}
         if(mode==Mode.Vitrina){PintarVitrina();return;}

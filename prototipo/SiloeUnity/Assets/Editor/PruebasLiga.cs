@@ -5,7 +5,54 @@ public static class PruebasLiga {
     static void Exigir(bool ok,string caso){
         if(!ok)throw new Exception("El Rey de Siloé: "+caso);
     }
+    static void ProbarTerraza(){
+        var l=LigaSiloe.Leer("{\"copas\":1}");
+        Exigir(!l.Abierta(2),"mirador cerrado");
+        bool impidio=false;
+        try{l.Finalizar(0,true,5,1,2);}catch(InvalidOperationException){impidio=true;}
+        Exigir(impidio,"no jugar una copa bloqueada");
+        for(int i=0;i<5;i++)l.Finalizar(1,true,6,3,1);
+        Exigir(l.Abierta(2) && l.Ganados==5,"apertura del mirador");
+        l.ultimaZona=2;
+        int[] puntos=new int[5];
+        var rng=new System.Random(723);
+        for(int paso=0;paso<5;paso++){
+            int rival=LigaSiloe.Oponente(0,paso,2);
+            Exigir(!l.Disponible(rival) && rival==11+paso,"orden y bloqueo");
+            l.Actual(0,2).Registrar(6,3,1);
+            l=LigaSiloe.Leer(JsonUtility.ToJson(l));
+            Exigir(l.ultimaZona==2 && l.Actual(0,2).propio==6 && l.Actual(0,0).rondas==0,"marcador separado");
+            l.Finalizar(0,true,6,9,2);
+            l.Finalizar(0,true,6,6,2);
+            Exigir(l.Actual(0,2).victorias==paso && !l.Disponible(rival),"revancha");
+            var ganado=l.Finalizar(0,true,9,6,2);
+            Exigir(ganado.nuevoJugador && l.Disponible(rival) && ganado.copa==(paso==4),"desbloquear");
+            Exigir(l.Historial(0,rival,2).ganados==1 && !l.Historial(0,rival,1).Jugado,"historial");
+            for(int i=0;i<1200;i++){
+                var otro=i%3==0?new Tiro.Disco{fuera=true}:i%3==1?new Tiro.Disco(new Vector2(.21f,.14f)):new Tiro.Disco(Vector2.zero){dentro=true};
+                int mascara=15^(1<<(i%4));
+                var d=Rivales.Elegir(rng,rival,paso,mascara,otro,0,1+i%5,false,true);
+                var tiro=new Tiro(Tiro.Vuelo.Crear(new Vector3(0,.58f,-3.1f),d.blanco),mascara,otro);
+                tiro.Avanzar(4);
+                puntos[paso]+=tiro.Premio;
+            }
+        }
+        Debug.Log("Mirador puntos por 1200 tiros "+string.Join("/",puntos));
+        for(int p=1;p<5;p++)Exigir(puntos[p]>puntos[p-1],"precisión del mirador");
+        l=LigaSiloe.Leer(JsonUtility.ToJson(l));
+        Exigir(!l.Finalizar(0,true,6,3,2).nuevoJugador,"no repetir un premio al defender la copa");
+        Exigir(l.Campeon(0,2) && l.copasTerraza==1 && l.Ganados==10 && l.Actual(0,2).victorias==1,"premio permanente");
+        for(int i=0;i<LigaSiloe.Total;i++){
+            int usados=1<<i;
+            for(int p=0;p<5;p++){
+                int bit=1<<LigaSiloe.Oponente(i,p,2);
+                Exigir((usados&bit)==0,"suplentes");
+                usados|=bit;
+            }
+        }
+    }
     public static void Ejecutar(){
+        ProbarTerraza();
         // La versión anterior tenía seis rutas por mapa. Conservar las dos partidas.
         var legado=LigaSiloe.Leer("{\"copas\":1,\"rutas\":[{},{},{},{},{},{\"victorias\":2,\"rondas\":1,\"propio\":9}],\"plaza\":[{},{\"victorias\":3,\"rondas\":1,\"propio\":9},{},{},{},{}]}");
         Exigir(legado.Ganados==3 && legado.Disponible(6) && legado.Disponible(8) && legado.Disponible(9)
@@ -50,7 +97,7 @@ public static class PruebasLiga {
             progreso=LigaSiloe.Leer(JsonUtility.ToJson(progreso));
             Exigir(progreso.Campeon(j,plaza),"campeón invitado");
         }
-        Debug.Log("Elenco OK: cinco premios, once personajes, conservación de perfiles y suplentes");
+        Debug.Log("Elenco OK: diez premios, dieciséis personajes, conservación de perfiles y suplentes");
         var viejo=LigaSiloe.Leer("{\"experiencia\":101,\"copas\":1,\"campeones\":4,\"acabado\":3}");
         Exigir(viejo.AlamedaAbierta && viejo.Campeon(2) && viejo.acabado==3 && viejo.plaza[2].rondas==0,"migración");
         Exigir(!LigaSiloe.Leer("").AlamedaAbierta,"bloqueo inicial");

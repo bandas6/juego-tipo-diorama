@@ -57,6 +57,27 @@ public sealed class Cali {
         cam.orthographicSize=Alto*.5f*(1-acercamiento);
         cam.transform.SetPositionAndRotation(origen+giro*(mirador?new Vector3(-97,105,0):alameda?new Vector3(93,-40,0):new Vector3(-102,-175,0))*acercamiento,giro);
     }
+    // Las anclas están en el plano de la maqueta. El panel sale por abajo
+    // mientras el encuadre pasa de la vista de mapa al formato del teléfono.
+    static readonly Vector2[] destinos={
+        new Vector2(-102,-158),new Vector2(93,-32),new Vector2(-97,106),new Vector2(107,-169)
+    };
+    public void Viajar(float proporcion,float alto,int destino,float avance){
+        float t=Mathf.SmoothStep(0,1,avance);
+        float abrir=Mathf.SmoothStep(0,1,avance/.76f);
+        Mostrar(Mathf.Lerp(proporcion,1,abrir));
+        float factor=1-.70f*t;
+        float altura=Mathf.Lerp(Alto,alto,abrir);
+        cam.aspect=400/altura;
+        cam.orthographicSize=altura*.5f*factor;
+        Vector3 ancla=destinos[destino];
+        float arco=Mathf.Sin(Mathf.PI*t);
+        var centro=ancla*t+Vector3.up*(15*arco);
+        var rotacion=giro*Quaternion.AngleAxis((destino%2==0?1:-1)*4*arco,Vector3.up);
+        // Girar alrededor del diorama, a 1.500 unidades de su plano de apoyo.
+        var pivote=origen+giro*(centro+Vector3.forward*1500);
+        cam.transform.SetPositionAndRotation(pivote-rotacion*Vector3.forward*1500,rotacion);
+    }
     public void Ocultar(){
         ciudad.SetActive(false);
         cam.rect=new Rect(0,0,1,1);

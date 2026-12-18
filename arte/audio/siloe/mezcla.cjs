@@ -8,6 +8,7 @@ let seed=76341;
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const noise=()=>2*rand()-1, buffer=sec=>new Float32Array(Math.ceil(sec*sr));
 function wave(a,name,dir=out){
+    if(process.argv.includes('--mirador') && !/^(Meli|Toto|Luz|Beto|Vicky)/.test(name))return;
     const b=Buffer.alloc(44+a.length*2);
     b.write('RIFF'); b.writeUInt32LE(b.length-8,4); b.write('WAVEfmt ',8);
     b.writeUInt32LE(16,16); b.writeUInt16LE(1,20); b.writeUInt16LE(1,22);

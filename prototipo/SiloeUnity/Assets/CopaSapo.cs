@@ -28,7 +28,7 @@ public sealed partial class Tejo {
         lugar=EstacionesPatio.Lugar.Sapo;
         acercamiento=1;
         piezas.EscenarioCopa(zona);
-        court.grada.EnCancha(jugador,Rival,liga.Nivel,paso+zona*5,zona==1);
+        court.grada.EnCancha(jugador,Rival,liga.Nivel,paso+zona*5,zona==1,zona==2);
         VistaPatio();
     }
     void SalirCopaSapo(){

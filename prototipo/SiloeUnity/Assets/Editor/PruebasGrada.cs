@@ -21,8 +21,8 @@ public static class PruebasGrada {
             var actores=root.GetComponentsInChildren<SkinnedMeshRenderer>();
             Verificar(actores.Length==4,"cantidad de personajes");
             var todos=root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-            Verificar(todos.Length==11,"elenco");
-            for(int a=0;a<11;a++)for(int b=0;b<11;b++){
+            Verificar(todos.Length==LigaSiloe.Total,"elenco");
+            for(int a=0;a<LigaSiloe.Total;a++)for(int b=0;b<LigaSiloe.Total;b++){
                 if(a==b)continue;
                 grada.EnCancha(a,b);
                 var publico=root.GetComponentsInChildren<SkinnedMeshRenderer>();
@@ -44,20 +44,20 @@ public static class PruebasGrada {
                 Verificar(movimientos.Add(Grada.Paso(id,.88f)),"paso de victoria repetido");
             }
             var puestos=new int[4];
-            for(int j=0;j<11;j++)for(int rival=0;rival<11;rival++){
+            for(int j=0;j<LigaSiloe.Total;j++)for(int rival=0;rival<LigaSiloe.Total;rival++){
                 if(j==rival)continue;
                 grada.Presentar(j,rival,2);
                 grada.AnimarPareja(.03f,.8f,820);
                 Verificar(root.GetComponentsInChildren<SkinnedMeshRenderer>().Length==2,"tarima");
-                foreach(bool plaza in new[]{false,true})for(int paso=0;paso<5;paso++){
+                for(int zona=0;zona<3;zona++)for(int paso=0;paso<5;paso++){
                     int anterior=-1;
                     for(int nivel=1;nivel<=20;nivel++){
-                        Grada.Publico(puestos,j,rival,nivel,paso,plaza);
+                        Grada.Publico(puestos,j,rival,nivel,paso,zona==1,zona==2);
                         int vistos=(1<<j)|(1<<rival),orden=0;
                         foreach(int id in puestos){
-                            Verificar(id>=0 && id<11 && (vistos&(1<<id))==0,"grada sin duplicados");
+                            Verificar(id>=0 && id<LigaSiloe.Total && (vistos&(1<<id))==0,"grada sin duplicados");
                             vistos|=1<<id;
-                            orden=orden*11+id;
+                            orden=orden*LigaSiloe.Total+id;
                         }
                         Verificar(orden!=anterior,"rotación por nivel");
                         anterior=orden;
@@ -136,7 +136,7 @@ public static class PruebasGrada {
                 for(int i=0;i<4;i++)
                     Verificar(grada.Accion(i)==(i%2==lado?G.Festejar:G.Asombro),"carambola y grada");
             }
-            Debug.Log("Siloe OK: 110 parejas, 11 personajes, 4 espectadores, 143 huesos, reacciones y retorno a reposo.");
+            Debug.Log("Siloe OK: 240 parejas, 16 personajes, 4 espectadores, 208 huesos, reacciones y retorno a reposo.");
         }finally{
             foreach(var a in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
                 Object.DestroyImmediate(a.sharedMesh);

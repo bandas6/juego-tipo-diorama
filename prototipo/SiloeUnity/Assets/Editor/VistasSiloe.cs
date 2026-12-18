@@ -84,32 +84,64 @@ public static class VistasSiloe {
         }
         c.targetTexture=null;rt.Release();
     }
-    public static void RevisarInvitados(){
+    public static void RevisarInvitados()=>Invitados(false);
+    public static void RevisarMirador(){
+        PruebasSonido.Ejecutar();
+        PruebasVerbena.Ejecutar();
+        Invitados(true);
+        BalanceSiloe.Mirador();
+        PruebasLigaSapo.Ejecutar();
+    }
+    static void Invitados(bool mirador){
         PruebasLiga.Ejecutar();
         PruebasGrada.Ejecutar();
-        destino="Logs/Invitados";
+        destino=mirador?"Logs/Mirador":"Logs/Invitados";
         Directory.CreateDirectory(destino);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-        var court=new Cancha(new GameObject("Alameda").transform);
+        var raiz=new GameObject(mirador?"San Antonio":"Alameda").transform;
+        var court=new Cancha(raiz);
         var c=court.cam;
         c.enabled=false;c.allowHDR=false;
         var rt=new RenderTexture(480,984,24,RenderTextureFormat.ARGB32);
         c.targetTexture=rt;c.aspect=480f/984;
-        court.Escenario(1);
+        if(mirador){
+            var ciudad=new Cali(raiz,c);
+            var piezas=new PiezasPatio(raiz,ciudad.Maqueta);
+            piezas.Aplicar(Decoracion.Leer(76,1,1,1));
+            for(int d=0;d<4;d++)for(int i=0;i<=5;i++){
+                ciudad.Viajar(.61f,820,d,i/5f);
+                Foto(c,"viaje"+d+"-"+i);
+            }
+            ciudad.Ocultar();
+            c.aspect=480f/984;
+            court.Escenario(2);court.Diorama(false);
+            court.grada.EnCancha(0,15,6,4,false,true);
+            court.discs[1].gameObject.SetActive(false);
+            court.discs[0].position=new Vector3(0,.02f,-2.68f);
+            for(int i=0;i<5;i++)court.grada.Actualizar(1/30f,0,0);
+            Foto(c,"premio");
+            piezas.solar.SetActive(true);
+            EstacionesPatio.Encuadrar(c,EstacionesPatio.Lugar.Patio,0,0,0);
+            court.grada.EnPatio(c.transform.rotation,0,false);
+            Foto(c,"patioEstrellas");
+            piezas.solar.SetActive(false);
+            piezas.Aplicar(default);
+        }
+        court.Escenario(mirador?2:1);
         court.discs[1].gameObject.SetActive(false);
         Shader.SetGlobalVector("_Discos",new Vector4(9,9,9,9));
         for(int etapa=0;etapa<5;etapa++){
-            int rival=LigaSiloe.Invitado(etapa);
+            int rival=LigaSiloe.Invitado(etapa+(mirador?5:0));
             court.Diorama(false);
             c.cullingMask=-1;
-            court.grada.EnCancha(1,rival,5,etapa,true);
+            court.grada.EnCancha(1,rival,5,etapa,!mirador,mirador);
             for(int j=0;j<24;j++)court.grada.Actualizar(1/30f,0,0);
             Foto(c,"duelo"+etapa);
             c.orthographic=true;c.orthographicSize=4.1f;
             c.transform.SetPositionAndRotation(Vector3.back*10,Quaternion.identity);
             c.cullingMask=1<<Grada.Capa;
             c.backgroundColor=new Color(.22f,.10f,.26f);
-            court.grada.Presentar(LigaSiloe.Invitado((etapa+1)%5),rival,2);
+            court.grada.Presentar(mirador?1:LigaSiloe.Invitado((etapa+1)%5),rival,2);
             for(int j=0;j<54;j++){
                 court.grada.AnimarPareja(1/30f,j/30f,820);
                 Foto(c,"f"+(etapa*54+j).ToString("D3"));

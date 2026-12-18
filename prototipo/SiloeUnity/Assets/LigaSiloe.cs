@@ -3,42 +3,45 @@ using System;
 
 [Serializable]
 public sealed class LigaSiloe {
-    public const int Duelos=5,Iniciales=6,Total=Iniciales+Duelos;
+    public const int Duelos=5,Iniciales=6,Total=Iniciales+2*Duelos;
     const int Mascara=(1<<Total)-1;
     const string Clave="siloe.liga.v1";
     static readonly int[] orden={2,3,4,5,1,0};
     public int experiencia,copas,campeones,acabado;
     public Ruta[] rutas=new Ruta[Total];
-    public Ruta[] plaza;
+    public Ruta[] plaza,terraza;
+    public int copasTerraza,campeonesTerraza,ultimaZona;
     public int copasPlaza,campeonesPlaza;
     // Por pareja y barrio, con la perspectiva del usuario. No inferir duelos de copas antiguas.
     [Serializable]
     public struct Cruce {
         public int jugador,rival,ganados,perdidos,empates,racha;
-        public bool alameda;
+        public bool alameda,mirador;
+        public int Zona=>mirador?2:alameda?1:0;
         public bool Jugado=>ganados+perdidos+empates>0;
         public string Desafio=>racha<=-2?"ROMPE LA RACHA":racha<0?"TU REVANCHA":
             racha>=2?"DEFIENDE TU RACHA":racha>0?"QUIERE REVANCHA":"DESEMPATE";
         public string Cuenta=>"TÚ "+ganados+"   •   "+perdidos+" RIVAL"+(empates>0?"   •   "+empates+" EMP.":"");
     }
     public Cruce[] cruces=Array.Empty<Cruce>();
-    int Buscar(int j,int r,bool plaza){
+    int Buscar(int j,int r,int zona){
         for(int i=0;i<cruces.Length;i++){
             var c=cruces[i];
-            if(c.jugador==j && c.rival==r && c.alameda==plaza)return i;
+            if(c.jugador==j && c.rival==r && c.Zona==zona)return i;
         }
         return -1;
     }
-    public Cruce Historial(int j,int r,bool plaza){
-        int i=Buscar(j,r,plaza);
+    public Cruce Historial(int j,int r,bool plaza)=>Historial(j,r,plaza?1:0);
+    public Cruce Historial(int j,int r,int zona){
+        int i=Buscar(j,r,zona);
         return i<0?default:cruces[i];
     }
-    void Registrar(int j,int rival,bool plaza,int resultado){
-        int i=Buscar(j,rival,plaza);
+    void Registrar(int j,int rival,int zona,int resultado){
+        int i=Buscar(j,rival,zona);
         if(i<0){
             i=cruces.Length;
             Array.Resize(ref cruces,i+1);
-            cruces[i]=new Cruce{jugador=j,rival=rival,alameda=plaza};
+            cruces[i]=new Cruce{jugador=j,rival=rival,alameda=zona==1,mirador=zona==2};
         }
         ref var c=ref cruces[i];
         if(resultado>0)c.ganados++;
@@ -47,6 +50,10 @@ public sealed class LigaSiloe {
         c.racha=resultado==0?0:c.racha*resultado>0?c.racha+resultado:resultado;
     }
     public bool AlamedaAbierta=>copas>0;
+    public bool Abierta(int z)=>z==0 || (AlamedaAbierta && (z==1 || (z==2 && copasPlaza>0)));
+    public Ruta Actual(int jugador,int z)=>(z==2?terraza:z==1?plaza:rutas)[jugador];
+    public int Copas(int z)=>z==2?copasTerraza:z==1?copasPlaza:copas;
+    public bool Campeon(int id,int z)=>z==2?(campeonesTerraza&(1<<id))!=0:Campeon(id,z==1);
     public int Nivel=>1+experiencia/100;
     public bool Campeon(int id,bool alameda=false)=>((alameda?campeonesPlaza:campeones)&(1<<id))!=0;
     public int Acabados=>copas>0?4:experiencia>=200?3:experiencia>=100?2:1;
@@ -84,7 +91,7 @@ public sealed class LigaSiloe {
             return total==propio;
         }
     }
-    static readonly int[] invitados={6,8,9,10,7};
+    static readonly int[] invitados={6,8,9,10,7,11,12,13,14,15};
     static readonly int[] suplentes={2,3,4,5,0};
     public static int Invitado(int paso)=>invitados[paso];
     public static int Etapa(int id)=>Array.IndexOf(invitados,id);
@@ -93,7 +100,12 @@ public sealed class LigaSiloe {
     public int Ganados{
         get{
             if(!AlamedaAbierta)return invitadosSapo;
-            if(copasPlaza>0)return Duelos;
+            if(copasPlaza>0){
+                if(copasTerraza>0)return 2*Duelos;
+                int max=0;
+                foreach(var r in terraza)max=Math.Max(max,r.victorias);
+                return Duelos+max;
+            }
             int n=invitadosSapo;
             foreach(var ruta in plaza)n=Math.Max(n,ruta.victorias);
             return n;
@@ -104,6 +116,11 @@ public sealed class LigaSiloe {
         Array.Resize(ref anteriores,Total);
         for(int i=0;i<Total;i++)
             if(anteriores[i]==null || !anteriores[i].Valida())anteriores[i]=new Ruta();
+    }
+    public static int Oponente(int jugador,int paso,int z){
+        if(z!=2)return Oponente(jugador,paso,z==1);
+        int id=invitados[Duelos+paso];
+        return jugador==id?invitados[paso]:id;
     }
     public static int Oponente(int jugador,int paso,bool alameda=false){
         if(alameda)return jugador==invitados[paso]?suplentes[paso]:invitados[paso];
@@ -118,6 +135,10 @@ public sealed class LigaSiloe {
         }
         if(l==null)l=new LigaSiloe();
         if(l.cruces==null)l.cruces=Array.Empty<Cruce>();
+        Migrar(ref l.terraza);
+        l.copasTerraza=Mathf.Max(l.copasTerraza,0);
+        l.campeonesTerraza&=Mascara;
+        if(!l.Abierta(l.ultimaZona))l.ultimaZona=0;
         Migrar(ref l.plaza);
         Migrar(ref l.rutas);
         l.copasPlaza=Mathf.Max(l.copasPlaza,0);
@@ -137,26 +158,29 @@ public sealed class LigaSiloe {
         public int xp;
         public bool copa,subio,desbloqueo,nuevoJugador;
     }
-    public Premio Finalizar(int id,bool torneo,int propios,int otros,bool alameda=false){
-        if(alameda && (!torneo || !AlamedaAbierta))throw new InvalidOperationException("Alameda cerrada");
+    public Premio Finalizar(int id,bool torneo,int propios,int otros,bool alameda=false)=>
+        Finalizar(id,torneo,propios,otros,alameda?1:0);
+    public Premio Finalizar(int id,bool torneo,int propios,int otros,int z){
+        if(!Abierta(z) || (!torneo && z!=0))throw new InvalidOperationException("Barrio cerrado");
         if(!Disponible(id))throw new InvalidOperationException("Personaje pendiente");
         int antes=Ganados;
-        var ruta=(alameda?plaza:rutas)[id];
+        var ruta=Actual(id,z);
         int anterior=Nivel,tintes=Acabados;
         bool victoria=propios>otros;
         bool copa=false;
         if(torneo){
-            Registrar(id,Oponente(id,ruta.victorias,alameda),alameda,propios.CompareTo(otros));
+            Registrar(id,Oponente(id,ruta.victorias,z),z,propios.CompareTo(otros));
             ruta.LimpiarDuelo();
             if(victoria && ++ruta.victorias==Duelos){
                 copa=true;
-                if(alameda){copasPlaza++;campeonesPlaza|=1<<id;}
+                if(z==2){copasTerraza++;campeonesTerraza|=1<<id;}
+                else if(z==1){copasPlaza++;campeonesPlaza|=1<<id;}
                 else{copas++;campeones|=1<<id;}
                 ruta.victorias=0;
             }
         }
         int xp=10+propios+(victoria?15:propios==otros?5:0)+(torneo && victoria?15:0)+(copa?50:0);
         experiencia+=xp;
-        return new Premio{nuevoJugador=Ganados>antes,xp=xp,copa=copa,subio=Nivel>anterior,desbloqueo=Acabados>tintes || (alameda && copa && copasPlaza==1)};
+        return new Premio{nuevoJugador=Ganados>antes,xp=xp,copa=copa,subio=Nivel>anterior,desbloqueo=Acabados>tintes || (copa && Copas(z)==1)};
     }
 }

@@ -6,16 +6,24 @@ const destino=path.resolve(__dirname,'../../../prototipo/SiloeUnity/Assets/Resou
  const b=await chromium.launch({channel:'chrome',headless:true});
  try{
   const p=await b.newPage();
-  const originales=[imagen("Alameda"),imagen("Invitados")];
-  for(const id of [6,7,8,9,10])for(const tipo of ['cuerpo','cara','medalla']){
-   const datos=await p.evaluate(async({png,id,tipo})=>{
+  const mirador=process.argv.includes('--mirador');
+  const originales=mirador?[imagen("Mirador"),imagen("Finalistas")]:[imagen("Alameda"),imagen("Invitados")];
+  for(const id of (mirador?[11,12,13,14,15]:[6,7,8,9,10]))for(const tipo of ['cuerpo','cara','medalla']){
+   const datos=await p.evaluate(async({png,id,tipo,mirador})=>{
     const atlas=new Image();atlas.src=png;await atlas.decode();
     const lienzo=document.createElement('canvas'),g=lienzo.getContext('2d');
-    const [x,y,ancho,diametro]=[[263,264,371,496],[919,242,371,496],[291,195,315,407],[769,191,314,407],[1265,241,313,421]][id-6];
+    const [x,y,ancho,diametro]=id>=11?
+     [[219,194,303,391],[711,175,311,395],[1203,203,331,407],[285,205,392,480],[863,241,374,489]][id-11]:[[263,264,371,496],[919,242,371,496],[291,195,315,407],[769,191,314,407],[1265,241,313,421]][id-6];
     if(tipo==='cuerpo'){
      lienzo.width=384;lienzo.height=768;
-     const lado=id<8?627:512;
-     g.drawImage(atlas,lado*(id<8?id-6:id-8),0,lado,lado*2,0,0,384,768);
+     const lado=id>=14 || id<8?627:512;
+     const inicio=mirador?[0,480,990,0,627][id-11]:lado*(id<8?id-6:id-8);
+     g.drawImage(atlas,inicio,0,lado,lado*2,0,0,384,768);
+     if(mirador){
+      const a=g.getImageData(0,0,384,768).data;
+      for(let y=0;y<768;y++)for(const x of [0,383])
+       if(a[(384*y+x)*4+3]>128)throw Error('Revisar borde del cuerpo '+id);
+     }
     }else{
      const m=tipo==='medalla';
      lienzo.width=lienzo.height=m?384:192;
@@ -26,7 +34,7 @@ const destino=path.resolve(__dirname,'../../../prototipo/SiloeUnity/Assets/Resou
       }
       g.beginPath();g.arc(192,192,166,0,Math.PI*2);g.clip();
      }
-     g.fillStyle=['#ff5170','#ffbc01','#1bd5c0','#ffaf25','#fc5b58'][id-6];g.fillRect(0,0,384,384);
+     g.fillStyle=['#ff5170','#ffbc01','#1bd5c0','#ffaf25','#fc5b58','#20d3ca','#ffc124','#ff9144','#ffd248','#27ddd0'][id-6];g.fillRect(0,0,384,384);
      g.fillStyle='#63132750';
      for(let j=0;j<40;j++)for(let k=0;k<40;k++){
       g.beginPath();g.arc(10*k+5*(j%2),10*j,2.6,0,Math.PI*2);g.fill();
@@ -35,7 +43,7 @@ const destino=path.resolve(__dirname,'../../../prototipo/SiloeUnity/Assets/Resou
      g.drawImage(atlas,x-w/2,y-w/2,w,w,0,0,384,384);
     }
     return lienzo.toDataURL().split(',')[1];
-   },{id,tipo,png:originales[id<8?0:1]});
+   },{id,tipo,mirador,png:originales[mirador?(id<14?0:1):id<8?0:1]});
    fs.writeFileSync(path.join(destino,tipo+id+'.png'),Buffer.from(datos,'base64'));
   }
  }finally{await b.close();}

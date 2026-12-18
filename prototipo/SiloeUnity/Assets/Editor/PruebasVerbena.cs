@@ -101,16 +101,21 @@ public static class PruebasVerbena {
             Exigir(estilo.Codigo(0)==(k&15) && !Decoracion.Leer(k,0).luces,"faroles bloqueados");
         }
         Exigir(Decoracion.Leer(-1,1).Codigo(1)==0 && Decoracion.Leer(64,1).Codigo(1)==0,"datos inválidos");
-        foreach(string nombre in new[]{"Matera","Faroles","Canasta","Alameda"}){
+        foreach(string nombre in new[]{"Matera","Faroles","Estrellas","Canasta","Alameda"}){
             var pieza=Cali.Leer(Resources.Load<TextAsset>(nombre).bytes);
             try{
                 Exigir(pieza.vertexCount>0 && pieza.triangles.Length<(nombre=="Alameda"?72000:12000),nombre);
                 if(nombre=="Alameda")continue;
                 var b=pieza.bounds;
-                Exigir(nombre=="Faroles"?b.min.y>2f:Mathf.Max(-b.min.x,b.max.x)<.33f,"espacio libre en el carril");
+                Exigir(nombre=="Faroles" || nombre=="Estrellas"?b.min.y>2f:Mathf.Max(-b.min.x,b.max.x)<.33f,"espacio libre en el carril");
             }finally{Object.DestroyImmediate(pieza);}
         }
-        Debug.Log("Mi Patio OK: primera copa, 64 combinaciones, bloqueo y mallas");
+        for(int i=0;i<64;i++){
+            int codigo=(i&47)|64;
+            var d=Decoracion.Leer(codigo,1,1,1);
+            Exigir(d.estrellas && !d.luces && d.Codigo(1,1,1)==codigo && d.Codigo(1,1)==(codigo&47),"premio del mirador");
+        }
+        Debug.Log("Mi Patio OK: 96 combinaciones, bloqueo y mallas");
         var r=new ResumenSiloe();
         r.Anotar(9,false);r.Anotar(6,false);r.Anotar(9,false);r.Anotar(6,false);r.Anotar(0,true);
         Exigir(r.Cantidad(0)==2 && r.Cantidad(1)==2 && r.Cantidad(2)==1 && r.Etiqueta(2)=="FUERA","partida de referencia");

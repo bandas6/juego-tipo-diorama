@@ -56,8 +56,13 @@ public static class BalanceSiloe {
         Torneo(true);
         Torneo(false,true);
         Torneo(true,true);
+        Mirador();
     }
-    static void Torneo(bool plaza,bool pulso=false){
+    public static void Mirador(){
+        Torneo(true,false,true);
+        Torneo(true,true,true);
+    }
+    static void Torneo(bool plaza,bool pulso=false,bool mirador=false){
         const int muestras=400;
         foreach(float error in new[]{1.6f,1f,.60f}){
             if(pulso && error!=1)continue;
@@ -68,7 +73,7 @@ public static class BalanceSiloe {
                 string detalle="";
                 for(int k=0;k<2;k++){
                     // Siloé alterna dos rivales. En Alameda repetir con otra secuencia de lanzamientos.
-                    int id=LigaSiloe.Oponente(k==0?0:2,paso,plaza);
+                    int id=LigaSiloe.Oponente(k==0?0:2,paso,mirador?2:plaza?1:0);
                     var ia=new System.Random(3945+(plaza?k:0));
                     var humano=new System.Random(1108+(plaza?k:0));
                     var reloj=new System.Random(521+k);
@@ -85,7 +90,7 @@ public static class BalanceSiloe {
                             var primero=Lanzar(lateral,fuerza,15,new Tiro.Disco{fuera=true},desvio);
                             yo+=primero.Premio;
                             int mascara=primero.mecha<0?15:15^(1<<primero.mecha);
-                            var d=Rivales.Elegir(ia,id,paso,mascara,primero.actual,yo-rival,n,plaza);
+                            var d=Rivales.Elegir(ia,id,paso,mascara,primero.actual,yo-rival,n,plaza,mirador);
                             var segundo=Lanzar(d.lateral,d.fuerza,mascara,primero.actual);
                             rival+=segundo.Premio;
                             int mano=segundo.Mano(primero.Premio);
@@ -105,11 +110,11 @@ public static class BalanceSiloe {
                 int total=2*muestras;
                 if((plaza || error>=1f) && ganadas>=anterior)throw new Exception("La dificultad retrocede");
                 anterior=ganadas;
-                if(!pulso && error==1 && paso==4 && (ganadas<(plaza?.27f:.32f)*total || ganadas>(plaza?.42f:.55f)*total))
+                if(!pulso && error==1 && paso==4 && (ganadas<(mirador?.18f:plaza?.27f:.32f)*total || ganadas>(mirador?.36f:plaza?.42f:.55f)*total))
                     throw new Exception("Revisar dificultad de la final");
-                Debug.Log($"Balance {(pulso?"100ms ":"")}{(plaza?"Alameda":"Siloé")} {error:F1} paso {paso+1}: gana {100f*ganadas/total:F1}% empata {100f*empates/total:F1}% tantos {(float)a/total:F1}-{(float)b/total:F1} |{detalle}");
+                Debug.Log($"Balance {(pulso?"100ms ":"")}{(mirador?"Mirador":plaza?"Alameda":"Siloé")} {error:F1} paso {paso+1}: gana {100f*ganadas/total:F1}% empata {100f*empates/total:F1}% tantos {(float)a/total:F1}-{(float)b/total:F1} |{detalle}");
             }
         }
-        Debug.Log((plaza?"Alameda":"Siloe")+(pulso?" OK: 4000 duelos con pulso.":" OK: 12000 duelos de cinco rondas, tres precisiones."));
+        Debug.Log((mirador?"Mirador":plaza?"Alameda":"Siloe")+(pulso?" OK: 4000 duelos con pulso.":" OK: 12000 duelos de cinco rondas, tres precisiones."));
     }
 }

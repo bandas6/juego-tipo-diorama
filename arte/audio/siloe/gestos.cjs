@@ -136,3 +136,19 @@ module.exports={
         [['Soplo',.045,.477,0,.374,.53],['QuejaCorta',.01,.41,.315,.354,1,.072]]
     ]
 };
+
+// Combinaciones del mirador. Fuentes humanas del banco local sin palabras.
+// Cada personaje tiene una cadencia propia y dos tomas por gesto.
+for(const [nombre,factor,curva,tomas] of [
+    ['Meli',.96,.022,['Nina','Calena','Marleny']],
+    ['Toto',.94,.015,['Javier','Coste','Mono']],
+    ['Luz',1.04,-.027,['Marleny','Nina','Calena']],
+    ['Beto',1.05,-.018,['Tureno','Lucho','Efra']],
+    ['Vicky',1.015,.036,['Calena','Marleny','Nina']]
+]){
+    for(const [i,gesto] of ['Fiesta','Susto','Pena'].entries()){
+        module.exports[nombre+gesto]=[0,1].map(j=>
+            module.exports[tomas[(i+j)%3]+gesto][1-j].map(([t,a,b,pos,d,v,c=0,...cola])=>
+                [t,a,b,pos*factor,Math.min(d*factor,1.05-pos*factor),v,c+curva,...cola]));
+    }
+}

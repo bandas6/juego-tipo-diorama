@@ -5,13 +5,22 @@ public sealed partial class Tejo {
     Cali ciudad;
     bool seleccionCiudad;
     int zona;
-    float entrar;
+    float entrar,revelar;
+    int destinoCali;
+    const float DuracionSalida=.83f,DuracionRegreso=.54f,DuracionLlegada=.20f;
+    void Viajar(int destino,bool jugar=false){
+        destinoCali=destino;
+        directo=jugar;
+        entrar=.001f;
+        Application.targetFrameRate=30;
+    }
     bool directo;
     bool Alameda=>zona==1 && liga.AlamedaAbierta;
-    bool Abierto(int i)=>mapaSapo?ligaSapo.Abierta(i):i==0 || (i==1 && liga.AlamedaAbierta);
+    bool Mirador=>zona==2 && liga.Abierta(2);
+    bool Abierto(int i)=>mapaSapo?ligaSapo.Abierta(i):liga.Abierta(i);
     bool Disponible=>Abierto(zona);
-    int ZonaPrevia=>mapaSapo && zona==2 && Abierto(1)?1:0;
-    int Oponente(int paso)=>LigaSiloe.Oponente(jugador,paso,Alameda);
+    int ZonaPrevia=>zona==2 && Abierto(1)?1:0;
+    int Oponente(int paso)=>LigaSiloe.Oponente(jugador,paso,zona);
     static readonly string[] barrios={"SILOÉ","ALAMEDA","SAN ANTONIO","MI PATIO"};
     static readonly Rect[] sitios={
         new Rect(8,370,179,187),new Rect(209,243,172,172),
@@ -34,6 +43,8 @@ public sealed partial class Tejo {
     Rect PieCali(int i)=>new Rect(19+i*184,H-60,178,52);
 
     void AbrirCiudad(){
+        bool volver=mode==Mode.Liga || mode==Mode.Patio || mode==Mode.Sapo || enLiga;
+        destinoCali=mode==Mode.Patio?3:zona;
         OcultarSolar();
         SalirLiga();
         mode=Mode.Ciudad;
@@ -41,25 +52,39 @@ public sealed partial class Tejo {
         paused=false;
         seleccionCiudad=false;
         if(!Disponible)zona=ZonaPrevia;
-        entrar=0;
+        entrar=volver?-1:0;
+        revelar=0;
         fondoPatio.SetActive(false);
         sonido.Reiniciar(true);
-        Application.targetFrameRate=20;
-        ciudad.Mostrar(MapaH/H);
+        Application.targetFrameRate=volver?30:20;
+        if(volver)ciudad.Viajar(MapaH/H,H,destinoCali,1);
+        else ciudad.Mostrar(MapaH/H);
     }
     void AccionCiudad(Vector2 p,bool down){
         bool atras=Input.GetKeyDown(KeyCode.Escape);
-        if(atras){zona=0;entrar=0;}
-        if(entrar>0){
-            entrar+=Time.deltaTime;
-            if(entrar>=.37f){
-                ciudad.Ocultar();
-                if(directo)JugarTorneo();else AbrirLiga();
-                return;
+        if(entrar!=0){
+            if(atras && entrar>0)entrar=-entrar;
+            if(entrar<0){
+                entrar=Mathf.Min(0,entrar+Time.unscaledDeltaTime/DuracionRegreso);
+                if(entrar==0)Application.targetFrameRate=20;
+            }else{
+                entrar=down?1:Mathf.Min(1,entrar+Time.unscaledDeltaTime/DuracionSalida);
+                if(entrar>=1){
+                    ciudad.Ocultar();
+                    entrar=0;
+                    if(destinoCali==3)Patio();
+                    else if(directo)JugarTorneo();
+                    else AbrirLiga();
+                    revelar=DuracionLlegada;
+                    return;
+                }
             }
+            ciudad.Viajar(MapaH/H,H,destinoCali,Mathf.Abs(entrar));
+            return;
         }
-        ciudad.Mostrar(MapaH/H,.30f*Mathf.SmoothStep(0,1,entrar/.37f),zona==1,zona==2);
-        if(!down || entrar>0)return;
+        if(atras)zona=0;
+        ciudad.Mostrar(MapaH/H);
+        if(!down)return;
         if(PerfilCali.Contains(p)){
             seleccionCiudad=true;
             ciudad.Ocultar();
@@ -79,25 +104,25 @@ public sealed partial class Tejo {
             if(mapaSapo==(i==1))return;
             mapaSapo=i==1;
             if(mapaSapo)zona=ligaSapo.ultimaZona;
-            else if(!Disponible)zona=ZonaPrevia;
+            else zona=liga.ultimaZona;
             PlayerPrefs.SetInt(ClaveJuego,i);
             PlayerPrefs.Save();
             return;
         }
         if(PieCali(0).Contains(p)){
-            ciudad.Ocultar();Patio();return;
+            Viajar(3);return;
         }
         if(PieCali(1).Contains(p)){
             if(!Disponible)zona=ZonaPrevia;
-            directo=false;entrar=.001f;return;
+            Viajar(zona);return;
         }
         if(JugarZona.Contains(p)){
             if(!Disponible){zona=ZonaPrevia;return;}
-            directo=true;entrar=.001f;return;
+            Viajar(zona,true);return;
         }
         int lugar=BarrioEn(p,MapaH);
-        if(lugar==3){ciudad.Ocultar();Patio();}
-        else if(lugar==zona && Disponible){directo=false;entrar=.001f;}
+        if(lugar==3){Viajar(3);}
+        else if(lugar==zona && Disponible){Viajar(zona);}
         else if(lugar>=0)zona=lugar;
     }
     void IconoCiudad(string nombre,Vector2 centro,float lado,Color tinte){
@@ -125,6 +150,16 @@ public sealed partial class Tejo {
         GUI.matrix=matrix;
     }
     void PintarCiudad(){
+        if(entrar!=0){
+            float t=Mathf.Abs(entrar);
+            float pie=H*(1-court.cam.rect.height);
+            if(pie>0)Fill(new Rect(0,H-pie-1,400,pie+2),ink);
+            float yViaje=H-Mathf.Max(pie*.54f,78);
+            Card(Centrar(yViaje,212,47),ink,17);
+            Title(barrios[destinoCali],yViaje,21,gold);
+            Fundir(Mathf.SmoothStep(0,1,(t-.72f)/.28f));
+            return;
+        }
         float panel=PanelCali(H);
         float baseY=MapaH;
         // Cubrir también el borde inferior del viewport en teléfonos con recorte.
@@ -132,10 +167,6 @@ public sealed partial class Tejo {
         var fondo=new Color32(55,25,56,255);
         Fill(new Rect(0,baseY-7,400,panel+SelectorH+29),new Color32(243,140,51,255),23);
         Fill(new Rect(0,baseY-3,400,panel+SelectorH+29),fondo,23);
-        if(entrar>0){
-            Fill(new Rect(0,0,400,H),new Color(.11f,.05f,.17f,Mathf.SmoothStep(0,1,entrar/.37f)));
-            return;
-        }
         for(int i=0;i<4;i++)LetreroBarrio(i);
         float ancho=Mathf.Min(195,MapaH*.344f);
         Dibujo(Arte("cali"),Centrar(MapaH*.095f,ancho,ancho*130/210));
@@ -169,14 +200,14 @@ public sealed partial class Tejo {
             Dibujo(medallas[otro],Cuadro(centro,tam));
             Text(new Rect(126,y-39,248,22),barrios[zona]+"   •   DUELO "+(actual+1)+" DE 5",14,gold);
             Text(new Rect(125,y-19,250,38),Nombres[otro],otro==10?19:otro>=4?23:26,paper);
-            string detalle=Ruta.rondas>0?"RONDA "+(Ruta.rondas+1)+"    •    "+Ruta.propio+" - "+Ruta.contrario:otro>=8?Rivales.Origen[otro-6]:Rivales.Rasgo[otro];
+            string detalle=Ruta.rondas>0?"RONDA "+(Ruta.rondas+1)+"    •    "+Ruta.propio+" - "+Ruta.contrario:otro>=8 && otro<11?Rivales.Origen[otro-6]:Rivales.Rasgo[otro];
             if(mapaSapo)detalle=rondas>0?"RONDA "+(rondas+1)+"   •   "+RutaSapo.propio+" - "+RutaSapo.contrario:
                 MesasZona[zona]+"   •   "+LigaSapo.Rondas(actual)+" RONDAS";
             Text(new Rect(125,y+18,250,23),detalle,mapaSapo?12:14,paper);
         }else{
             Dot(centro,tam*.44f,ink);
             IconoCiudad("llave",centro,tam*.54f,gold);
-            Text(new Rect(126,y-40,248,24),mapaSapo?"GANA EN "+barrios[zona-1]:zona==1?"GANA LA COPA DE SILOÉ":"PRÓXIMAMENTE",14,gold);
+            Text(new Rect(126,y-40,248,24),mapaSapo?"GANA EN "+barrios[zona-1]:zona==1?"GANA LA COPA DE SILOÉ":"GANA LA COPA DE ALAMEDA",14,gold);
             Text(new Rect(125,y-19,250,38),barrios[zona],23,paper);
             Text(new Rect(125,y+17,250,25),mapaSapo?MesasZona[zona]:zona==1?"LA PLAZA · LUCHO":"EL MIRADOR · VICKY",13,paper);
         }
