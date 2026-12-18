@@ -4,6 +4,14 @@
 
 ## Público animado
 
+[Grada-Alameda.blend](Grada-Alameda.blend) reúne a Nina, Lucho, El Coste, El Tureño y Javier el Paisa con las dos láminas de color empaquetadas. Cada personaje tiene 13 huesos y 1.127 vértices. Los marcadores de la línea de tiempo separan **Respirar**, **Seguir**, **Festejar**, **Asombro**, **Lamento** y **Asentir**. Para exportar las poses guardadas, conservar los nombres y la duración de cada secuencia. Ejecutar desde la raíz del proyecto.
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup arte/blender/cancha-siloe/Grada-Alameda.blend --python-exit-code 1 --python arte/blender/cancha-siloe/animar_grada.py -- --alameda --exportar
+```
+
+El generador con `--alameda` y sin `--exportar` reconstruye la escena y reemplaza los cambios manuales. Unity comparte las texturas de cuerpo entero con los recortes de [alameda.cjs](../../krita/grada/alameda.cjs). La verificación `VistasSiloe.RevisarInvitados` crea las cinco vistas de grada y 270 fotogramas de presentación en `Logs/Invitados`.
+
 La copia [Grada-Siloe.blend](Grada-Siloe.blend) añade un esqueleto por
 espectador. Selecciona la escena **02 · Vista de tiro** y reproduce la línea
 de tiempo. Sus marcadores separan los movimientos. En Unity cada personaje

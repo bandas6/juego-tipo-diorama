@@ -36,8 +36,8 @@ public sealed partial class Tejo : MonoBehaviour {
             Screen.SetResolution(720,Mathf.RoundToInt(720f*Screen.height/Screen.width),true);
         }
         court=new Cancha(transform);
-        LoadUI();
         PrepararLiga();
+        LoadUI();
         sonido=new Sonidos(court.cam.gameObject);
         ciudad=new Cali(transform,court.cam);
         piezas=new PiezasPatio(transform,ciudad.Maqueta);
@@ -54,7 +54,7 @@ public sealed partial class Tejo : MonoBehaviour {
         ResetShot();
         Application.targetFrameRate=20;
         court.cam.cullingMask=-1;
-        court.grada.EnCancha(jugador,Rival);
+        LlenarGrada();
         VistaPatio();
         court.discs[0].gameObject.SetActive(true);
         foreach(var f in court.fuses) f.SetActive(true);
@@ -62,12 +62,15 @@ public sealed partial class Tejo : MonoBehaviour {
         court.discs[0].SetPositionAndRotation(new Vector3(0,.02f,-2.68f),Quaternion.identity);
         court.discs[0].localScale=Vector3.one;
     }
+    void LlenarGrada(){
+        court.grada.EnCancha(jugador,Rival,liga.Nivel,enLiga?paso:0,enLiga && Alameda);
+    }
     void Play(){
         court.Plaza(enLiga && Alameda);
         piezas.Aplicar(enLiga?default:decorado);
         court.cam.cullingMask=-1;
         fondoPatio.SetActive(false);
-        court.grada.EnCancha(jugador,Rival);
+        LlenarGrada();
         resumen.Reiniciar();
         sonido.Reiniciar(false,enLiga && Alameda);
         Application.targetFrameRate=30;
@@ -154,7 +157,11 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Seleccion){
             if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p)))CerrarSeleccion();
             else if(down && PlayButton.Contains(p)){
-                if(seleccionCiudad)CerrarSeleccion();else Play();
+                if(!liga.Disponible(fichaVista)){
+                    zona=liga.AlamedaAbierta?1:0;
+                    AbrirCiudad();
+                }else if(seleccionCiudad)CerrarSeleccion();
+                else Play();
             }
             else if(down)Elegir(p);
             return;
@@ -170,6 +177,7 @@ public sealed partial class Tejo : MonoBehaviour {
             if(down && DecorarPatio.Contains(p)){AbrirTaller(false);return;}
             if(down && CambiarRival.Contains(p)){SiguienteRival();return;}
             if(down && Ficha.Contains(p)){
+                fichaVista=jugador;
                 mode=Mode.Seleccion;
                 court.cam.cullingMask=0;
                 cambio=Time.time;

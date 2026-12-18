@@ -6,6 +6,37 @@ public static class PruebasLiga {
         if(!ok)throw new Exception("El Rey de Siloé: "+caso);
     }
     public static void Ejecutar(){
+        // La versión anterior tenía seis rutas por mapa. Conservar las dos partidas.
+        var legado=LigaSiloe.Leer("{\"copas\":1,\"rutas\":[{},{},{},{},{},{\"victorias\":2,\"rondas\":1,\"propio\":9}],\"plaza\":[{},{\"victorias\":3,\"rondas\":1,\"propio\":9},{},{},{},{}]}");
+        Exigir(legado.Ganados==3 && legado.Disponible(6) && legado.Disponible(8) && legado.Disponible(9)
+            && !legado.Disponible(10) && !legado.Disponible(7),"desbloqueo retroactivo");
+        Exigir(legado.rutas[5].propio==9 && legado.plaza[1].propio==9 && legado.rutas[5].victorias==2,"migrar marcadores");
+        legado.Finalizar(6,true,9,0,true);
+        Exigir(legado.Ganados==3 && legado.plaza[1].rondas==1,"el nuevo personaje conserva la otra ruta");
+        var progreso=LigaSiloe.Leer("{\"copas\":1}");
+        for(int i=0;i<5;i++){
+            int invitado=LigaSiloe.Invitado(i);
+            progreso.Finalizar(1,false,12,0);
+            progreso.Finalizar(1,true,2,2,true);
+            progreso.Finalizar(1,true,1,3,true);
+            Exigir(!progreso.Disponible(invitado),"no desbloquear por empate, derrota ni duelo libre");
+            var victoria=progreso.Finalizar(1,true,12,2,true);
+            progreso=LigaSiloe.Leer(JsonUtility.ToJson(progreso));
+            Exigir(victoria.nuevoJugador && progreso.Disponible(invitado) && progreso.Ganados==i+1,"ganar y recargar");
+        }
+        Exigir(!progreso.Finalizar(1,true,9,0,true).nuevoJugador,"evitar repetir el premio");
+        foreach(bool plaza in new[]{false,true})for(int j=6;j<11;j++){
+            int vistos=1<<j;
+            for(int i=0;i<5;i++){
+                int r=LigaSiloe.Oponente(j,i,plaza);
+                Exigir((vistos&(1<<r))==0,"duplicado o duelo contra sí mismo");
+                vistos|=1<<r;
+                progreso.Finalizar(j,true,10,6,plaza);
+            }
+            progreso=LigaSiloe.Leer(JsonUtility.ToJson(progreso));
+            Exigir(progreso.Campeon(j,plaza),"campeón invitado");
+        }
+        Debug.Log("Elenco OK: cinco premios, once personajes, conservación de perfiles y suplentes");
         var viejo=LigaSiloe.Leer("{\"experiencia\":101,\"copas\":1,\"campeones\":4,\"acabado\":3}");
         Exigir(viejo.AlamedaAbierta && viejo.Campeon(2) && viejo.acabado==3 && viejo.plaza[2].rondas==0,"migración");
         Exigir(!LigaSiloe.Leer("").AlamedaAbierta,"bloqueo inicial");

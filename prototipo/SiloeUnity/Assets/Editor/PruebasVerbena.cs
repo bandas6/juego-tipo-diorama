@@ -7,7 +7,7 @@ public static class PruebasVerbena {
         foreach(var n in new[]{"fondo","banderas","aviso","patio","titulo","jugar","revancha","boton","victoria","derrota","empate","corona","cambio","flecha","volver","listo","disco","casa","mapa","cali","llave","copa","pincel","toldo","flores","luces","frutas"})
             Exigir(Resources.Load<Texture2D>("Verbena/"+n),n);
         for(int i=0;i<Tejo.Nombres.Length;i++){
-            foreach(var n in i<6?new[]{"cara","cinta","medalla"}:new[]{"cara","medalla","cuerpo"})
+            foreach(var n in i<6?new[]{"cara","cinta","medalla"}:new[]{"cara","medalla","cuerpo","cinta"})
                 Exigir(Resources.Load<Texture2D>("Verbena/"+n+i),n+i);
         }
         Exigir(Resources.Load<Shader>("Barrio"),"material de la ciudad");

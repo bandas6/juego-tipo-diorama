@@ -18,6 +18,7 @@ Shader "Tejo/Siloe" {
    float _Mode;
    half4 _Team;
    float4 _Cara;
+   float4 _OjoA,_OjoB,_Piel;
    float4 _PatioSiloe;
    float4 _ColorToldo;
    struct vin { float4 pos:POSITION; float3 normal:NORMAL; float4 col:COLOR; float2 uv:TEXCOORD0; };
@@ -56,6 +57,17 @@ Shader "Tejo/Siloe" {
      clip(tex.a-.45);
      // Esta lámina ya tiene pupilas. Solo cerrar el párpado, sin dibujar otro ojo.
      if(_Cara.z>.5){
+        if(_Mode>4.5){
+            float2 xy=float2(i.uv.x,1.-i.uv.y)*float2(384.,768.);
+            float2 a=(xy-_OjoA.xy)/_OjoA.zw;
+            float2 b=(xy-_OjoB.xy)/_OjoB.zw;
+            float2 d=dot(a,a)<dot(b,b)?a:b;
+            if(dot(d,d)<1.){
+                float linea=abs(d.y-(_Cara.z>1.5?.48:-.41)*(d.x*d.x-.32));
+                tex.rgb=lerp(half3(.06,.03,.07),_Piel.rgb,smoothstep(.09,.24,linea));
+            }
+            return half4(tex.rgb,1);
+        }
         float2 p=float2(i.uv.x,1.-i.uv.y)*1254.;
         bool don=p.x<620.;
         float4 oval=don?(p.x<410.?float4(369,225,32,21):float4(438,198,20,16)):

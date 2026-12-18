@@ -10,6 +10,10 @@ La aplicación abre **Cali**. Toca **Jugar en Siloé** o **Seguir el duelo** par
 
 ### Copa Alameda
 
+[Selector de once personajes, presentación y grada en Android](capturas/alameda/Elenco.jpg) · [Movimientos en el editor de Unity](capturas/alameda/Animaciones-Editor.mp4)
+
+Vence a cada rival en la Copa Alameda para sumarlo al selector. Las victorias anteriores cuentan. Al tocar una ficha bloqueada puedes ver a quién debes vencer. Cada personaje tiene sus propias rutas, incluso si ya ganaste la copa con otro. Cuando llegas al duelo que normalmente disputaría tu personaje, entra un suplente de Siloé.
+
 Gana la copa de Siloé con cualquier personaje y toca la plaza de **Alameda** en Cali. Las copas anteriores también cuentan. **Ver ruta** muestra los cinco rivales del barrio seleccionado. Puedes volver a Siloé sin perder las rondas completas de Alameda. San Antonio sigue como adelanto.
 
 La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **Mi Patio → Decorar mi patio → Frutas** puedes probarlas y elegir su posición en **Lados**.
@@ -39,10 +43,10 @@ a la versión anterior al retoque de los ojos. El video empieza 9 a 0, termina
 24 a 12 y se grabó sin audio en el 2201117TL.
 
 La interfaz sigue la [propuesta A, Verbena](../../docs/diseno/siloe-interfaz/laminas/Verbena.jpg).
-Toca **Tu personaje** para elegir uno de los seis retratos. La selección se guarda
-en el teléfono. Toca **5 rondas · VS.** debajo del botón de jugar para recorrer
-los otros cinco rivales. Si escoges al rival como tu personaje, ambos intercambian
-el puesto. Los cuatro restantes aparecen en el patio y en la partida.
+Toca **Tu personaje** para elegir entre los seis iniciales y los cinco de Alameda.
+La selección se guarda en el teléfono. Toca **5 rondas · VS.** debajo del botón de jugar para recorrer
+los rivales disponibles. Si escoges al rival como tu personaje, ambos intercambian
+el puesto. La grada cambia según el nivel, el barrio y el duelo.
 Todos lanzan en igualdad de condiciones.
 
 Gira el patio arrastrando a los lados y pulsa **¡A jugar!**. Toca el tejo, desliza hacia abajo y suelta. La marca blanca del 68 % corresponde al centro. El tejo se inclina al tensar y gana giro con la fuerza. Mueve el dedo a la izquierda para lanzar hacia la derecha. Vuelve al punto de inicio y suelta por debajo del 12 % para cancelar. El botón **Guía** alterna la trayectoria prevista. La pausa permite volver al patio.
@@ -91,8 +95,8 @@ Ajusta **Golpes**, **Grada**, **Ambiente** y **Música** por separado. **Silenci
 
 [Don Efra y La Caleña en Blender](../../arte/blender/cancha-siloe/Pareja-Siloe.blend) · [Lámina de cuerpo entero](Assets/Resources/Pareja.png)
 
-Los seis personajes tienen 13 huesos cada uno. Solo se animan los cuatro
-espectadores del duelo actual. Don Efra y La Caleña ocupan los lugares libres
+Los once personajes tienen 13 huesos cada uno. Se animan los dos contrincantes
+en la tarima y los cuatro espectadores en la cancha. Don Efra y La Caleña ocupan los lugares libres
 y miran hacia el centro. La sombra pertenece al puesto. Los dos nuevos cuerpos
 usan las pupilas de su dibujo y el material anima los párpados. Sus gestos
 corporales usan los seis movimientos de Blender. Comparten temporalmente
@@ -158,7 +162,7 @@ La simulación es de estilo arcade. Usa un radio de 66,4 mm y el plano de 30° d
 
 La compilación ejecuta [PruebasTiro](Assets/Editor/PruebasTiro.cs) antes de generar el APK. Verifica los cuatro papeles, la moñona, el bocín ocupado, el marco, el respaldo, los tiros cortos y la separación final de 1.500 pares de lanzamientos reproducibles. Repite un choque a 15, 20, 30, 60 y 120 FPS y exige que cada disco termine a menos de 0,1 mm de su posición a 30 FPS.
 
-[PruebasGrada](Assets/Editor/PruebasGrada.cs) comprueba el reparto de reacciones según el resultado y el tirador. También carga los cuatro esqueletos, revisa pesos y poses, mide el salto de El Flaco y comprueba que todos vuelvan al reposo.
+[PruebasGrada](Assets/Editor/PruebasGrada.cs) comprueba el reparto de reacciones según el resultado y el tirador. Carga los once esqueletos, revisa las parejas de la tarima y verifica la rotación de la grada en ambos barrios. También mide el salto de El Flaco y comprueba el regreso al reposo del grupo original.
 
 En el 2201117TL, la partida de prueba con colisiones terminó 15 a 9. En la segunda ronda el disco rebotó desde la madera hacia la greda. En la quinta se canceló un arrastre corto y luego la rival golpeó el disco del jugador. El registro de Unity identificó el choque y el marcador conservó los puntos de la mecha anterior. La batería marcó 43 °C durante la prueba. Queda por evaluar el sonido por oído en el teléfono.
 

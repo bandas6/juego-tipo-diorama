@@ -72,7 +72,7 @@ public sealed partial class Tejo {
         Card(datos,ink,19);
         var cara=new Vector2(66,datos.center.y);
         Dibujo(caras[jugador],Cuadro(cara,50),13);
-        Text(new Rect(96,cara.y-28,184,26),Nombres[jugador],16,paper);
+        Text(new Rect(96,cara.y-28,184,26),Nombres[jugador],jugador==10?13:16,paper);
         Text(new Rect(98,cara.y-5,180,21),"NIVEL "+liga.Nivel+"   "+liga.experiencia%100+"/100 XP",12,gold);
         Fill(new Rect(103,cara.y+18,170,6),new Color(.38f,.28f,.38f),3);
         Fill(new Rect(103,cara.y+18,1+(liga.experiencia%100)*1.69f,6),jade,3);
@@ -123,9 +123,9 @@ public sealed partial class Tejo {
         Card(Volver,paper,15);
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         Title("MIS COPAS",.148f*H,36,gold);
-        float y=.353f*H;
+        float y=.316f*H;
         // Copa de la cancha con asas, pie y el disco de oro.
-        float k=Escala;
+        float k=.84f*Escala;
         for(int i=-1;i<=1;i+=2){
             var centro=new Vector2(200+i*68*k,y-23*k);
             Dot(centro,40*k,ink);Dot(centro,36*k,gold);Dot(centro,23*k,new Color32(65,29,65,255));
@@ -141,17 +141,18 @@ public sealed partial class Tejo {
         var placa=Centrar(y+85*k,196*k,42*k);
         Card(placa,ink,12);
         Text(placa,CopasZona+(CopasZona==1?" COPA":" COPAS"),20,gold);
-        Title("CAMPEONES DE "+barrios[zona],.54f*H,18,paper);
-        for(int i=0;i<6;i++){
-            var c=new Vector2(45+62*i,H*.618f);
+        Title("CAMPEONES DE "+barrios[zona],.47f*H,17,paper);
+        for(int i=0;i<Nombres.Length;i++){
+            float r=Mathf.Min(26,H*.031f);
+            var c=new Vector2(i<6?45+i*62:76+62*LigaSiloe.Etapa(i),H*(i<6?.544f:.624f));
             bool tiene=liga.Campeon(i,Alameda);
-            Dot(c,30,ink);Dot(c,28,tiene?gold:paper);
-            Dibujo(caras[i],Cuadro(c,50),25);
-            if(tiene)Dibujo(Arte("corona"),Cuadro(c+Vector2.down*28,29));
-            else Fill(Cuadro(c,50),new Color(.08f,.04f,.1f,.65f),25);
+            Dot(c,r+2,ink);Dot(c,r,tiene?gold:paper);
+            Dibujo(caras[i],Cuadro(c,r*2-5),r);
+            if(tiene)Dibujo(Arte("corona"),Cuadro(c+Vector2.down*(r*.93f),23));
+            else Fill(Cuadro(c,r*2-5),new Color(.08f,.04f,.1f,.65f),r);
         }
-        Text(Centrar(.724f*H,360,60),Alameda?(CopasZona==0?"GANA LOS CINCO DUELOS\nPARA DECORAR CON FRUTAS":"¡CANASTAS DE FRUTA PARA TU PATIO!"):
-            CopasZona==0?"GANA LOS CINCO DUELOS\nPARA GANAR ORO Y FAROLES":liga.campeones==63?"¡TODO EL BARRIO ES CAMPEÓN!":"¡TEJO DE ORO Y FAROLES!\nALAMEDA YA ESTÁ ABIERTA",16,gold);
+        Text(Centrar(.722f*H,368,60),Alameda?(CopasZona==0?"GANA LOS CINCO DUELOS\nPARA DECORAR CON FRUTAS":"¡CANASTAS DE FRUTA\nPARA TU PATIO!"):
+            CopasZona==0?"GANA LOS CINCO DUELOS\nPARA GANAR ORO Y FAROLES":liga.campeones==(1<<LigaSiloe.Total)-1?"¡TODO EL BARRIO ES CAMPEÓN!":"¡TEJO DE ORO Y FAROLES!\nALAMEDA YA ESTÁ ABIERTA",16,gold);
         Rotulo("boton",PlayButton.center.y+2,362);
         Text(PlayButton,CopasZona>0?"DECORAR MI PATIO":"VOLVER AL TORNEO",19,ink);
     }
@@ -176,7 +177,7 @@ public sealed partial class Tejo {
         fondoPatio.layer=0;
         court.cam.cullingMask=-1;
         court.Diorama(false);
-        court.grada.EnCancha(jugador,Rival);
+        LlenarGrada();
         elapsed=0;
         if(cierre){
             mode=Mode.Finished;
@@ -186,13 +187,6 @@ public sealed partial class Tejo {
     void PintarDuelo(){
         bool cierre=mode==Mode.Festejo;
         Banderas(-20);
-        if(Rival>=6){
-            float llegada=Mathf.SmoothStep(0,1,(elapsed-.09f)/.32f);
-            float x=302+175*(1-llegada);
-            float alto=Mathf.Min(290,H*.343f);
-            Dibujo(Arte("cuerpo"+Rival),new Rect(x-alto*.25f,H*.606f-alto,alto*.5f,alto));
-            if(cierre && points[1]>points[0])Dibujo(Arte("corona"),Cuadro(new Vector2(x,H*.606f-alto-10),49));
-        }
         Title(cierre?(premio.copa?(Alameda?"¡COPA ALAMEDA!":"¡REY DE SILOÉ!"):"FIN DEL DUELO"):
               enLiga?(paso==4?"LA FINAL":"DUELO "+(paso+1)+" DE 5"):"DUELO LIBRE",.12f*H,29,gold);
         Title(cierre?points[0]+"   -   "+points[1]:enLiga?(Alameda?Rival>=8?"COPA ALAMEDA  •  "+Rivales.Origen[Rival-6]:"COPA ALAMEDA":"EL REY DE SILOÉ"):"EL PATIO DE SILOÉ",.177f*H,cierre?28:enLiga && Alameda?14:17,paper);

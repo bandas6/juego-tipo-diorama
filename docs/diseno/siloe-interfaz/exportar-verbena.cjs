@@ -26,7 +26,7 @@ async function exportar(){
      fondo:'<div class="deco"><div class="sparks">'+sparks+'</div></div>',
      banderas:flags(), aviso:sign(), patio:'<div class="lugar">'+ribbon('EL PATIO DE SILOÉ')+'</div>',
      titulo:'<h2>Elige tu personaje</h2>',
-     medalla:'<div class="medal">'+face(i)+'</div>', cara:face(i), cinta:ribbon(names[i]),
+     medalla:'<div class="medal">'+face(i%6)+'</div>', cara:face(i%6), cinta:ribbon(i<6?names[i]:['NINA','LUCHO','EL COSTE','EL TUREÑO','JAVIER EL PAISA'][i-6]),
      jugar:btn('2','¡A jugar!'), revancha:btn('2','Revancha','repeat'), boton:action('2','cta',''),
      victoria:'<div class="win">¡Ganaste!</div>', derrota:'<div class="win">¡Perdiste!</div>', empate:'<div class="win">¡Empate!</div>',
      corona:'<div class="icono">'+ico('crown',62)+'</div>', cambio:'<div class="icono">'+ico('swap',54)+'</div>',
@@ -40,6 +40,8 @@ async function exportar(){
    },{tipo,i});
    await page.screenshot({path:path.join(out,nombre+'.png'),omitBackground:true,clip:{x,y,width,height}});
   }
+  for(let i=6;i<11;i++)await pieza('cinta'+i,'cinta',0,430,390,106,i);
+  if(process.argv.includes('--alameda'))return;
   for(const [key,rect] of Object.entries({
    fondo:[0,0,390,844],banderas:[0,0,390,100],aviso:[12,52,366,228],patio:[0,506,390,94],titulo:[0,87,390,90],
    jugar:[24,665,342,100],revancha:[24,665,342,100],boton:[14,686,362,100],

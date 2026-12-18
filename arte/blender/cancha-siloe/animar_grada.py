@@ -5,7 +5,8 @@ from mathutils import Vector, Quaternion
 import bpy, struct, sys
 
 base=Path(__file__).resolve().parent
-pareja='--pareja' in sys.argv
+plaza='--alameda' in sys.argv
+pareja='--pareja' in sys.argv or plaza
 scene=bpy.context.scene if pareja else bpy.data.scenes['02 · Vista de tiro']
 bpy.context.window.scene=scene
 # Alturas relativas de tobillo, cadera, cuello, semiancho de la cintura y centro de la cabeza.
@@ -17,12 +18,31 @@ cast=[
 if pareja:
     cast=[('Don Efra',.072,.475,.672,.195,.54),('La Caleña',.097,.466,.682,.18,.54)]
 
+if plaza:
+    # Pivotes propios. Se usan las mismas coordenadas de los recortes de alameda.cjs.
+    cast=[('Nina',.083,.415,.667,.20,.416),('Lucho',.098,.39,.676,.265,.48),
+          ('El Coste',.072,.387,.697,.19,.528),('El Tureño',.095,.428,.713,.245,.49),
+          ('Javier el Paisa',.079,.399,.65,.232,.46)]
+    recortes=[(627,0,1254),(627,627,1254),(512,0,1024),(512,512,1024),(512,1024,1024)]
+
 def preparar_pareja():
     # Lámina a escala de un metro. Unity ubica cada cuerpo en el puesto que queda libre.
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete()
-    image=bpy.data.images.load(str(base.parents[2]/'prototipo/SiloeUnity/Assets/Resources/Pareja.png'))
-    image.pack()
+    if plaza:
+        for i,(lado,x,h) in enumerate(recortes):
+            archivo=base.parents[1]/'krita/grada'/('Alameda.png' if i<2 else 'Invitados.png')
+            material=lamina(archivo)
+            actor_plano(i,material,x,x+lado,0,h,lado*(2 if i<2 else 3),h)
+    else:
+        material=lamina(base.parents[2]/'prototipo/SiloeUnity/Assets/Resources/Pareja.png')
+        for i,(left,right,top,bottom) in enumerate([(108,599,0,1246),(655,1147,5,1245)]):
+            actor_plano(i,material,left,right,top,bottom,1254,1254)
+    bpy.context.view_layer.update()
+
+def lamina(archivo):
+    image=bpy.data.images.load(str(archivo),check_existing=True)
+    if not image.packed_file:image.pack()
     material=bpy.data.materials.new('Tinta · Siloé')
     material.use_nodes=True
     tree=material.node_tree
@@ -43,19 +63,21 @@ def preparar_pareja():
     tree.links.new(clear.outputs[0],blend.inputs[1])
     tree.links.new(ink.outputs[0],blend.inputs[2])
     tree.links.new(blend.outputs[0],output.inputs[0])
-    for i,(left,right,top,bottom) in enumerate([(108,599,0,1246),(655,1147,5,1245)]):
-        name=cast[i][0]
-        mesh=bpy.data.meshes.new(name)
-        w=(right-left)/(bottom-top)/2
-        mesh.from_pydata([(-w,0,0),(w,0,0),(w,0,1),(-w,0,1)],[],[(0,1,2,3)])
-        mesh.materials.append(material)
-        uv=mesh.uv_layers.new()
-        for k,(x,y) in enumerate([(left,bottom),(right,bottom),(right,top),(left,top)]):
-            uv.data[k].uv=(x/image.size[0],1-y/image.size[1])
-        actor=bpy.data.objects.new(name,mesh)
-        actor.location.x=i*.58-.29
-        scene.collection.objects.link(actor)
-    bpy.context.view_layer.update()
+    return material
+
+def actor_plano(i,material,left,right,top,bottom,ancho,alto):
+    name=cast[i][0]
+    mesh=bpy.data.meshes.new(name)
+    w=(right-left)/(bottom-top)/2
+    mesh.from_pydata([(-w,0,0),(w,0,0),(w,0,1),(-w,0,1)],[],[(0,1,2,3)])
+    mesh.materials.append(material)
+    uv=mesh.uv_layers.new()
+    for k,(x,y) in enumerate([(left,bottom),(right,bottom),(right,top),(left,top)]):
+        uv.data[k].uv=(x/ancho,1-y/alto)
+    actor=bpy.data.objects.new(name,mesh)
+    actor.location.x=(i-(len(cast)-1)*.5)*.59
+    scene.collection.objects.link(actor)
+
 # En cada pose: fotograma, flexión de rodilla, torso, cabeza, giro,
 # hombros, elevación relativa al cuerpo, inclinación hacia la cámara.
 clips={
@@ -124,6 +146,16 @@ def build(index,actor):
             v=pt(x,z)
             # Relieve del pecho y de la cara. Las suelas se mantienen en el plano de apoyo.
             v.y=-.033*h*max(0,1-4*delta*delta)*smooth((z-ankle)/.17)
+            if plaza:
+                # Volúmenes del cráneo, esternón, hombros, piernas y calzado.
+                def lomo(cx,cz,rx,rz):
+                    return max(0,1-((x-cx)/rx)**2-((z-cz)/rz)**2)**.65
+                v.y-=h*(.068*lomo(face,neck+.14,.38,.165)
+                    +.054*lomo(.5,(neck+hip)/2,.44,.225)
+                    +.035*lomo(.5+(.18 if x>.5 else -.18),knee,.17,.22)
+                    +.035*lomo(.5+(.26 if x>.5 else -.26),ankle*.6,.19,ankle*.64))
+                if index in (1,3):
+                    v.y-=h*.037*lomo(.5,neck-.116,.40,.085)
             vs.append(tuple(v))
             uv.append((tex[0][0]*(1-x)+tex[1][0]*x,tex[0][1]*(1-z)+tex[2][1]*z))
             if z>neck-.038:
@@ -157,10 +189,13 @@ def build(index,actor):
     mod=actor.modifiers.new('Esqueleto','ARMATURE')
     mod.object=rig
     sign=1 if index<2 else -1
-    strength=(1,.96,.68,.80)[index]
-    if pareja:
+    if plaza:
+        sign=-1
+        strength=(1.02,.65,1.04,.92,.79)[index]
+    elif pareja:
         sign=1 if index==0 else -1
         strength=(.74,1.03)[index]
+    else:strength=(1,.96,.68,.80)[index]
     def rot(axis,angle):return Quaternion(Vector([int('XYZ'.index(axis)==i) for i in range(3)]),radians(angle))
     def pose(label,q,f,offset=Vector((0,0,0))):
         p=rig.pose.bones[label]
@@ -174,7 +209,21 @@ def build(index,actor):
         for k,bend,lean,nod,turn,arms,jump,pitch in keys:
             f=starts[clip]+k
             bend*=strength
-            salto=(.30,.92)[index] if pareja else (1,1.22,.15,.42)[index]
+            if plaza:
+                salto=(1.08,.18,.64,.89,.29)[index]
+                # Hombros y manos conservan el contacto al cruzar los brazos o usar los bolsillos.
+                arms*=(.65,.21,.95,.20,.38)[index]
+                acento=sin(pi*k/keys[-1][0])**2
+                if clip=='Festejar':
+                    if index==0:nod+=acento*7*sin(k*.9)
+                    if index==1:pitch+=acento*10*sin(k*.59)
+                    if index==2:lean+=acento*9*sin(k*.43)
+                    if index==3:turn+=acento*12*sin(k*.44)
+                    if index==4:nod+=acento*10*sin(k*.55)
+                elif clip=='Lamento':
+                    turn+=acento*(6,-5,8,-3,6)[index]
+                    pitch+=acento*(4,6,3,5,2)[index]
+            else:salto=(.30,.92)[index] if pareja else (1,1.22,.15,.42)[index]
             lift=jump*salto-(hip-ankle)*(1-cos(radians(bend)))
             pose('Cadera',Quaternion(),f,Vector((0,0,h*lift)))
             pose('Pecho',rot('Y',sign*lean*strength)@rot('X',pitch*.58)@rot('Z',turn*.45*sign),f)
@@ -190,6 +239,7 @@ def build(index,actor):
 def export():
     dest=base.parents[2]/'prototipo'/'SiloeUnity'/'Assets'/'Resources'/'GradaAnimada.bytes'
     if pareja:dest=dest.with_name('ParejaAnimada.bytes')
+    if plaza:dest=dest.with_name('AlamedaAnimada.bytes')
     scene.frame_set(1)
     with dest.open('wb') as out:
         def put(fmt,*args):out.write(struct.pack('<'+fmt,*args))
@@ -198,7 +248,7 @@ def export():
             put('B',len(b))
             out.write(b)
         put('ii',len(cast),scene.render.fps)
-        for name,*_ in cast:
+        for index,(name,*_) in enumerate(cast):
             actor=scene.objects[name]
             rig=scene.objects['Rig '+name]
             origin=actor.matrix_world.translation if pareja else Vector()
@@ -212,6 +262,10 @@ def export():
                 p=rig.matrix_world@b.head_local-origin
                 put('3f',p.x,p.z,p.y)
             uv={l.vertex_index:m.uv_layers.active.data[l.index].uv for l in m.loops}
+            if plaza:
+                lado,x,_=recortes[index]
+                width=2 if lado==627 else 3
+                uv={i:(u*width-x/lado,v) for i,(u,v) in uv.items()}
             for v in m.vertices:
                 p=actor.matrix_world@v.co-origin
                 weights=sorted([(g.weight,ids[actor.vertex_groups[g.group].name]) for g in v.groups],reverse=True)
@@ -243,5 +297,5 @@ if '--exportar' not in sys.argv:
     for i,(name,*_) in enumerate(cast):build(i,scene.objects[name])
     scene.frame_set(1)
     bpy.context.preferences.filepaths.save_version=0
-    bpy.ops.wm.save_as_mainfile(filepath=str(base/('Pareja-Siloe.blend' if pareja else 'Grada-Siloe.blend')))
+    bpy.ops.wm.save_as_mainfile(filepath=str(base/('Grada-Alameda.blend' if plaza else 'Pareja-Siloe.blend' if pareja else 'Grada-Siloe.blend')))
 export()

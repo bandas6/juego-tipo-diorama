@@ -56,7 +56,7 @@ public sealed class Grada {
         public void EnTarima(bool izquierda,float x,float y,float h){
             raiz.gameObject.layer=Capa;
             float s=h/alto;
-            bool espejo=izquierda!=(id<2 || Nuevo);
+            bool espejo=izquierda!=(id<2 || id==4 || id==5);
             raiz.localScale=new Vector3(s,s,espejo?-s:s);
             // Las posiciones de los huesos incluyen la ubicación original de la grada.
             var giro=espejo?Quaternion.Euler(0,180,0)*Quaternion.Inverse(frente):frente;
@@ -67,7 +67,9 @@ public sealed class Grada {
             gesto=g;fase=inicio;
         }
         public bool Nuevo=>id>=4;
-        public int Banco=>Nuevo?id-2:id;
+        static readonly int[] bancos={0,1,2,3,2,3,3,2,0,1,2};
+        static readonly float[] tempos={1.06f,1.13f,.87f,.96f,.83f,1.09f,1.14f,.78f,1.04f,.92f,.98f};
+        public int Banco=>bancos[id];
         public void Visible(bool value)=>raiz.gameObject.SetActive(value);
         public void Situar(int puesto){
             bool izquierda=puesto<2;
@@ -77,6 +79,11 @@ public sealed class Grada {
                 puesto==1?new Vector3(-.91f,.07f,-.02f):
                 puesto==2?new Vector3(.90f,.07f,.13f):new Vector3(1.18f,0,-1.34f);
             float altura=cerca?1.34f:1.40f;
+            if(id>=6){
+                altura*=id==8?1.08f:id==9?1.04f:id==10?.98f:1;
+                p.y-=altura*(id==6?.003f:id==7?.009f:.016f);
+                if(!cerca)p.x+=izquierda?-.04f:.04f;
+            }
             raiz.SetLocalPositionAndRotation(p-Vector3.up*.012f,Quaternion.Euler(0,izquierda?-16f:16f,0));
             raiz.localScale=new Vector3(espejo?-altura:altura,altura,altura);
             Visible(true);
@@ -91,7 +98,7 @@ public sealed class Grada {
             laminas=dibujos;
             id=indice;
             fps=frecuencia;
-            ritmo=id==0?1.06f:id==1?1.13f:id==2?.87f:id==4?.83f:id==5?1.09f:.96f;
+            ritmo=tempos[id];
             var go=new GameObject(r.ReadString());
             raiz=go.transform;
             raiz.SetParent(padre,false);
@@ -131,7 +138,11 @@ public sealed class Grada {
             bounds.Expand(.95f);
             skin.localBounds=bounds;
             material=new Material(baseMaterial);
-            if(Nuevo){
+            if(id>=6){
+                material.SetFloat("_Mode",5);
+                material.mainTexture=Resources.Load<Texture2D>("Verbena/cuerpo"+id);
+                ConfigurarOjos(material,id);
+            }else if(Nuevo){
                 material.SetFloat("_Mode",4);
                 material.mainTexture=Resources.Load<Texture2D>("Pareja");
             }
@@ -160,6 +171,8 @@ public sealed class Grada {
         }
         // Pequeños remates sobre los huesos de Blender, en el espacio local del personaje.
         Pose Remate(Pose pose,int hueso,float t){
+            // Las poses de los visitantes ya incluyen sus remates individuales.
+            if(id>=6)return pose;
             float signo=(id==2 || id==3 || id==5)?-1:1;
             float pulso=Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/20));
             float vaiven=Vaiven(t);
@@ -223,8 +236,21 @@ public sealed class Grada {
             fase+=dt;
         }
     }
+    // Centro y radios de los párpados en el recorte de 384 por 768.
+    static void ConfigurarOjos(Material m,int id){
+        Vector4 a,b;
+        Color piel;
+        switch(id){
+            case 6:a=new Vector4(118,155,14,16);b=new Vector4(158,161,19,17);piel=new Color32(215,106,43,255);break;
+            case 7:a=new Vector4(151,119,15,17);b=new Vector4(181,129,18,19);piel=new Color32(255,151,73,255);break;
+            case 8:a=new Vector4(183,111,15,16);b=new Vector4(215,119,18,18);piel=new Color32(255,152,68,255);break;
+            case 9:a=new Vector4(151,106,17,15);b=new Vector4(185,114,19,18);piel=new Color32(170,81,34,255);break;
+            default:a=new Vector4(139,149,17,17);b=new Vector4(178,158,19,19);piel=new Color32(255,153,70,255);break;
+        }
+        m.SetVector("_OjoA",a);m.SetVector("_OjoB",b);m.SetColor("_Piel",piel);
+    }
     static readonly int Cara=Shader.PropertyToID("_Cara");
-    readonly Actor[] actores=new Actor[4],elenco=new Actor[6];
+    readonly Actor[] actores=new Actor[4],elenco=new Actor[LigaSiloe.Total];
     float reloj,atencion;
     public Grada(Transform raiz,Material material){
         var laminas=new Laminas();
@@ -240,6 +266,7 @@ public sealed class Grada {
         }
         Leer("GradaAnimada",0,4);
         Leer("ParejaAnimada",4,2);
+        Leer("AlamedaAnimada",6,5);
         EnCancha(0,1);
     }
     public static Gesto Elegir(int i,int turno,Tiro.Golpe golpe,int premio){
@@ -285,34 +312,47 @@ public sealed class Grada {
     }
     public int Banco(int puesto)=>actores[puesto].Banco;
     public bool Relevo(int puesto)=>actores[puesto].Nuevo;
-    public void EnCancha(int jugador,int rival){
-        // Los índices del selector comienzan con Efra y La Caleña, los de Blender con la grada.
-        foreach(var a in elenco)a.Normal();
-        bool efra=jugador!=0 && rival!=0;
-        for(int i=0;i<4;i++){
-            if(i+2==jugador || i+2==rival){
-                actores[i]=elenco[efra?4:5];
-                actores[i].Situar(i);
-                efra=false;
-            }else{
-                actores[i]=elenco[i];
-                actores[i].Visible(true);
+    static int Indice(int id)=>id<6?(id+4)%6:id;
+    // Los cuatro titulares tienen su puesto propio en Blender. Los relevos se ubican en cualquier puesto.
+    public static void Publico(int[] puestos,int jugador,int rival,int nivel,int duelo,bool plaza){
+        int turno=(nivel-1)+duelo;
+        int ocupados=(1<<jugador)|(1<<rival);
+        int visitantes=plaza?3:nivel>1 || duelo>0?1+(turno%2):0;
+        for(int k=0;k<4;k++){
+            int lugar=(k+turno)%4;
+            int id=2+lugar;
+            if(k<visitantes){
+                int indice=(turno+k)%5;
+                while((ocupados&(1<<LigaSiloe.Invitado(indice)))!=0)indice=(indice+1)%5;
+                id=LigaSiloe.Invitado(indice);
+            }else if((ocupados&(1<<id))!=0){
+                id=(ocupados&1)==0?0:1;
             }
+            ocupados|=1<<id;
+            puestos[lugar]=id;
+        }
+    }
+    readonly int[] puestos=new int[4];
+    public void EnCancha(int jugador,int rival,int nivel=1,int duelo=0,bool plaza=false){
+        foreach(var a in elenco)a.Normal();
+        Publico(puestos,jugador,rival,nivel,duelo,plaza);
+        for(int i=0;i<4;i++){
+            var actor=actores[i]=elenco[Indice(puestos[i])];
+            if(actor.Nuevo)actor.Situar(i);
+            else actor.Visible(true);
         }
         Reposo();
         Actualizar(0,0,0);
     }
     public const int Capa=29;
-    int enTarima;
     readonly Actor[] pareja=new Actor[2];
-    static readonly Gesto[] saludos={Gesto.Asentir,Gesto.Festejar,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir,Gesto.Asombro};
+    static readonly Gesto[] saludos={Gesto.Asentir,Gesto.Festejar,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir,Gesto.Asombro,
+        Gesto.Festejar,Gesto.Asentir,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir};
     public void Presentar(int jugador,int rival,int estado){
         foreach(var a in elenco)a.Normal();
-        // Los invitados tienen fichas de cuerpo entero en la interfaz de la tarima.
-        enTarima=rival>=6?1:2;
-        for(int i=0;i<enTarima;i++){
+        for(int i=0;i<pareja.Length;i++){
             int id=i==0?jugador:rival;
-            var a=pareja[i]=elenco[(id+4)%6];
+            var a=pareja[i]=elenco[Indice(id)];
             var g=estado==2?saludos[id]:estado==0?Gesto.Asentir:
                 (estado>0)==(i==0)?Gesto.Festejar:Gesto.Lamento;
             a.Gesticular(g,.10f-i*.21f);
@@ -320,7 +360,7 @@ public sealed class Grada {
     }
     public void AnimarPareja(float dt,float t,float h){
         reloj+=dt;
-        for(int i=0;i<enTarima;i++){
+        for(int i=0;i<pareja.Length;i++){
             var a=pareja[i];
             float llegada=Mathf.SmoothStep(0,1,(t-.09f*i)/.32f);
             float x=(i==0?-1:1)*(102+175*(1-llegada));

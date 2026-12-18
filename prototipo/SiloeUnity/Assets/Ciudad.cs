@@ -59,6 +59,7 @@ public sealed partial class Tejo {
             seleccionCiudad=true;
             ciudad.Ocultar();
             court.cam.cullingMask=0;
+            fichaVista=jugador;
             mode=Mode.Seleccion;
             cambio=Time.time;
             return;

@@ -21,8 +21,8 @@ public static class PruebasGrada {
             var actores=root.GetComponentsInChildren<SkinnedMeshRenderer>();
             Verificar(actores.Length==4,"cantidad de personajes");
             var todos=root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-            Verificar(todos.Length==6,"elenco");
-            for(int a=0;a<6;a++)for(int b=0;b<6;b++){
+            Verificar(todos.Length==11,"elenco");
+            for(int a=0;a<11;a++)for(int b=0;b<11;b++){
                 if(a==b)continue;
                 grada.EnCancha(a,b);
                 var publico=root.GetComponentsInChildren<SkinnedMeshRenderer>();
@@ -38,11 +38,28 @@ public static class PruebasGrada {
                     for(int i=0;i<4;i++)Verificar(grada.Accion(i)==G.Festejar && grada.Frente(i).y>1,"celebración");
                 }
             }
-            for(int j=0;j<6;j++)for(int rival=6;rival<Tejo.Nombres.Length;rival++){
+            var puestos=new int[4];
+            for(int j=0;j<11;j++)for(int rival=0;rival<11;rival++){
+                if(j==rival)continue;
                 grada.Presentar(j,rival,2);
                 grada.AnimarPareja(.03f,.8f,820);
-                Verificar(root.GetComponentsInChildren<SkinnedMeshRenderer>().Length==1,"tarima con invitado");
-                grada.EnCancha(j,rival);
+                Verificar(root.GetComponentsInChildren<SkinnedMeshRenderer>().Length==2,"tarima");
+                foreach(bool plaza in new[]{false,true})for(int paso=0;paso<5;paso++){
+                    int anterior=-1;
+                    for(int nivel=1;nivel<=20;nivel++){
+                        Grada.Publico(puestos,j,rival,nivel,paso,plaza);
+                        int vistos=(1<<j)|(1<<rival),orden=0;
+                        foreach(int id in puestos){
+                            Verificar(id>=0 && id<11 && (vistos&(1<<id))==0,"grada sin duplicados");
+                            vistos|=1<<id;
+                            orden=orden*11+id;
+                        }
+                        Verificar(orden!=anterior,"rotación por nivel");
+                        anterior=orden;
+                    }
+                }
+                grada.EnCancha(j,rival,5,3,true);
+                for(int k=0;k<4;k++)Verificar(grada.Banco(k)>=0 && grada.Banco(k)<4,"banco de audio");
                 Verificar(root.GetComponentsInChildren<SkinnedMeshRenderer>().Length==4,"grada de Alameda");
             }
             grada.EnCancha(0,1);
@@ -100,7 +117,7 @@ public static class PruebasGrada {
                 grada.Mano(ganador);
                 for(int i=0;i<4;i++)Verificar(grada.Accion(i)==(i%2==ganador?G.Festejar:G.Lamento),"reacción a mano");
             }
-            Debug.Log("Siloe OK: 30 duelos, 6 personajes, 4 espectadores, 78 huesos, reacciones y retorno a reposo.");
+            Debug.Log("Siloe OK: 110 parejas, 11 personajes, 4 espectadores, 143 huesos, reacciones y retorno a reposo.");
         }finally{
             foreach(var a in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
                 Object.DestroyImmediate(a.sharedMesh);

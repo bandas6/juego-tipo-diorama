@@ -1,8 +1,20 @@
 # El Rey de Siloé
 
+## Once personajes jugables · 17 de diciembre de 2026
+
+[Capturas del 2201117TL](../prototipo/SiloeUnity/capturas/alameda/Elenco.jpg) · [Vídeo de las animaciones en el editor de Unity](../prototipo/SiloeUnity/capturas/alameda/Animaciones-Editor.mp4) · [Escena de Blender](../arte/blender/cancha-siloe/Grada-Alameda.blend)
+
+Cada victoria de la Copa Alameda habilita al rival de esa etapa en todo el perfil. El orden es Nina, El Coste, El Tureño, Javier el Paisa y Lucho. El juego toma el mayor número de victorias de las rutas de Alameda o los cinco si ya hay una copa. Las partidas libres, derrotas y empates conservan lo conseguido. Los perfiles anteriores mantienen sus seis rutas por barrio y reciben cinco espacios nuevos. La vitrina registra los campeones de los once personajes por barrio.
+
+Los personajes desbloqueados se pueden elegir en Cali y Mi Patio. También entran en la rotación de rivales libres. Si uno juega en su propia etapa de Alameda, el rival será El Flaco, El Mono, Don Gilberto, Doña Marleny o Don Efra, respectivamente. La física es la misma para todos.
+
+En cada duelo se eligen cuatro espectadores según el nivel del perfil y la etapa. En Alameda tres puestos son para invitados de la plaza. En Siloé y el patio el elenco inicial cede uno o dos puestos a partir del segundo nivel o del segundo duelo. Ver a un personaje en la grada no lo desbloquea. El reparto excluye a los dos contrincantes y se mantiene durante la partida. Cada invitado tiene seis secuencias de Blender a 24 FPS, párpados animados y un ritmo propio. La grada reutiliza el banco de reacciones sin diálogo.
+
+Se probaron 110 parejas, los dos barrios, cinco etapas y 20 niveles. Unity comprobó la migración de los marcadores, el desbloqueo individual, las copas y la recarga. El 2201117TL conservó el nivel 13 y mostró 11 de 11 personajes disponibles. Se eligió a Javier contra Nina. El Tureño, Lucho, El Coste y Doña Marleny ocuparon la grada. Unity registró 29,9 FPS en espera del lanzamiento a 720 × 1538. Se salió sin lanzar y se restauró a La Caleña.
+
 ## Copa Alameda · 17 de diciembre de 2026
 
-La primera copa de Siloé abre Alameda para todo el perfil, incluidas las copas anteriores a esta actualización. En Cali, el primer toque sobre la plaza selecciona el barrio. El segundo abre la ruta. El botón amarillo inicia el duelo o lo reanuda. Cada uno de los seis personajes jugables tiene su propio marcador en cada barrio. Se comparten el nivel y los acabados. Las copas y la lista de campeones se llevan por separado.
+La primera copa de Siloé abre Alameda para todo el perfil, incluidas las copas anteriores a esta actualización. En Cali, el primer toque sobre la plaza selecciona el barrio. El segundo abre la ruta. El botón amarillo inicia el duelo o lo reanuda. Cada personaje tiene su propio marcador en cada barrio. Se comparten el nivel y los acabados. Las copas y la lista de campeones se llevan por separado.
 
 [Ruta, presentación y primer tiro en Android](../prototipo/SiloeUnity/capturas/alameda/Alameda.jpg) · [Comparación entre el patio libre y la plaza](../prototipo/SiloeUnity/capturas/alameda/Comparacion.jpg) · [Fichas de los invitados](../arte/krita/grada/Alameda.md)
 
@@ -14,7 +26,7 @@ La primera copa de Siloé abre Alameda para todo el perfil, incluidas las copas 
 | 4 | Javier el Paisa | Medellín | Busca moñona en las dos últimas rondas | 47,6 % |
 | 5 | Lucho | Alameda | Busca el centro cuando va perdiendo | 32,0 % |
 
-Los cinco invitados son rivales exclusivos de esta ruta. Tienen retratos, fichas de cuerpo entero, preparación de muñeca y percusión propia. La [música de la galería](../arte/audio/siloe/musica/E-Son-de-galeria.mp3) tiene 16 compases a 108 BPM. La rocola guarda una preferencia independiente para la plaza.
+Los cinco invitados tienen retratos, fichas de cuerpo entero, preparación de muñeca y percusión propia. La [música de la galería](../arte/audio/siloe/musica/E-Son-de-galeria.mp3) tiene 16 compases a 108 BPM. La rocola guarda una preferencia independiente para la plaza.
 
 La primera copa de Alameda desbloquea las canastas con piña para Mi Patio. En **Frutas** se cambia entre girasoles y canastas. **Lados** controla la posición. Los faroles se pueden combinar con ambos. El bit 5 de `siloe.patio.v1` registra la elección de frutas. Ganar una copa conserva los demás premios y el marcador del otro barrio.
 

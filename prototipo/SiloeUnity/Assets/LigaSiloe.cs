@@ -3,11 +3,12 @@ using System;
 
 [Serializable]
 public sealed class LigaSiloe {
-    public const int Duelos=5;
+    public const int Duelos=5,Iniciales=6,Total=Iniciales+Duelos;
+    const int Mascara=(1<<Total)-1;
     const string Clave="siloe.liga.v1";
     static readonly int[] orden={2,3,4,5,1,0};
     public int experiencia,copas,campeones,acabado;
-    public Ruta[] rutas=new Ruta[6];
+    public Ruta[] rutas=new Ruta[Total];
     public Ruta[] plaza;
     public int copasPlaza,campeonesPlaza;
     public bool AlamedaAbierta=>copas>0;
@@ -49,8 +50,27 @@ public sealed class LigaSiloe {
         }
     }
     static readonly int[] invitados={6,8,9,10,7};
+    static readonly int[] suplentes={2,3,4,5,0};
+    public static int Invitado(int paso)=>invitados[paso];
+    public static int Etapa(int id)=>Array.IndexOf(invitados,id);
+    // Las victorias completas se conservan hasta ganar la copa, incluso al reintentar un duelo.
+    public int Ganados{
+        get{
+            if(!AlamedaAbierta)return 0;
+            if(copasPlaza>0)return Duelos;
+            int n=0;
+            foreach(var ruta in plaza)n=Math.Max(n,ruta.victorias);
+            return n;
+        }
+    }
+    public bool Disponible(int id)=>id>=0 && id<Total && (id<Iniciales || Etapa(id)<Ganados);
+    static void Migrar(ref Ruta[] anteriores){
+        Array.Resize(ref anteriores,Total);
+        for(int i=0;i<Total;i++)
+            if(anteriores[i]==null || !anteriores[i].Valida())anteriores[i]=new Ruta();
+    }
     public static int Oponente(int jugador,int paso,bool alameda=false){
-        if(alameda)return invitados[paso];
+        if(alameda)return jugador==invitados[paso]?suplentes[paso]:invitados[paso];
         foreach(int id in orden)if(id!=jugador && paso--==0)return id;
         throw new ArgumentOutOfRangeException(nameof(paso));
     }
@@ -61,15 +81,13 @@ public sealed class LigaSiloe {
             catch(ArgumentException){Debug.LogWarning("Siloé: datos de torneo ilegibles");}
         }
         if(l==null)l=new LigaSiloe();
-        if(l.plaza==null || l.plaza.Length!=6)l.plaza=new Ruta[6];
-        for(int i=0;i<6;i++)if(l.plaza[i]==null || !l.plaza[i].Valida())l.plaza[i]=new Ruta();
+        Migrar(ref l.plaza);
+        Migrar(ref l.rutas);
         l.copasPlaza=Mathf.Max(l.copasPlaza,0);
-        l.campeonesPlaza&=63;
-        if(l.rutas==null || l.rutas.Length!=6)l.rutas=new Ruta[6];
-        for(int i=0;i<6;i++)if(l.rutas[i]==null || !l.rutas[i].Valida())l.rutas[i]=new Ruta();
+        l.campeonesPlaza&=Mascara;
         l.copas=Mathf.Max(l.copas,0);
         l.experiencia=Mathf.Clamp(l.experiencia,0,100000000);
-        l.campeones&=63;
+        l.campeones&=Mascara;
         l.acabado=Mathf.Clamp(l.acabado,0,l.Acabados-1);
         return l;
     }
@@ -80,10 +98,12 @@ public sealed class LigaSiloe {
     }
     public struct Premio {
         public int xp;
-        public bool copa,subio,desbloqueo;
+        public bool copa,subio,desbloqueo,nuevoJugador;
     }
     public Premio Finalizar(int id,bool torneo,int propios,int otros,bool alameda=false){
         if(alameda && (!torneo || !AlamedaAbierta))throw new InvalidOperationException("Alameda cerrada");
+        if(!Disponible(id))throw new InvalidOperationException("Personaje pendiente");
+        int antes=Ganados;
         var ruta=(alameda?plaza:rutas)[id];
         int anterior=Nivel,tintes=Acabados;
         bool victoria=propios>otros;
@@ -99,6 +119,6 @@ public sealed class LigaSiloe {
         }
         int xp=10+propios+(victoria?15:propios==otros?5:0)+(torneo && victoria?15:0)+(copa?50:0);
         experiencia+=xp;
-        return new Premio{xp=xp,copa=copa,subio=Nivel>anterior,desbloqueo=Acabados>tintes || (alameda && copa && copasPlaza==1)};
+        return new Premio{nuevoJugador=Ganados>antes,xp=xp,copa=copa,subio=Nivel>anterior,desbloqueo=Acabados>tintes || (alameda && copa && copasPlaza==1)};
     }
 }

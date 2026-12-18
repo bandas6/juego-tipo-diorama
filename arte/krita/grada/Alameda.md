@@ -2,7 +2,7 @@
 
 Las láminas [Nina y Lucho](Alameda.png) y [El Coste, El Tureño y Javier el Paisa](Invitados.png) se generaron con la herramienta integrada de imágenes. La referencia de estilo es el elenco del juego. [alameda.cjs](alameda.cjs) separa cada cuerpo y prepara las caras y medallas de Unity. Ejecutar con Node, Playwright y Chrome.
 
-Los cinco son rivales de torneo. Su ficha de cuerpo entero se desplaza al entrar en la tarima. La animación de articulaciones de los seis personajes seleccionables sigue siendo exclusiva del elenco original.
+Los cinco son rivales de torneo que se pueden desbloquear. Sus fichas de cuerpo entero aportan la textura a las mallas articuladas de [Grada-Alameda.blend](../../blender/cancha-siloe/Grada-Alameda.blend). Si cambian las proporciones de los dibujos, revisar los pivotes, los recortes y las coordenadas de los párpados en Unity.
 
 ## Instrucciones de generación
 
