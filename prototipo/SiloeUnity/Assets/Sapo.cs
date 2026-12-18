@@ -52,7 +52,7 @@ public sealed partial class Tejo {
             for(int i=0;i<anteriores.Length;i++)
                 anteriores[i]=Instantiate(fichaSapo,mesaSapo,false);
         }
-        CarrilSapo.Colorear(carril,EnGira?escalaViaje:EnCopaSapo?zona:-1);
+        CarrilSapo.Colorear(carril,retoIndividual?zonaPostal:EnGira?escalaViaje:EnCopaSapo?zona:-1);
         mesaSapo.gameObject.SetActive(true);
         Shader.SetGlobalFloat("_CarrilSapo",1);
         piezas.Ampliar(0,0);
@@ -81,8 +81,8 @@ public sealed partial class Tejo {
         elapsed=power=lateral=desvio=0;
         ultimoChoque=-1;
         faseSapo=Humano?FaseSapo.Listo:FaseSapo.Rival;
-        int dificultad=EnGira?Pasaporte.Dificultad[escalaViaje]:EnCopaSapo?zona*LigaSapo.Duelos+paso:-1;
-        punteria=new Punteria(EstadioSapo?dificultad/3:0,1+tanda.Cantidad+(round-1)*TandaSapo.Capacidad,false,false);
+        int dificultad=retoIndividual?zonaPostal*5:EnGira?Pasaporte.Dificultad[escalaViaje]:EnCopaSapo?zona*LigaSapo.Duelos+paso:-1;
+        punteria=new Punteria(EstadioSapo?dificultad/3:0,1+tanda.Cantidad+(round-1)*TandaSapo.Capacidad,false,false,retoIndividual?semillaReto+1:0);
         if(!Humano){
             int tramo=round==rondasSapo && tanda.Cantidad>=3?5:Mathf.Min(round,3);
             target=Argolla.Rival(azarSapo,Rival,points[0]-points[1],tramo,tipoMesa,dificultad);
@@ -100,6 +100,7 @@ public sealed partial class Tejo {
     void AccionSapo(Vector2 p,bool down,bool held,bool up){
         bool atras=Input.GetKeyDown(KeyCode.Escape);
         if(faseSapo==FaseSapo.Final){
+            if(retoIndividual){AccionFinReto(p,down);return;}
             if(EnGira){AccionResultadoViaje(p,down);return;}
             if(atras || (down && BackButton.Contains(p)))SalirDelDuelo();
             else if(down && PlayButton.Contains(p)){
@@ -176,6 +177,11 @@ public sealed partial class Tejo {
             case FaseSapo.Resultado:
                 if(elapsed<(tanda.Completa?1.42f:Humano?1.06f:.88f))break;
                 if(tanda.Completa){
+                    if(retoIndividual){
+                        faseSapo=FaseSapo.Final;
+                        FinRetoIndividual();
+                        break;
+                    }
                     if(turn==1 && round==rondasSapo){
                         faseSapo=FaseSapo.Final;
                         court.grada.Final(points[0]-points[1]);
@@ -280,6 +286,7 @@ public sealed partial class Tejo {
     void PintarSapo(){
         Board();
         if(faseSapo==FaseSapo.Final){
+            if(retoIndividual){ResultadoReto();return;}
             if(Dos){ResultadoDos();return;}
             Title(Recibo,H*.542f,15,gold);
             if(EnGira){ResultadoViaje();return;}

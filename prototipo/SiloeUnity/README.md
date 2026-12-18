@@ -26,11 +26,21 @@ Elige a un anfitrión como personaje y otro rival ocupará su lugar. La selecci�
 
 ### Retos y visitas sin conexión
 
-En **Mi Patio → Retos**, juega una mano de dominó contra la CPU y toca **Ver mi código**. La marca es la diferencia entre los puntos que conservó el rival y los que conservaste tú, más uno si ganas o menos uno si pierdes. El empate vale cero. Un número negativo es válido. Se conserva solo tu último código.
+En **Mi Patio → Retos** elige un juego y toca **Jugar y crear un reto**. Termina la partida y toca **Ver mi código**. Cada juego conserva su último código, incluidos los códigos de dominó de la versión anterior. **Repetir** vuelve a lanzar la misma prueba. Las partidas de reto no dan monedas, experiencia, copas ni sellos.
 
-Para aceptar una invitación, entra en **Visitar con código**, escribe las 16 cifras o toca **Pegar**. Puedes girar el patio y repetir el mismo reparto para superar la marca. Las fichas iniciales, el pozo y la estrategia de la CPU son iguales. Las decisiones pueden cambiar el desenlace. Los dos teléfonos pueden jugar en momentos distintos.
+| Juego | Lo que se repite | Marca que se compara |
+| --- | --- | --- |
+| Tejo | Cinco lanzamientos en una de las tres canchas de Cali, con el mismo vaivén de la mira | Suma de mechas, embocinadas y moñonas. Al tirar en solitario no se disputa la mano |
+| Sapo | Una tanda de seis argollas, con el mismo mueble, vaivén y colisiones | Puntos de la tanda completa |
+| Dominó | Un reparto contra la CPU, con las mismas fichas y el mismo pozo | Puntos que le quedaron al rival menos los tuyos, más uno si ganas o menos uno si pierdes |
+| Billar | Cinco tiros con la blanca desde la misma formación de salida | Carambolas de tres bandas |
+| Parqués | Una partida contra la CPU con la misma secuencia de dados | Casillas recorridas por tus dos fichas menos las del rival al terminar. En casa o en salida cuentan cero |
 
-El código contiene el reparto, la marca, el nombre predefinido del local, el nivel del patio, la hora ambiental y la decoración. Excluye identificadores, contactos, saldos, copas y archivos de guardado. La vitrina y los visitantes quedan fuera de la visita. El control de errores detecta fallos de transcripción. La marca es amistosa y no sirve para clasificaciones competitivas. El juego solo toca el portapapeles al pulsar copiar o pegar. No manda mensajes ni sincroniza resultados.
+Para aceptar una invitación, entra en **Visitar con código**, escribe las 16 cifras o toca **Pegar**. Puedes girar el patio antes de aceptar. El juego, la marca y las condiciones se leen del código. Las decisiones durante la partida pueden cambiar el desenlace. Los dos teléfonos pueden jugar en momentos distintos.
+
+El código incluye el juego, la semilla, la marca, el nombre predefinido del local, el nivel del patio, la hora ambiental y la decoración. Excluye identificadores, contactos, saldos, copas y archivos de guardado. La vitrina y los visitantes quedan fuera de la visita. El control de errores detecta fallos de transcripción. La marca es amistosa y no sirve para clasificaciones competitivas. El juego solo toca el portapapeles al pulsar copiar o pegar. No manda mensajes ni sincroniza resultados.
+
+[Retos de puntería en Unity](capturas/club/Retos-Tiro-Unity.jpg) · [Retos de mesa en Unity](capturas/club/Retos-Mesas-Unity.jpg)
 
 ### Dominó para dos en un teléfono
 

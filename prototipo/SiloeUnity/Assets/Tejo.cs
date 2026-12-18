@@ -86,7 +86,7 @@ public sealed partial class Tejo : MonoBehaviour {
         OcultarSolar();
         int barrio=EnGira?3+escalaViaje:enLiga?zona:canchaLibre;
         court.Escenario(barrio);
-        piezas.Aplicar(enLiga || EnGira?default:decorado);
+        piezas.Aplicar(enLiga || EnGira || retoIndividual?default:decorado);
         court.cam.cullingMask=-1;
         fondoPatio.SetActive(false);
         LlenarGrada();
@@ -99,12 +99,16 @@ public sealed partial class Tejo : MonoBehaviour {
             points[0]=Ruta.propio;points[1]=Ruta.contrario;
             for(int i=0;i<round;i++)resumen.Restaurar(Ruta.Categoria(i));
         }else paso=EnGira?Pasaporte.PasoTejo(escalaViaje):2;
-        Tarima(false);
+        if(retoIndividual){
+            paso=2;
+            court.Diorama(false);
+            NewRound();
+        }else Tarima(false);
     }
     void NewRound(){
         round++;
         punteria=new Punteria(paso,round,EnGira?escalaViaje>0:enLiga && zona>0,
-            enLiga && !Alameda && paso==0 && round<=2 && (liga.negocio.jugados&1)==0);
+            enLiga && !Alameda && paso==0 && round<=2 && (liga.negocio.jugados&1)==0,retoIndividual?semillaReto+1:0);
         ResetShot();
         turn=0;
         elapsed=zoom=0;
@@ -215,6 +219,7 @@ public sealed partial class Tejo : MonoBehaviour {
         }
         if(mode==Mode.Patio){AccionPatio(p,down,held,up);return;}
         if(mode==Mode.Finished){
+            if(retoIndividual){AccionFinReto(p,down);return;}
             if(EnGira){AccionResultadoViaje(p,down);return;}
             if(down && PlayButton.Contains(p)){
                 if(enLiga && premio.copa)AbrirVitrina();
@@ -278,7 +283,13 @@ public sealed partial class Tejo : MonoBehaviour {
                 break;
             case Mode.Impact:
                 if(elapsed<1.23f)break;
-                if(turn==0)CambioTejo();
+                if(retoIndividual){
+                    if(round==Rounds){
+                        mode=Mode.Finished;
+                        court.Zoom(0);
+                        FinRetoIndividual();
+                    }else NewRound();
+                }else if(turn==0)CambioTejo();
                 else if(round==Rounds){
                     Terminar();
                 }
@@ -287,6 +298,8 @@ public sealed partial class Tejo : MonoBehaviour {
         }
     }
     void SalirDelDuelo(){
+        if(retoIndividual){SalirRetoIndividual(false);return;}
+        if(retoMesa){Patio();AbrirRetos();return;}
         if(EnGira){CambiarEscala(escalaViaje);return;}
         if(enLiga)AbrirCiudad();else Patio();
     }
@@ -337,6 +350,11 @@ public sealed partial class Tejo : MonoBehaviour {
         }
     }
     static float Encuadre(float edad)=>Mathf.SmoothStep(1.48f,-.085f,Mathf.Clamp01((edad-.16f)/.47f));
+    // En una postal la cámara puede tener otra relación de aspecto.
+    // El origen físico es común y el disco sale visualmente desde la mano.
+    Vector3 SalidaFisica=>retoIndividual?new Vector3(0,.58f,-3.1f):start;
+    Vector3 DesdeLaMano(Vector3 p,Tiro.Vuelo vuelo,float segundos)=>
+        retoIndividual && segundos<.22f?p+(start-vuelo.inicio)*(1-Mathf.SmoothStep(0,1,segundos/.22f)):p;
     void Fire(){
         elapsed=0;
         anotador=-1;
@@ -344,7 +362,7 @@ public sealed partial class Tejo : MonoBehaviour {
         zoomSalida=zoom;
         burst=-1;
         spin=(turn==0?1:-1)*(360+power*360);
-        tiro=new Tiro(Tiro.Vuelo.Crear(start,target),activas,previo);
+        tiro=new Tiro(Tiro.Vuelo.Crear(SalidaFisica,target),activas,previo);
         sonido.Soltar(power);
     }
     void Simulate(){
@@ -368,7 +386,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(contacto)zoom=Encuadre(edad);
         float golpe=contacto?Mathf.Pow(Mathf.Max(0,1-edad*4.5f),2):0;
         court.Zoom(zoom+golpe*(burst>=0?.15f:.048f)*Mathf.Sin(edad*46));
-        Disc.position=tiro.Posicion;
+        Disc.position=DesdeLaMano(tiro.Posicion,tiro.vuelo,tiro.tiempo);
         Disc.localScale=Vector3.one*Mathf.Lerp(readyScale,1,Mathf.SmoothStep(0,1,t*1.7f));
         float giro=contacto?tiro.contacto/tiro.vuelo.duracion+.11f*(1-Mathf.Exp(-edad*9)):t;
         var baseGiro=Quaternion.Slerp(orientacion,Quaternion.Euler(-30,0,0),Mathf.Clamp01(t*1.25f));

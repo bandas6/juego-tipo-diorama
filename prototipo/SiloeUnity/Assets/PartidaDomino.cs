@@ -74,8 +74,13 @@ public sealed partial class Tejo {
             paused=true;sonido.Pausar(true);return;
         }
         if(fin){
+            if(retoMesa){
+                if(down && MostrarPostal.Contains(p))VerCodigo();
+                else if(down && RepetirPostal.Contains(p))JugarDomino(true);
+                else if(down && CerrarPostal.Contains(p))Patio();
+                return;
+            }
             if(down && PlayButton.Contains(p)){
-                if(retoMesa){VerCodigo();return;}
                 if(EnCopaMesa && pasoMesa==LigaDomino.Ruta.Resultado.Copa)zonaMesa=LigaMesa.ultimaZona;
                 JugarDomino(true);
             }

@@ -10,7 +10,7 @@ public sealed partial class Tejo {
     float llegadaViaje;
     Pasaporte Libreta=>viajeTejo?liga.pasaporteTejo:liga.pasaporte;
     bool EnGira=>escalaViaje>=0;
-    bool EstadioSapo=>EnGira || EnCopaSapo;
+    bool EstadioSapo=>EnGira || EnCopaSapo || (retoIndividual && juegoPostal==1);
     float PieViaje=>Mathf.Clamp(H*.335f,232,292);
     float AlturaViaje=>H-PieViaje;
     Rect EscalaViaje(int i)=>new Rect(13+i*126,AlturaViaje+10,120,52);

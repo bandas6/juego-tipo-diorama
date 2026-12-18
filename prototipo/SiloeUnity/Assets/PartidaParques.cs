@@ -119,6 +119,7 @@ public sealed partial class Tejo {
         }
         if(parques.Estado==Parques.Fase.Terminado){
             cierreParques=true;
+            if(retoIndividual){FinRetoIndividual();return;}
             if(!Dos)Pagar(4,parques.Ganador==0?1:-1,false);
             sonido.CelebrarDomino(parques.Ganador==0?jugador:Rival);
             sonido.musica.Final(parques.EnMeta(0),parques.EnMeta(1));
@@ -149,6 +150,7 @@ public sealed partial class Tejo {
         ConfirmarParques();
     }
     void AccionParques(Vector2 p,bool down){
+        if(retoIndividual && cierreParques){AccionFinReto(p,down);return;}
         if(leccionParques && (Input.GetKeyDown(KeyCode.Escape) || down && SalirEnsayo.Contains(p))){
             FinEnsayo();return;
         }
@@ -269,6 +271,7 @@ public sealed partial class Tejo {
         }
     }
     void PintarParques(){
+        if(retoIndividual && cierreParques){MarcadorParques();Peones();ResultadoReto();return;}
         if(leccionParques)TituloEnsayo("PARQUÉS",parques.Usados==0?"CON PARES SALES DE CASA Y REPITES":"AVANZA SEIS HASTA LA ESTRELLA");
         else{
             Card(PausaMesa,ink);
@@ -278,7 +281,7 @@ public sealed partial class Tejo {
         }
         float tope=MedioParques-TamParques*.5f;
         if(tope>124){
-            Title("PARQUÉS   •   TIRADA "+Mathf.Max(1,parques.Tiradas),.5f*(tope+74),16,gold);
+            Title(retoIndividual?"RETO   •   VENTAJA "+Puntaje(parques.Ventaja):"PARQUÉS   •   TIRADA "+Mathf.Max(1,parques.Tiradas),.5f*(tope+74),16,gold);
             if(!cierreParques && parques.Estado==Parques.Fase.Mover && Humano && pausaParques<=0)
                 Title("LOS CÍRCULOS MARCAN A DÓNDE LLEGAS",MedioParques+TamParques*.5f+26,12,paper);
         }
@@ -317,7 +320,7 @@ public sealed partial class Tejo {
         }else{
             Title(Humano?"J"+(turn+1)+" • "+Nombres[turn==0?jugador:Rival]:"TURNO DE "+Nombres[Rival],H-143,17,paper);
             Button(LanzarDados,Humano?"TIRAR DADOS":"PENSANDO...",Humano?gold:uva,20);
-            Title("LAS ESTRELLAS SON SEGUROS",H-25,12,paper);
+            Title(retoIndividual?(aceptado?"META "+Puntaje(visita.marca)+" • ":"RETO • ")+"VENTAJA "+Puntaje(parques.Ventaja):"LAS ESTRELLAS SON SEGUROS",H-25,12,paper);
         }
     }
 }

@@ -35,7 +35,7 @@ public sealed partial class Tejo {
     void JugarBillar(bool practicar=false){
         leccionBillar=practicar;
         if(practicar)mismoCelular=false;
-        carambola=new TresBandas();
+        carambola=retoIndividual?TresBandas.Postal(semillaReto):new TresBandas();
         turn=0;round=1;points[0]=points[1]=0;
         piezas.Ampliar(0,0);
         mode=Mode.Billar;
@@ -105,6 +105,11 @@ public sealed partial class Tejo {
         if(faseBillar!=FaseBillar.Resultado)return;
         esperaBillar-=dt;
         if(esperaBillar>0)return;
+        if(retoIndividual){
+            if(round==TandasBillar){faseBillar=FaseBillar.Final;FinRetoIndividual();}
+            else{round++;TurnoBillar();}
+            return;
+        }
         if(leccionBillar || (turn==1 && round==TandasBillar)){
             faseBillar=FaseBillar.Final;
             if(!Dos && !leccionBillar)Pagar(3,points[0].CompareTo(points[1]),false);
@@ -117,6 +122,7 @@ public sealed partial class Tejo {
     }
     void AccionBillar(Vector2 p,bool down,bool held,bool up){
         bool fin=faseBillar==FaseBillar.Final;
+        if(retoIndividual && fin){AccionFinReto(p,down);return;}
         if(leccionBillar && (Input.GetKeyDown(KeyCode.Escape) || down && SalirEnsayo.Contains(p))){
             FinEnsayo();return;
         }
@@ -224,7 +230,15 @@ public sealed partial class Tejo {
             Dot(blanco,15,(dirBillar-RumboLeccion).sqrMagnitude<1e-8f?jade:gold);
             Dot(blanco,10,new Color32(16,84,146,255));
         }
-        if(leccionBillar)TituloEnsayo("BILLAR","3 BANDAS ANTES DE LA SEGUNDA BOLA");
+        if(retoIndividual){
+            if(fin){ResultadoReto();return;}
+            Card(PausaMesa,ink);
+            for(int i=0;i<2;i++)Fill(new Rect(30+i*12,30,6,22),paper,1);
+            var banda=new Rect(74,15,312,50);
+            Card(banda,ink,15);
+            Text(banda,"TIRO "+round+"/5  •  TÚ "+points[0]+(aceptado?"  •  META "+visita.marca:"  •  RETO"),16,gold);
+        }
+        else if(leccionBillar)TituloEnsayo("BILLAR","3 BANDAS ANTES DE LA SEGUNDA BOLA");
         else{
             Card(PausaMesa,ink);
             if(fin){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}

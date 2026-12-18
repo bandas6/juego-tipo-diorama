@@ -20,6 +20,9 @@ public sealed class Parques {
     readonly int[] fichas={0,-1,0,-1};
     public Parques(int semilla){azar=new Random(semilla);}
     public int Avance(int j,int i)=>fichas[2*j+i];
+    // Una ficha en casa aún no ha recorrido ninguna casilla.
+    int Recorrido(int j)=>Math.Max(0,Avance(j,0))+Math.Max(0,Avance(j,1));
+    public int Ventaja=>Recorrido(0)-Recorrido(1);
     public int Dado(int d)=>dados[d];
     public int EnMeta(int j)=>(Avance(j,0)==Meta?1:0)+(Avance(j,1)==Meta?1:0);
     public static int Casilla(int j,int paso)=>paso<0 || paso>=Vuelta?-1:(paso+j*22+1)%Vuelta;

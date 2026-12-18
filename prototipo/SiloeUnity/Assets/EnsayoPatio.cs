@@ -383,6 +383,157 @@ public sealed partial class Tejo {
         Ver(sala==null && !EsSala && !entregar && perfil==JsonUtility.ToJson(liga),"Restaurar tras sala");
         Debug.Log("Sala jugable OK · dos clientes, manos privadas, cambio, revancha y tabla");
     }
+    IEnumerator EnsayoOtrosRetos(){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Reto de mesa · "+caso);}
+        void Tocar(Rect r)=>AccionRetos(r.center,true,true,false);
+        string original=JsonUtility.ToJson(liga);
+        for(int juego=3;juego<=4;juego++){
+            AccionPatio(EntradaRetos.center,true,true,false);
+            Tocar(CambiarReto(juego));
+            yield return Captura("CrearReto"+juego);
+            Tocar(CrearPostal);
+            int clave=semillaReto,primeraMarca=0;
+            for(int vuelta=0;vuelta<2;vuelta++){
+                Ver(retoIndividual && !Dos && clave==semillaReto && aceptado==(vuelta==1),"Entrar y repetir");
+                if(juego==3){
+                    Ver(mode==Mode.Billar && !leccionBillar && round==1,"Abrir billar");
+                    if(vuelta==0)yield return Captura("TiroPostal3");
+                    for(int i=0;i<5;i++){
+                        Ver(round==i+1 && turn==0 && faseBillar==FaseBillar.Apuntar,"Solo juega la blanca");
+                        AccionBillar(BotonBillar.center,true,true,false);
+                        for(int t=0;t<360 && faseBillar!=FaseBillar.Resultado;t++)ResolverBillar(.05f);
+                        Ver(faseBillar==FaseBillar.Resultado,"Descanso de las bolas");
+                        ResolverBillar(2);
+                    }
+                    Ver(faseBillar==FaseBillar.Final && marcaReto==points[0],"Resultado de billar");
+                }else{
+                    Ver(mode==Mode.Parques && !leccionParques && parques.Tiradas==0,"Abrir parqués");
+                    if(vuelta==0)yield return Captura("TiroPostal4");
+                    for(int k=0;k<1200 && !cierreParques;k++){
+                        if(pausaParques>0)AnimarParques(1);
+                        else if(!Humano)AccionParques(default,false);
+                        else if(parques.Estado==Parques.Fase.Tirar)AccionParques(LanzarDados.center,true);
+                        else{
+                            int d=parques.Elegir(out int f);
+                            AccionParques(DadoParques(d).center,true);
+                            AccionParques(FichaParques(f).center,true);
+                        }
+                    }
+                    Ver(cierreParques && marcaReto==parques.Ventaja,"Resultado de parqués");
+                }
+                if(vuelta==1){
+                    Ver(primeraMarca==marcaReto && marcaReto==visita.marca,"Repetición idéntica");
+                    yield return Captura("MarcaPostal"+juego);
+                    if(juego==3)AccionBillar(RepetirPostal.center,true,true,false);
+                    else AccionParques(RepetirPostal.center,true);
+                    Ver(juego==3?round==1:parques.Tiradas==0,"Revancha de mesa");
+                    SalirDelDuelo();
+                    break;
+                }
+                primeraMarca=marcaReto;
+                if(juego==3)AccionBillar(MostrarPostal.center,true,true,false);
+                else AccionParques(MostrarPostal.center,true);
+                Ver(hoja==Hoja.Codigo && !retoIndividual,"Código propio");
+                Tocar(OtraPostal);
+                Tocar(RecibirPostal);
+                foreach(char c in ultimaPostal)Tocar(TeclaPostal(c=='0'?10:c-'1'));
+                Tocar(BotonPostal);
+                Ver(EnVisita && visita.juego==juego && visita.semilla==clave,"Visita a mesa");
+                Tocar(BotonPostal);
+            }
+            Tocar(OtraPostal);
+        }
+        Ver(mode==Mode.Patio && original==JsonUtility.ToJson(liga),"Sin cambio de perfil");
+        for(int i=0;i<5;i++)Ver(Invitacion.Leer(postales[i],out var postal) && postal.juego==i,"Código por juego");
+        ElegirPostal(2);
+        Debug.Log("Cinco retos OK · billar y parqués repetibles sin premios y un código por juego");
+    }
+    IEnumerator EnsayoRetosTiro(){
+        void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception("Postal · "+mensaje);}
+        void Tocar(Rect r)=>AccionRetos(r.center,true,true,false);
+        var antes=JsonUtility.ToJson(liga);
+        var copa=JsonUtility.ToJson(ligaSapo);
+        var original=decorado;
+        var reglaje=(canchaLibre,tipoMesa,rondasSapo,paso,guiaSapo,assist);
+        var dominoPrevio=postales[2];
+        for(int juego=0;juego<2;juego++){
+            AccionPatio(EntradaRetos.center,true,true,false);
+            Tocar(CambiarReto(juego));
+            Tocar(LugarReto(1+juego));
+            Ver(juegoPostal==juego && zonaPostal==juego+1,"Selección de barrio");
+            yield return Captura("CrearReto"+juego);
+            Tocar(CrearPostal);
+            Ver(retoIndividual && !Dos && !enLiga && !aceptado,"Inicio sin CPU");
+            if(juego==0){
+                paused=true;sonido.Pausar(true);
+            }else AccionSapo(PauseButton.center,true,true,false);
+            SalirDelDuelo();
+            Ver(!paused && mode==Mode.Retos && !retoIndividual && ultimaPostal=="" && !ajustes,"Salir sin postal");
+            Tocar(CrearPostal);
+            int clave=semillaReto,valor=0;
+            var pulsos=new float[6];
+            for(int vuelta=0;vuelta<2;vuelta++){
+                Ver(retoIndividual && juegoPostal==juego && clave==semillaReto && zonaPostal==juego+1 &&
+                    aceptado==(vuelta==1) && !enLiga,"Mismas condiciones");
+                yield return new WaitForSeconds(.64f);
+                if(vuelta==1)yield return Captura("TiroPostal"+juego);
+                for(int i=0;i<5+juego;i++){
+                    float pulso=punteria.Desvio(.42f);
+                    if(vuelta==0)pulsos[i]=pulso;
+                    Ver(turn==0 && pulsos[i]==pulso,"Mismo inicio del barrido");
+                    if(juego==0){
+                        Ver(mode==Mode.Ready && round==i+1,"Cinco lanzamientos");
+                        power=i==0?.88f:.68f;
+                        target=Tiro.Apuntar(0,power);
+                        PositionDisc();Fire();
+                        Ver(tiro.vuelo.inicio==new Vector3(0,.58f,-3.1f),"Salida física");
+                        for(int j=0;j<3000 && mode==Mode.Flying;j++)Simulate();
+                        Ver(mode==Mode.Impact,"Colisión de tejo");
+                        elapsed=2;yield return null;
+                    }else{
+                        Ver(mode==Mode.Sapo && faseSapo==FaseSapo.Listo && tanda.Cantidad==i,"Una tanda");
+                        power=i==0?.54f:.65f;
+                        target=Argolla.ApuntarJugador(0,power,0,true,tipoMesa);
+                        SoltarArgolla();
+                        for(int k=0;k<4000 && faseSapo==FaseSapo.Vuelo;k++)AccionSapo(default,false,false,false);
+                        Ver(faseSapo==FaseSapo.Resultado,"Contacto de la argolla");
+                        elapsed=2;AccionSapo(default,false,false,false);
+                    }
+                }
+                Ver(juego==0?mode==Mode.Finished:faseSapo==FaseSapo.Final,"Terminar sin CPU");
+                Ver(marcaReto==points[0] && marcaReto>0 && points[1]==0,"Marca propia");
+                if(vuelta==1){
+                    Ver(valor==marcaReto && visita.marca==valor && Comparacion=="¡IGUALASTE LA MARCA!","Empate limpio");
+                    yield return Captura("MarcaPostal"+juego);
+                    AccionFinReto(RepetirPostal.center,true);
+                    Ver(turn==0 && round==1 && points[0]==0 && clave==semillaReto && aceptado,"Reintentar sin cambiar el reto");
+                    SalirDelDuelo();
+                    break;
+                }
+                valor=marcaReto;
+                AccionFinReto(MostrarPostal.center,true);
+                Ver(mode==Mode.Retos && hoja==Hoja.Codigo && !retoIndividual,"Leer código");
+                yield return Captura("CodigoPostal"+juego);
+                string codigo=ultimaPostal;
+                Tocar(OtraPostal);
+                Tocar(CambiarReto(2));
+                Ver(ultimaPostal==dominoPrevio,"Código de dominó intacto");
+                Tocar(RecibirPostal);
+                foreach(char digito in codigo)Tocar(TeclaPostal(digito=='0'?10:digito-'1'));
+                Tocar(BotonPostal);
+                Ver(EnVisita && visita.juego==juego && visita.Barrio==juego+1 && visita.marca==valor,"Visita de tiro");
+                yield return Captura("VisitaTiro"+juego);
+                Tocar(BotonPostal);
+            }
+            Ver(hoja==Hoja.Retos && !retoIndividual && !retoMesa && mode==Mode.Retos,"Cerrar");
+            Tocar(OtraPostal);
+            Ver(mode==Mode.Patio && reglaje.Equals((canchaLibre,tipoMesa,rondasSapo,paso,guiaSapo,assist)),"Respetar ajustes");
+        }
+        Ver(antes==JsonUtility.ToJson(liga) && copa==JsonUtility.ToJson(ligaSapo) && original.Equals(decorado),"Saldo y progreso intactos");
+        Ver(postales[0]!="" && postales[1]!="" && postales[2]==dominoPrevio,"Conservar los tres códigos");
+        ElegirPostal(2);
+        Debug.Log("Retos de tiro OK · cinco tejos, seis argollas, comparación, repetición y tres códigos independientes");
+    }
     IEnumerator EnsayoRetos(){
         void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
         string original=JsonUtility.ToJson(liga);
@@ -408,11 +559,11 @@ public sealed partial class Tejo {
             if(intento==1){
                 Ver(marcaAnterior==marcaReto && semillaReto==7923 && visita.marca==marcaAnterior,"Repetición y marca");
                 yield return Captura("Comparar");
-                AccionDomino(BackButton.center,true);
+                AccionDomino(CerrarPostal.center,true);
                 break;
             }
             marcaAnterior=marcaReto;
-            AccionDomino(PlayButton.center,true);
+            AccionDomino(MostrarPostal.center,true);
             Ver(hoja==Hoja.Codigo && !retoMesa && ultimaPostal.Length==16,"Código terminado");
             yield return Captura("Postal");
             string invitacion=ultimaPostal;
@@ -554,6 +705,8 @@ public sealed partial class Tejo {
         Exigir(Local.ambiente==2 && Local.letrero==1,"Estilo");
         yield return Captura("Noche");
         yield return EnsayoRetos();
+        yield return EnsayoRetosTiro();
+        yield return EnsayoOtrosRetos();
         yield return EnsayoSala();
         yield return EnsayoBillar();
         yield return EnsayoParques();

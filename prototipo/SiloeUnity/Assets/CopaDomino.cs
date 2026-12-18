@@ -122,18 +122,21 @@ public sealed partial class Tejo {
         if(EsSala){ResultadoSala();return;}
         var d=domino;
         bool copa=EnCopaMesa && pasoMesa==LigaDomino.Ruta.Resultado.Copa;
-        Card(Centrar(H*.658f,350,142),ink,22);
+        Card(Centrar(H*(retoMesa?.626f:.658f),350,142),ink,22);
         string titulo=copa?"¡COPA DE "+barrios[zonaMesa]+"!":d.Ganador<0?"EMPATE":d.Ganador==0?
             (PorParejas?"¡GANARON!":"¡GANASTE!"):PorParejas?"GANARON LOS RIVALES":"GANÓ "+Nombres[Rival];
-        Title(titulo,H*.658f-43,titulo.Length>16?17:22,gold);
-        Title((d.Estado==Domino.Fin.Cierre?"CIERRE":"SALIDA")+" • "+d.PuntosEquipo(0)+" A "+d.PuntosEquipo(1)+" EN MANO",H*.658f-3,15,paper);
-        Title(retoMesa?(aceptado?"TU MARCA "+Puntaje(marcaReto)+"   •   RETO "+Puntaje(visita.marca):"SIN MONEDAS NI COPAS"):copa?"PAÑO • "+telas[tela]:EnCopaMesa?balanceMesa:PorParejas?"TU PAREJA • "+Nombres[sillas[2]]:"GANA LA SUMA MÁS BAJA",H*.658f+37,14,gold);
-        if(retoMesa)Button(PlayButton,"VER MI CÓDIGO",gold,18);
+        Title(titulo,H*(retoMesa?.626f:.658f)-43,titulo.Length>16?17:22,gold);
+        Title((d.Estado==Domino.Fin.Cierre?"CIERRE":"SALIDA")+" • "+d.PuntosEquipo(0)+" A "+d.PuntosEquipo(1)+" EN MANO",H*(retoMesa?.626f:.658f)-3,15,paper);
+        Title(retoMesa?(aceptado?"TU MARCA "+Puntaje(marcaReto)+"   •   RETO "+Puntaje(visita.marca):"SIN MONEDAS NI COPAS"):copa?"PAÑO • "+telas[tela]:EnCopaMesa?balanceMesa:PorParejas?"TU PAREJA • "+Nombres[sillas[2]]:"GANA LA SUMA MÁS BAJA",H*(retoMesa?.626f:.658f)+37,14,gold);
+        if(retoMesa)Button(MostrarPostal,"VER MI CÓDIGO",gold,18);
         else if(EnCopaMesa){
             string accion=copa?(zonaMesa<2?"IR A "+barrios[zonaMesa+1]:"DEFENDER LA COPA"):
                 pasoMesa==LigaDomino.Ruta.Resultado.Derrota?"REINTENTAR DUELO":pasoMesa==LigaDomino.Ruta.Resultado.Victoria?"SIGUIENTE DUELO":"SIGUIENTE MANO";
             Button(PlayButton,accion,gold,19);
         }else Rotulo("revancha",PlayButton.center.y,326);
-        Button(BackButton,"MI PATIO",ink,16);
+        if(retoMesa){
+            Button(RepetirPostal,"REPETIR",jade,16);
+            Button(CerrarPostal,"MI PATIO",uva,16);
+        }else Button(BackButton,"MI PATIO",ink,16);
     }
 }

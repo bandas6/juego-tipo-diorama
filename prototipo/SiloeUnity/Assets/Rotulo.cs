@@ -51,10 +51,11 @@ public sealed partial class Tejo {
     void Guide(){
         if(assist && power>=.12f){
             // La línea muestra la dirección que prepara el dedo. La aguja indica la corrección.
-            var vuelo=Tiro.Vuelo.Crear(start,Tiro.Apuntar(lateral,power));
+            var vuelo=Tiro.Vuelo.Crear(SalidaFisica,Tiro.Apuntar(lateral,power));
             int puntos=punteria.Guiado?11:7;
             for(int i=1;i<=puntos;i++){
-                var v=Project(vuelo.En(i/12f*vuelo.duracion));
+                float segundos=i/12f*vuelo.duracion;
+                var v=Project(DesdeLaMano(vuelo.En(segundos),vuelo,segundos));
                 Dot(v,3,ink);Dot(v,2,paper);
             }
             if(punteria.Guiado){
@@ -134,6 +135,7 @@ public sealed partial class Tejo {
         GUI.matrix=previo;
     }
     void Board(){
+        if(retoIndividual){MarcadorReto();return;}
         Card(new Rect(20,30,360,63),ink,13);
         Fill(new Rect(21,31,178,60),gold,10);
         Fill(new Rect(201,31,178,60),new Color32(191,36,35,255),10);
@@ -203,7 +205,7 @@ public sealed partial class Tejo {
             if(paused)PanelSonido();else PintarSapo();
             return;
         }
-        if(mode==Mode.Finished){if(EnGira){Board();ResultadoViaje();}else if(Dos){Board();ResultadoDos();}else Resultado();return;}
+        if(mode==Mode.Finished){if(retoIndividual){Board();ResultadoReto();}else if(EnGira){Board();ResultadoViaje();}else if(Dos){Board();ResultadoDos();}else Resultado();return;}
         Board();
         if(paused){PanelSonido();return;}
         if(mode==Mode.Ready){

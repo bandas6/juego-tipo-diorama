@@ -20,6 +20,14 @@ public sealed class TresBandas {
         p[1]=new Vector2(0,-.71f);
         p[2]=new Vector2(0,.71f);
     }
+    public static TresBandas Postal(int semilla){
+        var mesa=new TresBandas();
+        // Misma separación de las dos bolas de salida y tres apoyos de la roja.
+        float reflejo=semilla%2==0?1:-1;
+        mesa.p[0].x*=reflejo;
+        mesa.p[2].x=((semilla/2)%3-1)*.145f;
+        return mesa;
+    }
     public bool Tirar(int bola,Vector2 direccion,float fuerza){
         if(Rodando || bola<0 || bola>1 || !(fuerza>=.08f && fuerza<=1) ||
             !(direccion.sqrMagnitude>.0001f && direccion.sqrMagnitude<10000))return false;
