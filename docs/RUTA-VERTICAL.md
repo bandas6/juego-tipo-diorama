@@ -1,5 +1,26 @@
 # Una ruta vertical entre ciudades, pueblos y corregimientos
 
+## Ciclo de luz y camino a Bogotá
+
+[Capturas del 2201117TL](../prototipo/SiloeUnity/capturas/club/Sabana-Android.png) · [Día, tarde y noche en Windows](../prototipo/SiloeUnity/capturas/club/Ciclo-Unity.png) · [Recorrido y premio en Windows](../prototipo/SiloeUnity/capturas/club/Sabana-Unity.png)
+
+El mapa hace una vuelta de tres minutos de visita en **Auto**. La hora del teléfono no interviene. En **Viajar → Luz** puedes fijar Día, Tarde o Noche. La elección se guarda en el teléfono. Mi Patio mantiene su propia decoración. El mismo diorama cambia de color, se iluminan las ventanas y los faroles, y aparecen luciérnagas. El volumen de ambiente regula los tres bucles de 18 segundos de [síntesis original](../arte/audio/cielo-ruta.cjs). Desde la raíz se regeneran con `node arte/audio/cielo-ruta.cjs` y FFmpeg.
+
+Desde Medellín desliza hacia abajo para traer la **Finca del Telar** y de nuevo para llegar al Patio del Cerro de **Bogotá**. El desvío por Cucunubá combina la [tradición de tejidos de lana](https://eldoradoradio.cundinamarca.gov.co/noticias/cucunuba-celebra-expolana-el-24-y-25-de-octubre/) con el [juego de hacer rodar canicas por puertas](https://www.tunjatesorosescondidos.com/index.php/juegos-tradicionales-de-la-region/335-el-cucunuba). Es una ruta de ficción. Doña Marleny recibe al visitante y Don Gilberto la sustituye cuando el jugador la elige.
+
+### Reglas de la finca
+
+- Cada participante lanza una vez por ronda desde la misma marca. Tras cinco rondas gana quien más puntos suma. El empate queda registrado como tal en la pantalla y en la revancha se alterna la salida.
+- Desde la línea amarilla hala hacia abajo y en dirección opuesta al blanco. Cuanto más largo el gesto, más fuerza. Las bandas desvían la bola. Un tiro corto o un poste valen cero.
+- Las siete puertas valen **2, 4, 6, 10, 6, 4 y 2**. La central es más estrecha. El número de tiros, los valores, la salida y los rebotes son reglas de esta adaptación.
+- El primer triunfo permite exhibir una ovejita en Mi Patio. Los nueve sellos de las ciudades se mantienen. El resultado se guarda al terminar. Salir de la finca en mitad de la partida descarta los tiros del duelo.
+
+### Pruebas de la beta 969918AA
+
+Unity verificó 400 partidas en parejas de simulaciones, variando quién abre y el tiempo por cuadro. La navegación en Windows pasó a 480 × 720 y 480 × 1025, incluidas la recompensa y la vitrina. En el 2201117TL se comprobó el APK por SHA-256. Se pasó de la finca a Bogotá, se volvió de noche, se hizo un tiro de diez puntos y el rival respondió con un rebote en el poste. Se salió sin completar el duelo ni ganar premios y se restableció Auto.
+
+Unity registró 120 cuadros en 4,010 segundos durante la muestra con movimiento de Cucunubá a 720 × 1600 internos, unos 29,9 FPS con percentil 95 de 34 ms. En el desplazamiento hacia Bogotá midió 26 cuadros en 868 ms. Quedan por probar sesiones prolongadas y la mezcla de los ambientes en diferentes altavoces.
+
 ## Tráfico y premios pendientes
 
 [Recorrido en el 2201117TL](../prototipo/SiloeUnity/capturas/club/MapaVivo-Android.mp4) · [Cali, Altagracia y Medellín](../prototipo/SiloeUnity/capturas/club/MapaVivo-Android.png)
@@ -36,7 +57,7 @@ Se mantienen los contadores de victorias del perfil. Solo se guarda aparte qué 
 
 ## De Salento al valle de Aburrá
 
-El mapa recorre Cali, Salento, Altagracia, Caldas y Medellín. Representa un viaje con desvíos. Las distancias son de juego. Bogotá y Cartagena siguen disponibles mediante las señales y el menú **Viajar**. El dedo trae la siguiente parada al deslizar hacia abajo. Se puede volver hacia arriba o usar Cámara estable para cambiar de destino al soltar.
+El mapa recorre Cali, Salento, Altagracia, Caldas, Medellín, Cucunubá y Bogotá. Representa un viaje con desvíos. Las distancias son de juego. Cartagena sigue disponible por salto directo desde las señales y el menú **Viajar**. El dedo trae la siguiente parada al deslizar hacia abajo. Se puede volver hacia arriba o usar Cámara estable para cambiar de destino al soltar.
 
 - En el corregimiento de **Altagracia**, Pereira, Mauro recibe al jugador en una terraza con cafetales, alero de zinc y guadua. El mueble de tres bocas conserva las colisiones y la puntuación de Alameda. Hay dos rondas de seis argollas por participante.
 - En **Caldas**, Antioquia, Vera invita a jugar canicas bajo el toldo de la tienda de loza. La vista pasa del círculo en el suelo del patio a un tablero cenital táctil. Se alternan lanzamientos con siete objetivos. El primero en sacar cuatro gana. Si se agotan seis tiros por persona, se comparan las puntuaciones. En la revancha empieza el otro participante.

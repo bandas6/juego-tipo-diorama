@@ -76,6 +76,9 @@ public static class PruebasVerbena {
         Exigir(Resources.Load<Shader>("RutaD"),"material de la ruta");
         ProbarMovimiento("RutaD",6,170000);
         ProbarMovimiento("RutaNorte",0,150000);
+        ProbarMovimiento("RutaSabana",0,80000);
+        ProbarMovimiento("RutaFaroles",22,20000);
+        ProbarMovimiento("RutaOvejita",0,1500);
         ProbarMovimiento("ViajeAltagracia",14,90000);
         ProbarMovimiento("ViajeCaldas",14,60000);
         ProbarMovimiento("CamperoD",0,1000);
@@ -105,6 +108,14 @@ public static class PruebasVerbena {
             fondo=z;
         }
         Exigir(fondo*.62f>=2198,"final del tráfico");
+        var sabana=Resources.Load<TextAsset>("CaminoSabana").bytes;
+        Exigir(System.BitConverter.ToSingle(sabana,4)==fondo,"empalme de la sabana");
+        for(int k=12;k<sabana.Length;k+=8){
+            float z=System.BitConverter.ToSingle(sabana,k);
+            Exigir(z>fondo,"camino de Bogotá");
+            fondo=z;
+        }
+        Exigir(fondo*.62f>=3200,"llegada a Bogotá");
         Debug.Log("Ruta D OK: diorama, campero y carretera de Cali a Salento.");
         var ciudad=Cali.Leer(Resources.Load<TextAsset>("Cali").bytes);
         try{

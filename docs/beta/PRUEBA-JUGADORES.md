@@ -2,6 +2,10 @@
 
 La primera ronda busca entender qué hace una persona sin instrucciones y si quiere repetir. Las metas de [Validación](../VALIDACION.md) son hipótesis. Esta carpeta queda lista para registrar sesiones reales.
 
+## Prueba cerrada de De Patio en Patio
+
+El [plan de tienda](LANZAMIENTO.md) distingue los participantes de Google Play de las 30 sesiones de investigación propuestas abajo. Para probar el último tramo, pide ir de Medellín a Bogotá, encontrar una finca en el camino y ganar un recuerdo. Observa primero sin dar indicaciones. Anota si usó el mapa o Viajar, si localizó la línea para lanzar, si entendió el resultado de un rebote y si supo volver a Mi Patio. Después pide cambiar la luz del mapa y dejarla en Auto. Anota en qué pantalla necesitó ayuda y qué esperaba que pasara.
+
 ## Preparación
 
 En el juego abre la rocola de Cali o Mi Patio y toca **Ajustes y práctica**. Bajo el título aparecen las ocho letras o cifras de la compilación y la resolución actual de Unity. Registra ambas después de aplicar el modo gráfico. Si se vuelve a compilar para Android, vuelve a comprobar el código. Las capturas de Windows pertenecen a otra compilación.

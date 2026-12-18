@@ -3,6 +3,7 @@ using UnityEngine;
 public sealed partial class Tejo {
     // Cada pueblo entrega un objeto. En las capitales cuenta una pieza por juego.
     int GanadosEn(int id){
+        if(id==Pasaporte.Cucunuba)return Local.victoriasFinca>0?1:0;
         if(id==Pasaporte.Salento)return Local.victoriasSalento>0?1:0;
         if(id==Pasaporte.Altagracia)return Local.victoriasMauro>0?1:0;
         if(id==Pasaporte.Caldas)return Local.victoriasVera>0?1:0;
@@ -33,18 +34,18 @@ public sealed partial class Tejo {
         Card(r,gold,16);
         float rebote=CamaraEstable?0:Mathf.Pow(Mathf.Max(0,Mathf.Cos(relojBarrio*2.4f)),8);
         RegaloMapa(new Vector2(r.x+21,r.center.y-3*rebote),true,1.02f);
-        string premio=EnSalento?"LETRERO":EnMauro?"MOLINO":EnVera?"MATERA":"SELLOS "+GanadosEn(0)+"/3";
+        string premio=EnSalento?"LETRERO":EnMauro?"MOLINO":EnVera?"MATERA":EnFinca?"OVEJITA":"SELLOS "+GanadosEn(escalaViaje)+"/3";
         Text(new Rect(r.x+36,r.y,84,r.height),premio,13,ink);
     }
     bool TocarPremio(Vector2 p){
         if(!CalleRuta || !FaltaEn(escalaViaje) || !CartelPremio.Contains(inicioRuta))return false;
         if(!CartelPremio.Contains(p))return true;
-        if(EnMauro || EnVera)VerNorte(EnMauro?0:1);
+        if(EnMauro || EnVera || EnFinca)VerNorte(EnFinca?2:EnMauro?0:1);
         else if(EnSalento)EntrarZaguan();
         else{
             // Conservar el juego elegido si aún tiene un sello pendiente.
-            if(Libreta.triunfos[0]>0)juegoGira=liga.pasaporteTejo.triunfos[0]==0?0:liga.pasaporte.triunfos[0]==0?1:2;
-            CambiarEscala(0);
+            if(Libreta.triunfos[escalaViaje]>0)juegoGira=liga.pasaporteTejo.triunfos[escalaViaje]==0?0:liga.pasaporte.triunfos[escalaViaje]==0?1:2;
+            CambiarEscala(escalaViaje);
             VerRecuerdo();
         }
         return true;

@@ -137,6 +137,20 @@ public static class PruebasPasaporte {
         Debug.Log("Canicas OK · 400 duelos, contacto, simetría y empate");
     }
     public static void Ejecutar(){
+        for(int i=0;i<7;i++)Ver(Cucunuba.Paso(Cucunuba.Centro(i))==i,"puerta");
+        Ver(Cucunuba.Paso(8)<0 && Cucunuba.Paso(23)<0,"bordes de la puerta");
+        for(int i=0;i<200;i++){
+            var a=new Cucunuba(0);var b=new Cucunuba(1);
+            var uno=new System.Random(i);var dos=new System.Random(i);
+            for(int j=0;j<10;j++){
+                a.Cpu(uno);b.Cpu(dos);a.Avanzar(4);
+                for(int k=0;k<240 && b.rodando;k++)b.Avanzar(1f/60);
+                Ver(!a.rodando && !b.rodando && a.puerta==b.puerta,"tiro de finca");
+                a.Siguiente();b.Siguiente();
+            }
+            Ver(a.Fin && b.Fin && a.puntos[0]==b.puntos[1] && a.puntos[1]==b.puntos[0],"simetría de la finca");
+        }
+        Debug.Log("Cucunubá OK · 400 partidas y siete puertas");
         ProbarCanicas();
         MedirAnfitriones();
         var liga=LigaSiloe.Leer("{\"experiencia\":99,\"copas\":1}");

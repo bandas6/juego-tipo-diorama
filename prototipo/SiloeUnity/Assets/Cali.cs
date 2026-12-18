@@ -67,7 +67,7 @@ public sealed partial class Cali {
         }
     }
     readonly Transform campero;
-    readonly Renderer sur,norte;
+    readonly Renderer sur,norte,sabana;
     readonly Vector3[] camino;
     readonly Material tinta;
     public Cali(Transform raiz,Camera camara){
@@ -77,11 +77,15 @@ public sealed partial class Cali {
         campero=Pieza("CamperoD",ciudad.transform).transform;
         sur=ciudad.GetComponent<Renderer>();
         norte=Pieza("RutaNorte",ciudad.transform).GetComponent<Renderer>();
+        sabana=Pieza("RutaSabana",ciudad.transform).GetComponent<Renderer>();
+        Pieza("RutaFaroles",ciudad.transform);
         var a=Curva("CaminoD");
         var b=Curva("CaminoNorte");
-        camino=new Vector3[a.Length+b.Length-1];
+        var c=Curva("CaminoSabana");
+        camino=new Vector3[a.Length+b.Length+c.Length-2];
         a.CopyTo(camino,0);
         b.CopyTo(camino,a.Length-1);
+        c.CopyTo(camino,a.Length+b.Length-2);
         PrepararVida();
         ciudad.SetActive(false);
     }
@@ -136,7 +140,8 @@ public sealed partial class Cali {
     void Encuadrar(float proporcion,float ancho,float altura,float x,float centro,float t){
         if(!ciudad.activeSelf)ciudad.SetActive(true);
         sur.enabled=centro-altura*.5f<1060;
-        norte.enabled=centro+altura*.5f>750;
+        norte.enabled=centro+altura*.5f>750 && centro-altura*.5f<2460;
+        sabana.enabled=centro+altura*.5f>2310;
         cam.cullingMask=1<<Capa;
         cam.rect=new Rect(0,1-proporcion,1,proporcion);
         cam.aspect=ancho/altura;

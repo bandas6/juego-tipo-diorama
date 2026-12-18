@@ -1,4 +1,14 @@
-# De Cali a Medellín
+# De Cali a Bogotá
+
+## Finca del Telar y Patio del Cerro
+
+[Sabana.blend](Sabana.blend) reúne la ladera, los telares, las ovejas, el bus articulado y los cerros, con faroles y puntos de luz para la noche. Para generar el archivo y exportar sus mallas, ejecuta desde la raíz del repositorio lo siguiente.
+
+```powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -t 8 --python arte/blender/ruta-vertical/mapas.py -- D --unity --vida --sabana
+```
+
+[sabana.py](sabana.py) comparte los materiales y el sistema de coordenadas de la ruta. Genera RutaSabana, CaminoSabana, RutaOvejita y RutaFaroles. Unity identifica las ventanas por el color y la altura, y las lámparas y luciérnagas por el canal alfa. El relieve conserva una sola malla en los tres momentos del día. [Prueba en Android](../../../prototipo/SiloeUnity/capturas/club/Sabana-Android.png).
 
 ## Tráfico, plazas y cable
 

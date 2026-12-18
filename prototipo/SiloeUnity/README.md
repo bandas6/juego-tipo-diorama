@@ -1,6 +1,10 @@
 # Tejo Siloé · prueba de Android
 
-La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar, parqués y una primera versión de canicas. Incluye tres barrios de Cali, una gira por Salento, Altagracia, Caldas, Medellín, Bogotá y Cartagena, dieciséis personajes seleccionables, cuatro personajes locales y un patio que se puede ampliar.
+La prueba de Unity 6000.3.28f1 reúne siete juegos de **De Patio en Patio** (nombre propuesto para la tienda). Se puede jugar tejo, sapo, dominó, billar, parqués, canicas y cucunubá. Incluye tres barrios de Cali, una gira por Salento, Altagracia, Caldas, Medellín, Cucunubá, Bogotá y Cartagena, dieciséis personajes seleccionables, cuatro personajes locales y un patio que se puede ampliar.
+
+**Para probar la finca** · En **Viajar**, toca **Luz** para alternar Auto, Día, Tarde y Noche. Entra a **Cucunubá → Entrar al patio → Jugar cucunubá**. Hala desde la línea amarilla y suelta. La puerta central vale diez. La primera victoria da una ovejita para Mi Patio. También se llega por **Juegos → Cucunubá**. [Capturas reales de Android](capturas/club/Sabana-Android.png) · [Ciclo en Unity para Windows](capturas/club/Ciclo-Unity.png).
+
+**Prueba cerrada** · [Inventario, ficha y pasos para Google Play](../../docs/beta/LANZAMIENTO.md). El APK y el AAB de ensayo conservan la identidad de pruebas. No subirlos a Play Console.
 
 **Mapa vertical 3D** · En Cali, toca un anfitrión o el nombre de su barrio para elegir la parada. Tu personaje espera en Mi Patio. Arrastra hacia abajo para traer Salento a la vista y el panel se apartará para mostrar el viaje del campero. Puedes detener el dedo, retroceder antes de soltar o tocar la señal de Salento para hacer el recorrido completo. En el pueblo toca a Inés, a Nico o la casa azul. Para volver, toca **Calle** desde el patio y arrastra el mapa hacia arriba. **Viajar** y **Cámara estable** permiten saltar el recorrido. [Mapa en Blender](../../arte/blender/ruta-vertical/README.md) · [Paradas y pruebas en Unity](../../docs/RUTA-VERTICAL.md).
 

@@ -3,10 +3,12 @@ param(
     [ValidateSet('Todo','Interfaz','Android','Perfiles','Compacta','Billar','Domino','Parques','Navegacion')][string]$Prueba='Todo',
     [switch]$RecorridoLargo,
     [switch]$PantallasExtra,
+    [switch]$EnsayoBundle,
     [switch]$VideoFichas,
     [string]$Unity='C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe'
 )
 $ErrorActionPreference='Stop'
+if($EnsayoBundle -and $Prueba -notin @('Android','Todo')){throw 'El ensayo de AAB requiere -Prueba Android o Todo.'}
 $raiz=$PSScriptRoot
 $logs=Join-Path $raiz 'Logs'
 New-Item -ItemType Directory -Force -Path (Join-Path $logs 'Club') | Out-Null
@@ -28,7 +30,7 @@ function Invoke-PruebaUnity {
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
     $marcas=if($Registro -like 'navegacion*'){
-        'Navegacion OK','Salento OK','Norte OK','Recuerdos OK','Vida OK'
+        'Navegacion OK','Salento OK','Norte OK','Recuerdos OK','Vida OK','Sabana OK'
     }elseif($Registro -like 'parques*'){
         'Arrastre de peones OK','Familia OK'
         if($Registro -notlike 'parquesAncho*'){'Peones OK','Colecciones OK','Fiestas OK',('Parqu'+[char]0xE9+'s jugable OK')}
@@ -52,7 +54,7 @@ function Invoke-PruebaUnity {
             'Sala TCP OK'
             ('Reanudar domin'+[char]0xF3+' OK')
         }else{
-            'Reanudar tejo OK','Reanudar sapo OK'
+            'Reanudar tejo OK','Reanudar sapo OK',('Cucunub'+[char]0xE1+' OK')
         }
     }
     if($Registro -like 'prueba*'){
@@ -124,8 +126,14 @@ try {
         }
     }
     if($Prueba -notin @('Interfaz','Compacta','Billar','Domino','Parques','Navegacion')){
-        Invoke-PruebaUnity $Unity ($comun+' -buildTarget Android -executeMethod BuildSiloe.Android') 'compilar'
-        Get-Item -LiteralPath (Join-Path $raiz 'Build/Tejo-Siloe.apk') | Select-Object FullName,Length,LastWriteTime
+        $orden=$comun+' -buildTarget Android -executeMethod BuildSiloe.Android'
+        if($EnsayoBundle){
+            Invoke-PruebaUnity $Unity ($orden+' -ensayoBundle') 'bundle'
+            Get-Item -LiteralPath (Join-Path $raiz 'Build/Ensayo-local.aab') | Select-Object FullName,Length,LastWriteTime
+        }else{
+            Invoke-PruebaUnity $Unity $orden 'compilar'
+            Get-Item -LiteralPath (Join-Path $raiz 'Build/Tejo-Siloe.apk') | Select-Object FullName,Length,LastWriteTime
+        }
     }
 } finally {
     $bloqueo.Dispose()

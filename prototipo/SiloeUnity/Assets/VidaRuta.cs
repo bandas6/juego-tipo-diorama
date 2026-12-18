@@ -4,7 +4,7 @@ using UnityEngine;
 // mismo diorama que la carretera. No se crean cámaras ni colliders adicionales.
 public sealed partial class Cali {
     static readonly int RelojRuta=Shader.PropertyToID("_RelojRuta");
-    readonly Transform[] transito=new Transform[6];
+    readonly Transform[] transito=new Transform[8];
     readonly Transform[] peatones=new Transform[5];
     readonly Transform[] mariposas=new Transform[6];
     readonly Transform[] cabinas=new Transform[3];
@@ -48,7 +48,9 @@ public sealed partial class Cali {
         return Mathf.Clamp01(Mathf.Min(s-inicio,fin-s)/23);
     }
     static float BajoPlaza(float s){
-        if(s>2168)return Mathf.Clamp01((s-2168)/25);
+        if(s>3205)return Mathf.Clamp01((s-3205)/22);
+        if(s>2600)return Tunel(s,2690,2850);
+        if(s>2168)return Tunel(s,2168,2350);
         if(s>1500)return Tunel(s,1650,1815);
         if(s>1000)return Tunel(s,1130,1220);
         return Tunel(s,636,785);
@@ -57,7 +59,7 @@ public sealed partial class Cali {
         float ceder=0;
         for(int i=0;i<transito.Length;i++){
             var coche=transito[i];
-            float s=2198-Mathf.Repeat(2198-326-i*390+relojCalle*32,2340);
+            float s=3226-Mathf.Repeat(3226-326-i*421+relojCalle*32,3368);
             float tunel=BajoPlaza(s);
             bool activo=tunel<1 && ALaVista(s,52);
             if(coche.gameObject.activeSelf!=activo)coche.gameObject.SetActive(activo);

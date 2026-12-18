@@ -13,3 +13,7 @@
 .idea/
 *.apk
 *.aab
+*.keystore
+*.jks
+*.p12
+*.pepk

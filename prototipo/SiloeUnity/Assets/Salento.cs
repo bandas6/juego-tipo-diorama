@@ -6,10 +6,10 @@ public sealed partial class Tejo {
     Rect PuertaSalento=>new Rect(60,Mathf.Max(123,AlturaViaje*.5f-93),280,178);
     Rect VolverCalle=>new Rect(291,17,93,48);
     void EntrarZaguan(){
-        if(plazaMedellin){CambiarEscala(0);return;}
+        if(plazaCiudad){CambiarEscala(escalaViaje);return;}
         dentroZaguan=true;
         sonido.CampanaTaller();
-        llegadaViaje=CamaraEstable?0:1;
+        llegadaViaje=CamaraEstable || EnFinca?0:1;
         Application.targetFrameRate=CamaraEstable?20:30;
         VistaViaje();
     }
@@ -29,7 +29,7 @@ public sealed partial class Tejo {
             PistaRuta(ParadaActual);
             MarcarPremio();
             Card(new Rect(83,17,200,48),jade,13);
-            Text(new Rect(83,17,200,48),EnMauro?"ALTAGRACIA  •  PEREIRA":EnVera?"CALDAS  •  ANTIOQUIA":plazaMedellin?"MEDELLÍN":"SALENTO  •  QUINDÍO",EnSalento?15:13,paper);
+            Text(new Rect(83,17,200,48),EnMauro?"ALTAGRACIA  •  PEREIRA":EnVera?"CALDAS  •  ANTIOQUIA":EnFinca?"FINCA  •  CUCUNUBÁ":plazaCiudad?Pasaporte.Nombres[escalaViaje]:"SALENTO  •  QUINDÍO",EnSalento?15:13,paper);
         }
         if(dentroZaguan && llegadaViaje>0){
             float opacidad=1-Mathf.Clamp01(Mathf.Abs(llegadaViaje-.72f)/.11f);
@@ -42,23 +42,23 @@ public sealed partial class Tejo {
         Fill(new Rect(0,AlturaViaje,400,PieViaje+25),ink,22);
         float y=AlturaViaje+35;
         Dibujo(medallas[Rival],Cuadro(new Vector2(51,y),62));
-        Text(new Rect(84,y-24,299,20),EnMauro?"SAPO  •  2 RONDAS DE 6":EnVera?"CANICAS  •  PRIMERO A 4":plazaMedellin?"TEJO  •  SAPO  •  DOMINÓ":"TEJO  •  5 RONDAS",13,gold);
+        Text(new Rect(84,y-24,299,20),EnMauro?"SAPO  •  2 RONDAS DE 6":EnVera?"CANICAS  •  PRIMERO A 4":EnFinca?"CUCUNUBÁ  •  5 TIROS":plazaCiudad?"TEJO  •  SAPO  •  DOMINÓ":"TEJO  •  5 RONDAS",13,gold);
         Text(new Rect(84,y-4,299,28),Pasaporte.Lugares[escalaViaje],EnMauro?17:19,paper);
-        if(EnMauro || EnVera){
-            bool premio=EnVera?Local.victoriasVera>0:Local.victoriasMauro>0;
+        if(EnMauro || EnVera || EnFinca){
+            bool premio=EnFinca?Local.victoriasFinca>0:EnVera?Local.victoriasVera>0:Local.victoriasMauro>0;
             var r=FichaNorte;
             if(EnVera && dentroZaguan){
                 r.width=219;
                 Button(EnsayoBolas,"PRACTICAR",jade,13);
             }
             Fill(r,uva,13);
-            Text(r,(premio?"VER EN 3D • ":"PREMIO • ")+(EnVera?"MATERA":"MOLINO DE CAFÉ")+"  ›",14,gold);
+            Text(r,(premio?"VER EN 3D • ":"PREMIO • ")+(EnFinca?"OVEJITA":EnVera?"MATERA":"MOLINO DE CAFÉ")+"  ›",14,gold);
         }else{
             var info=Centrar(H-141,362,32);
             Fill(info,uva,13);
-            Text(info,plazaMedellin?"GANA UN SELLO POR JUEGO":Local.victoriasSalento==0?"GANA EL LETRERO «EL ZAGUÁN»":"RÉCORD  "+Local.marcaSalento+"   •   VICTORIAS  "+Local.victoriasSalento,14,gold);
+            Text(info,plazaCiudad?"GANA UN SELLO POR JUEGO":Local.victoriasSalento==0?"GANA EL LETRERO «EL ZAGUÁN»":"RÉCORD  "+Local.marcaSalento+"   •   VICTORIAS  "+Local.victoriasSalento,14,gold);
         }
-        Button(SalidaViaje,!dentroZaguan?"ENTRAR AL PATIO":llegadaViaje>0?"AL PATIO...":EnMauro?"JUGAR SAPO CON MAURO":EnVera?"JUGAR CANICAS CON VERA":"JUGAR TEJO CON INÉS",gold,EnVera?17:19);
+        Button(SalidaViaje,!dentroZaguan?"ENTRAR AL PATIO":llegadaViaje>0?"AL PATIO...":EnFinca?"JUGAR CUCUNUBÁ":EnMauro?"JUGAR SAPO CON MAURO":EnVera?"JUGAR CANICAS CON VERA":"JUGAR TEJO CON INÉS",gold,EnVera?17:19);
         PintarPieRuta();
         GUI.matrix=matriz;
     }

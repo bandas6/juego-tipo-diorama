@@ -24,6 +24,10 @@ def guardar(nombre,x,y):
     grupos.clear()
 grupos=[]
 def tramo(marca):grupos.append((len(verts),marca))
+if '--sabana' in args:
+    archivo=base/'sabana.py'
+    exec(compile(archivo.read_text(encoding='utf8'),str(archivo),'exec'),globals())
+    raise SystemExit(0)
 def caja(x,y,z,a,b,d,c):block(V((x,y,z)),a,b,d,c)
 def eje(x,y,z):return V((x,y,z))
 def flor(p,r,c):

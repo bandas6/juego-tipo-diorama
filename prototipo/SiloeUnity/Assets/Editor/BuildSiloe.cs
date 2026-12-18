@@ -37,7 +37,7 @@ public static class BuildSiloe {
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"co.juegosdecasa.siloe.prueba");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
-        PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)35;
+        PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android,ScriptingImplementation.IL2CPP);
         PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android,false);
@@ -49,13 +49,15 @@ public static class BuildSiloe {
         PlayerSettings.Android.fullscreenMode=FullScreenMode.FullScreenWindow;
         PlayerSettings.Android.renderOutsideSafeArea=true;
         PlayerSettings.SplashScreen.show=false;
-        EditorUserBuildSettings.buildAppBundle=false;
+        bool ensayo=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-ensayoBundle")>=0;
+        EditorUserBuildSettings.buildAppBundle=ensayo;
         Directory.CreateDirectory("Build");
         AssetDatabase.SaveAssets();
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-            scenes=new[]{path},locationPathName="Build/Tejo-Siloe.apk",
+            scenes=new[]{path},locationPathName=ensayo?"Build/Ensayo-local.aab":"Build/Tejo-Siloe.apk",
             target=BuildTarget.Android, options=BuildOptions.None
         });
+        EditorUserBuildSettings.buildAppBundle=false;
         if(report.summary.result!=BuildResult.Succeeded)throw new BuildFailedException(report.summary.result.ToString());
     }
 }

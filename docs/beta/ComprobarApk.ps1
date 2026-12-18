@@ -37,7 +37,7 @@ try{
     }
     $numero=[int]$Matches[1]
     $version=$Matches[2]
-    foreach($linea in @("sdkVersion:'26'","targetSdkVersion:'35'","native-code: 'arm64-v8a'",
+    foreach($linea in @("sdkVersion:'26'","targetSdkVersion:'36'","native-code: 'arm64-v8a'",
         "uses-gl-es: '0x30000'","uses-feature: name='android.hardware.screen.portrait'")){
         if(!($datos -match ('^\s*'+[regex]::Escape($linea)+'\s*$'))){throw "Revisar el ajuste $linea"}
     }

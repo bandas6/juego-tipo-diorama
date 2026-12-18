@@ -10,12 +10,14 @@ public sealed partial class Tejo {
     bool CalleSalento=>mode==Mode.Viaje && EnSalento && !dentroZaguan;
     bool EnMauro=>escalaViaje==Pasaporte.Altagracia;
     bool EnVera=>escalaViaje==Pasaporte.Caldas;
-    bool VisitaLocal=>EnSalento || EnMauro || EnVera;
-    bool PlazaNorte=>VisitaLocal || plazaMedellin;
+    bool EnFinca=>escalaViaje==Pasaporte.Cucunuba;
+    bool VisitaLocal=>EnSalento || EnMauro || EnVera || EnFinca;
+    const int UltimaParada=6;
+    bool PlazaNorte=>VisitaLocal || plazaCiudad;
     bool CalleRuta=>mode==Mode.Viaje && PlazaNorte && !dentroZaguan;
     bool SobreRuta=>mode==Mode.Ciudad || CalleRuta;
     int ParadaActual=>mode==Mode.Ciudad?0:Pasaporte.Posicion(escalaViaje)+1;
-    bool plazaMedellin;
+    bool plazaCiudad;
     // El panel de origen se retira y no reaparece sobre el destino al sostener el dedo.
     float Despeje=>recorriendo?Mathf.SmoothStep(0,1,Mathf.Abs(tramo-ParadaActual)*3.25f)*(H-MapaH+14):0;
 
@@ -23,7 +25,7 @@ public sealed partial class Tejo {
 #if UNITY_ANDROID && !UNITY_EDITOR
         if(!recorriendo){cuadroRuta=Time.frameCount;inicioTrayecto=Time.realtimeSinceStartup;}
 #endif
-        tramo=Mathf.Clamp(t,0,4);
+        tramo=Mathf.Clamp(t,0,UltimaParada);
         recorriendo=true;
         Application.targetFrameRate=30;
         float extra=Mathf.Min(Despeje,H-MapaH);
@@ -72,12 +74,12 @@ public sealed partial class Tejo {
         else VistaViaje();
     }
     void IrPorCarretera(int destino){
-        if(!CamaraEstable && SobreRuta && destino<4 && Mathf.Abs(destino+1-ParadaActual)==1)
+        if(!CamaraEstable && SobreRuta && destino<UltimaParada && Mathf.Abs(destino+1-ParadaActual)==1)
             AjustarTramo(destino+1);
         else MoverRuta(destino);
     }
     void IndicadorTramo(){
-        int sur=Mathf.Min(ParadaActual,Mathf.FloorToInt(tramo),3);
+        int sur=Mathf.Min(ParadaActual,Mathf.FloorToInt(tramo),UltimaParada-1);
         float avance=tramo-sur;
         var r=Centrar(32,228,40);
         Card(r,ink,13);

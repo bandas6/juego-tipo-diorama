@@ -197,7 +197,10 @@ public sealed partial class Tejo : MonoBehaviour {
         if(PanelVertical)p=(p-OrigenPanelVertical)/EscalaPanelVertical;
         bool down=Input.GetMouseButtonDown(0),held=Input.GetMouseButton(0),up=Input.GetMouseButtonUp(0);
         if(down && mode!=Mode.Aim && !(mode==Mode.Sapo && faseSapo==FaseSapo.Apunte))press=p;
-        if(!paused)sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying || (mode==Mode.Sapo && (faseSapo==FaseSapo.Apunte || faseSapo==FaseSapo.Vuelo)));
+        if(!paused){
+            ActualizarCielo();
+            sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying || (mode==Mode.Sapo && (faseSapo==FaseSapo.Apunte || faseSapo==FaseSapo.Vuelo)));
+        }
         if(bienvenida>0){
             bienvenida=down?0:Mathf.Max(0,bienvenida-Mathf.Min(.1f,Time.unscaledDeltaTime));
             return;
@@ -223,7 +226,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Domino){GestoDomino(p,down,held,up);return;}
         if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
         if(gestoRuta && !down && !held && !up && !Input.GetKeyDown(KeyCode.Escape))return;
-        if(mode==Mode.Viaje && apuntandoCanica && !held && !up && !down)apuntandoCanica=false;
+        if(mode==Mode.Viaje && !held && !up && !down)apuntandoCanica=halandoPuerta=false;
         if(mode==Mode.Viaje){AccionViaje(p,down,up);return;}
         if(mode==Mode.Ciudad){AccionCiudad(p,down,up);return;}
         if(mode==Mode.Decorar){AccionTaller(p,down,held,up);return;}
@@ -358,7 +361,7 @@ public sealed partial class Tejo : MonoBehaviour {
     // Un dedo que quedó fuera del juego no debe lanzar ni elegir una mesa.
     void InterrumpirGesto(){
         CancelarRuta();
-        apuntandoCanica=false;
+        apuntandoCanica=halandoPuerta=false;
         CancelarArrastreFicha();
         CancelarGestoParques();
         girandoRecuerdo=rotandoAro=tocandoSolar=arrastre=girando=false;

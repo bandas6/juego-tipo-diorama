@@ -9,6 +9,25 @@ public sealed class Sonidos {
     public readonly Rocola musica;
     public static readonly string[] Fondos={"Audio/Patio","Ambientes/Loma","Ambientes/Plaza","Ambientes/Terraza","Ambientes/Flores","Ambientes/Cerros","Ambientes/Muelle"};
     readonly AudioSource[] fondos=new AudioSource[Fondos.Length];
+    public static readonly string[] Ciclo={"Ambientes/Manana","Ambientes/Ocaso","Ambientes/Grillos"};
+    readonly AudioSource[] paisaje=new AudioSource[Ciclo.Length];
+    readonly float[] nivelCielo=new float[Ciclo.Length];
+    float enMapa;
+    public void Cielo(bool mapa,Vector2 luz,float dt){
+        float nuevo=Mathf.MoveTowards(enMapa,mapa?1:0,dt*1.5f);
+        if(nuevo==0 && enMapa==0)return;
+        bool cambio=enMapa!=nuevo;
+        enMapa=nuevo;
+        for(int i=0;i<3;i++){
+            var a=paisaje[i];
+            float nivel=enMapa*(i==0?Mathf.Max(0,1-luz.x-luz.y):i==1?luz.x:luz.y);
+            if(nivelCielo[i]==nivel)continue;
+            nivelCielo[i]=nivel;cambio=true;
+            if(nivel==0)a.Stop();
+            else if(!a.isPlaying)a.Play();
+        }
+        if(cambio)Mezclar();
+    }
     readonly float[] mezcla=new float[Fondos.Length];
     int espacio;
     // En orden de los archivos de animación de la grada.
@@ -68,6 +87,11 @@ public sealed class Sonidos {
         polvora=Canal();
         gesto=Canal();
         publico=Canal(.12f);
+        for(int i=0;i<paisaje.Length;i++){
+            var a=paisaje[i]=Canal(i==1?.2f:-.18f);
+            a.loop=true;a.volume=0;
+            a.clip=Resources.Load<AudioClip>(Ciclo[i]);
+        }
         for(int i=0;i<fondos.Length;i++){
             var a=fondos[i]=Canal(.12f);
             a.volume=0;
@@ -97,7 +121,8 @@ public sealed class Sonidos {
         gesto.volume=.49f*grada;
         eco.volume=.27f*grada;
         publico.volume=.39f*grada;
-        for(int i=0;i<fondos.Length;i++)fondos[i].volume=(i==0?.104f:.15f)*ambiente*duck*mezcla[i];
+        for(int i=0;i<fondos.Length;i++)fondos[i].volume=(i==0?.104f:.15f)*ambiente*duck*mezcla[i]*(1-.78f*enMapa);
+        for(int i=0;i<3;i++)paisaje[i].volume=.25f*ambiente*duck*nivelCielo[i];
         barra.volume=.157f*ambiente*duck;
     }
     AudioClip campana;
@@ -149,7 +174,7 @@ public sealed class Sonidos {
             if(valor==0)fondos[i].Stop();
         }
         if(cambio){duck=nivel;Mezclar();}
-        if(espacio>1)return;
+        if(espacio>1 || enMapa>0)return;
         tiempoBarra-=dt;
         if(tiempoBarra<=0 && !foco){
             barra.pitch=.96f+(float)azar.NextDouble()*.08f;

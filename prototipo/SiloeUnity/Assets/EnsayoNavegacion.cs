@@ -19,6 +19,12 @@ public sealed partial class Tejo {
         int original=juegoCali,origen=zona;
         ElegirCopa(0);
         yield return Captura("RutaInicio");
+        int luzPrevia=cielo;
+        cielo=2;luzRuta=Vector2.right;ActualizarCielo();
+        yield return Captura("CaliOcaso");
+        cielo=3;luzRuta=Vector2.up;ActualizarCielo();
+        yield return Captura("CaliNoche");
+        cielo=luzPrevia;luzRuta=Vector2.zero;ActualizarCielo();
         var chiva=ciudad.Maqueta.Find("RutaChiva");
         var vecino=ciudad.Maqueta.Find("RutaMensajero");
         var primera=chiva.localPosition;
@@ -62,7 +68,7 @@ public sealed partial class Tejo {
         AnimarParadas();
         Debug.Log("Paradas OK · seis identidades y tres copas");
         bool modoMapa()=>mode==Mode.Ciudad && entrar==0 && panelRuta==PanelRuta.Mapa;
-        Ver(TodasCopas.yMax<=H && FilaMenu(4).height>=48 && VerRivales.yMax<JugarZona.y,"controles separados");
+        Ver(TodasCopas.yMax<=H && FilaMenu(6).height>=44 && VerRivales.yMax<JugarZona.y,"controles separados");
         var barrio=rotulos[1];barrio.y=Cali.Pantalla(barrio.y,MapaH);
         AccionCiudad(barrio,true);
         Ver(zona==0,"esperar a soltar");
@@ -93,12 +99,12 @@ public sealed partial class Tejo {
         Ver(ajustando,"salir por la señal");
         while(ajustando)yield return null;
         Ver(CalleSalento,"llegada por la señal");
-        var cielo=new Vector2(104,AlturaViaje*.83f);
+        var dedoMapa=new Vector2(104,AlturaViaje*.83f);
         float plaza=AlturaEnPantalla(4);
-        AccionViaje(cielo,true);
-        AccionViaje(cielo-Vector2.up*80,false);
+        AccionViaje(dedoMapa,true);
+        AccionViaje(dedoMapa-Vector2.up*80,false);
         Ver(AlturaEnPantalla(4)<plaza-30,"el pueblo sigue al dedo hacia arriba");
-        AccionViaje(cielo-Vector2.up*AlturaViaje*.75f,false);
+        AccionViaje(dedoMapa-Vector2.up*AlturaViaje*.75f,false);
         Ver(recorriendo && tramo==0 && court.cam.rect.height>.99f,"sostener el regreso a pantalla completa");
         yield return Captura("RutaRegreso");
         InterrumpirGesto();
@@ -222,7 +228,7 @@ public sealed partial class Tejo {
         Debug.Log("Norte OK · dos patios, sapo y canicas");
         Deslizar(95);
         while(ajustando)yield return null;
-        Ver(escalaViaje==0 && mode==Mode.Viaje && plazaMedellin,"ir a Medellín");
+        Ver(escalaViaje==0 && mode==Mode.Viaje && plazaCiudad,"ir a Medellín");
         yield return Captura("RutaMedellin");
         Ver(!FaltaEn(Pasaporte.Caldas) && GanadosEn(0)==0,"premio de Vera y sellos");
         AccionViaje(CartelPremio.center,true);AccionViaje(CartelPremio.center,false,true);
@@ -231,14 +237,48 @@ public sealed partial class Tejo {
         MoverRuta(Pasaporte.Posicion(0));
         Debug.Log("Vida OK · tráfico, vecinos, cámara fija y señales");
         AccionViaje(SalidaViaje.center,true);
-        Ver(!plazaMedellin && viajeTejo,"mirador de flores");
+        Ver(!plazaCiudad && viajeTejo,"mirador de flores");
         yield return Captura("RutaEscala");
         AccionViaje(PieCali(0).center,true);
         Ver(panelRuta==PanelRuta.Juegos,"catálogo en visita");
         AccionViaje(Volver.center,true);
         Ver(escalaViaje==0 && panelRuta==PanelRuta.Mapa,"volver a la visita");
         Deslizar(170);
-        Ver(escalaViaje==1,"una parada");
+        while(ajustando)yield return null;
+        Ver(EnFinca && CalleRuta,"llegada a la finca");
+        yield return Captura("RutaFinca");
+        AccionViaje(SalidaViaje.center,true);
+        Ver(dentroZaguan,"patio del telar");
+        yield return Captura("RutaTelar");
+        AccionViaje(SalidaViaje.center,true);
+        Ver(puertas!=null && EnFinca,"siete puertas");
+        yield return Captura("RutaCucunuba");
+        var salida=EnPista(puertas.bola);
+        AccionViaje(salida,true);AccionViaje(salida,false,true);
+        Ver(!puertas.rodando && puertas.tiros==0,"cancelar en la raya");
+        AccionViaje(salida,true);AccionViaje(salida+Vector2.up*80,false,true);
+        for(int i=0;i<10;i++){
+            if(i>0){
+                puertas.Siguiente();anotadoPuerta=false;
+                puertas.Soltar(new Vector2(-puertas.bola.x,Cucunuba.Largo),i%2==0?1:.22f);
+            }
+            for(int k=0;k<5000 && puertas.rodando;k++)TirarPuertas(default,false,false,false);
+        }
+        Ver(puertas.Fin && premioNorte && Local.EnRepisa==7 && Local.marcaFinca==50,"oveja y marca");
+        yield return Captura("RutaFinTelar");
+        AccionViaje(PremioFinca.center,true);
+        Ver(viendoRecuerdo && piezaNorte==2 && TengoRecuerdo,"oveja 3D");
+        yield return Captura("RutaOveja");
+        AccionRecuerdo(CerrarNorte.center,true,true,false);
+        AccionViaje(VerCiudades.center,true);
+        Ver(escalaViaje==1 && plazaCiudad,"plaza de Bogotá");
+        yield return Captura("RutaBogota");
+        cielo=3;luzRuta=Vector2.up;ActualizarCielo();
+        yield return Captura("BogotaNoche");
+        cielo=luzPrevia;luzRuta=Vector2.zero;
+        AccionViaje(SalidaViaje.center,true);
+        Ver(escalaViaje==1 && !plazaCiudad && !VisitaLocal,"entrar al patio de Bogotá");
+        Debug.Log("Sabana OK · luces, finca, cucunubá, oveja y Bogotá");
         Deslizar(130);Deslizar(150);
         Ver(escalaViaje==2 && mode==Mode.Viaje,"fin de ruta");
         for(int i=0;i<Pasaporte.Ruta.Length;i++){
@@ -270,7 +310,8 @@ public sealed partial class Tejo {
         Tocar(FilaMenu(panelRuta==PanelRuta.Destinos?Pasaporte.Posicion(1):2));
         Ver(escalaViaje==1 && mode==Mode.Viaje,"Bogotá desde lista");
         AccionViaje(PistaPrevia.center,true);AccionViaje(PistaPrevia.center,false,true);
-        Ver(escalaViaje==0,"flecha hacia Medellín");
+        while(ajustando)yield return null;
+        Ver(EnFinca && CalleRuta,"flecha hacia la finca");
         AccionViaje(PieCali(1).center,true);
         AccionViaje(FilaMenu(Pasaporte.Posicion(2)).center,true);
         Ver(escalaViaje==2,"cambio por lista en visita");
@@ -317,9 +358,9 @@ public sealed partial class Tejo {
         AccionRecuerdo(OpcionNorte(1).center,true,true,false);
         Ver(piezaNorte==1,"cambiar de recuerdo");
         AccionRecuerdo(AccionNorte.center,true,true,false);
-        Ver(LigaSiloe.Leer(JsonUtility.ToJson(liga)).negocio.EnRepisa==1,"guardar la matera");
+        Ver(LigaSiloe.Leer(JsonUtility.ToJson(liga)).negocio.EnRepisa==5,"guardar la matera");
         AccionRecuerdo(AccionNorte.center,true,true,false);
-        Ver(Local.EnRepisa==3,"exhibir ambos");
+        Ver(Local.EnRepisa==7,"exhibir los tres");
         AccionRecuerdo(CerrarNorte.center,true,true,false);
         ReiniciarPaseo();
         Debug.Log("Recuerdos OK · práctica, premios, vitrina y guardado");

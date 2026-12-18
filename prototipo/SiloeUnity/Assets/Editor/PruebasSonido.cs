@@ -11,6 +11,15 @@ public static class PruebasSonido {
         if(gesto)Verificar(clip.length<1.3f,"gesto demasiado largo "+nombre);
     }
     public static void Ejecutar(){
+        foreach(string nombre in Sonidos.Ciclo){
+            var fondo=Resources.Load<AudioClip>(nombre);
+            Verificar(fondo && fondo.channels==1 && fondo.length>17.9f,nombre);
+        }
+        for(int s=0;s<=180;s++){
+            var luz=Tejo.LuzDelMapa(s);
+            Verificar(luz.x>=0 && luz.y>=0 && luz.x+luz.y<=1.001f,"mezcla de luz");
+        }
+        Verificar(Tejo.LuzDelMapa(75)==Vector2.right && Tejo.LuzDelMapa(124)==Vector2.up && Tejo.LuzDelMapa(180)==Vector2.zero,"ciclo del mapa");
         foreach(string n in Sonidos.Efectos)Revisar(n);
         for(int i=0;i<Tejo.Nombres.Length;i++)Revisar("Turno"+i,true);
         Verificar(Resources.LoadAll<AudioClip>("Audio").Length==Sonidos.Efectos.Length+7*Tejo.Nombres.Length,"banco inesperado");

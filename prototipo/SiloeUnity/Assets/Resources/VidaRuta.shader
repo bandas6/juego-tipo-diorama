@@ -8,6 +8,7 @@ Shader "Tejo/VidaRuta" {
    #pragma fragment frag
    #include "UnityCG.cginc"
    float _RelojRuta;
+   float4 _LuzRuta;
    struct salida { float4 pos:SV_POSITION; half3 c:COLOR; };
    salida vert(float4 p:POSITION,float4 c:COLOR){
      salida o;
@@ -32,7 +33,7 @@ Shader "Tejo/VidaRuta" {
        p.x*=cos(a);
      }
      o.pos=UnityObjectToClipPos(p);
-     o.c=c.rgb;
+     o.c=c.rgb*(1-_LuzRuta.x*float3(0,.16,.24)-_LuzRuta.y*float3(.35,.26,.06));
      return o;
    }
    half4 frag(salida i):SV_Target{return half4(i.c,1);}

@@ -6,13 +6,13 @@ public sealed partial class Grada {
         static readonly Vector3[] pies={
             Cali.Parada(-80,71),Cali.Parada(155,189),Cali.Parada(-156,303),
             Cali.Parada(62,51),Cali.Parada(-75,654),Cali.Parada(82,656),
-            Cali.Parada(45,1166),Cali.Parada(-55,1683),Cali.Parada(47,2207)
+            Cali.Parada(45,1166),Cali.Parada(-55,1683),Cali.Parada(47,2207),Cali.Parada(32,2730),Cali.Parada(65,3246)
         };
-        static readonly float[] tallas={86,82,78,75,96,88,106,105,101};
+        static readonly float[] tallas={86,82,78,75,96,88,106,105,101,95,93};
         readonly Grada grada;
         readonly Transform mapa;
-        readonly Actor[] copias=new Actor[Vera+3];
-        readonly int[] presentes={-1,-1,-1,-1,-1,-1,-1,-1,-1};
+        readonly Actor[] copias=new Actor[Vera+7];
+        readonly int[] presentes={-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
         float reloj,siguiente;
         int turno,foco=-1;
         int destino=-1;
@@ -22,7 +22,7 @@ public sealed partial class Grada {
             ciudad.Apoyos(pies);
         }
         // En Medellín puede recibirnos alguien que también está en una copa de Cali.
-        static int Copia(int i,int id)=>i==8?Vera+(id==10?1:2):id;
+        static int Copia(int i,int id)=>i<8?id:Vera+1+2*(i-8)+(id==10 || id==5 || id==13?0:1);
         public int Identidad(int i)=>presentes[i];
         public static Vector3 Centro(int i,Camera cam)=>pies[i]+cam.transform.up*(tallas[i]*.5f);
         public static int EnParada(Camera cam,Vector2 punto,float alto){
@@ -74,7 +74,7 @@ public sealed partial class Grada {
 
 public sealed partial class Tejo {
     Grada.Vecinos vecinos;
-    readonly int[] paradas={0,0,0,0,Grada.Ines,Grada.Nico,Grada.Mauro,Grada.Vera,10};
+    readonly int[] paradas={0,0,0,0,Grada.Ines,Grada.Nico,Grada.Mauro,Grada.Vera,10,5,13};
     readonly int[] mesaParada=new int[4];
     int RivalParada(int z,int pasoParada){
         if(mapaDomino){
@@ -99,6 +99,8 @@ public sealed partial class Tejo {
             ocupados|=1<<id;
         }
         paradas[8]=Pasaporte.Anfitrion(0,jugador);
+        paradas[9]=Pasaporte.Anfitrion(Pasaporte.Cucunuba,jugador);
+        paradas[10]=Pasaporte.Anfitrion(1,jugador);
         ciudad.AnimarCalle(Time.deltaTime,CamaraEstable);
         vecinos.Mostrar(paradas,court.cam,Time.deltaTime,zona,recorriendo?tramo:ParadaActual,CamaraEstable);
     }

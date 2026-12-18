@@ -114,12 +114,12 @@ public sealed class PiezasPatio {
     static readonly string[] viajes={"Cabina","Santuario","Reloj","Silleta","Bicicleta","Velero"};
     readonly Mesh[] miniaturas=new Mesh[6],originales=new Mesh[2],deMesa=new Mesh[6];
     readonly MeshFilter[] estantes=new MeshFilter[6];
-    readonly GameObject[] norte=new GameObject[2];
+    readonly GameObject[] norte=new GameObject[3];
     public void ExponerNorte(int mascara){
-        for(int i=0;i<2;i++)norte[i].SetActive((mascara&(1<<i))!=0);
+        for(int i=0;i<norte.Length;i++)norte[i].SetActive((mascara&(1<<i))!=0);
     }
     public Mesh Recuerdo(int indice){
-        if(indice==9 || indice==10)return norte[indice-9].GetComponent<MeshFilter>().sharedMesh;
+        if(indice>=9 && indice<=11)return norte[indice-9].GetComponent<MeshFilter>().sharedMesh;
         if(indice<6){
             if(!miniaturas[indice])miniaturas[indice]=Pieza(viajes[indice]);
             return miniaturas[indice];
@@ -223,9 +223,9 @@ public sealed class PiezasPatio {
         muestra=Colocar(domino.transform,Pieza("FichasDomino"),Vector3.zero,1);
         vitrina=Colocar(solar.transform,Pieza("VitrinaPatio"),new Vector3(.407f,.06f,1.94f),1);
         vitrina.layer=EstacionesPatio.Exhibicion;
-        for(int i=0;i<2;i++){
-            var adorno=norte[i]=Colocar(vitrina.transform,Pieza(i==0?"MolinoMauro":"MateraVera"),
-                new Vector3(i==0?-.91f:.91f,1.69f,-.12f),1);
+        for(int i=0;i<norte.Length;i++){
+            var adorno=norte[i]=Colocar(vitrina.transform,Pieza(i==0?"MolinoMauro":i==1?"MateraVera":"RutaOvejita"),
+                new Vector3(i==0?-.91f:i==1?.91f:0,1.69f,-.12f),1);
             // En el acercamiento a la vitrina se muestran ampliados desde Viajes.
             adorno.layer=EstacionesPatio.Capa;
             adorno.SetActive(false);
