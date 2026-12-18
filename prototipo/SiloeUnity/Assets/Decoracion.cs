@@ -232,8 +232,9 @@ public sealed class PiezasPatio {
         var casa=new GameObject("Recuerdos de Mi Patio");
         casa.layer=mapa.gameObject.layer;
         casa.transform.SetParent(mapa,false);
-        // Origen local de la casa en la colección 07 de Cali.blend.
-        casa.transform.localPosition=new Vector3(307,11,120);
+        // Misma transformación que aplica mapas.py a la casa y al toldo de Mi Patio.
+        casa.transform.localPosition=new Vector3(130,4+11*.78f,74/.62f);
+        casa.transform.localScale=Vector3.one*.78f;
         casa.transform.localRotation=Quaternion.Euler(0,-.28f*Mathf.Rad2Deg,0);
         for(int i=0;i<2;i++){
             float lado=i==0?-1:1;

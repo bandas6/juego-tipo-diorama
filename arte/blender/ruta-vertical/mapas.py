@@ -9,6 +9,8 @@ sys.path.insert(0,str(base))
 args=sys.argv[sys.argv.index('--')+1:]
 letters=args[0] if args else 'ABCD'
 draft='--prueba' in args
+juego='--unity' in args
+if juego and letters!='D':raise ValueError('Usar D --unity para el mapa jugable')
 def rgb(c):
     return tuple(bytes.fromhex(c)) if isinstance(c,str) else c
 def mul(c,t):
@@ -151,6 +153,7 @@ def cali(key,x,s,scale):
         for f in m.polygons:
             c=att.data[f.loop_start].color_srgb
             face([vs[k] for k in f.vertices],tuple(round(v*255) for v in c[:3]))
+        if juego:flush()['efecto']=ob.get('efecto',0)
 def salento(x,s,scale):
     # Selección de caras de la geometría CAL1 horneada por Blender para el teléfono.
     item('Casas de la calle y balcón de Inés')
@@ -350,7 +353,7 @@ def ground():
         for j in range(10):
             for i in range(14):
                 x=i*39-248+(j%2)*15;s=j*32-16
-                if dist(x,s,road2)<36**2 or dist(x,s,water2)<(65 if L=='C' else 42)**2:continue
+                if dist(x,s,road2)<(49 if juego else 36)**2 or dist(x,s,water2)<(65 if L=='C' else 42)**2:continue
                 if any(abs(x-a)<83 and -74<s-b<52 for a,b in sites):continue
                 home(x,s,R.uniform(18,32),R.uniform(-.35,.27),True)
 def hill(x,y,w,d,top):
@@ -383,7 +386,7 @@ def camino():
                 ellipse(p+Z*2.2,3.6,3.6,'fff3b9' if L=='B' else yellow,12)
             last=0
         bridge=dist(p.x,p.y*g,water2)<(62 if L=='C' else 44)**2 and L!='B'
-        if bridge:
+        if bridge and not juego:
             for sign in [-1,1]:
                 a=p+v*sign*(w+2)
                 rod(a+Z*6,a+Z*6+t*11,1.15,'f46a32',5)
@@ -462,23 +465,31 @@ def details():
             for j in range(3):tree(x+(j-1)*r*.43,y+R.uniform(-6,5),r*.31,2,j==2)
             if r>32:palm(x-15,y,r*1.2)
         rapids(138,333,48,36)
-    elif L=='C':
-        rapids(102,528,68,69)
+    elif L=='C' or juego:
+        if juego:rapids(162,473,41,53)
+        else:rapids(102,528,68,69)
         item('Puente rojo')
-        run=[p for p in road if 367<p.y*g<440]
+        run=[p for p in road if 196<p.y*g<308] if juego else [p for p in road if 367<p.y*g<440]
+        paso=3 if juego else 4
+        previos={}
         for i,p in enumerate(run):
             a=road[road.index(p)+1]-p
             u=V((-a.y,a.x,0)).normalized()
-            if i%4:continue
+            if i%paso:continue
             for sign in [-1,1]:
                 r=p+u*17*sign
-                rod(r,r+Z*24,1.75,'fa6837')
-                if i>=4:
-                    d=run[i-4]+u*17*sign
-                    rod(d+Z*24,r+Z*24,2,'ff9e47')
-                    rod(d+Z*(0 if i%8 else 23),r+Z*(23 if i%8 else 0),1.26,'f64b27')
+                rod(r,r+Z*24,2.5 if juego else 1.75,'fa6837')
+                if i>=paso:
+                    d=previos[sign] if juego else run[i-4]+u*17*sign
+                    if juego:
+                        rod(d+Z*2,r+Z*2,3.2,'ab3436')
+                        rod(d+Z*22,r+Z*22,3.3,'a43333')
+                    rod(d+Z*24,r+Z*24,2.6 if juego else 2,'ff9e47')
+                    rod(d+Z*(0 if i%(2*paso) else 23),r+Z*(23 if i%(2*paso) else 0),2.1 if juego else 1.26,'f64b27')
                     orb(r+Z*26,2.9,'ffffa2')
-        for x,y in [(-102,474),(120,321),(-168,458),(100,297),(-121,443)]:palm(x,y,R.uniform(64,101))
+                previos[sign]=r
+        if not juego:
+            for x,y in [(-102,474),(120,321),(-168,458),(100,297),(-121,443)]:palm(x,y,R.uniform(64,101))
     elif L=='D':
         rapids(162,473,41,53)
     else:rapids(149,412,34,41)
@@ -662,6 +673,11 @@ def scene(L):
             v=a.spaces.active;v.region_3d.view_perspective='CAMERA';v.camera=camera
             v.overlay.show_overlays=False;v.shading.light='FLAT';v.shading.color_type='VERTEX'
     sc.render.filepath='//renders/'+L+'-'
+    if juego:
+        from exportar import exportar
+        bpy.ops.wm.save_as_mainfile(filepath=str(base/'RutaD.blend'),compress=True)
+        exportar(sc,dest,road)
+        return
     if not draft:
         bpy.ops.wm.save_as_mainfile(filepath=str(base/(L+'.blend')),compress=True)
     sc.frame_set(217)

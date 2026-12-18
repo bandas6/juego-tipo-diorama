@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// La posición de los rótulos se expresa en la vista 400 x 580 de Cali.blend.
+// Las zonas táctiles se normalizan a 400 x 580 para cualquier altura del diorama.
 public sealed partial class Tejo {
     Cali ciudad;
     bool seleccionCiudad;
@@ -23,11 +23,11 @@ public sealed partial class Tejo {
     int Oponente(int paso)=>LigaSiloe.Oponente(jugador,paso,zona);
     static readonly string[] barrios={"SILOÉ","ALAMEDA","SAN ANTONIO","MI PATIO"};
     static readonly Rect[] sitios={
-        new Rect(8,370,179,187),new Rect(209,243,172,172),
-        new Rect(16,121,175,162),new Rect(226,421,159,142)
+        new Rect(5,349,181,219),new Rect(213,237,181,175),
+        new Rect(9,125,180,172),new Rect(225,418,171,153)
     };
     static readonly Vector2[] rotulos={
-        new Vector2(95,531),new Vector2(293,381),new Vector2(103,256),new Vector2(308,538)
+        new Vector2(93,495),new Vector2(313,385),new Vector2(96,251),new Vector2(319,511)
     };
     public static int BarrioEn(Vector2 p,float alto){
         p.y*=Cali.Alto/alto;
@@ -74,6 +74,7 @@ public sealed partial class Tejo {
     }
     void AccionCiudad(Vector2 p,bool down,bool up=false){
         bool atras=Input.GetKeyDown(KeyCode.Escape);
+        if(ActualizarTramo(atras))return;
         if(entrar!=0){
             if(atras && entrar>0)entrar=-entrar;
             if(entrar<0){
@@ -97,7 +98,7 @@ public sealed partial class Tejo {
         if(panelRuta!=PanelRuta.Mapa){TocarPanelRuta(p,down,atras);return;}
         if(verDuelos){TocarDuelos(p,down,atras);return;}
         if(atras){gestoRuta=false;zona=0;return;}
-        ciudad.Mostrar(ProporcionMapa);
+        if(!recorriendo)ciudad.Mostrar(ProporcionMapa);
         if(GestoRuta(p,down,up,false) || !down)return;
         if(cantidadDuelos>0 && BotonDuelos.Contains(p)){paginaDuelos=0;verDuelos=true;return;}
         if(PerfilCali.Contains(p)){
@@ -173,6 +174,12 @@ public sealed partial class Tejo {
         var fondo=new Color32(55,25,56,255);
         Fill(new Rect(0,baseY-7,400,panel+SelectorH+29),new Color32(243,140,51,255),23);
         Fill(new Rect(0,baseY-3,400,panel+SelectorH+29),fondo,23);
+        if(recorriendo)IndicadorTramo();
+        else CabeceraCali();
+        Fill(new Rect(15,baseY+1,370,52),ink,17);
+        PintarControlesCali(baseY,panel);
+    }
+    void CabeceraCali(){
         for(int i=0;i<4;i++)LetreroBarrio(i);
         bool hay=cantidadDuelos>0;
         float ancho=Mathf.Min(hay?103:170,MapaH*.344f);
@@ -185,7 +192,8 @@ public sealed partial class Tejo {
         Text(new Rect(57,perfil.y,55,50),"NIV. "+liga.Nivel,12,paper);
         IconoRocola();
         PistaRuta(0);
-        Fill(new Rect(15,baseY+1,370,52),ink,17);
+    }
+    void PintarControlesCali(float baseY,float panel){
         for(int i=0;i<3;i++){
             bool elegido=juegoCali==i;
             var opcion=JuegoCali(i);

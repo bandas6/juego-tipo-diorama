@@ -1,8 +1,23 @@
 # Una ruta vertical entre ciudades, pueblos y corregimientos
 
-[Comparar los cuatro mapas verticales de Cali a Salento en Blender](../arte/blender/ruta-vertical/README.md). Son propuestas para evaluar antes de cambiar la navegación en Unity.
+**Beta FEE27E6D · De patio en patio.** El tramo de Cali a Salento usa la [propuesta D con el puente de la C](../arte/blender/ruta-vertical/README.md). El campero sigue el dedo por la misma curva con que Blender construye la carretera. El mapa y el vehículo se dibujan en 3D en Unity. Los rótulos de los barrios y las acciones corresponden a la partida local.
 
-**Beta D778F6C5.** La ruta actual es Cali → Salento → Medellín → Bogotá → Cartagena. Puedes desplazarte en ambos sentidos o saltar directamente desde **Viajar**. [Salento en Android](../prototipo/SiloeUnity/capturas/club/Salento-Android.png) incorpora el primer pueblo y conserva los nueve sellos de las tres ciudades. Su duelo de tejo tiene un premio propio.
+![Cali, puente, Salento y patio de Inés en el 2201117TL](../prototipo/SiloeUnity/capturas/club/RutaD-Android.png)
+
+Desliza hacia arriba en Cali o hacia abajo en la calle de Salento. Mantén el dedo quieto para observar el paisaje. Si vuelves al punto de partida antes de soltar, la cámara regresa al origen. Tocar la señal **Salento** o el botón **Cali** completa el recorrido. En Salento, toca la fachada azul para pasar al patio de Inés. **Cámara estable** omite los desplazamientos. **Viajar** conserva los saltos directos.
+
+El recorrido continuo cubre el primer tramo. Medellín, Bogotá y Cartagena conservan las transiciones por parada. Las estrellas de la maqueta no añaden niveles ni bloqueos.
+
+## Comprobaciones de la beta
+
+- El reproductor de pruebas de Unity en Windows pasó en 480 × 720 y 480 × 1025. Se probaron el arrastre, la inversión del gesto, la pérdida de foco, los botones de viaje, Cámara estable, el regreso con cada copa, el catálogo y las cinco rondas de Salento con perfiles temporales.
+- `BuildSiloe.Android` comprobó la malla del mapa, la del campero y las muestras de la carretera. El terreno tiene 72.640 triángulos y el campero 310. La compilación terminó correctamente.
+- La actualización en el 2201117TL a 1080 × 2400 conservó a la vista tres duelos pendientes, el nivel 19 y la marca de Salento de 15 puntos y una victoria. Se abrió el patio desde la casa del pueblo y se volvió a la calle sin empezar un duelo.
+- En diez idas y vueltas por ADB, los 20 desplazamientos alternaron correctamente entre los dos destinos. Unity registró 590 cuadros en 19,984 segundos de movimiento, unos 29,5 FPS con objetivo de 30. La memoria PSS del proceso pasó de 241.628 a 242.759 kB entre el inicio y el final de la serie. Esta medición excluye las pausas entre gestos y no mide el rendimiento de los minijuegos.
+
+## Ruta y accesos
+
+La ruta actual es Cali → Salento → Medellín → Bogotá → Cartagena. Puedes desplazarte en ambos sentidos o saltar directamente desde **Viajar**. [Primera versión de Salento en Android](../prototipo/SiloeUnity/capturas/club/Salento-Android.png) incorpora el primer pueblo y conserva los nueve sellos de las tres ciudades. Su duelo de tejo tiene un premio propio.
 
 **Juegos** abre las cinco actividades de Mi Patio y ofrece las copas de Cali por separado. **Continuar** aparece cuando hay duelos guardados. **Ver rivales** abre el recorrido de la copa seleccionada. El botón de juego muestra la actividad y el lugar cuando empieza un duelo nuevo.
 

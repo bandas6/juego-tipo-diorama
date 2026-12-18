@@ -1,0 +1,35 @@
+"""Empaqueta la D con el puente. La interfaz de Unity dibuja los rótulos táctiles."""
+import struct
+
+def exportar(sc,dest,road):
+    sc.frame_set(97)
+    terreno,campero=({},[]),({},[])
+    for ob in sorted(sc.objects,key=lambda o:o.name):
+        if ob.type!='MESH' or ob.hide_render or ob.users_collection[0].name.startswith('07'):continue
+        coche=ob.name=='Campero'
+        vs,ids=campero if coche else terreno
+        efecto=ob.get('efecto',0)
+        if ob.name.startswith('Ave '):efecto=6
+        if ob.name.startswith('Nube '):efecto=7
+        if ob.name.startswith('Salto de la'):efecto=8
+        m=ob.data
+        colores=m.color_attributes['Tinta']
+        posiciones=[v.co*ob.scale.x if coche else ob.matrix_world@v.co for v in m.vertices]
+        for tri in m.loop_triangles:
+            puntos=[posiciones[k] for k in tri.vertices]
+            if min(p.x for p in puntos)>248 or max(p.x for p in puntos)<-248:continue
+            for p,l in zip(puntos,tri.loops):
+                rgb=tuple(round(x*255) for x in colores.data[l].color_srgb[:3])
+                e=9 if ob.name=='Quebrada y reflejos' and rgb[1]>180 else efecto
+                v=struct.pack('<fff4B',p.x,p.z,p.y,*rgb,e)
+                ids.append(vs.setdefault(v,len(vs)))
+    for nombre,(vs,ids) in [('RutaD',terreno),('CamperoD',campero)]:
+        print(nombre,len(vs),len(ids)//3,'triángulos',set(p[-1] for p in vs))
+        assert 0<len(vs)<=200000
+        with (dest/(nombre+'.bytes')).open('wb') as f:
+            f.write(struct.pack('<4sII',b'CAL1',len(vs),len(ids)))
+            f.writelines(vs)
+            f.write(struct.pack('<%dI'%len(ids),*ids))
+    # Puntos de la misma curva que forma la calzada, incluyendo el eje del puente.
+    with (dest/'CaminoD.bytes').open('wb') as f:
+        for p in road:f.write(struct.pack('<ff',p.x,p.y))

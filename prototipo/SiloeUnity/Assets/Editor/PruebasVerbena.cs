@@ -73,6 +73,19 @@ public static class PruebasVerbena {
                 Exigir(Resources.Load<Texture2D>("Verbena/"+n+i),n+i);
         }
         Exigir(Resources.Load<Shader>("Barrio"),"material de la ciudad");
+        Exigir(Resources.Load<Shader>("RutaD"),"material de la ruta");
+        ProbarMovimiento("RutaD",6,170000);
+        ProbarMovimiento("CamperoD",0,1000);
+        var muestras=Resources.Load<TextAsset>("CaminoD").bytes;
+        Exigir(muestras.Length>=32 && muestras.Length%8==0,"curva del campero");
+        float fondo=float.NegativeInfinity;
+        for(int k=4;k<muestras.Length;k+=8){
+            var z=System.BitConverter.ToSingle(muestras,k);
+            Exigir(z>fondo,"orden de la carretera");
+            fondo=z;
+        }
+        Exigir(fondo*.62f>=627,"llegada del campero");
+        Debug.Log("Ruta D OK: diorama, campero y carretera de Cali a Salento.");
         var ciudad=Cali.Leer(Resources.Load<TextAsset>("Cali").bytes);
         try{
             Exigir(ciudad.vertexCount>0 && ciudad.subMeshCount==1,"malla de Cali");

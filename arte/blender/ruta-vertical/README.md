@@ -1,5 +1,19 @@
 # De Cali a Salento
 
+## Mapa elegido para Unity
+
+[De patio en patio con el puente rojo](RutaD.blend) combina el terreno de D y la estructura de C. Los originales A a D siguen disponibles para comparar. La cámara del juego recorre la misma carretera que el campero, con un encuadre adaptado al espacio sobre los controles. Las señales táctiles se dibujan en Unity. El puente, el río, los cafetales y el pueblo son geometría 3D.
+
+Para regenerar la variante jugable desde la raíz del repositorio, ejecuta el comando siguiente. Se sobrescriben `RutaD.blend` y los tres recursos `RutaD.bytes`, `CamperoD.bytes` y `CaminoD.bytes`. Las cuatro propuestas y sus vídeos quedan intactos.
+
+```powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -t 8 --python arte/blender/ruta-vertical/mapas.py -- D --unity
+```
+
+[Implementación y pruebas de navegación](../../../docs/RUTA-VERTICAL.md)
+
+## Comparador original
+
 [Deslizar el mapa](Comparar.html) · [Comparar los recorridos en vídeo](Recorrido.mp4) · [Ver las cuatro vistas generales](Comparacion.png)
 
 Estas cuatro maquetas de Blender exploran cómo elegir dónde jugar mientras se viaja por Colombia. Reutilizan la ciudad de Cali y la plaza de Salento del proyecto. Las distancias son ilustrativas. El comparador reproduce fotogramas renderizados. Las estrellas y los números ensayan posibles accesos y no representan partidas, premios ni desbloqueos de la beta.

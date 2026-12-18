@@ -3,7 +3,7 @@ using UnityEngine;
 public sealed partial class Tejo {
     bool EnSalento=>escalaViaje==Pasaporte.Salento;
     bool dentroZaguan;
-    Rect PuertaSalento=>new Rect(96,Mathf.Max(123,AlturaViaje*.5f-89),208,172);
+    Rect PuertaSalento=>new Rect(68,Mathf.Max(123,AlturaViaje*.5f-100),264,158);
     Rect VolverCalle=>new Rect(291,17,93,48);
     void EntrarZaguan(){
         dentroZaguan=true;
@@ -12,22 +12,27 @@ public sealed partial class Tejo {
         Application.targetFrameRate=CamaraEstable?20:30;
         VistaViaje();
     }
-    void VistaSalento(float t){
+    void VistaSalento(){
         var cam=court.cam;
         // Una sola malla. El eje de la puerta está a 5,64 m detrás de la caja.
-        float paso=dentroZaguan?1-t:0;
+        float paso=Mathf.SmoothStep(0,1,1-llegadaViaje/.72f);
         float fondo=Mathf.Lerp(-15,-4.65f,paso);
         float altura=Mathf.Lerp(3.25f,1.58f,Mathf.Clamp01(paso*1.42f));
         float amplitud=Mathf.InverseLerp(326,530,AlturaViaje);
         float inclinacion=Mathf.Lerp(4.75f,Mathf.Lerp(5.4f,11.2f,amplitud),Mathf.SmoothStep(0,1,(paso-.77f)/.23f));
-        if(!dentroZaguan){fondo-=.64f*t;altura+=.14f*t;}
         cam.transform.SetPositionAndRotation(new Vector3(0,altura,fondo),Quaternion.Euler(inclinacion,0,0));
         cam.fieldOfView=2*Mathf.Atan((AlturaViaje+margenUI.y)*.5f/Mathf.Lerp(Mathf.Min(397,AlturaViaje*.92f),Mathf.Lerp(372,417,amplitud),paso))*Mathf.Rad2Deg;
     }
     void PintarSalento(){
-        PistaRuta(1);
-        Card(new Rect(83,17,200,48),jade,13);
-        Text(new Rect(83,17,200,48),"SALENTO  •  QUINDÍO",15,paper);
+        if(!recorriendo){
+            PistaRuta(1);
+            Card(new Rect(83,17,200,48),jade,13);
+            Text(new Rect(83,17,200,48),"SALENTO  •  QUINDÍO",15,paper);
+        }
+        if(dentroZaguan && llegadaViaje>0){
+            float opacidad=1-Mathf.Clamp01(Mathf.Abs(llegadaViaje-.72f)/.11f);
+            if(opacidad>0)Fill(new Rect(0,-margenUI.y,400,AlturaViaje+margenUI.y),new Color(ink.r,ink.g,ink.b,opacidad));
+        }
         if(dentroZaguan)Button(VolverCalle,"CALLE",ink,14);
         Fill(new Rect(0,AlturaViaje-4,400,PieViaje+28),gold,23);
         Fill(new Rect(0,AlturaViaje,400,PieViaje+25),ink,22);

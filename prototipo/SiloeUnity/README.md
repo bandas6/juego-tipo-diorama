@@ -2,6 +2,8 @@
 
 La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar y parqués. Incluye tres barrios de Cali, una gira por Salento, Medellín, Bogotá y Cartagena, dieciséis personajes seleccionables, dos personajes locales de Salento y un patio que se puede ampliar.
 
+**Mapa vertical 3D** · Desliza hacia arriba sobre el paisaje de Cali para mover el campero por el puente y llegar a Salento. Puedes detener el dedo, retroceder antes de soltar o tocar la señal de Salento para hacer el recorrido completo. En el pueblo toca la casa azul. Para volver, toca **Calle** desde el patio y desliza hacia abajo. **Viajar** y **Cámara estable** permiten saltar el recorrido. [Mapa en Blender y recursos](../../arte/blender/ruta-vertical/README.md).
+
 ![El patio ampliado y los cinco juegos en el reproductor de Unity para Windows](capturas/club/Cinco-Unity.jpg)
 
 Las seis capturas muestran partidas distintas en el reproductor de pruebas de Windows con perfiles temporales. El patio está en nivel 3 y el sapo se juega en Bogotá. Las imágenes y los videos identificados como Android corresponden a las versiones que se probaron entonces en el teléfono. El [registro de la beta](../../docs/BETA-OCHO-HORAS.md) distingue las compilaciones locales de las pruebas en dispositivo.

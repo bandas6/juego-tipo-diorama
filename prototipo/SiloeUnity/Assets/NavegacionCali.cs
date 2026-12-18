@@ -34,29 +34,39 @@ public sealed partial class Tejo {
     // Solo el diorama inicia gestos. Soltar sobre una acción nunca la ejecuta.
     bool GestoRuta(Vector2 p,bool down,bool up,bool visita){
         if(Input.touchCount>1 || (Input.touchCount==1 && Input.GetTouch(0).phase==TouchPhase.Canceled)){
-            gestoRuta=false;
+            CancelarRuta();
             return true;
         }
         int actual=visita?Pasaporte.Posicion(escalaViaje):-1;
         if(down){
-            gestoRuta=!(cantidadDuelos>0 && BotonDuelos.Contains(p)) && p.y>=73 && p.y<(visita?FichaDelViaje.yMin:MapaH-6);
+            gestoRuta=!(cantidadDuelos>0 && BotonDuelos.Contains(p)) && p.y>=73 && p.y<(visita?(EnSalento?AlturaViaje-5:FichaDelViaje.yMin):MapaH-6);
             inicioRuta=p;
             arrastreRuta=false;
         }
         if(!gestoRuta)return false;
         var delta=p-inicioRuta;
         arrastreRuta|=delta.sqrMagnitude>100;
+        bool vertical=Mathf.Abs(delta.y)>1.25f*Mathf.Abs(delta.x);
+        if(arrastreRuta && SobreRuta && !CamaraEstable && (vertical || recorriendo)){
+            float distancia=Mathf.Max(170,(visita?AlturaViaje:MapaH)*.65f);
+            float avance=Mathf.Clamp01((visita?delta.y:-delta.y)/distancia);
+            if(avance>0 || recorriendo)MostrarTramo(visita?1-avance:avance);
+        }
         if(!up)return true;
         gestoRuta=false;
         if(arrastreRuta){
-            if(Mathf.Abs(delta.y)>=52 && Mathf.Abs(delta.y)>1.25f*Mathf.Abs(delta.x)){
+            bool confirmar=Mathf.Abs(delta.y)>=52 && vertical;
+            if(recorriendo){
+                bool cambia=confirmar && (visita?delta.y>0:delta.y<0);
+                AjustarTramo(visita!=cambia?1:0);
+            }else if(confirmar){
                 if(delta.y<0)MoverRuta(actual+1);
                 else if(visita)MoverRuta(actual-1);
             }
             return true;
         }
         if(actual+1<Pasaporte.Ruta.Length && PistaSiguiente.Contains(inicioRuta) && PistaSiguiente.Contains(p))
-            MoverRuta(actual+1);
+            IrPorCarretera(actual+1);
         else if(actual>0 && PistaPrevia.Contains(inicioRuta) && PistaPrevia.Contains(p))
             MoverRuta(actual-1);
         else if(EnSalento && !dentroZaguan && PuertaSalento.Contains(inicioRuta) && PuertaSalento.Contains(p))EntrarZaguan();
