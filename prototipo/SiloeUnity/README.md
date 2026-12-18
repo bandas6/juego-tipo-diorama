@@ -8,13 +8,21 @@ Las seis capturas muestran partidas distintas en el reproductor de pruebas de Wi
 
 ## Jugar
 
-La aplicación abre **Cali**. Elige **Tejo**, **Sapo** o **Dominó** debajo del mapa. Toca un barrio y pulsa **Jugar** o **Seguir el duelo**. **Ver ruta** muestra los cinco rivales o las cinco parejas del barrio. El retrato superior permite cambiar de personaje. La nota abre la rocola. **Mi patio** abre el diorama con los duelos libres. Toca **Cali** en el patio para regresar a la ciudad.
+La aplicación abre **Cali**. Para jugar una copa, elige **Tejo**, **Sapo** o **Dominó** debajo del mapa. Toca un barrio y suelta para seleccionarlo. **Ver rivales** muestra los cinco duelos. El botón amarillo empieza o reanuda el duelo elegido. El retrato superior permite cambiar de personaje y la nota abre la rocola.
 
-[Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
+- **Juegos** abre el catálogo. Toca tejo, sapo, dominó, billar o parqués para ver sus opciones. La flecha de la mesa te devuelve al catálogo. **Copas de Cali** vuelve al mapa con el juego elegido.
+- **Viajar** permite elegir una ciudad. También puedes deslizar el dedo hacia arriba sobre el escenario para avanzar una parada, hacia abajo para volver o tocar los letreros con flecha. El recorrido actual es Cali → Medellín → Bogotá → Cartagena.
+- **Mi Patio** abre tu diorama con juegos, retos, mejoras y recuerdos. Toca **Cali** para regresar a la ciudad.
+
+Desde esta carpeta, `.\Verificar.ps1 -Prueba Navegacion` compila el reproductor de Windows y comprueba los recorridos en 480 × 720 y 480 × 1025. Las capturas de prueba quedan en `Logs/Club/Ruta*.png`.
+
+[Navegación en Android](capturas/club/Navegacion-Android.png) · [Viajes en Android](capturas/club/Destinos-Android.png) · [Pruebas y mediciones](../../docs/ux/PRUEBA.md)
+
+Archivo de la interfaz anterior · [Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
 
 ### Duelos en curso
 
-Si dejaste una partida de copa a medias, toca el número de **Duelos** junto a la rocola de Cali. Si solo tienes una, verás los retratos y **Seguir el duelo**. Cuando hay varias, verás primero las de tu personaje actual. Cada fila muestra el juego, el barrio, el personaje y el avance. Tócala para volver con ese personaje. Puedes salir con la flecha sin cambiar de personaje. Cuando termines la última partida pendiente, el botón desaparece.
+Si dejaste una partida de copa a medias, toca **Continuar** en Cali o en una visita. Si solo tienes una, verás los retratos y **Seguir el duelo**. Cuando hay varias, verás primero las de tu personaje actual. Cada fila muestra el juego, el barrio, el personaje y el avance. Tócala para volver con ese personaje. Puedes salir con la flecha sin cambiar de personaje. Cuando termines la última partida pendiente, el botón desaparece.
 
 ![Seguir jugando en el reproductor de Unity para Windows con perfiles temporales](capturas/club/Seguir-Unity.jpg)
 
@@ -72,7 +80,7 @@ La prueba de escritorio usa dos conexiones TCP al propio equipo durante doce man
 
 **Android 2201117TL** · [Viaje de cámara](capturas/mirador/Viaje-Android.mp4) · [Selector y ruta](capturas/mirador/Ruta-Android.jpg) · [La Caleña contra Meli](capturas/mirador/Duelo-Android.jpg) · [Premio en el taller](capturas/mirador/Premio-Android.jpg)
 
-En **Cali → Tejo → San Antonio**, toca **Ver ruta** para revisar los cinco duelos. Gana la copa de tejo de Alameda para entrar. Se reconocen las copas que ya tenías. El mapa recuerda el último barrio jugado en cada minijuego. Al viajar puedes tocar otra vez para saltar el acercamiento o pulsar Atrás para invertirlo.
+En **Cali → Tejo → San Antonio**, toca **Ver rivales** para revisar los cinco duelos. Gana la copa de tejo de Alameda para entrar. Se reconocen las copas que ya tenías. El mapa recuerda el último barrio jugado en cada minijuego. Al viajar puedes tocar otra vez para saltar el acercamiento o pulsar Atrás para invertirlo.
 
 Meli prefiere las mechas bajas, Toto alterna el bocín y la moñona, doña Luz busca el lado opuesto, Beto protege su ventaja y Vicky arriesga en el cierre. Cada victoria de torneo habilita al rival en ambos juegos. Si compites con uno de ellos, un suplente de Alameda ocupa su puesto. Las rondas completas y el historial de cada pareja se guardan por barrio.
 
@@ -88,7 +96,7 @@ Las comparaciones muestran las mallas del editor de Unity sin interfaz. El video
 
 Vence a cada rival de Alameda en tejo o en sapo para sumarlo al selector de ambos juegos. Las victorias anteriores cuentan. Al tocar una ficha bloqueada puedes ver a quién debes vencer. Cada personaje tiene sus propias rutas, incluso si ya ganaste la copa con otro. Cuando llegas al duelo que normalmente disputaría tu personaje, entra un suplente de Siloé.
 
-Gana la copa de Siloé con cualquier personaje y toca la plaza de **Alameda** en Cali. Las copas anteriores también cuentan. **Ver ruta** muestra los cinco rivales del barrio seleccionado. Puedes volver a Siloé sin perder las rondas completas de Alameda. La copa de tejo de Alameda abre San Antonio para todo el perfil.
+Gana la copa de Siloé con cualquier personaje y toca la plaza de **Alameda** en Cali. Las copas anteriores también cuentan. **Ver rivales** muestra los cinco rivales del barrio seleccionado. Puedes volver a Siloé sin perder las rondas completas de Alameda. La copa de tejo de Alameda abre San Antonio para todo el perfil.
 
 La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **Mi Patio → Decorar → Frutas** puedes probarlas y elegir su posición en **Mover**.
 
@@ -98,9 +106,9 @@ La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **
 
 [Los tres escenarios desde la raya](capturas/sapo/Barrios-Unity.jpg) · [Vista de impacto en el editor](capturas/sapo/Detalle-Unity.jpg) · [Archivos de Blender](../../arte/blender/mi-patio/README.md#escenarios-de-la-copa-de-sapo)
 
-Los escenarios de la copa aparecen tanto en **Ver ruta** como en el duelo. Siloé tiene un estadero en la loma, Alameda una galería de frutas y San Antonio una terraza nocturna. El duelo libre sigue en tu patio personalizado.
+Los escenarios de la copa aparecen tanto en **Ver rivales** como en el duelo. Siloé tiene un estadero en la loma, Alameda una galería de frutas y San Antonio una terraza nocturna. El duelo libre sigue en tu patio personalizado.
 
-En **Cali → Sapo → Ver ruta** puedes reconocer la mesa y los cinco rivales. Gana los cinco duelos de Siloé para abrir Alameda. Su copa abre San Antonio. Los barrios se abren para todo el perfil. Cada personaje lleva su propio marcador y sus victorias en cada zona.
+En **Cali → Sapo → Ver rivales** puedes reconocer la mesa y los cinco rivales. Gana los cinco duelos de Siloé para abrir Alameda. Su copa abre San Antonio. Los barrios se abren para todo el perfil. Cada personaje lleva su propio marcador y sus victorias en cada zona.
 
 | Barrio | Mueble | Cómo cambia el tiro |
 | --- | --- | --- |
@@ -381,7 +389,7 @@ Al terminar, toca **Ver conteo**. En Puntas de 5 se muestran los puntos anotados
 
 ### Parejas y copa de dominó
 
-En **Cali → Dominó** se puede abrir la copa directamente. El mapa muestra al socio, los dos rivales y el marcador del duelo. **Ver ruta** permite consultar las parejas de los cinco duelos antes de empezar. Cada modalidad recuerda su propio barrio. Desde la pausa o el resultado vuelves a Cali si entraste por el mapa, o a Mi Patio si elegiste allí la mesa. Los dos accesos usan la misma partida. En **Viajar** puedes disputar una mano por parejas fuera de la copa.
+En **Cali → Dominó** se puede abrir la copa directamente. El mapa muestra al socio, los dos rivales y el marcador del duelo. **Ver rivales** permite consultar las parejas de los cinco duelos antes de empezar. Cada modalidad recuerda su propio barrio. Desde la pausa o el resultado vuelves a Cali si entraste por el mapa, o a Mi Patio si elegiste allí la mesa. Los dos accesos usan la misma partida. En **Viajar** puedes disputar una mano por parejas fuera de la copa.
 
 [Las nueve copas en el mapa, la ruta y una mano de dominó en Unity para Windows](capturas/club/NueveCopas-Unity.jpg)
 
@@ -475,7 +483,7 @@ y comienza con ambos marcadores en cero.
 
 ## El Rey de Siloé
 
-Toca **Siloé** en la ciudad o elige **Ver ruta**. Gana cinco duelos para obtener la copa. La dificultad aumenta con cada rival. Si pierdes o empatas, puedes volver a intentarlo desde ese duelo. La copa guarda los lanzamientos resueltos de cada personaje por separado. Si sales tras tu tiro, **Seguir el duelo** devuelve el tejo y las mechas a su estado al terminar ese lanzamiento. El rival mantiene su respuesta. Si sales durante el vuelo, se repite el tiro en curso. El último tejo de la quinta ronda confirma el resultado al detenerse. [Volver a tejo](capturas/club/Retomar-Tejo-Unity.jpg) y [volver a sapo](capturas/club/Retomar-Sapo-Unity.jpg) en el reproductor de Windows con perfiles de ensayo.
+Toca **Siloé** en la ciudad y elige **Ver rivales**. Gana cinco duelos para obtener la copa. La dificultad aumenta con cada rival. Si pierdes o empatas, puedes volver a intentarlo desde ese duelo. La copa guarda los lanzamientos resueltos de cada personaje por separado. Si sales tras tu tiro, **Seguir el duelo** devuelve el tejo y las mechas a su estado al terminar ese lanzamiento. El rival mantiene su respuesta. Si sales durante el vuelo, se repite el tiro en curso. El último tejo de la quinta ronda confirma el resultado al detenerse. [Volver a tejo](capturas/club/Retomar-Tejo-Unity.jpg) y [volver a sapo](capturas/club/Retomar-Sapo-Unity.jpg) en el reproductor de Windows con perfiles de ensayo.
 
 En **Ver copas** puedes consultar los campeones. La experiencia desbloquea los acabados Pacífico y Guayaba. La primera copa desbloquea Oro. Toca la fila del tejo para cambiar entre los acabados disponibles sin alterar el lanzamiento.
 

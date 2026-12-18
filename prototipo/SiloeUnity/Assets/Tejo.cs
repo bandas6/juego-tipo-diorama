@@ -221,8 +221,8 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Billar){AccionBillar(p,down,held,up);return;}
         if(mode==Mode.Domino){GestoDomino(p,down,held,up);return;}
         if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
-        if(mode==Mode.Viaje){AccionViaje(p,down);return;}
-        if(mode==Mode.Ciudad){AccionCiudad(p,down);return;}
+        if(mode==Mode.Viaje){AccionViaje(p,down,up);return;}
+        if(mode==Mode.Ciudad){AccionCiudad(p,down,up);return;}
         if(mode==Mode.Decorar){AccionTaller(p,down,held,up);return;}
         if(mode==Mode.Vitrina){
             if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p)))AbrirLiga();
@@ -354,6 +354,7 @@ public sealed partial class Tejo : MonoBehaviour {
     // La barra de notificaciones puede quitar el foco sin pausar Unity.
     // Un dedo que quedó fuera del juego no debe lanzar ni elegir una mesa.
     void InterrumpirGesto(){
+        gestoRuta=false;
         CancelarArrastreFicha();
         CancelarGestoParques();
         girandoRecuerdo=rotandoAro=tocandoSolar=arrastre=girando=false;

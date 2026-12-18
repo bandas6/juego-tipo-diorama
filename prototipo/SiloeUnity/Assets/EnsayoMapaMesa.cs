@@ -64,13 +64,13 @@ public sealed partial class Tejo {
         yield return Captura("MapaDomino");
         for(int i=1;i<=2;i++){
             var p=rotulos[i];p.y*=MapaH/Cali.Alto;
-            AccionCiudad(p,true);
+            AccionCiudad(p,true);AccionCiudad(p,false,true);
             Ver(zona==i && !Disponible && !Abierto(3),"zona bloqueada");
             if(i==1)yield return Captura("DominoCerrado");
             Tocar(JugarZona);
             Ver(zona==0 && entrar==0,"volver a Siloé");
         }
-        Tocar(PieCali(1));Saltar();
+        Tocar(VerRivales);Saltar();
         Ver(mode==Mode.Liga && mapaDomino && !enLiga,"ruta sin tocar ligas de tiro");
         yield return Captura("RutaDomino");
         AccionLiga(PlayButton.center,true);
@@ -101,10 +101,10 @@ public sealed partial class Tejo {
             var r=LigaMesa.Actual(jugador,i);
             r.victorias=i==1?2:4;r.nuestro=1;
             var p=rotulos[i];p.y*=MapaH/Cali.Alto;
-            AccionCiudad(p,true);
+            AccionCiudad(p,true);AccionCiudad(p,false,true);
             Ver(Disponible && zona==i && SeguirMesa && DuelosCali==r.victorias,"avance por barrio");
             yield return Captura("CaliMesa"+i);
-            Tocar(PieCali(1));Saltar();
+            Tocar(VerRivales);Saltar();
             yield return Captura("CaliRuta"+i);
             AccionLiga(PlayButton.center,true);
             Ver(mode==Mode.Domino && zonaMesa==i && RutaMesa.nuestro==1 && dueloMesa==r.victorias,"reanudación");

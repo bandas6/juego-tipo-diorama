@@ -20,6 +20,12 @@ public sealed partial class Tejo {
         yield return null;
         yield return null;
         var juego=FindFirstObjectByType<Tejo>();
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloNavegacion")>=0){
+            juego.bienvenida=0;
+            yield return juego.EnsayarNavegacion();
+            Application.Quit();
+            yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloParques")>=0){
             juego.bienvenida=0;
             if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-videoFichas")>=0){
@@ -307,7 +313,8 @@ public sealed partial class Tejo {
         liga=LigaSiloe.Leer("");
         mapaSapo=false;
         yield return Captura("Viajar");
-        AccionCiudad(PieCali(2).center,true);
+        AccionCiudad(PieCali(1).center,true);
+        AccionCiudad(FilaMenu(0).center,true);
         Ver(EnGira && escalaViaje==0 && !enLiga && mode==Mode.Viaje,"Abrir pasaporte");
         Ver(viajeTejo,"Respetar el juego de Cali");
         AccionViaje(JuegoGira(1).center,true);
@@ -419,7 +426,8 @@ public sealed partial class Tejo {
         }
         Ver(!EnGira && mode==Mode.Ciudad && !mapaSapo && marcasSapo==JsonUtility.ToJson(liga.pasaporte),"Salir en la tercera ciudad");
         mapaSapo=eleccion;
-        AccionCiudad(PieCali(2).center,true);
+        AccionCiudad(PieCali(1).center,true);
+        AccionCiudad(FilaMenu(0).center,true);
         AccionViaje(RegresarCali.center,true);
         Ver(!EnGira && !enLiga && mode==Mode.Ciudad && mapaSapo==eleccion && zona==origen && tipoMesa==mueble &&
             Rival==contrario && rondasSapo==rondas && JsonUtility.ToJson(ligaSapo)==sapo,"Restituir Cali sin tocar las copas");

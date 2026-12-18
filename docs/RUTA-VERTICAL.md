@@ -1,10 +1,12 @@
 # Una ruta vertical entre ciudades, pueblos y corregimientos
 
-**Propuesta para probar.** El juego sigue abriendo en Cali. La primera prueba conectaría Cali y Medellín y mantendría el botón Viajar para llegar a cualquier destino. Antes de modelar toda la ruta, evaluar si la gente puede encontrar un juego, retomar un duelo y llegar a un patio por su nombre.
+**Primera integración en Unity.** Desde Cali puedes subir por Medellín, Bogotá y Cartagena, bajar a la parada anterior o saltar directamente desde **Viajar**. Cada visita usa el escenario y el anfitrión del juego elegido. Se mantienen las copas, las partidas pendientes y el pasaporte existentes. La siguiente etapa propuesta es Salento.
+
+**Juegos** abre las cinco actividades de Mi Patio y ofrece las copas de Cali por separado. **Continuar** aparece cuando hay duelos guardados. **Ver rivales** abre el recorrido de la copa seleccionada. El botón de juego muestra la actividad y el lugar cuando empieza un duelo nuevo.
 
 [Maqueta interactiva de navegación](ux/ruta.html) · [Diagnóstico y prueba con jugadores](ux/PRUEBA.md) · [Investigación de patios, juegos y personajes](PATIOS-DE-LA-RUTA.md)
 
-## La experiencia
+## Ampliación propuesta
 
 Desde Cali se ve el letrero del próximo destino. La primera parada propuesta es Salento. Le siguen Altagracia, Caldas y Medellín. Al deslizar hacia arriba y soltar, la cámara avanza una parada o vuelve al punto de partida. El movimiento se limita al diorama. El panel inferior mantiene el juego, el rival y la acción principal al alcance del pulgar.
 
@@ -25,9 +27,9 @@ Son retos propuestos para el juego. El orden representa la gira, sin pretender m
 
 La dificultad puede subir por decisiones del rival, precisión o formato de mesa. Mantener las mismas físicas y la misma información visible para los dos equipos. Medir por ciudad y juego cuántas personas empiezan, terminan, ganan a la primera y repiten. Si la gente abandona antes de intentar el segundo duelo, revisar primero cómo se entiende el reto.
 
-## Primer prototipo y criterios de prueba
+## Criterios de prueba y próximos pasos
 
-1. Separar toque y arrastre en `Ciudad.cs`. Ahora un toque sobre el barrio activo o Mi Patio inicia el viaje al presionar. Reservar esa decisión hasta soltar dentro del mismo objetivo. Cancelar al superar el umbral de arrastre, al perder el foco o al aparecer otro dedo. Los controles inferiores conservan su comportamiento.
+1. En Unity, comprobar el gesto sobre los rótulos. Una pulsación de barrio se confirma al soltar en el mismo objetivo. Si el dedo se aleja más de 10 unidades de interfaz se descarta el toque. A partir de 52 unidades en vertical y con predominio vertical, la vista cambia una sola parada. Perder el foco o detectar otro dedo cancela el gesto. Los controles fuera del diorama conservan el toque directo.
 2. Probar primero Cali y Salento con el tejo existente. Reutilizar la entrada de `Gira.cs` y conservar las marcas de `Pasaporte.cs`. Para Medellín hacen falta una vista de llegada y el enlace visual con el escenario existente. Usar una transición corta entre ambas vistas, con solo el destino actual y el vecino cargados. Con Cámara estable cambiar de vista sin desplazamiento.
 3. Comparar en el 2201117TL la ruta vertical y el acceso directo. Probar el gesto desde cada barrio, cambios de dirección, desplazamientos cortos y vuelta a la partida pendiente. Verificar que ningún arrastre abra un duelo, que el sello se conserve y que se pueda volver al patio con un toque. Medir los tiempos de cuadro y la memoria al hacer diez viajes de ida y vuelta.
 4. Evaluar si alguien que ve el mapa por primera vez encuentra la siguiente parada, identifica el juego destacado y vuelve a Cali sin ayuda. Decidir después si conviene producir el resto de las vistas en Blender.

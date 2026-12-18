@@ -41,7 +41,8 @@ public sealed partial class Tejo {
         liga.pasaporteTejo.Registrar(1,9,7);
         string copas=JsonUtility.ToJson(LigaMesa);
         AccionCiudad(JuegoCali(2).center,true);
-        AccionCiudad(PieCali(2).center,true);
+        AccionCiudad(PieCali(1).center,true);
+        AccionCiudad(FilaMenu(0).center,true);
         Ver(viajeMesa && escalaViaje==0,"tercera pestaña del mapa");
         Viaje(JuegoGira(0));Ver(viajeTejo,"cambiar a tejo");
         Viaje(JuegoGira(1));Ver(!viajeTejo && !viajeMesa,"cambiar a sapo");

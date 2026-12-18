@@ -14,6 +14,7 @@ public sealed partial class Tejo {
     bool EnMovimiento=>regresando || (EnDetalle && acercamiento<1);
     Rect AccesoJuego(int i)=>new Rect(10+i*78,H*.708f-30,69,60);
     void ReiniciarPaseo(){
+        desdeJuegos=false;
         viendoFichas=false;
         Shader.SetGlobalFloat("_CarrilSapo",0);
         mismoCelular=recibiendo=manoOculta=entregar=false;
@@ -105,7 +106,13 @@ public sealed partial class Tejo {
             return;
         }
         if(Input.GetKeyDown(KeyCode.Escape) || (down && (EnDetalle?Volver:EntradaTorneo).Contains(p))){
-            if(EnDetalle)Visitar(Lugar.Patio);else AbrirCiudad();
+            if(desdeJuegos){
+                AbrirCiudad();
+                entrar=0;
+                ciudad.Mostrar(ProporcionMapa);
+                Application.targetFrameRate=20;
+                panelRuta=PanelRuta.Juegos;
+            }else if(EnDetalle)Visitar(Lugar.Patio);else AbrirCiudad();
             return;
         }
         if(EnMovimiento){

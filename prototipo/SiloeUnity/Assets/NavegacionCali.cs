@@ -1,0 +1,195 @@
+using UnityEngine;
+using Lugar=EstacionesPatio.Lugar;
+
+public sealed partial class Tejo {
+    enum PanelRuta { Mapa, Juegos, Destinos, Copas }
+    PanelRuta panelRuta;
+    bool desdeJuegos,gestoRuta,arrastreRuta;
+    Vector2 inicioRuta;
+    static readonly Lugar[] mesasJuegos={Lugar.Tejo,Lugar.Sapo,Lugar.Domino,Lugar.Billar,Lugar.Parques};
+    static readonly string[] modosJuegos={
+        "DUELO LIBRE  •  5 RONDAS","6 ARGOLLAS POR TURNO","CLÁSICO  •  CERRADO  •  PUNTAS DE 5",
+        "BOLA 8  •  BOLA 9  •  CARAMBOLAS","RÁPIDA  •  TRADICIONAL"
+    };
+    Rect VerRivales=>new Rect(296,MapaH+SelectorH+PanelCali(H)*.216f-34,96,48);
+    Rect PistaSiguiente=>new Rect(255,78,129,44);
+    Rect PistaPrevia=>new Rect(12,78,129,44);
+    float PasoMenu=>Mathf.Min(97,(H-197)/5);
+    Rect FilaMenu(int i)=>new Rect(16,116+i*PasoMenu,368,PasoMenu-10);
+    Rect TodasCopas=>new Rect(16,130+5*PasoMenu,368,54);
+    void ElegirCopa(int i){
+        if(juegoCali==i && Disponible)return;
+        juegoCali=i;
+        zona=UltimaCali;
+        DatosLocales.SetInt(ClaveJuego,i);
+        DatosLocales.Save();
+    }
+    void MoverRuta(int destino){
+        if(mode==Mode.Ciudad)AbrirPasaporte(destino:destino);
+        else if(destino<0)SalirPasaporte();
+        else if(destino<Pasaporte.Total)CambiarEscala(destino);
+    }
+    // Solo el diorama inicia gestos. Soltar sobre una acción nunca la ejecuta.
+    bool GestoRuta(Vector2 p,bool down,bool up,bool visita){
+        if(Input.touchCount>1 || (Input.touchCount==1 && Input.GetTouch(0).phase==TouchPhase.Canceled)){
+            gestoRuta=false;
+            return true;
+        }
+        int actual=visita?escalaViaje:-1;
+        if(down){
+            gestoRuta=!(cantidadDuelos>0 && BotonDuelos.Contains(p)) && p.y>=73 && p.y<(visita?FichaDelViaje.yMin:MapaH-6);
+            inicioRuta=p;
+            arrastreRuta=false;
+        }
+        if(!gestoRuta)return false;
+        var delta=p-inicioRuta;
+        arrastreRuta|=delta.sqrMagnitude>100;
+        if(!up)return true;
+        gestoRuta=false;
+        if(arrastreRuta){
+            if(Mathf.Abs(delta.y)>=52 && Mathf.Abs(delta.y)>1.25f*Mathf.Abs(delta.x)){
+                if(delta.y<0)MoverRuta(actual+1);
+                else if(visita)MoverRuta(actual-1);
+            }
+            return true;
+        }
+        if(actual+1<Pasaporte.Total && PistaSiguiente.Contains(inicioRuta) && PistaSiguiente.Contains(p))
+            MoverRuta(actual+1);
+        else if(actual>0 && PistaPrevia.Contains(inicioRuta) && PistaPrevia.Contains(p))
+            MoverRuta(actual-1);
+        else if(!visita){
+            int id=BarrioEn(p+margenUI,MapaH+margenUI.y);
+            if(id>=0 && id==BarrioEn(inicioRuta+margenUI,MapaH+margenUI.y)){
+                if(id==3)Viajar(3);
+                else zona=id;
+            }
+        }
+        return true;
+    }
+    void PistaRuta(int siguiente){
+        if(siguiente<Pasaporte.Total)FlechaRuta(PistaSiguiente,siguiente,true);
+        if(siguiente>1)FlechaRuta(PistaPrevia,siguiente-2,false);
+    }
+    void FlechaRuta(Rect r,int i,bool sube){
+        Fill(new Rect(r.x,r.y+4,r.width,36),ink,16);
+        var p=new Vector2(r.x+19,r.center.y);
+        var sentido=sube?Vector2.down:Vector2.up;
+        Segmento(p-sentido*8,p+sentido*7,3,gold);
+        for(int lado=-1;lado<=1;lado+=2)Segmento(p+Vector2.right*(lado*7),p+sentido*7,3,gold);
+        Text(new Rect(r.x+28,r.y,96,44),Pasaporte.Nombres[i],12,paper);
+    }
+    void DejarVisita(){
+        if(mode!=Mode.Viaje)return;
+        desdeVitrina=false;
+        SalirPasaporte();
+        revelar=0;
+    }
+    bool TocarPieRuta(Vector2 p){
+        if(PieCali(0).Contains(p))panelRuta=PanelRuta.Juegos;
+        else if(PieCali(1).Contains(p))panelRuta=PanelRuta.Destinos;
+        else if(PieCali(2).Contains(p)){
+            DejarVisita();
+            Viajar(3);
+        }else return false;
+        return true;
+    }
+    void PintarPieRuta(){
+        for(int i=0;i<3;i++){
+            var r=PieCali(i);
+            if(i==0)Fill(r,jade,14);
+            var c=new Vector2(r.center.x,r.y+16);
+            if(i==0){
+                Fill(new Rect(c.x-14,c.y-8,28,17),paper,7);
+                Fill(new Rect(c.x-10,c.y-1,9,3),ink);
+                Fill(new Rect(c.x-7,c.y-4,3,9),ink);
+                Dot(c+new Vector2(5,2),2,ink);
+                Dot(c+new Vector2(9,-2),2,ink);
+            }else IconoCiudad(i==1?"mapa":"casa",c,22,gold);
+            Text(new Rect(r.x,r.y+25,r.width,23),i==0?"JUEGOS":i==1?"VIAJAR":"MI PATIO",14,paper);
+        }
+    }
+    void TocarPanelRuta(Vector2 p,bool down,bool atras){
+        if(atras || down && Volver.Contains(p)){
+            panelRuta=panelRuta==PanelRuta.Copas?PanelRuta.Juegos:PanelRuta.Mapa;
+            return;
+        }
+        if(!down || Input.touchCount>1)return;
+        if(panelRuta==PanelRuta.Juegos && TodasCopas.Contains(p)){panelRuta=PanelRuta.Copas;return;}
+        int total=panelRuta==PanelRuta.Juegos?mesasJuegos.Length:panelRuta==PanelRuta.Destinos?Pasaporte.Total:3;
+        for(int i=0;i<total;i++){
+            if(!FilaMenu(i).Contains(p))continue;
+            var origen=panelRuta;
+            panelRuta=PanelRuta.Mapa;
+            if(origen==PanelRuta.Destinos){
+                if(mode==Mode.Viaje)CambiarEscala(i);
+                else AbrirPasaporte(destino:i);
+                return;
+            }
+            DejarVisita();
+            if(origen==PanelRuta.Copas)ElegirCopa(i);
+            else{
+                ciudad.Ocultar();
+                Patio();
+                Visitar(mesasJuegos[i]);
+                desdeJuegos=true;
+                acercamiento=1;
+                VistaPatio();
+            }
+            return;
+        }
+    }
+    void IconoJuego(int i,Vector2 c){
+        Dot(c,22,i==0 || i==3?jade:i==2?tintasGira[1]:red);
+        if(i==0)IconoCiudad("disco",c,34,paper);
+        if(i==1){
+            Dot(c,13,gold);Dot(c,8,red);
+            Dot(c+new Vector2(-3,-10),2,paper);
+        }
+        if(i==2)DibujarFicha(new Domino.Ficha(2,5),c,16,false,paper);
+        if(i==3){
+            Dot(c,17,ink);Dot(c,11,paper);
+            Text(Cuadro(c,22),"8",16,ink);
+        }
+        if(i==4)Dibujo(Efigie(liga.fichasParques,0,false),Cuadro(c,45));
+    }
+    void RotuloMenu(Rect r,string nombre,string detalle){
+        Card(r,uva,14);
+        float y=r.center.y;
+        var alineacion=type.alignment;
+        type.alignment=TextAnchor.MiddleLeft;
+        Text(new Rect(82,y-26,260,28),nombre,19,paper);
+        Text(new Rect(82,y+2,272,21),detalle,12,gold);
+        type.alignment=alineacion;
+        var c=new Vector2(359,y);
+        for(int lado=-1;lado<=1;lado+=2)Segmento(c+new Vector2(-4,lado*7),c+Vector2.right*4,4,gold);
+    }
+    void PintarPanelRuta(){
+        PrepararTapete();
+        GUI.DrawTexture(new Rect(-margenUI.x,-margenUI.y,400+2*margenUI.x,H+margenUI.y),fieltro,ScaleMode.StretchToFill,true,0,new Color32(64,31,72,255),0,0);
+        Banderas(-44);
+        Card(Volver,paper,15);
+        Dibujo(Arte("volver"),Cuadro(Volver.center,31));
+        bool juegos=panelRuta==PanelRuta.Juegos,viajar=panelRuta==PanelRuta.Destinos;
+        Text(new Rect(77,22,307,54),juegos?"TODOS LOS JUEGOS":viajar?"VIAJAR":"COPAS DE CALI",juegos?23:26,paper);
+        Title(juegos?"JUEGO LIBRE  •  ELIGE LA MODALIDAD":viajar?"VISITA OTRA CIUDAD Y GANA SU SELLO":"ELIGE LA COPA Y LUEGO EL BARRIO",94,14,gold);
+        if(viajar){
+            for(int i=0;i<Pasaporte.Total;i++){
+                var r=FilaMenu(i);
+                RotuloMenu(r,Pasaporte.Nombres[i],Pasaporte.Lugares[i]);
+                Dibujo(medallas[Pasaporte.Anfitrion(i,jugador)],Cuadro(new Vector2(50,r.center.y),50));
+            }
+            Title("TEJO   •   SAPO   •   DOMINÓ",FilaMenu(3).center.y,17,paper);
+            Title("DESLIZA EL MAPA HACIA ARRIBA PARA VIAJAR",FilaMenu(3).center.y+31,12,gold);
+            return;
+        }
+        for(int i=0;i<(juegos?mesasJuegos.Length:3);i++){
+            var r=FilaMenu(i);
+            RotuloMenu(r,Negocio.Juegos[i],juegos?modosJuegos[i]:i==2?"POR PAREJAS":"INDIVIDUAL");
+            IconoJuego(i,new Vector2(50,r.center.y));
+        }
+        if(juegos){
+            Button(TodasCopas,"COPAS DE CALI",jade,18);
+            IconoCiudad("copa",new Vector2(50,TodasCopas.center.y),30,gold);
+        }
+    }
+}

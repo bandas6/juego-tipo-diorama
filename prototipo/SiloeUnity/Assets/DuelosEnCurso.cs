@@ -9,7 +9,7 @@ public sealed partial class Tejo {
     readonly Pendiente[] enCurso=new Pendiente[9*LigaSiloe.Total];
     int cantidadDuelos,paginaDuelos;
     bool verDuelos;
-    Rect BotonDuelos=>new Rect(263,17,59,50);
+    Rect BotonDuelos=>mode==Mode.Viaje?new Rect(149,78,100,44):new Rect(222,17,101,50);
     Rect PasarDuelos(int lado)=>new Rect(lado<0?27:315,H-81,58,54);
     Rect FilaDuelo(int i){
         float paso=Mathf.Min(126,(H-226)/PorPagina);
@@ -40,6 +40,7 @@ public sealed partial class Tejo {
     void AbrirGuardado(Pendiente p){
         verDuelos=false;
         if(!liga.Disponible(p.id) || !PendienteEn(p.id,p.juego,p.barrio)){BuscarDuelos();return;}
+        DejarVisita();
         CambiarProtagonista(p.id);
         juegoCali=p.juego;zona=p.barrio;
         DatosLocales.SetInt(ClaveJuego,juegoCali);
@@ -62,9 +63,14 @@ public sealed partial class Tejo {
     }
     void AvisoDuelos(){
         var r=BotonDuelos;
+        if(mode==Mode.Viaje){
+            Fill(r,jade,15);
+            Text(r,"CONTINUAR "+cantidadDuelos,11,paper);
+            return;
+        }
         Card(r,jade,15);
         Text(new Rect(r.x,r.y+1,r.width,27),cantidadDuelos.ToString(),18,gold);
-        Text(new Rect(r.x,r.y+25,r.width,22),cantidadDuelos==1?"DUELO":"DUELOS",11,paper);
+        Text(new Rect(r.x,r.y+25,r.width,22),"CONTINUAR",11,paper);
     }
     string ProgresoDuelo(Pendiente p){
         if(p.juego==0){

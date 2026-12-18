@@ -1,6 +1,6 @@
 # Ejecución local en Windows. No instala ni cambia datos del dispositivo.
 param(
-    [ValidateSet('Todo','Interfaz','Android','Perfiles','Compacta','Billar','Domino','Parques')][string]$Prueba='Todo',
+    [ValidateSet('Todo','Interfaz','Android','Perfiles','Compacta','Billar','Domino','Parques','Navegacion')][string]$Prueba='Todo',
     [switch]$RecorridoLargo,
     [switch]$PantallasExtra,
     [switch]$VideoFichas,
@@ -27,7 +27,9 @@ function Invoke-PruebaUnity {
     if(!(Test-Path -LiteralPath $rutaLog)){ throw "Falta el registro de $Registro" }
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
-    $marcas=if($Registro -like 'parques*'){
+    $marcas=if($Registro -like 'navegacion*'){
+        'Navegacion OK'
+    }elseif($Registro -like 'parques*'){
         'Arrastre de peones OK','Familia OK'
         if($Registro -notlike 'parquesAncho*'){'Peones OK','Colecciones OK','Fiestas OK',('Parqu'+[char]0xE9+'s jugable OK')}
     }elseif($Registro -like 'domino*'){
@@ -90,7 +92,7 @@ try {
             return
         }
         $formatos=@(@{Ancho=480;Alto=768},@{Ancho=480;Alto=1025})
-        if($Prueba -in @('Billar','Domino','Parques')){
+        if($Prueba -in @('Billar','Domino','Parques','Navegacion')){
             $formatos=@(@{Ancho=480;Alto=720},@{Ancho=480;Alto=1025})
         }elseif($Prueba -eq 'Compacta'){
             $formatos=@(@{Ancho=480;Alto=720})
@@ -108,6 +110,7 @@ try {
             $extra=if($RecorridoLargo -and $alto -eq 1025){'-recorridoLargo'}else{''}
             if($Prueba -eq 'Billar'){$registro="billar$id";$extra='-soloBillar'}
             if($Prueba -eq 'Domino'){$registro="domino$id";$extra='-soloDomino'}
+            if($Prueba -eq 'Navegacion'){$registro="navegacion$id";$extra='-soloNavegacion'}
             if($Prueba -eq 'Parques'){$registro="parques$id";$extra='-soloParques'}
             if($Prueba -eq 'Parques' -and $VideoFichas -and $id -eq 600){$extra+=' -videoFichas'}
             Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "$extra -screen-fullscreen 0 -screen-width $ancho -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
@@ -120,7 +123,7 @@ try {
             }
         }
     }
-    if($Prueba -notin @('Interfaz','Compacta','Billar','Domino','Parques')){
+    if($Prueba -notin @('Interfaz','Compacta','Billar','Domino','Parques','Navegacion')){
         Invoke-PruebaUnity $Unity ($comun+' -buildTarget Android -executeMethod BuildSiloe.Android') 'compilar'
         Get-Item -LiteralPath (Join-Path $raiz 'Build/Tejo-Siloe.apk') | Select-Object FullName,Length,LastWriteTime
     }
