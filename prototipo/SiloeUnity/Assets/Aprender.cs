@@ -136,6 +136,14 @@ public sealed partial class Tejo {
         if(mode==Mode.Patio || mode==Mode.Retos || mode==Mode.NegocioPatio)VistaPatio();
         if(mode==Mode.Viaje)VistaViaje();
         if(mode==Mode.Parques)SobreParques();
+        if(mode==Mode.Domino){
+            CancelarArrastreFicha();
+            AjustarMano();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            PantallaCompleta();
+            Debug.Log("Siloe formato dominó "+Screen.width+"x"+Screen.height+" turno "+domino.Turno+" fichas "+domino.Mesa.Count);
+#endif
+        }
         if(mode==Mode.Billar){
             // La ficha y el efecto elegido pertenecen al turno. Solo caduca
             // el gesto que estaba usando las coordenadas anteriores.

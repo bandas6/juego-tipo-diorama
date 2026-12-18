@@ -2,7 +2,9 @@ using UnityEngine;
 
 public sealed partial class Tejo {
     bool BillarAncho=>mode==Mode.Billar && Screen.width>Screen.height;
-    float AnchoVista=>BillarAncho?Screen.width/Unit-2*margenUI.x:400;
+    bool MesaGiratoria=>mode==Mode.Billar || mode==Mode.Domino;
+    bool VistaAncha=>MesaGiratoria && Screen.width>Screen.height;
+    float AnchoVista=>VistaAncha?Screen.width/Unit-2*margenUI.x:400;
     Rect CentroAncho(float y,float ancho,float alto)=>new Rect((AnchoVista-ancho)*.5f,y-alto*.5f,ancho,alto);
     float limiteGiro;
     bool reintentarGiro,giroBloqueado;
@@ -15,7 +17,7 @@ public sealed partial class Tejo {
         return true;
     }
     // Ambos formatos son jugables. Solo al salir esperamos al patio vertical.
-    bool EnGiroPantalla=>Application.platform==RuntimePlatform.Android && mode!=Mode.Billar &&
+    bool EnGiroPantalla=>Application.platform==RuntimePlatform.Android && !MesaGiratoria &&
         Time.unscaledTime<limiteGiro && Screen.width>Screen.height;
     void OrientarPantalla(){
         if(mode!=Mode.Billar && court!=null)court.cam.nearClipPlane=.04f;
@@ -25,7 +27,7 @@ public sealed partial class Tejo {
         limiteGiro=Time.unscaledTime+2;
         reintentarGiro=true;
         // No forzar un paso por horizontal cuando el jugador entra en vertical.
-        if(mode==Mode.Billar){
+        if(MesaGiratoria){
             Screen.autorotateToPortrait=true;
             Screen.autorotateToPortraitUpsideDown=false;
             Screen.autorotateToLandscapeLeft=true;
@@ -46,9 +48,10 @@ public sealed partial class Tejo {
             reintentarGiro=false;
             PantallaCompleta();
         }
-        if(mode==Mode.Billar){
-            bool ocupado=Input.touchCount!=0 || Input.GetMouseButton(0) || potenciaBillar ||
-                faseBillar==FaseBillar.Impulsar || faseBillar==FaseBillar.Rodar;
+        if(MesaGiratoria){
+            bool golpe=mode==Mode.Billar && (potenciaBillar ||
+                faseBillar==FaseBillar.Impulsar || faseBillar==FaseBillar.Rodar);
+            bool ocupado=Input.touchCount!=0 || Input.GetMouseButton(0) || golpe;
             aplicar|=CambioDeBloqueo(ocupado,Time.unscaledTime);
         }
         if(aplicar)AplicarOrientacion();
@@ -60,7 +63,7 @@ public sealed partial class Tejo {
     // que el búfer de Unity. Recuperar el formato sin modificar la calidad.
     void SincronizarSuperficie(){
         if(Time.unscaledTime<revisarSuperficie)return;
-        if(mode!=Mode.Billar && Screen.width<=Screen.height)return;
+        if(!MesaGiratoria && Screen.width<=Screen.height)return;
         revisarSuperficie=Time.unscaledTime+.24f;
         int rotacion;
         using(var player=new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
@@ -72,7 +75,7 @@ public sealed partial class Tejo {
             }
         }
         bool ancho=(rotacion&1)!=0;
-        if(ancho==(Screen.width>Screen.height) || (mode!=Mode.Billar && ancho))return;
+        if(ancho==(Screen.width>Screen.height) || (!MesaGiratoria && ancho))return;
         int w=Screen.height,h=Screen.width;
         Screen.orientation=!ancho?ScreenOrientation.Portrait:
             rotacion==3?ScreenOrientation.LandscapeRight:ScreenOrientation.LandscapeLeft;
@@ -80,10 +83,10 @@ public sealed partial class Tejo {
         revisarSuperficie=Time.unscaledTime+.55f;
         limiteGiro=Time.unscaledTime+2;
         reintentarGiro=true;
-        Debug.Log("Siloe sincronizar billar "+w+"x"+h);
+        Debug.Log("Siloe sincronizar "+mode+" "+w+"x"+h);
     }
     void AplicarOrientacion(){
-        string tipo=mode!=Mode.Billar?"SCREEN_ORIENTATION_PORTRAIT":
+        string tipo=!MesaGiratoria?"SCREEN_ORIENTATION_PORTRAIT":
             giroBloqueado?"SCREEN_ORIENTATION_LOCKED":"SCREEN_ORIENTATION_SENSOR";
         using(var player=new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
         using(var activity=player.GetStatic<AndroidJavaObject>("currentActivity")){

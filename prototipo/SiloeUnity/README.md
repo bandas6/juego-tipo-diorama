@@ -279,9 +279,15 @@ En el duelo libre de tejo o sapo pulsa **VS. CPU** para cambiar a **2 personas**
 
 ### Dominó libre
 
+En la beta `D6778CD5` del 2201117TL se abrió Puntas de 5 arrastrando el doble uno. Doña Marleny respondió con el 0–1. [Captura del teléfono con el 0–5 seleccionado](capturas/club/Doble-Android.png). Durante la jugada, una muestra de 120 cuadros a 720 × 1600 duró 4,01 s, con 34 ms en el percentil 95.
+
 En la beta `D833FC10` se comprobó el [selector de reglas en el 2201117TL](capturas/club/DominoReglas-Android.png). El [ensayo de parqués en el mismo teléfono](capturas/club/ParquesRecorte-Android.png) muestra el ajuste de posición de los peones en una pantalla con recorte superior.
 
-En **Mi Patio → Dominó → 1 vs. CPU** puedes elegir el rival y una de tres reglas de casa. Se reparten siete fichas a cada participante. Abres tú y se alterna la salida en las revanchas. Toca una ficha clara y confirma con el botón inferior, la etiqueta dorada o la ficha del extremo. Cuando solo hay una ficha en el paño, toca la mitad correspondiente. Las flechas de abajo recorren la mano de siete en siete.
+En **Mi Patio → Dominó → 1 vs. CPU** puedes elegir el rival y una de tres reglas de casa. Se reparten siete fichas a cada participante. Abres tú y se alterna la salida en las revanchas.
+
+Arrastra una ficha clara al paño para abrir o a una punta válida para pegar. Si la sueltas fuera de la zona válida, vuelve a la mano. También puedes tocar la ficha y confirmar con el botón, la etiqueta dorada o la ficha del extremo. Con una sola ficha en el paño, toca la mitad correspondiente. Los dobles se cruzan y el seis se lee en dos columnas de tres, incluso en las fichas acostadas. La cadena usa fichas sencillas para doblar la esquina.
+
+Puedes girar el teléfono durante la partida. El giro espera a que levantes el dedo. La selección, la mano, el turno y los puntos se conservan. En vertical ves hasta siete fichas por página. En horizontal los botones pasan a la derecha y caben hasta catorce según el ancho disponible. La pausa, las reglas, el relevo y el resultado conservan su formato vertical centrado. **Cámara estable** desactiva el reparto animado y el movimiento de las fichas de los rivales.
 
 | Regla | Si no puedes jugar | Cómo se gana |
 | --- | --- | --- |
@@ -293,7 +299,9 @@ En **Mi Patio → Dominó → 1 vs. CPU** puedes elegir el rival y una de tres r
 
 Salir o pasar ambos termina la mano. Cada participante resta sus puntos restantes redondeados al múltiplo de cinco más cercano. Con 8 se descuentan 10 y con 7 se descuentan 5. Puedes terminar en negativo. Si sumaste 20 y te quedaron 8 en mano, tu total es 10. Un empate en la cuenta final es empate. La revancha conserva la regla y reinicia el marcador. Salir al patio descarta el duelo individual. La sala local, los retos, las parejas y las copas conservan sus reglas.
 
-[Selector, jugada con premio y conteo en Unity para Windows](capturas/club/Puntas-Unity.png). La mesa mantiene la cámara cenital y simula el relieve del marfil con luces, bordes y sombras. Para probar las tres reglas en pantallas cortas y largas ejecuta `.\Verificar.ps1 -Prueba Domino`. Las simulaciones de reglas también se ejecutan al compilar Android.
+[Dobles en vertical](capturas/club/Dobles-Unity.png) · [Puntas de 5 en horizontal](capturas/club/DominoHorizontal-Unity.png). Son partidas de prueba del reproductor de Unity para Windows. La mesa mantiene la cámara cenital y simula el relieve del marfil con luces, bordes y sombras. [Selector y conteo de la beta anterior](capturas/club/Puntas-Unity.png).
+
+Para probar las tres reglas ejecuta `.\Verificar.ps1 -Prueba Domino`. Se revisan toque, arrastre, cancelación, pausa, conteo y revancha en 480 × 720, 480 × 1025 y ambas resoluciones invertidas. La prueba de trazado recorre las mismas 100 manos en cada formato. Comprueba que los dobles queden atravesados, que las fichas no se solapen y que la cadena quepa en el paño. Las 2.400 simulaciones de reglas individuales también se ejecutan al compilar Android.
 
 Referencias de Google Play para las tres modalidades tradicionales y el formato por parejas. [Loop Games](https://play.google.com/store/apps/details?id=com.LoopGames.Domino), [Jogatina](https://play.google.com/store/apps/details?id=air.com.jogatina.domino.android) y [NewPubCo](https://play.google.com/store/apps/details?id=loppipoppi.dominoes). Para puntuar una cadena de dos extremos se tomó como base [Muggins en Pagat](https://www.pagat.com/domino/line/muggins.html).
 
@@ -301,7 +309,7 @@ Referencias de Google Play para las tres modalidades tradicionales y el formato 
 
 | Juego | Decisión propuesta | Prueba que vale la pena hacer |
 | --- | --- | --- |
-| Dominó | Probar el giro después del billar. | En horizontal, aprovechar el ancho para ver más de siete fichas, mantener las puntas accesibles y proteger la mano durante el relevo. Probar con cadenas de 24 fichas y manos de 19. |
+| Dominó | Giro automático durante la partida. | Comprobar la selección al girar con varias páginas y la privacidad del relevo. El ensayo de dominó recorre 100 manos de parejas por formato y revisa el encaje de las fichas después de cada jugada. |
 | Parqués | Opcional, con menor prioridad. | El tablero cuadrado ya ocupa el ancho. En horizontal, mover dados y acciones a los lados y comprobar si mejora el toque entre dos peones juntos. |
 | Tejo y sapo | Mantener vertical. | Los dos usan hasta el 24 % de la altura para cargar el tiro. Una vista apaisada acorta el recorrido físico y reduce el espacio entre el gesto y el blanco. |
 

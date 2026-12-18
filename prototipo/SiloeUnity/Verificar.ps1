@@ -27,7 +27,7 @@ function Invoke-PruebaUnity {
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
     $marcas=if($Registro -like 'domino*'){
-        ('Selector de domin'+[char]0xF3+' OK')
+        ('Selector de domin'+[char]0xF3+' OK'),'Trazado OK'
     }elseif($Registro -like 'paisaje*'){
         'Billar horizontal OK','Pantalla completa OK'
     }elseif($Registro -like 'billar*'){
@@ -107,6 +107,8 @@ try {
             Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "$extra -screen-fullscreen 0 -screen-width $ancho -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
             if($Prueba -eq 'Billar'){
                 Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "-billarHorizontal -screen-fullscreen 0 -screen-width $alto -screen-height $ancho -force-d3d11 -batchmode -noaudio" "paisaje$id"
+            }elseif($Prueba -eq 'Domino'){
+                Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "-soloDomino -screen-fullscreen 0 -screen-width $alto -screen-height $ancho -force-d3d11 -batchmode -noaudio" "dominoAncho$id"
             }
         }
     }

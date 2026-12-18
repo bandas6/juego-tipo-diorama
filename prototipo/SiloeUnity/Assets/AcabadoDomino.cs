@@ -41,9 +41,17 @@ public sealed partial class Tejo {
             var tinta=n==1 || n==5?new Color(.72f,.095f,.075f):new Color(.115f,.075f,.135f);
             puntosFicha[n]=TexturaMesa(96,96,(x,y)=>{
                 int dx=x-48,dy=y-48;
-                int cx=dx>13?26:dx< -13?-26:0,cy=dy>13?26:dy< -13?-26:0;
-                bool centro=cx==0 && cy==0;
-                if(!(centro?n%2==1:cx!=0 && (cy==0?n==6:n>=4 || n>=2 && cx==cy)))return Color.clear;
+                // El seis conserva sus dos columnas en coordenadas de pantalla.
+                int cx,cy;
+                if(n==6){
+                    cx=dx<0?-21:21;
+                    cy=dy>14?29:dy< -14?-29:0;
+                }else{
+                    cx=dx>13?26:dx< -13?-26:0;
+                    cy=dy>13?26:dy< -13?-26:0;
+                    bool centro=cx==0 && cy==0;
+                    if(!(centro?n%2==1:cx!=0 && cy!=0 && (n>=4 || n>=2 && cx==cy)))return Color.clear;
+                }
                 float r=Mathf.Sqrt((dx-cx)*(dx-cx)+(dy-cy)*(dy-cy));
                 var color=r>10?(dy>cy?Color.white:new Color(.31f,.2f,.13f)):tinta*(.87f+(dy-cy)*.023f);
                 color.a=Mathf.Clamp01(11.25f-r);
@@ -74,21 +82,23 @@ public sealed partial class Tejo {
     void MesaDeMadera(bool fin){
         PrepararTapete();
         float top=-margenUI.y;
+        float w=DominoAncho?AnchoVista:400;
+        float extra=DominoAncho?margenUI.x:0;
         if(!viajeMesa){
             Color tono=tela==1?new Color32(149,42,68,255):tela==2?new Color32(35,96,151,255):
                 tela==3?new Color32(103,53,145,255):new Color32(14,132,111,255);
-            GUI.DrawTexture(new Rect(0,top,400,H-top),fieltro,ScaleMode.StretchToFill,true,0,tono,0,0);
+            GUI.DrawTexture(new Rect(-extra,top,w+extra*2,H-top),fieltro,ScaleMode.StretchToFill,true,0,tono,0,0);
             // Sello de patio estampado en el paño, por debajo de las fichas.
             if(domino.Mesa.Count>0 && !fin){
-                var centro=new Vector2(200,(H-150)/2);
+                var centro=PanoDomino.center;
                 var sello=new Color(.8f,1,.85f,.075f);
                 IconoCiudad("casa",centro+Vector2.down*13,89,sello);
-                Text(Centrar(centro.y+45,230,36),"MI PATIO",23,sello);
+                Text(new Rect(centro.x-115,centro.y+27,230,36),"MI PATIO",23,sello);
             }
         }
         for(int i=0;i<2;i++){
-            float x=i==0?0:390;
-            Fill(new Rect(i==0?7:386,top,7,H-top),new Color(0,0,0,.2f),2);
+            float x=i==0?0:w-10;
+            Fill(new Rect(i==0?7:w-14,top,7,H-top),new Color(0,0,0,.2f),2);
             Dibujo(riel,new Rect(x,top,10,H-top));
             Fill(new Rect(x+(i==0?8:1),top,1,H-top),fileteMesa);
             for(int j=0;j<8;j++){
@@ -97,9 +107,16 @@ public sealed partial class Tejo {
                 Dot(new Vector2(x+5,y-.5f),2.1f,fileteMesa);
             }
         }
-        Dibujo(riel,new Rect(0,top,400,9));
-        Fill(new Rect(0,top+8,400,1),fileteMesa);
+        Dibujo(riel,new Rect(-extra,top,w+extra*2,9));
+        Fill(new Rect(0,top+8,w,1),fileteMesa);
         if(fin)return;
+        if(DominoAncho){
+            Fill(new Rect(0,296,w,104),ink);
+            Dibujo(riel,new Rect(-extra,299,w+extra*2,101));
+            Fill(new Rect(0,299,w,2),fileteMesa);
+            Fill(new Rect(83,303,w-183,93),new Color(.11f,.035f,.06f,.64f),8);
+            return;
+        }
         float baseMano=H-158;
         Fill(new Rect(0,baseMano-3,400,161),ink);
         Dibujo(riel,new Rect(0,baseMano,400,158));

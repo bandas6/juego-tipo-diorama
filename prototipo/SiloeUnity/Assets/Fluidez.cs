@@ -72,7 +72,7 @@ public sealed partial class Tejo {
         if(!foco)InterrumpirGesto();
         else{
             PantallaCompleta();
-            if(mode==Mode.Billar)reintentarGiro=true;
+            if(MesaGiratoria)reintentarGiro=true;
         }
     }
     Fluidez.Vista VistaMedida(out bool activo){
@@ -97,7 +97,7 @@ public sealed partial class Tejo {
                 return Fluidez.Vista.Sapo;
             case Mode.Domino:
                 if(domino.Estado!=Domino.Fin.EnJuego)break;
-                activo=Time.time-golpeFicha<.36f;
+                activo=arrastrandoFicha || Time.time-reparto<.55f || Time.time-golpeFicha<.36f;
                 return Fluidez.Vista.Domino;
             case Mode.Billar:
                 if(faseBillar==FaseBillar.Final || leccionBillar)break;

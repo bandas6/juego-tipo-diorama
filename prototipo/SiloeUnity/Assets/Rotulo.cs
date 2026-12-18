@@ -219,6 +219,10 @@ public sealed partial class Tejo {
         GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1))*Matrix4x4.Translate(margenUI);
         if(EnGiroPantalla){Fill(new Rect(0,0,AnchoVista,H),ink);return;}
         if(BillarAncho){PintarBillarAncho();return;}
+        if(PanelDomino){
+            Fill(new Rect(0,0,AnchoVista,400),ink);
+            GUI.matrix*=Matrix4x4.Translate(OrigenPanelDomino)*Matrix4x4.Scale(new Vector3(EscalaPanelDomino,EscalaPanelDomino,1));
+        }
         PintarVista();
         if(bienvenida>0)Portada();
         if(revelar>0)Fundir(revelar/DuracionLlegada);

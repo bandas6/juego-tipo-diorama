@@ -6,7 +6,7 @@ public sealed partial class Tejo : MonoBehaviour {
     Mode mode{
         get=>modoActual;
         set{
-            bool cambio=(modoActual==Mode.Billar)!=(value==Mode.Billar);
+            bool cambio=MesaGiratoria!=(value==Mode.Billar || value==Mode.Domino);
             modoActual=value;
             if(cambio)OrientarPantalla();
         }
@@ -34,9 +34,9 @@ public sealed partial class Tejo : MonoBehaviour {
     bool Decisiva=>round==Rounds && Mathf.Abs(points[0]-points[1])<=9;
     static readonly int TiempoBarrio=Shader.PropertyToID("_TiempoBarrio");
     float relojBarrio;
-    float Unit=>(BillarAncho?Screen.height:Screen.width)/400f;
+    float Unit=>(VistaAncha?Screen.height:Screen.width)/400f;
     float AltoPantalla=>Screen.height/Unit;
-    float H=>AltoPantalla-margenUI.y;
+    float H=>PanelDomino?600:AltoPantalla-margenUI.y;
     Transform Disc=>court.discs[turn];
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -192,6 +192,7 @@ public sealed partial class Tejo : MonoBehaviour {
 #endif
         Vector2 p=Input.mousePosition;
         p=new Vector2(p.x,Screen.height-p.y)/Unit-margenUI;
+        if(PanelDomino)p=(p-OrigenPanelDomino)/EscalaPanelDomino;
         bool down=Input.GetMouseButtonDown(0),held=Input.GetMouseButton(0),up=Input.GetMouseButtonUp(0);
         if(down && mode!=Mode.Aim && !(mode==Mode.Sapo && faseSapo==FaseSapo.Apunte))press=p;
         if(!paused)sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying || (mode==Mode.Sapo && (faseSapo==FaseSapo.Apunte || faseSapo==FaseSapo.Vuelo)));
@@ -217,7 +218,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.NegocioPatio){AccionNegocio(p,down);return;}
         if(mode==Mode.Parques){AccionParques(p,down);return;}
         if(mode==Mode.Billar){AccionBillar(p,down,held,up);return;}
-        if(mode==Mode.Domino){AccionDomino(p,down);return;}
+        if(mode==Mode.Domino){GestoDomino(p,down,held,up);return;}
         if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
         if(mode==Mode.Viaje){AccionViaje(p,down);return;}
         if(mode==Mode.Ciudad){AccionCiudad(p,down);return;}
@@ -352,6 +353,7 @@ public sealed partial class Tejo : MonoBehaviour {
     // La barra de notificaciones puede quitar el foco sin pausar Unity.
     // Un dedo que quedó fuera del juego no debe lanzar ni elegir una mesa.
     void InterrumpirGesto(){
+        CancelarArrastreFicha();
         girandoRecuerdo=rotandoAro=tocandoSolar=arrastre=girando=false;
         moviendo=-1;
         CancelarTaco();
