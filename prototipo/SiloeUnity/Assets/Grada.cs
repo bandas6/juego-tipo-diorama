@@ -303,11 +303,14 @@ public sealed class Grada {
         Actualizar(0,0,0);
     }
     public const int Capa=29;
+    int enTarima;
     readonly Actor[] pareja=new Actor[2];
     static readonly Gesto[] saludos={Gesto.Asentir,Gesto.Festejar,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir,Gesto.Asombro};
     public void Presentar(int jugador,int rival,int estado){
         foreach(var a in elenco)a.Normal();
-        for(int i=0;i<2;i++){
+        // Los invitados tienen fichas de cuerpo entero en la interfaz de la tarima.
+        enTarima=rival>=6?1:2;
+        for(int i=0;i<enTarima;i++){
             int id=i==0?jugador:rival;
             var a=pareja[i]=elenco[(id+4)%6];
             var g=estado==2?saludos[id]:estado==0?Gesto.Asentir:
@@ -317,7 +320,7 @@ public sealed class Grada {
     }
     public void AnimarPareja(float dt,float t,float h){
         reloj+=dt;
-        for(int i=0;i<2;i++){
+        for(int i=0;i<enTarima;i++){
             var a=pareja[i];
             float llegada=Mathf.SmoothStep(0,1,(t-.09f*i)/.32f);
             float x=(i==0?-1:1)*(102+175*(1-llegada));

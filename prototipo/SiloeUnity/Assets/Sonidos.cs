@@ -43,7 +43,7 @@ public sealed class Sonidos {
     public Sonidos(GameObject camara){
         camara.AddComponent<AudioListener>();
         foreach(string s in Efectos)Cargar(s);
-        for(int i=0;i<6;i++)Cargar("Turno"+i);
+        for(int i=0;i<Tejo.Nombres.Length;i++)Cargar("Turno"+i);
         foreach(string actor in actores)
             foreach(string reaccion in reacciones){
                 Cargar(actor+reaccion);
@@ -93,11 +93,11 @@ public sealed class Sonidos {
         noche.volume=.104f*ambiente*duck;
         barra.volume=.157f*ambiente*duck;
     }
-    public void Reiniciar(bool patio){
+    public void Reiniciar(bool patio,bool plaza=false){
         tiempoGolpe=0;
         gesto.Stop();eco.Stop();publico.Stop();polvora.Stop();material.Stop();viento.Stop();
         Pausar(false);
-        musica.Entrar(patio);
+        musica.Entrar(patio,plaza);
         duck=1;
         Mezclar();
     }

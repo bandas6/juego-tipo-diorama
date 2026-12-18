@@ -2,12 +2,12 @@ using UnityEngine;
 
 // La rocola sigue sonando en los ajustes, pero respeta la suspensión del teléfono.
 public sealed class Rocola {
-    public enum Pista { Esquina, Verbena, Caricatura, Victoria, Derrota, Empate }
-    public static readonly string[] Titulos={"SALSA DE ESQUINA","VERBENA DE BARRIO","SALSA CARICATURESCA"};
-    static readonly string[] preferencias={"siloe.patio.cancion","siloe.cancha.cancion"};
+    public enum Pista { Esquina, Verbena, Caricatura, Galeria, Victoria, Derrota, Empate }
+    public static readonly string[] Titulos={"SALSA DE ESQUINA","VERBENA DE BARRIO","SALSA CARICATURESCA","SON DE GALERÍA"};
+    static readonly string[] preferencias={"siloe.patio.cancion","siloe.cancha.cancion","alameda.cancha.cancion"};
     readonly AudioSource[] fuentes=new AudioSource[System.Enum.GetValues(typeof(Pista)).Length];
     readonly float[] mezcla;
-    readonly int[] elegidas=new int[2];
+    readonly int[] elegidas=new int[3];
     int zona,actual=-1;
     float nivel,atenuacion=1;
     public string Titulo=>Titulos[elegidas[zona]];
@@ -17,7 +17,7 @@ public sealed class Rocola {
     public Rocola(GameObject camara){
         mezcla=new float[fuentes.Length];
         for(int i=0;i<elegidas.Length;i++)
-            elegidas[i]=Mathf.Clamp(PlayerPrefs.GetInt(preferencias[i],i),0,Titulos.Length-1);
+            elegidas[i]=Mathf.Clamp(PlayerPrefs.GetInt(preferencias[i],i==2?3:i),0,Titulos.Length-1);
         for(int i=0;i<fuentes.Length;i++){
             var pista=(Pista)i;
             var fuente=camara.AddComponent<AudioSource>();
@@ -30,8 +30,8 @@ public sealed class Rocola {
             fuentes[i]=fuente;
         }
     }
-    public void Entrar(bool patio){
-        zona=patio?0:1;
+    public void Entrar(bool patio,bool plaza=false){
+        zona=patio?0:plaza?2:1;
         atenuacion=1;
         Poner((Pista)elegidas[zona]);
     }

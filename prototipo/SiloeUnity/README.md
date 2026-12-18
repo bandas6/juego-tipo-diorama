@@ -8,7 +8,13 @@ La aplicación abre **Cali**. Toca **Jugar en Siloé** o **Seguir el duelo** par
 
 [Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
 
-Alameda y San Antonio muestran adelantos. Solo Siloé permite jugar.
+### Copa Alameda
+
+Gana la copa de Siloé con cualquier personaje y toca la plaza de **Alameda** en Cali. Las copas anteriores también cuentan. **Ver ruta** muestra los cinco rivales del barrio seleccionado. Puedes volver a Siloé sin perder las rondas completas de Alameda. San Antonio sigue como adelanto.
+
+La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **Mi Patio → Decorar mi patio → Frutas** puedes probarlas y elegir su posición en **Lados**.
+
+[Prueba en Android](capturas/alameda/Alameda.jpg) · [Pruebas de dificultad y progreso](../../docs/REY-DE-SILOE.md) · [El Coste, El Tureño y Javier el Paisa](capturas/alameda/Invitados.png)
 
 ### Decorar Mi Patio
 
@@ -75,7 +81,7 @@ El Flaco, el Mono, Don Gilberto y Marleny tienen dos reacciones por gesto. La mu
 
 Las comparaciones alternan la versión anterior y la siguiente de cada personaje. Se oyen el festejo del Flaco, la sorpresa del Mono, el lamento de Don Gilberto y el festejo de Marleny. La partida de 26 segundos se grabó directamente en Android con la versión B y su audio de juego.
 
-La nota musical del patio abre **La rocola**. En la cancha se abre con **Pausa**. Usa las flechas para escuchar las tres canciones y elegir la que quieres en cada lugar. El patio comienza con *Salsa de esquina* y la cancha con *Verbena de barrio*. Puedes seleccionar *Salsa caricaturesca* en ambos. [Escuchar los temas completos](../../arte/audio/siloe/musica/README.md).
+La nota musical del patio abre **La rocola**. En la cancha se abre con **Pausa**. Usa las flechas para escuchar las cuatro canciones y elegir la que quieres en cada lugar. El patio comienza con *Salsa de esquina*, Siloé con *Verbena de barrio* y Alameda con [Son de galería](../../arte/audio/siloe/musica/E-Son-de-galeria.mp3). Puedes seleccionar *Salsa caricaturesca* en los tres espacios. [Escuchar los temas de Siloé](../../arte/audio/siloe/musica/README.md).
 
 La música baja al apuntar y durante el vuelo, los golpes y las reacciones. Al terminar las cinco rondas suena un remate distinto para victoria, derrota o empate. [Escucha los tres remates en ese orden](capturas/sonido/Remates.mp3). En la pausa puedes preescuchar la música mientras los efectos y la partida siguen detenidos.
 

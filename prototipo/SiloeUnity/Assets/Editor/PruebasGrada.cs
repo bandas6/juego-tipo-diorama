@@ -38,6 +38,13 @@ public static class PruebasGrada {
                     for(int i=0;i<4;i++)Verificar(grada.Accion(i)==G.Festejar && grada.Frente(i).y>1,"celebración");
                 }
             }
+            for(int j=0;j<6;j++)for(int rival=6;rival<Tejo.Nombres.Length;rival++){
+                grada.Presentar(j,rival,2);
+                grada.AnimarPareja(.03f,.8f,820);
+                Verificar(root.GetComponentsInChildren<SkinnedMeshRenderer>().Length==1,"tarima con invitado");
+                grada.EnCancha(j,rival);
+                Verificar(root.GetComponentsInChildren<SkinnedMeshRenderer>().Length==4,"grada de Alameda");
+            }
             grada.EnCancha(0,1);
             for(int k=0;k<22;k++)grada.Actualizar(1f/30,0,0);
             foreach(var a in actores){

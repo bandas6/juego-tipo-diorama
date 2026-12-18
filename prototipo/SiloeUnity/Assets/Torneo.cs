@@ -2,7 +2,8 @@ using UnityEngine;
 
 public sealed partial class Tejo {
     LigaSiloe liga;
-    LigaSiloe.Ruta Ruta=>liga.rutas[jugador];
+    LigaSiloe.Ruta Ruta=>(Alameda?liga.plaza:liga.rutas)[jugador];
+    int CopasZona=>Alameda?liga.copasPlaza:liga.copas;
     LigaSiloe.Premio premio;
     bool enLiga;
     int rivalLibre,paso;
@@ -55,7 +56,7 @@ public sealed partial class Tejo {
         rivalLibre=Rival;
         enLiga=true;
         paso=Ruta.victorias;
-        Rival=LigaSiloe.Oponente(jugador,paso);
+        Rival=Oponente(paso);
         Play();
     }
     void PantallaLiga(){
@@ -64,9 +65,9 @@ public sealed partial class Tejo {
         Card(Volver,paper,15);
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         Dibujo(Arte("corona"),Cuadro(new Vector2(200,.081f*H),48*Escala));
-        Title("EL REY DE SILOÉ",.145f*H,34,gold);
+        Title((Alameda?"COPA ALAMEDA":"EL REY DE SILOÉ"),.145f*H,34,gold);
         int actual=Ruta.victorias;
-        int rival=LigaSiloe.Oponente(jugador,actual);
+        int rival=Oponente(actual);
         var datos=Centrar(.226f*H,346,Mathf.Min(74,.092f*H));
         Card(datos,ink,19);
         var cara=new Vector2(66,datos.center.y);
@@ -76,12 +77,12 @@ public sealed partial class Tejo {
         Fill(new Rect(103,cara.y+18,170,6),new Color(.38f,.28f,.38f),3);
         Fill(new Rect(103,cara.y+18,1+(liga.experiencia%100)*1.69f,6),jade,3);
         Fill(Copas,jade,13);
-        Text(new Rect(280,cara.y-22,87,24),liga.copas+(liga.copas==1?" COPA":" COPAS"),13,gold);
+        Text(new Rect(280,cara.y-22,87,24),CopasZona+(CopasZona==1?" COPA":" COPAS"),13,gold);
         Text(new Rect(280,cara.y+1,87,22),"VER COPAS",11,paper);
         Title((Ruta.rondas>0?"RONDA "+(Ruta.rondas+1)+"   •   ":"")+"DUELO "+(actual+1)+" DE 5",.313f*H,16,paper);
         Fill(Centrar(.385f*H,296,5),gold,2);
         for(int i=0;i<5;i++){
-            int id=LigaSiloe.Oponente(jugador,i);
+            int id=Oponente(i);
             Vector2 c=new Vector2(56+i*72,.385f*H);
             float r=i==actual?33:26;
             Dot(c,r+3,ink);Dot(c,r,i==actual?gold:i<actual?jade:paper);
@@ -93,13 +94,13 @@ public sealed partial class Tejo {
         }
         var ficha=Centrar(.548f*H,352,.185f*H);
         Card(ficha,new Color32(57,25,62,255),22);
-        Text(Centrar(.485f*H,344,32),Nombres[rival],22,gold);
-        Text(Centrar(.527f*H,344,26),Rivales.Rasgo[rival],14,paper);
+        Text(Centrar(.485f*H,344,32),Nombres[rival],rival==10?19:22,gold);
+        Text(Centrar(.527f*H,344,26),Rivales.Perfil(rival),Alameda?13:14,paper);
         Text(Centrar(.572f*H,345,32),Rivales.Pista[rival].ToUpperInvariant(),13,paper);
         for(int i=0;i<5;i++)Fill(new Rect(124+31*i,.607f*H,26,8),i<=actual?gold:ink,4);
-        string nota=liga.Acabados==1?(100-liga.experiencia)+" XP MÁS PARA EL TEJO PACÍFICO":liga.Acabados==2?(200-liga.experiencia)+" XP MÁS PARA EL TEJO GUAYABA":
-            liga.Acabados==3?"GANA LA COPA PARA EL TEJO ORO":"TODOS LOS ACABADOS";
-        Text(Centrar(.672f*H,375,28),nota,13,gold);
+        string nota=Alameda?(CopasZona==0?"PREMIO DE COPA • CANASTAS DE FRUTA":"CANASTAS DE FRUTA DESBLOQUEADAS"):liga.Acabados==1?(100-liga.experiencia)+" XP MÁS PARA EL TEJO PACÍFICO":liga.Acabados==2?(200-liga.experiencia)+" XP MÁS PARA EL TEJO GUAYABA":
+            liga.Acabados==3?"GANA LA COPA PARA EL TEJO ORO":"ALAMEDA ABIERTA   •   FAROLES EN MI PATIO";
+        Text(Centrar(.672f*H,375,28),nota,Alameda?12:13,gold);
         Card(Acabado,ink,16);
         GUI.DrawTexture(new Rect(45,Acabado.center.y-18,42,36),Arte("disco"),ScaleMode.ScaleToFit,true,0,LigaSiloe.Tinte(liga.acabado),0,0);
         Text(Acabado,"TEJO "+LigaSiloe.Esmaltes[liga.acabado],16,paper);
@@ -139,19 +140,20 @@ public sealed partial class Tejo {
         GUI.DrawTexture(Centrar(y-7*k+Mathf.Sin(Time.time*3)*3,86*k,78*k),Arte("disco"),ScaleMode.ScaleToFit,true,0,LigaSiloe.Tinte(3),0,0);
         var placa=Centrar(y+85*k,196*k,42*k);
         Card(placa,ink,12);
-        Text(placa,liga.copas+(liga.copas==1?" COPA":" COPAS"),20,gold);
-        Title("CAMPEONES DE SILOÉ",.54f*H,18,paper);
+        Text(placa,CopasZona+(CopasZona==1?" COPA":" COPAS"),20,gold);
+        Title("CAMPEONES DE "+barrios[zona],.54f*H,18,paper);
         for(int i=0;i<6;i++){
             var c=new Vector2(45+62*i,H*.618f);
-            bool tiene=liga.Campeon(i);
+            bool tiene=liga.Campeon(i,Alameda);
             Dot(c,30,ink);Dot(c,28,tiene?gold:paper);
             Dibujo(caras[i],Cuadro(c,50),25);
             if(tiene)Dibujo(Arte("corona"),Cuadro(c+Vector2.down*28,29));
             else Fill(Cuadro(c,50),new Color(.08f,.04f,.1f,.65f),25);
         }
-        Text(Centrar(.724f*H,360,60),liga.copas==0?"GANA LOS CINCO DUELOS\nPARA GANAR ORO Y FAROLES":liga.campeones==63?"¡TODO EL BARRIO ES CAMPEÓN!":"¡TEJO DE ORO Y FAROLES!",16,gold);
+        Text(Centrar(.724f*H,360,60),Alameda?(CopasZona==0?"GANA LOS CINCO DUELOS\nPARA DECORAR CON FRUTAS":"¡CANASTAS DE FRUTA PARA TU PATIO!"):
+            CopasZona==0?"GANA LOS CINCO DUELOS\nPARA GANAR ORO Y FAROLES":liga.campeones==63?"¡TODO EL BARRIO ES CAMPEÓN!":"¡TEJO DE ORO Y FAROLES!\nALAMEDA YA ESTÁ ABIERTA",16,gold);
         Rotulo("boton",PlayButton.center.y+2,362);
-        Text(PlayButton,liga.copas>0?"DECORAR MI PATIO":"VOLVER AL TORNEO",19,ink);
+        Text(PlayButton,CopasZona>0?"DECORAR MI PATIO":"VOLVER AL TORNEO",19,ink);
     }
     void Tarima(bool cierre){
         mode=cierre?Mode.Festejo:Mode.Presentacion;
@@ -184,9 +186,16 @@ public sealed partial class Tejo {
     void PintarDuelo(){
         bool cierre=mode==Mode.Festejo;
         Banderas(-20);
-        Title(cierre?(premio.copa?"¡REY DE SILOÉ!":"FIN DEL DUELO"):
+        if(Rival>=6){
+            float llegada=Mathf.SmoothStep(0,1,(elapsed-.09f)/.32f);
+            float x=302+175*(1-llegada);
+            float alto=Mathf.Min(290,H*.343f);
+            Dibujo(Arte("cuerpo"+Rival),new Rect(x-alto*.25f,H*.606f-alto,alto*.5f,alto));
+            if(cierre && points[1]>points[0])Dibujo(Arte("corona"),Cuadro(new Vector2(x,H*.606f-alto-10),49));
+        }
+        Title(cierre?(premio.copa?(Alameda?"¡COPA ALAMEDA!":"¡REY DE SILOÉ!"):"FIN DEL DUELO"):
               enLiga?(paso==4?"LA FINAL":"DUELO "+(paso+1)+" DE 5"):"DUELO LIBRE",.12f*H,29,gold);
-        Title(cierre?points[0]+"   -   "+points[1]:enLiga?"EL REY DE SILOÉ":"EL PATIO DE SILOÉ",.177f*H,cierre?28:17,paper);
+        Title(cierre?points[0]+"   -   "+points[1]:enLiga?(Alameda?Rival>=8?"COPA ALAMEDA  •  "+Rivales.Origen[Rival-6]:"COPA ALAMEDA":"EL REY DE SILOÉ"):"EL PATIO DE SILOÉ",.177f*H,cierre?28:enLiga && Alameda?14:17,paper);
         if(!cierre){
             Dot(new Vector2(200,.424f*H),27,ink);
             Dot(new Vector2(200,.424f*H),23,red);
@@ -196,10 +205,10 @@ public sealed partial class Tejo {
             int id=i==0?jugador:Rival;
             var r=new Rect(14+197*i,.627f*H,175,44);
             Card(r,i==0?gold:red,11);
-            Text(r,Nombres[id],id>=4?16:18,i==0?ink:paper);
+            Text(r,Nombres[id],id==10?13:id>=4?16:18,i==0?ink:paper);
         }
         Title(cierre?(premio.copa?"¡LA COPA ES TUYA!":points[0]==points[1]?"EMPATE":points[0]>points[1]?"¡GANASTE!":"GANÓ "+Nombres[Rival]):
-              Rivales.Rasgo[Rival],.752f*H,20,gold);
+              Rivales.Rasgo[Rival],.752f*H,Rival==10?17:20,gold);
         Text(Centrar(.804f*H,394,36),cierre?"+"+premio.xp+" XP   •   NIVEL "+liga.Nivel:
              Rivales.Pista[Rival].ToUpperInvariant(),14,paper);
         Button(Omitir,cierre?"VER RESULTADO":"A LA CANCHA",gold,17);
@@ -229,9 +238,9 @@ public sealed partial class Tejo {
         }
     }
     void Terminar(){
-        premio=liga.Finalizar(jugador,enLiga,points[0],points[1]);
+        premio=liga.Finalizar(jugador,enLiga,points[0],points[1],enLiga && Alameda);
         liga.Guardar();
-        Debug.Log($"Siloe cierre torneo={enLiga} paso={paso} XP={liga.experiencia} copas={liga.copas}");
+        Debug.Log($"Siloe cierre torneo={enLiga} plaza={enLiga && Alameda} paso={paso} XP={liga.experiencia} copas={CopasZona}");
         sonido.musica.Final(points[0],points[1]);
         Tarima(true);
     }

@@ -6,25 +6,26 @@ public struct Decoracion {
     const string Clave="siloe.patio.v1";
     public int toldo;
     public int flores;
-    public bool luces;
+    public bool luces,frutas;
     public static readonly Color[] Colores={new Color32(244,68,46,255),new Color32(12,212,199,255),
         new Color32(245,70,160,255),new Color32(255,181,14,255)};
-    public int Codigo(int copas)=>Mathf.Clamp(toldo,0,3) | (Mathf.Clamp(flores,0,3)<<2) | (luces && copas>0?16:0);
-    public static Decoracion Leer(int codigo,int copas){
-        if(codigo<0 || codigo>31)return default;
-        return new Decoracion{toldo=codigo&3,flores=(codigo>>2)&3,luces=copas>0 && (codigo&16)!=0};
+    public int Codigo(int copas,int plaza=0)=>Mathf.Clamp(toldo,0,3) | (Mathf.Clamp(flores,0,3)<<2) | (luces && copas>0?16:0) | (frutas && plaza>0?32:0);
+    public static Decoracion Leer(int codigo,int copas,int plaza=0){
+        if(codigo<0 || codigo>63)return default;
+        return new Decoracion{toldo=codigo&3,flores=(codigo>>2)&3,luces=copas>0 && (codigo&16)!=0,frutas=plaza>0 && (codigo&32)!=0};
     }
-    public static Decoracion Cargar(int copas)=>Leer(PlayerPrefs.GetInt(Clave,0),copas);
-    public void Guardar(int copas){
-        PlayerPrefs.SetInt(Clave,Codigo(copas));
+    public static Decoracion Cargar(int copas,int plaza)=>Leer(PlayerPrefs.GetInt(Clave,0),copas,plaza);
+    public void Guardar(int copas,int plaza){
+        PlayerPrefs.SetInt(Clave,Codigo(copas,plaza));
         PlayerPrefs.Save();
     }
 }
 
 public sealed class PiezasPatio {
+    readonly Mesh flor,canasta;
     readonly GameObject[] materas=new GameObject[4],luces=new GameObject[2];
     static readonly int ColorToldo=Shader.PropertyToID("_ColorToldo");
-    static Mesh Pieza(string nombre){
+    public static Mesh Pieza(string nombre){
         var datos=Resources.Load<TextAsset>(nombre);
         var m=Cali.Leer(datos.bytes);
         m.name=nombre;
@@ -33,7 +34,8 @@ public sealed class PiezasPatio {
         return m;
     }
     public PiezasPatio(Transform cancha,Transform mapa){
-        var flor=Pieza("Matera");
+        flor=Pieza("Matera");
+        canasta=Pieza("Canasta");
         var luz=Pieza("Faroles");
         var material=new Material(Resources.Load<Shader>("Barrio"));
         GameObject Colocar(Transform padre,Mesh m,Vector3 pos,float escala){
@@ -64,7 +66,10 @@ public sealed class PiezasPatio {
     }
     public void Aplicar(Decoracion d){
         Shader.SetGlobalColor(ColorToldo,d.toldo==0?Color.clear:Decoracion.Colores[d.toldo]);
-        for(int i=0;i<materas.Length;i++)materas[i].SetActive((d.flores&(1<<(i%2)))!=0);
+        for(int i=0;i<materas.Length;i++){
+            materas[i].GetComponent<MeshFilter>().sharedMesh=d.frutas?canasta:flor;
+            materas[i].SetActive((d.flores&(1<<(i%2)))!=0);
+        }
         foreach(var luz in luces)luz.SetActive(d.luces);
     }
 }

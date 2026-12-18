@@ -7,6 +7,9 @@ public sealed partial class Tejo {
     int zona;
     float entrar;
     bool directo;
+    bool Alameda=>zona==1 && liga.AlamedaAbierta;
+    bool Disponible=>zona==0 || Alameda;
+    int Oponente(int paso)=>LigaSiloe.Oponente(jugador,paso,Alameda);
     static readonly string[] barrios={"SILOÉ","ALAMEDA","SAN ANTONIO","MI PATIO"};
     static readonly Rect[] sitios={
         new Rect(8,370,179,187),new Rect(209,243,172,172),
@@ -32,7 +35,8 @@ public sealed partial class Tejo {
         piezas.Aplicar(decorado);
         paused=false;
         seleccionCiudad=false;
-        zona=0;entrar=0;
+        if(!Disponible)zona=0;
+        entrar=0;
         fondoPatio.SetActive(false);
         sonido.Reiniciar(true);
         Application.targetFrameRate=20;
@@ -49,7 +53,7 @@ public sealed partial class Tejo {
                 return;
             }
         }
-        ciudad.Mostrar(MapaH/H,.30f*Mathf.SmoothStep(0,1,entrar/.37f));
+        ciudad.Mostrar(MapaH/H,.30f*Mathf.SmoothStep(0,1,entrar/.37f),Alameda);
         if(!down || entrar>0)return;
         if(PerfilCali.Contains(p)){
             seleccionCiudad=true;
@@ -68,15 +72,16 @@ public sealed partial class Tejo {
             ciudad.Ocultar();Patio();return;
         }
         if(PieCali(1).Contains(p)){
+            if(!Disponible)zona=0;
             directo=false;entrar=.001f;return;
         }
         if(JugarZona.Contains(p)){
-            if(zona!=0){zona=0;return;}
+            if(!Disponible){zona=0;return;}
             directo=true;entrar=.001f;return;
         }
         int lugar=BarrioEn(p,MapaH);
         if(lugar==3){ciudad.Ocultar();Patio();}
-        else if(lugar==0 && zona==0){directo=false;entrar=.001f;}
+        else if(lugar==zona && Disponible){directo=false;entrar=.001f;}
         else if(lugar>=0)zona=lugar;
     }
     void IconoCiudad(string nombre,Vector2 centro,float lado,Color tinte){
@@ -91,7 +96,7 @@ public sealed partial class Tejo {
         var matrix=GUI.matrix;
         if(activo)pos.y+=2*Mathf.Sin(Time.time*3);
         GUI.matrix=matrix*Matrix4x4.TRS(pos,Quaternion.Euler(0,0,-3),Vector3.one);
-        Color color=activo?gold:i==3?jade:new Color32(63,33,76,255);
+        Color color=activo?gold:i==1 && liga.AlamedaAbierta?red:i==3?jade:new Color32(63,33,76,255);
         if(activo){
             GUI.matrix=matrix*Matrix4x4.TRS(pos+Vector2.down*(h*.48f),Quaternion.Euler(0,0,42),Vector3.one);
             Fill(Cuadro(Vector2.zero,21),ink,3);
@@ -99,7 +104,7 @@ public sealed partial class Tejo {
             GUI.matrix=matrix*Matrix4x4.TRS(pos,Quaternion.Euler(0,0,-3),Vector3.one);
         }
         Card(new Rect(-w/2,-h/2,w,h),color,9);
-        IconoCiudad(i==0?"copa":i==3?"casa":"llave",new Vector2(-w/2+18,0),activo?23:18,activo?ink:gold);
+        IconoCiudad(i==0 || (i==1 && liga.AlamedaAbierta)?"copa":i==3?"casa":"llave",new Vector2(-w/2+18,0),activo?23:18,activo?ink:gold);
         Text(new Rect(-w/2+30,-h/2,w-33,h),barrios[i],i==0?19:i==2?14:15,activo?ink:paper);
         GUI.matrix=matrix;
     }
@@ -127,23 +132,23 @@ public sealed partial class Tejo {
         float tam=Mathf.Min(102,panel*.37f);
         var centro=new Vector2(72,y);
         int actual=Ruta.victorias;
-        if(zona==0){
-            int otro=LigaSiloe.Oponente(jugador,actual);
+        if(Disponible){
+            int otro=Oponente(actual);
             Dibujo(medallas[otro],Cuadro(centro,tam));
-            Text(new Rect(126,y-39,248,22),"SILOÉ   •   DUELO "+(actual+1)+" DE 5",14,gold);
-            Text(new Rect(125,y-19,250,38),Nombres[otro],otro>=4?23:26,paper);
-            string detalle=Ruta.rondas>0?"RONDA "+(Ruta.rondas+1)+"    •    "+Ruta.propio+" - "+Ruta.contrario:Rivales.Rasgo[otro];
+            Text(new Rect(126,y-39,248,22),barrios[zona]+"   •   DUELO "+(actual+1)+" DE 5",14,gold);
+            Text(new Rect(125,y-19,250,38),Nombres[otro],otro==10?19:otro>=4?23:26,paper);
+            string detalle=Ruta.rondas>0?"RONDA "+(Ruta.rondas+1)+"    •    "+Ruta.propio+" - "+Ruta.contrario:otro>=8?Rivales.Origen[otro-6]:Rivales.Rasgo[otro];
             Text(new Rect(125,y+18,250,23),detalle,14,paper);
         }else{
             Dot(centro,tam*.44f,ink);
             IconoCiudad("llave",centro,tam*.54f,gold);
-            Text(new Rect(126,y-40,248,24),"PRÓXIMAMENTE",14,gold);
+            Text(new Rect(126,y-40,248,24),zona==1?"GANA LA COPA DE SILOÉ":"PRÓXIMAMENTE",14,gold);
             Text(new Rect(125,y-19,250,38),barrios[zona],23,paper);
             Text(new Rect(125,y+17,250,25),zona==1?"LA PLAZA · LUCHO":"EL MIRADOR · VICKY",13,paper);
         }
         var r=JugarZona;
         Rotulo("boton",r.center.y+1,Mathf.Min(371,panel*1.53f));
-        Text(r,zona!=0?"VOLVER A SILOÉ":Ruta.rondas>0?"SEGUIR EL DUELO":actual==4?"JUGAR LA FINAL":"JUGAR EN SILOÉ",21,ink);
+        Text(r,!Disponible?"VOLVER A SILOÉ":Ruta.rondas>0?"SEGUIR EL DUELO":actual==4?"JUGAR LA FINAL":"JUGAR EN "+barrios[zona],Alameda?19:21,ink);
         for(int i=0;i<2;i++){
             var pie=PieCali(i);
             IconoCiudad(i==0?"casa":"mapa",new Vector2(pie.x+31,pie.center.y),23,gold);

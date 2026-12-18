@@ -5,12 +5,14 @@ public sealed partial class Tejo {
     Decoracion decorado,borrador;
     int seccion;
     bool desdeCopa,vistaTiro,girando;
+    int ladosAntesDeProbar;
     float avisoPatio;
-    static readonly string[] tipos={"toldo","flores","luces"};
-    static readonly string[] secciones={"TOLDO","MATERAS","LUCES"};
+    static readonly string[] tipos={"toldo","flores","luces","frutas"};
+    static readonly string[] secciones={"TOLDO","LADOS","LUCES","FRUTAS"};
     static readonly string[] tonos={"CORAL","TURQUESA","GUAYABA","MANGO"};
     static readonly string[] lugares={"NINGUNA","IZQ.","DER.","AMBAS"};
     static readonly Color uva=new Color32(65,37,77,255);
+    bool PruebaFruta=>borrador.frutas && liga.copasPlaza==0;
     bool SoloPrueba=>borrador.luces && liga.copas==0;
     Rect DecorarPatio=>Centrar(H*.647f,245,Mathf.Min(48,H*.069f));
     float AltoTaller=>Mathf.Clamp(H*.40f,254,342);
@@ -18,9 +20,9 @@ public sealed partial class Tejo {
     Rect Deshacer=>new Rect(287,25,101,48);
     Rect VerTiro=>Centrar(Tope-36,193,48);
     Rect GuardarPatio=>Centrar(H-AltoTaller*.153f,334,Mathf.Min(69,AltoTaller*.25f));
-    Rect Pestana(int i)=>new Rect(16+124*i,Tope+14,118,AltoTaller*.245f);
+    Rect Pestana(int i)=>new Rect(15+94*i,Tope+14,88,AltoTaller*.245f);
     Rect Variante(int i){
-        float paso=seccion==2?182:91;
+        float paso=seccion>=2?182:91;
         return new Rect(22+i*paso,Tope+AltoTaller*.347f,paso-8,AltoTaller*.218f);
     }
     void EntradaTaller(){
@@ -36,13 +38,19 @@ public sealed partial class Tejo {
     }
     void AbrirTaller(bool premioCopa){
         desdeCopa=premioCopa;
-        seccion=desdeCopa?2:0;
+        seccion=desdeCopa?(Alameda?3:2):0;
         vistaTiro=girando=false;
         borrador=decorado;
-        if(desdeCopa && liga.copas>0)borrador.luces=true;
+        if(desdeCopa && Alameda)ElegirFruta(true);
+        else if(desdeCopa && liga.copas>0)borrador.luces=true;
         mode=Mode.Decorar;
         piezas.Aplicar(borrador);
         VistaPatio();
+    }
+    void ElegirFruta(bool fruta){
+        if(fruta && !borrador.frutas)ladosAntesDeProbar=borrador.flores;
+        borrador.frutas=fruta;
+        if(borrador.flores==0)borrador.flores=3;
     }
     void AccionTaller(Vector2 p,bool down,bool held){
         bool atras=Input.GetKeyDown(KeyCode.Escape);
@@ -75,19 +83,21 @@ public sealed partial class Tejo {
             fondoPatio.SetActive(false);
             court.Diorama(false);
         }else if(GuardarPatio.Contains(p)){
-            decorado=Decoracion.Leer(borrador.Codigo(liga.copas),liga.copas);
-            decorado.Guardar(liga.copas);
+            if(PruebaFruta)borrador.flores=ladosAntesDeProbar;
+            decorado=Decoracion.Leer(borrador.Codigo(liga.copas,liga.copasPlaza),liga.copas,liga.copasPlaza);
+            decorado.Guardar(liga.copas,liga.copasPlaza);
             avisoPatio=Time.time+1.7f;
             Patio();
         }else if(p.y<Tope){
             girando=true;
         }else{
-            for(int i=0;i<3;i++)if(Pestana(i).Contains(p)){seccion=i;return;}
-            for(int i=0;i<(seccion==2?2:4);i++){
+            for(int i=0;i<4;i++)if(Pestana(i).Contains(p)){seccion=i;return;}
+            for(int i=0;i<(seccion>=2?2:4);i++){
                 if(!Variante(i).Contains(p))continue;
                 if(seccion==0)borrador.toldo=i;
-                else if(seccion==1)borrador.flores=i;
-                else borrador.luces=i==1;
+                else if(seccion==1)borrador.flores=ladosAntesDeProbar=i;
+                else if(seccion==2)borrador.luces=i==1;
+                else ElegirFruta(i==1);
                 piezas.Aplicar(borrador);
                 return;
             }
@@ -96,7 +106,7 @@ public sealed partial class Tejo {
     void PintarTaller(){
         if(vistaTiro){
             Card(Centrar(46,251,40),ink,18);
-            Text(Centrar(46,251,40),SoloPrueba?"FAROLES • VISTA PREVIA":"MI PATIO • VISTA PREVIA",15,gold);
+            Text(Centrar(46,251,40),(SoloPrueba || PruebaFruta)?"PREMIO • VISTA PREVIA":"MI PATIO • VISTA PREVIA",15,gold);
             Card(Centrar(H-66,272,50),paper,18);
             Text(Centrar(H-66,272,50),"VOLVER AL TALLER",18,ink);
             return;
@@ -111,20 +121,24 @@ public sealed partial class Tejo {
         Text(VerTiro,"VER DESDE LA RAYA",14,paper);
         Fill(new Rect(0,Tope-3,400,AltoTaller+23),gold,26);
         Fill(new Rect(0,Tope,400,AltoTaller+20),ink,26);
-        for(int i=0;i<3;i++){
+        for(int i=0;i<4;i++){
             var r=Pestana(i);
             bool activa=i==seccion;
             Fill(r,activa?gold:uva,14);
             IconoCiudad(tipos[i],r.center+Vector2.down*9,r.height*.64f,Color.white);
             Text(new Rect(r.x,r.yMax-25,r.width,22),secciones[i],13,activa?ink:paper);
-            if(i==2 && liga.copas==0)IconoCiudad("llave",new Vector2(r.xMax-17,r.y+16),18,activa?ink:gold);
+            if((i==2 && liga.copas==0) || (i==3 && liga.copasPlaza==0))IconoCiudad("llave",new Vector2(r.xMax-17,r.y+16),18,activa?ink:gold);
         }
-        int elegido=seccion==0?borrador.toldo:seccion==1?borrador.flores:borrador.luces?1:0;
-        for(int i=0;i<(seccion==2?2:4);i++){
+        int elegido=seccion==0?borrador.toldo:seccion==1?borrador.flores:(seccion==2?borrador.luces:borrador.frutas)?1:0;
+        for(int i=0;i<(seccion>=2?2:4);i++){
             bool activo=i==elegido;
             var r=Variante(i);
             Fill(r,activo?paper:uva,12);
             var color=activo?ink:paper;
+            if(seccion==3){
+                Text(r,i==0?"GIRASOLES":liga.copasPlaza>0?"CANASTAS":"PROBAR FRUTAS",15,color);
+                continue;
+            }
             if(seccion==2){
                 Text(r,i==0?"SIN FAROLES":liga.copas>0?"CON FAROLES":"PROBAR FAROLES",15,color);
                 continue;
@@ -136,17 +150,18 @@ public sealed partial class Tejo {
                 Fill(new Rect(c.x-9,c.y-12,18,24),activo?jade:ink,4);
                 for(int j=0;j<2;j++){
                     var lugar=c+Vector2.right*(j==0?-20:20);
-                    if((i&(1<<j))!=0)IconoCiudad("flores",lugar,24,Color.white);
+                    if((i&(1<<j))!=0)IconoCiudad(borrador.frutas?"frutas":"flores",lugar,24,Color.white);
                     else Dot(lugar,3,activo?ink:paper);
                 }
             }
             Text(new Rect(r.x,r.yMax-24,r.width,22),seccion==0?tonos[i]:lugares[i],12,color);
         }
-        string pista=seccion==2 && liga.copas==0?"Gana la copa de Siloé para instalarlos":
+        string pista=seccion==3 || PruebaFruta?(liga.copasPlaza==0?"Gana la copa de Alameda para usar frutas":"Elige la posición en Lados"):
+            seccion==2 && liga.copas==0?"Gana la copa de Siloé para instalarlos":
             SoloPrueba?"Faroles en prueba · Gana la copa de Siloé":
             seccion==2?"Premio de la copa de Siloé":"Se verá en Cali y en tus duelos libres";
         Text(Centrar(Tope+.652f*AltoTaller,386,40),pista,13,gold);
         Rotulo("boton",GuardarPatio.center.y+2,Mathf.Min(350,AltoTaller*1.24f));
-        Text(GuardarPatio,SoloPrueba?"GUARDAR SIN FAROLES":"GUARDAR PATIO",19,ink);
+        Text(GuardarPatio,PruebaFruta?(SoloPrueba?"GUARDAR SIN PREMIOS":"GUARDAR SIN FRUTAS"):SoloPrueba?"GUARDAR SIN FAROLES":"GUARDAR PATIO",19,ink);
     }
 }

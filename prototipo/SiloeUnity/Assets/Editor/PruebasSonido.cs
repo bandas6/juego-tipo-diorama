@@ -12,8 +12,8 @@ public static class PruebasSonido {
     }
     public static void Ejecutar(){
         foreach(string n in Sonidos.Efectos)Revisar(n);
-        for(int i=0;i<6;i++)Revisar("Turno"+i,true);
-        Verificar(Resources.LoadAll<AudioClip>("Audio").Length==42,"banco inesperado");
+        for(int i=0;i<Tejo.Nombres.Length;i++)Revisar("Turno"+i,true);
+        Verificar(Resources.LoadAll<AudioClip>("Audio").Length==47,"banco inesperado");
         foreach(Golpe g in System.Enum.GetValues(typeof(Golpe))){
             if(g!=Golpe.Ninguno)Revisar(g.ToString());
         }
@@ -41,17 +41,17 @@ public static class PruebasSonido {
                 Verificar(Sonidos.Elegir(i,turno,choque,0)==actor+(i%2==0?"Pena":"Susto"),"choque");
             Verificar(Sonidos.Elegir(i,turno,Golpe.Greda,0)==null,"greda");
         }
-        float[] duraciones={16*240f/103,40,18*240f/114,4.49f,1.095f,2.064f};
+        float[] duraciones={16*240f/103,40,18*240f/114,16*240f/108,4.49f,1.095f,2.064f};
         foreach(Rocola.Pista p in System.Enum.GetValues(typeof(Rocola.Pista))){
             var pista=Resources.Load<AudioClip>("Musica/"+p);
             Verificar(pista && pista.channels==2 && Mathf.Abs(pista.length-duraciones[(int)p])<.05f,"duración o estéreo "+p);
             Verificar(pista.loadType==AudioClipLoadType.CompressedInMemory,"compresión "+p);
-            Verificar(Rocola.Bucle(p)==((int)p<3),"bucle "+p);
+            Verificar(Rocola.Bucle(p)==((int)p<4),"bucle "+p);
         }
         Verificar(Rocola.Resultado(6,3)==Rocola.Pista.Victoria,"victoria");
         Verificar(Rocola.Resultado(1,9)==Rocola.Pista.Derrota,"derrota");
         Verificar(Rocola.Resultado(4,4)==Rocola.Pista.Empate,"empate");
-        Verificar(Rocola.Siguiente(0,-1)==2 && Rocola.Siguiente(2,1)==0,"volver al principio");
-        Debug.Log("Siloe OK: 12 efectos, 6 llamadas, 24 reacciones, 4 personajes, rocola, 3 canciones y 3 remates.");
+        Verificar(Rocola.Siguiente(0,-1)==3 && Rocola.Siguiente(3,1)==0,"volver al principio");
+        Debug.Log("Siloe OK: 12 efectos, 11 llamadas, 24 reacciones, 4 personajes, rocola, 4 canciones y 3 remates.");
     }
 }

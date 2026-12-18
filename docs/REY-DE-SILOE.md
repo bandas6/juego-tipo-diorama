@@ -1,5 +1,29 @@
 # El Rey de Siloé
 
+## Copa Alameda · 17 de diciembre de 2026
+
+La primera copa de Siloé abre Alameda para todo el perfil, incluidas las copas anteriores a esta actualización. En Cali, el primer toque sobre la plaza selecciona el barrio. El segundo abre la ruta. El botón amarillo inicia el duelo o lo reanuda. Cada uno de los seis personajes jugables tiene su propio marcador en cada barrio. Se comparten el nivel y los acabados. Las copas y la lista de campeones se llevan por separado.
+
+[Ruta, presentación y primer tiro en Android](../prototipo/SiloeUnity/capturas/alameda/Alameda.jpg) · [Comparación entre el patio libre y la plaza](../prototipo/SiloeUnity/capturas/alameda/Comparacion.jpg) · [Fichas de los invitados](../arte/krita/grada/Alameda.md)
+
+| Duelo | Rival | Procedencia | Forma de jugar | Victoria del jugador simulado |
+|---|---|---|---|---:|
+| 1 | Nina | Alameda | Alterna mecha y bocín | 80,9 % |
+| 2 | El Coste | Costa Caribe | Prefiere las mechas superiores libres | 77,5 % |
+| 3 | El Tureño | Buenaventura | Asegura la mano cuando el contrario falla | 60,1 % |
+| 4 | Javier el Paisa | Medellín | Busca moñona en las dos últimas rondas | 47,6 % |
+| 5 | Lucho | Alameda | Busca el centro cuando va perdiendo | 32,0 % |
+
+Los cinco invitados son rivales exclusivos de esta ruta. Tienen retratos, fichas de cuerpo entero, preparación de muñeca y percusión propia. La [música de la galería](../arte/audio/siloe/musica/E-Son-de-galeria.mp3) tiene 16 compases a 108 BPM. La rocola guarda una preferencia independiente para la plaza.
+
+La primera copa de Alameda desbloquea las canastas con piña para Mi Patio. En **Frutas** se cambia entre girasoles y canastas. **Lados** controla la posición. Los faroles se pueden combinar con ambos. El bit 5 de `siloe.patio.v1` registra la elección de frutas. Ganar una copa conserva los demás premios y el marcador del otro barrio.
+
+### Pruebas de Alameda
+
+Unity simuló 12.000 duelos por barrio. La tabla usa la precisión intermedia del [ensayo](../prototipo/SiloeUnity/Assets/Editor/BalanceSiloe.cs), con 800 duelos por rival. Es una referencia para ajustar dificultad. Queda observar cómo funciona con personas. También se probaron la migración de un perfil anterior, los seis recorridos de Alameda, los reintentos, los premios y las 64 combinaciones del taller.
+
+El APK se instaló en el 2201117TL. La Caleña conservó el nivel 5 y el acceso por la copa de Siloé. Se abrió la ruta y el primer duelo con Nina. Unity registró 20 FPS en la ruta y 29,8 FPS en espera del tiro a 720 × 1476. Se dejó libre el primer lanzamiento. La entrega de la copa de Alameda se verificó en simulación.
+
 ## Mi Patio · 17 de diciembre de 2026
 
 La primera copa de Siloé de cualquier personaje entrega el tejo Oro y una guirnalda de nueve faroles de papel. Las copas anteriores cuentan. La vitrina permite abrir el taller con el premio puesto para probarlo. El jugador decide si lo guarda.
@@ -20,7 +44,7 @@ Con la recompensa disponible en el perfil, se guardó el toldo turquesa con dos 
 
 El inicio es la [ciudad modelada en Blender](../arte/blender/cali/README.md), basada en la [propuesta A](diseno/cali-por-zonas/Cali.jpg). Tocar la cancha de Siloé o **Ver ruta** abre el torneo. El botón amarillo inicia o reanuda el duelo directamente. El retrato superior cambia el personaje activo y consulta su propia ruta. El marcador y los premios siguen en la clave local original. **Mi patio** conserva el diorama con la partida rápida. Al salir desde la pausa del torneo se vuelve a Cali. Al salir de una partida libre se vuelve al patio.
 
-Las ilustraciones de los futuros barrios muestran la plaza de Alameda y la colina de San Antonio. Ambos indican **Próximamente**. La malla actual de la ciudad, con las franjas del toldo que se pueden cambiar de color, tiene 41.293 vértices y 22.608 triángulos. Las piezas del patio se comparten con la cancha.
+La plaza de Alameda indica la condición de acceso hasta conseguir la primera copa. San Antonio sigue como adelanto. La malla actual de la ciudad, con las franjas del toldo que se pueden cambiar de color, tiene 41.293 vértices y 22.608 triángulos. Las piezas del patio se comparten con la cancha.
 
 ### Verificación en el 2201117TL antes del taller
 

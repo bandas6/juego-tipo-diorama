@@ -47,7 +47,7 @@ public sealed class Cali {
         r.sharedMaterial=new Material(Resources.Load<Shader>("Barrio"));
         ciudad.SetActive(false);
     }
-    public void Mostrar(float proporcion,float acercamiento=0){
+    public void Mostrar(float proporcion,float acercamiento=0,bool alameda=false){
         if(!ciudad.activeSelf)ciudad.SetActive(true);
         cam.cullingMask=1<<Capa;
         cam.rect=new Rect(0,1-proporcion,1,proporcion);
@@ -55,7 +55,7 @@ public sealed class Cali {
         cam.orthographic=true;
         cam.nearClipPlane=1;cam.farClipPlane=3000;
         cam.orthographicSize=Alto*.5f*(1-acercamiento);
-        cam.transform.SetPositionAndRotation(origen+giro*new Vector3(-102,-175,0)*acercamiento,giro);
+        cam.transform.SetPositionAndRotation(origen+giro*(alameda?new Vector3(93,-40,0):new Vector3(-102,-175,0))*acercamiento,giro);
     }
     public void Ocultar(){
         ciudad.SetActive(false);

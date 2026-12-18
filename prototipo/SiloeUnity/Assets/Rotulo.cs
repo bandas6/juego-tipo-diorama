@@ -102,7 +102,7 @@ public sealed partial class Tejo {
         var previo=GUI.matrix;
         GUI.matrix=previo*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.Euler(0,0,-3),Vector3.one);
         Card(new Rect(-101,-24,219,48),red,8);
-        Text(new Rect(-59,-24,176,23),Nombres[Rival],14,paper);
+        Text(new Rect(-59,-24,176,23),Nombres[Rival],Rival==10?12:14,paper);
         Text(new Rect(-59,-3,176,23),Rivales.Intencion[(int)decision.plan],15,gold);
         float latido=79+Mathf.Sin(t*Mathf.PI)*6;
         Dibujo(medallas[Rival],Cuadro(new Vector2(-90,-1),latido));
@@ -116,7 +116,7 @@ public sealed partial class Tejo {
         Text(new Rect(85,31,50,60),"TÚ",16,ink);
         Text(new Rect(135,31,62,60),points[0].ToString(),31,ink);
         Text(new Rect(201,31,60,60),points[1].ToString(),31,paper);
-        Text(new Rect(259,31,54,60),Nombres[Rival].Replace(" ","\n"),Rival>=4?10:12,paper);
+        Text(new Rect(259,31,54,60),Rival==10?"JAVIER":Nombres[Rival].Replace(" ","\n"),Rival>=4?10:12,paper);
         var contador=Centrar(106,enLiga?246:130,29);
         Fill(contador,ink,8);
         Text(contador,(enLiga?"DUELO "+(paso+1)+"   •   ":"")+"RONDA  "+round+" / "+Rounds,13,paper);

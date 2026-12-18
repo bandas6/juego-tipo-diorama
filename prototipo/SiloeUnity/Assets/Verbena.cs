@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public sealed partial class Tejo {
     const string Preferencia="siloe.jugador";
-    public static readonly string[] Nombres={"DON EFRA","LA CALEÑA","EL FLACO","EL MONO","DON GILBERTO","DOÑA MARLENY"};
+    public static readonly string[] Nombres={"DON EFRA","LA CALEÑA","EL FLACO","EL MONO","DON GILBERTO","DOÑA MARLENY","NINA","LUCHO","EL COSTE","EL TUREÑO","JAVIER EL PAISA"};
     int jugador;
     const string ClaveRival="siloe.rival";
     int Rival;
@@ -17,7 +17,7 @@ public sealed partial class Tejo {
     float cambio;
     GameObject fondoPatio;
     readonly Dictionary<string,Texture2D> arte=new Dictionary<string,Texture2D>();
-    readonly Texture2D[] caras=new Texture2D[6],medallas=new Texture2D[6],cintas=new Texture2D[6];
+    readonly Texture2D[] caras=new Texture2D[Nombres.Length],medallas=new Texture2D[Nombres.Length],cintas=new Texture2D[6];
     Texture2D Arte(string id)=>arte[id];
     float Escala=>Mathf.Min(1,H/850);
     Rect Ficha=>Centrar(H*.737f,258,Mathf.Clamp(H*.08f,54,68));
@@ -34,14 +34,14 @@ public sealed partial class Tejo {
         Dibujo(t,Centrar(y,ancho,ancho*t.height/t.width));
     }
     void CargarVerbena(){
-        jugador=Mathf.Clamp(PlayerPrefs.GetInt(Preferencia,0),0,Nombres.Length-1);
+        jugador=Mathf.Clamp(PlayerPrefs.GetInt(Preferencia,0),0,5);
         Rival=Mathf.Clamp(PlayerPrefs.GetInt(ClaveRival,1),0,5);
         if(Rival==jugador)Rival=jugador==1?0:1;
         foreach(var t in Resources.LoadAll<Texture2D>("Verbena"))arte.Add(t.name,t);
         for(int i=0;i<Nombres.Length;i++){
             caras[i]=Arte("cara"+i);
             medallas[i]=Arte("medalla"+i);
-            cintas[i]=Arte("cinta"+i);
+            if(i<6)cintas[i]=Arte("cinta"+i);
         }
         // Fondo detrás de las mallas. El patio conserva su cámara y su giro real.
         fondoPatio=new GameObject("Noche de verbena");
@@ -175,7 +175,7 @@ public sealed partial class Tejo {
         Text(new Rect(224,linea-44,112,88),points[1].ToString(),size,paper,true);
         float pie=linea+size*.43f;
         Text(new Rect(42,pie,156,21),"TÚ",13,gold,true);
-        Text(new Rect(202,pie,156,21),Nombres[Rival],13,paper,true);
+        Text(new Rect(202,pie,156,21),Nombres[Rival],Rival==10?11:13,paper,true);
         var panel=Centrar(H*.734f,360,Mathf.Max(61,78*Escala));
         Fill(panel,new Color(.09f,.045f,.135f,.94f),18);
         int columnas=resumen.Columnas;
@@ -188,7 +188,7 @@ public sealed partial class Tejo {
         }
         var banda=Centrar(H*.043f,premio.desbloqueo?342:premio.subio?313:225,33);
         Fill(banda,ink,16);
-        Text(banda,premio.copa?"¡REY DE SILOÉ!   +"+premio.xp+" XP":
+        Text(banda,premio.copa?(Alameda?"¡COPA ALAMEDA!   +":"¡REY DE SILOÉ!   +")+premio.xp+" XP":
             "+"+premio.xp+" XP   •   NIVEL "+liga.Nivel+(premio.desbloqueo?"   •   NUEVO TEJO":premio.subio?"   •   ¡SUBISTE!":""),14,gold);
         if(!enLiga)Rotulo("revancha",PlayButton.center.y+2,350);
         else{

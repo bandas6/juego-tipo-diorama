@@ -79,8 +79,21 @@ public sealed class Cancha {
         mr.sharedMaterial=mat;
     }
 
+    GameObject mercado;
+    public void Plaza(bool activa){
+        if(activa && !mercado){
+            mercado=new GameObject("Galería Alameda");
+            mercado.transform.SetParent(pivot,false);
+            mercado.AddComponent<MeshFilter>().sharedMesh=PiezasPatio.Pieza("Alameda");
+            var r=mercado.AddComponent<MeshRenderer>();
+            r.sharedMaterial=new Material(Resources.Load<Shader>("Barrio"));
+            r.shadowCastingMode=ShadowCastingMode.Off;
+        }
+        if(mercado)mercado.SetActive(activa);
+        groups["Tienda"].SetActive(!activa);
+    }
     public void Diorama(bool on,float orbit=0) {
-        groups["Cielo"].SetActive(!on);
+        groups["Cielo"].SetActive(!on && (!mercado || !mercado.activeSelf));
         cam.orthographic=on;
         if(on){
             cam.orthographicSize=Mathf.Max(4.34f/cam.aspect,7.6f);

@@ -27,6 +27,7 @@ def part(obj):
         if ancestor.name.startswith('Mecha '):return ancestor.name
         if ancestor.name.startswith('Tejo ·'):return 'Disco'
         ancestor=ancestor.parent
+    if any(c.name.startswith(('07 ·','08 ·','09 ·')) for c in obj.users_collection):return 'Tienda'
     return 'Patio'
 
 def pigment(m):

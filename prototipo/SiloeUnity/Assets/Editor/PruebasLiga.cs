@@ -6,9 +6,29 @@ public static class PruebasLiga {
         if(!ok)throw new Exception("El Rey de Siloé: "+caso);
     }
     public static void Ejecutar(){
+        var viejo=LigaSiloe.Leer("{\"experiencia\":101,\"copas\":1,\"campeones\":4,\"acabado\":3}");
+        Exigir(viejo.AlamedaAbierta && viejo.Campeon(2) && viejo.acabado==3 && viejo.plaza[2].rondas==0,"migración");
+        Exigir(!LigaSiloe.Leer("").AlamedaAbierta,"bloqueo inicial");
+        for(int j=0;j<6;j++){
+            viejo.rutas[j].Registrar(3,0,2);
+            int rivales=1<<j;
+            for(int i=0;i<5;i++){
+                int rival=LigaSiloe.Oponente(j,i,true);
+                Exigir((rivales&(1<<rival))==0 && (i!=0 || rival==6) && (i!=4 || rival==7),"ruta de Alameda");
+                rivales|=1<<rival;
+                viejo.plaza[j].Registrar(1,0,3);
+                viejo=LigaSiloe.Leer(JsonUtility.ToJson(viejo));
+                Exigir(viejo.plaza[j].propio==1 && viejo.rutas[j].propio==3,"dos marcadores");
+                viejo.Finalizar(j,true,3,4,true);
+                Exigir(viejo.plaza[j].victorias==i,"reintento en Alameda");
+                Exigir(viejo.Finalizar(j,true,7,4,true).copa==(i==4),"final de Alameda");
+            }
+            Exigir(viejo.copas==1 && viejo.copasPlaza==j+1 && viejo.Campeon(j,true),"copas independientes");
+        }
+        Debug.Log("Alameda OK: 6 rutas, reanudación, migración y premios");
         var semilla=new System.Random(413);
         var disco=new Tiro.Disco(new Vector2(.23f,0));
-        for(int id=0;id<6;id++){
+        for(int id=0;id<Tejo.Nombres.Length;id++){
             Exigir(Rivales.Muneca(id,0)==Vector3.zero && Rivales.Muneca(id,1)==Vector3.zero,"gesto al soltar");
             Exigir(Rivales.Muneca(id,.33f).magnitude>0 && Rivales.Ritmo[id]>.5f,"preparación");
             Exigir(Rivales.Elegir(semilla,id,4,15,disco,6,1).plan==Rivales.Plan.Monona,"necesita nueve");

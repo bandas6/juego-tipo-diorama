@@ -41,7 +41,7 @@ public sealed partial class Tejo : MonoBehaviour {
         sonido=new Sonidos(court.cam.gameObject);
         ciudad=new Cali(transform,court.cam);
         piezas=new PiezasPatio(transform,ciudad.Maqueta);
-        decorado=Decoracion.Cargar(liga.copas);
+        decorado=Decoracion.Cargar(liga.copas,liga.copasPlaza);
         AbrirCiudad();
     }
     void Patio(){
@@ -49,6 +49,7 @@ public sealed partial class Tejo : MonoBehaviour {
         paused=false;
         sonido.Reiniciar(true);
         mode=Mode.Patio;
+        court.Plaza(false);
         piezas.Aplicar(decorado);
         ResetShot();
         Application.targetFrameRate=20;
@@ -62,12 +63,13 @@ public sealed partial class Tejo : MonoBehaviour {
         court.discs[0].localScale=Vector3.one;
     }
     void Play(){
+        court.Plaza(enLiga && Alameda);
         piezas.Aplicar(enLiga?default:decorado);
         court.cam.cullingMask=-1;
         fondoPatio.SetActive(false);
         court.grada.EnCancha(jugador,Rival);
         resumen.Reiniciar();
-        sonido.Reiniciar(false);
+        sonido.Reiniciar(false,enLiga && Alameda);
         Application.targetFrameRate=30;
         points[0]=points[1]=round=0;
         if(enLiga){
@@ -136,7 +138,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Vitrina){
             if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p)))AbrirLiga();
             else if(down && PlayButton.Contains(p)){
-                if(liga.copas>0){Patio();AbrirTaller(true);}
+                if(CopasZona>0){Patio();AbrirTaller(true);}
                 else AbrirLiga();
             }
             return;
@@ -241,7 +243,7 @@ public sealed partial class Tejo : MonoBehaviour {
                 if(elapsed<1.23f)break;
                 if(turn==0){
                     turn=1;
-                    decision=Rivales.Elegir(dado,Rival,paso,activas,previo,points[0]-points[1],Rounds-round+1);
+                    decision=Rivales.Elegir(dado,Rival,paso,activas,previo,points[0]-points[1],Rounds-round+1,enLiga && Alameda);
                     target=decision.blanco;
                     power=lateral=elapsed=0;
                     Disc.gameObject.SetActive(true);

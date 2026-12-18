@@ -4,6 +4,16 @@
 
 La cámara ortográfica cubre 400 × 580 unidades. Las colecciones separan el cielo, las cuadras, el río, las calles, las tres zonas y el patio. Las mallas tienen color por esquina en el atributo **Tinta**. La propiedad entera **efecto** permite identificar las superficies fijas (0), la iluminación (1), los reflejos del río (2), el camino de copas (3), las franjas del toldo personalizable (4) y los faroles de papel (5).
 
+## Plaza de Alameda
+
+[Alameda.blend](Alameda.blend) contiene la galería de la cancha y la canasta de fruta del taller. En Unity, la plaza sustituye los grupos de la tienda, el mobiliario y el árbol. Se conservan la caja, el suelo, las banderas y los puntos de partida del tejo. La malla de Alameda suma 20.762 triángulos y cada canasta 1.580.
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup arte/blender/cali/Alameda.blend --python-exit-code 1 --python arte/blender/cali/crear_alameda.py -- --exportar
+```
+
+Las piezas **Alameda** y **Canasta** conservan el atributo **Tinta**. Comparten el exportador [malla.py](malla.py) con las piezas de Siloé. Ejecutar el generador sin `--exportar` reconstruye el archivo de Blender y sustituye las ediciones manuales.
+
 ## Mi Patio
 
 [Premios.blend](Premios.blend) contiene la matera de girasoles y los nueve faroles. Para exportar los cambios guardados, ejecutar desde la raíz del repositorio.

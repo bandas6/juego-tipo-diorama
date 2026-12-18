@@ -15,6 +15,9 @@ const piezas={
     <path fill="#00aa9e" d="M16 42h32l-5 17H21Z"/><rect x="13" y="39" width="38" height="9" rx="3" fill="#ef6241"/><path d="M22 52h20" stroke="#ffcb28"/> `,
   luces:`<path d="M2 7Q30 31 62 7" fill="none"/>
     ${['#ff4966','#00cfbf','#ffb817'].map((color,i)=>`<g transform="translate(${12+20*i} ${i===1?39:27})"><path d="M0 -17v6m0 21v10" stroke-width="5"/><ellipse rx="10" ry="14" fill="${color}"/><path d="M-7 -6Q0 -10 7 -6M-7 6Q0 2 7 6" stroke-width="2.4" stroke="#fff4c9" fill="none"/></g>`).join('')}`,
+  frutas:`<path fill="#5ba127" d="M30 32Q10 29 9 15Q24 13 30 27Q29 8 49 6Q51 19 30 32Z"/>
+    <circle cx="20" cy="32" r="12" fill="#fb4641"/><circle cx="41" cy="30" r="13" fill="#ffbe13"/>
+    <path d="M5 34H59L52 57H12Z" fill="#d16634"/><path d="M11 42H53M13 50H51" stroke="#ffbd42"/>`,
   pincel:`<path fill="#ffb30e" d="M19 36Q51-1 58 6T28 46Z"/><path fill="#fff4cf" d="M14 38l11-12 13 13-12 11Z"/>
     <path fill="#fb5047" d="M4 57c9-8 2-20 15-20 12 0 16 21-15 20Z"/><path d="M14 48l2-5" stroke="#fff4cf"/>`
 };

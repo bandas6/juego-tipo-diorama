@@ -82,6 +82,16 @@ public static class VistasSiloe {
             cancha.Diorama(false);
             Foto(c,"cancha"+valor);
         }
+        piezas.Aplicar(default);
+        cancha.Plaza(true);
+        cancha.Diorama(false);
+        Foto(c,"alameda");
+        cancha.Zoom(1);
+        Foto(c,"apuntar");
+        cancha.Plaza(false);
+        piezas.Aplicar(Decoracion.Leer(61,1,1));
+        cancha.Diorama(false);
+        Foto(c,"canastas");
         c.targetTexture=null;rt.Release();
         var vertical=new RenderTexture(800,1160,24,RenderTextureFormat.ARGB32);
         c.targetTexture=vertical;
