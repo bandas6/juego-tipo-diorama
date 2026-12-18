@@ -3,6 +3,42 @@ using System.Collections;
 using UnityEngine;
 
 public sealed partial class Tejo {
+    IEnumerator EnsayoPrimerGesto(){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Primer lanzamiento · "+caso);}
+        var anterior=liga;
+        int juegoAnterior=juegoCali,zonaAnterior=zona;
+        liga=LigaSiloe.Leer("");
+        practicados&=~3;
+        for(int juego=0;juego<2;juego++){
+            AccionCiudad(JuegoCali(juego).center,true);
+            AccionCiudad(JugarZona.center,true);
+            AccionCiudad(default,true);
+            if(mode==Mode.Presentacion)SalirTarima();
+            revelar=0;
+            Ver(leccion==juego && !ajustes && RitmoClase.Guiado==(juego==0),"misma ayuda que en la partida");
+            string guardado=JsonUtility.ToJson(liga)+JsonUtility.ToJson(ligaSapo);
+            if(juego==0){
+                yield return Captura("ClaseGuiada");
+                var inicio=GestoPractica.center;
+                AccionPractica(inicio,true,true,false);
+                AccionPractica(inicio+Vector2.up*(H*.24f*.68f),false,false,true);
+                Ver(acierto && resultadoClase=="EMBOCINADA • 6" && mode==Mode.Ready,"soltar sin barrido");
+            }else yield return Captura("ClaseAguja");
+            AccionPractica(FinPractica.center,true,true,false);
+            Ver(leccion<0 && round==1 && turn==0 && points[0]==0 && points[1]==0,"turno y marcador intactos");
+            Ver(guardado==JsonUtility.ToJson(liga)+JsonUtility.ToJson(ligaSapo),"ejercicio aislado");
+            if(juego==0){
+                NewRound();Ver(punteria.Guiado && leccion<0,"segunda ronda");
+                NewRound();Ver(!punteria.Guiado && leccion<0,"tercera ronda");
+                yield return Captura("LlegaAguja");
+            }else Ver(tanda.Cantidad==0 && faseSapo==FaseSapo.Listo,"seis argollas pendientes");
+            SalirDelDuelo();
+            while(entrar!=0)yield return null;
+        }
+        liga=anterior;zona=zonaAnterior;juegoCali=juegoAnterior;
+        DatosLocales.SetInt(ClaveJuego,juegoAnterior);GuardarLocal();
+        Debug.Log("Primer gesto OK · tejo guiado, llegada de aguja, saltar sapo y no consumir turnos");
+    }
     IEnumerator EnsayoMapaMesa(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Cali y dominó · "+caso);}
         void Tocar(Rect rect)=>AccionCiudad(rect.center,true);

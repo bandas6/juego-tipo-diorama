@@ -1044,6 +1044,7 @@ public sealed partial class Tejo {
         yield return EnsayoPasaporte();
         yield return EnsayoAyudas();
         yield return EnsayoClases();
+        yield return EnsayoPrimerGesto();
         yield return EnsayoMapaMesa();
         yield return EnsayoGiraMesa();
         ciudad.Ocultar();
@@ -1068,6 +1069,7 @@ public sealed partial class Tejo {
         Debug.Log("Visita inicial OK · dos vistas previas con fama cero y retorno sin gasto");
         ajustes=true;
         yield return Captura("Preferencias");
+        string antesClases=JsonUtility.ToJson(liga);
         for(int i=0;i<3;i++){
             AccionPreferencias(Clase(i).center,true);
             Exigir(leccion==i,"Abrir práctica");
@@ -1076,20 +1078,43 @@ public sealed partial class Tejo {
                 Exigir(!acierto,"Cinco pendiente");
                 yield return Captura("ClaseDomino");
                 AccionPractica(Ejemplo(1).center,true,true,false);
+                Exigir(!acierto && elegidaClase,"Elegir sin colocar");
+                AccionPractica(LadoClase(true).center,true,true,false);
+                Exigir(!acierto && elegidaClase,"Rechazar extremo");
+                yield return Captura("ClaseExtremo");
+                AccionPractica(LadoClase(false).center,true,true,false);
+                yield return Captura("ClasePegada");
             }else{
                 Vector2 inicio=GestoPractica.center;
+                var soltar=inicio+Vector2.up*(H*.24f*MetaPractica);
                 AccionPractica(inicio,true,true,false);
                 AccionPractica(inicio,false,false,true);
-                Exigir(!acierto,"Soltar sin fuerza");
+                Exigir(!acierto && resultadoClase==null,"Soltar sin fuerza");
                 AccionPractica(inicio,true,true,false);
-                var soltar=inicio+Vector2.up*(H*.24f*MetaPractica);
                 AccionPractica(soltar,false,true,false);
                 AccionPractica(soltar,false,false,true);
+                Exigir(!acierto && resultadoClase!=null,"Desvío con fuerza correcta");
+                if(i==1)yield return Captura("ClaseDesvio");
+                AccionPractica(inicio,true,true,false);
+                AccionPractica(soltar,false,false,false);
+                Exigir(!tensando && resultadoClase==null,"Cancelar al perder el contacto");
+                AccionPractica(inicio,true,true,false);
+                inicioPulso-=.48*RitmoClase.semiperiodo;
+                AccionPractica(soltar+Vector2.right*55,false,true,false);
+                AccionPractica(soltar+Vector2.right*55,false,false,true);
+                Exigir(!acierto && consejo=="JALA EN LÍNEA RECTA","Deriva lateral");
+                AccionPractica(inicio,true,true,false);
+                inicioPulso-=.48*RitmoClase.semiperiodo;
+                AccionPractica(soltar,false,true,false);
+                float visible=pulsoClase;
+                inicioPulso-=.46*RitmoClase.semiperiodo;
+                AccionPractica(soltar,false,false,true);
+                Exigir(visible==pulsoClase && resultadoClase==(i==0?"EMBOCINADA • 6":"¡SAPO! • 50"),"Usar la última aguja visible");
                 yield return Captura(i==0?"ClaseTejo":"ClaseSapo");
             }
             Exigir(acierto,"Ejercicio resuelto");
             AccionPractica(FinPractica.center,true,true,false);
-            Exigir(leccion<0,"Volver de práctica");
+            Exigir(leccion<0 && antesClases==JsonUtility.ToJson(liga),"Volver de práctica sin premios");
         }
         yield return EnsayoClases();
         ajustes=false;

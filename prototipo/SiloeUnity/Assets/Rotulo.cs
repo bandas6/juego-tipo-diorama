@@ -114,14 +114,18 @@ public sealed partial class Tejo {
             Text(Centrar(y+28,300,24),cancelar?"SUELTA PARA CANCELAR":fuerza,15,paper);
             return;
         }
-        float ancho=125*Punteria.Centro/punteria.amplitud;
-        bool centrado=Mathf.Abs(desvio)<=Punteria.Centro;
+        bool centrado=AgujaMedidor(y,punteria,desvio);
+        Text(Centrar(y+56,300,24),cancelar?"SUELTA PARA CANCELAR":fuerza+"   •   SUELTA AL CENTRO",13,centrado && !cancelar?gold:paper);
+    }
+    bool AgujaMedidor(float y,Punteria ritmo,float pulso){
+        float ancho=125*Punteria.Centro/ritmo.amplitud;
+        bool centrado=Mathf.Abs(pulso)<=Punteria.Centro;
         Fill(Centrar(y+33,256,6),red,3);
         Fill(Centrar(y+33,2*ancho,16),jade,5);
         Fill(Centrar(y+33,3,21),paper,1);
-        var aguja=new Vector2(200+125*desvio/punteria.amplitud,y+33);
+        var aguja=new Vector2(200+125*pulso/ritmo.amplitud,y+33);
         Dot(aguja,10,ink);Dot(aguja,8,centrado?gold:paper);Dot(aguja,3,ink);
-        Text(Centrar(y+56,300,24),cancelar?"SUELTA PARA CANCELAR":fuerza+"   •   SUELTA AL CENTRO",13,centrado && !cancelar?gold:paper);
+        return centrado;
     }
     void Retrato(int equipo){
         float pop=0;
@@ -244,7 +248,9 @@ public sealed partial class Tejo {
         if(mode==Mode.Ready){
             Title(Dos?TurnoLocal:Decisiva?"¡ÚLTIMA RONDA!":"TU TURNO",Mathf.Max(151,H*.30f),23,gold);
             Dibujo(Arte("flecha"),new Rect(61,H*.79f-14,28,28));
-            Text(new Rect(82,H*.79f-20,268,40),punteria.Guiado?"JALA AL 68 % Y SUELTA":"JALA Y SUELTA AL CENTRO",16,paper,true);
+            bool debut=enLiga && !Alameda && paso==0 && round==3 && (liga.negocio.jugados&1)==0;
+            Text(new Rect(82,H*.79f-20,268,40),punteria.Guiado?"JALA AL 68 % Y SUELTA":debut?"SUELTA LA AGUJA AL CENTRO":"JALA Y SUELTA AL CENTRO",16,paper,true);
+            if(debut)Title("AHORA LA MIRA SE MUEVE",H*.845f,14,gold);
         }else if(mode==Mode.RivalAim){
             PresentarTiro();
         }else if(mode==Mode.Aim) Guide();

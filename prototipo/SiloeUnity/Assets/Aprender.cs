@@ -72,7 +72,7 @@ public sealed partial class Tejo {
         Text(new Rect(106,40,282,25),detalle,12,paper);
     }
     Rect Ejemplo(int i)=>new Rect(65+i*144,H*.53f,126,122);
-    Rect GestoPractica=>Centrar(H*.46f,280,84);
+    Rect GestoPractica=>Centrar(H*.485f,280,84);
     float MetaPractica=>leccion==0?.68f:.65f;
     void CargarCalidad(){
         LeerAyudas();
@@ -129,10 +129,22 @@ public sealed partial class Tejo {
             return;
         }
     }
+    bool elegidaClase;
+    float pulsoClase,ladoClase,xClase;
+    double inicioPulso;
+    string resultadoClase;
+    Rect LadoClase(bool izq)=>new Rect(14+(izq?0:193),H*.395f,179,52);
+    Punteria RitmoClase=>ajustes?new Punteria(0,1,false,false):punteria;
     void Ensenar(int juego,bool repetir=false){
         if(!repetir && ((practicados | Local.jugados)&(1<<juego))!=0)return;
-        leccion=juego;acierto=tensando=false;ensayada=0;
-        consejo=juego==2?"TOCA LA FICHA QUE ENCAJA":"EMPIEZA EN EL CÍRCULO";
+        leccion=juego;acierto=tensando=elegidaClase=false;
+        ReiniciarEjemplo();
+    }
+    void ReiniciarEjemplo(){
+        ensayada=ladoClase=0;
+        resultadoClase=null;
+        pulsoClase=RitmoClase.Desvio(0);
+        consejo=leccion==2?"TOCA LA FICHA QUE ENCAJA":"EMPIEZA EN EL CÍRCULO";
     }
     void SalirPractica(){
         practicados|=1<<leccion;
@@ -144,58 +156,100 @@ public sealed partial class Tejo {
         if(Input.GetKeyDown(KeyCode.Escape) || (!tensando && down && FinPractica.Contains(p))){
             SalirPractica();return;
         }
-        if(acierto)return;
         if(leccion==2){
-            if(!down)return;
-            if(Ejemplo(1).Contains(p)){acierto=true;consejo="¡BIEN! EL CINCO CON EL CINCO";}
-            else if(Ejemplo(0).Contains(p))consejo="BUSCA CINCO PUNTOS";
+            if(!down || acierto)return;
+            if(Ejemplo(1).Contains(p)){elegidaClase=true;consejo="AHORA ELIGE UN EXTREMO";}
+            else if(Ejemplo(0).Contains(p)){elegidaClase=false;consejo="BUSCA CINCO PUNTOS";}
+            else if(elegidaClase && LadoClase(true).Contains(p))consejo="EL 5 NO ENCAJA CON EL 3";
+            else if(elegidaClase && LadoClase(false).Contains(p)){acierto=true;consejo="¡BIEN! EL CINCO CON EL CINCO";}
             return;
         }
-        if(Input.touchCount>1 || (Input.touchCount==1 && Input.GetTouch(0).phase==TouchPhase.Canceled)){
-            tensando=false;ensayada=0;return;
+        if(Input.touchCount>1 || (Input.touchCount==1 && Input.GetTouch(0).phase==TouchPhase.Canceled) || (tensando && !up && !held)){
+            tensando=false;ReiniciarEjemplo();return;
         }
         if(down && GestoPractica.Contains(p)){
-            tensando=true;inicioPractica=p.y;ensayada=0;
+            ReiniciarEjemplo();
+            tensando=true;inicioPractica=p.y;xClase=p.x;
+            inicioPulso=Time.unscaledTimeAsDouble;
         }
         if(!tensando)return;
         ensayada=Mathf.Clamp01((p.y-inicioPractica)/(.24f*H));
-        bool bien=Mathf.Abs(ensayada-MetaPractica)<=.065f;
-        consejo=bien?"¡SUELTA!":ensayada<MetaPractica?"SIGUE BAJANDO":"SUBE UN POCO";
-        if(up || !held){
-            tensando=false;
-            acierto=up && bien;
-            consejo=acierto?"¡ESA ES LA FUERZA!":ensayada<MetaPractica?"UN POCO MÁS • REPITE":"UN POCO MENOS • REPITE";
+        float limite=leccion==0?238:170;
+        ladoClase=Mathf.Clamp(xClase-p.x,-limite,limite);
+        if(!up)pulsoClase=RitmoClase.Desvio((float)(Time.unscaledTimeAsDouble-inicioPulso));
+        bool fuerza=Mathf.Abs(ensayada-MetaPractica)<=.045f;
+        bool recto=Mathf.Abs(ladoClase)<=12;
+        bool centro=Mathf.Abs(pulsoClase)<=Punteria.Centro;
+        consejo=!fuerza?(ensayada<MetaPractica?"SIGUE BAJANDO":"SUBE UN POCO"):
+            !recto?"VUELVE A LA LÍNEA":!centro?"ESPERA EL CENTRO":"¡SUELTA!";
+        if(!up)return;
+        tensando=false;
+        if(ensayada<.12f){ReiniciarEjemplo();consejo="CANCELADO • VUELVE A JALAR";return;}
+        // Evaluar una cancha despejada con los mismos cálculos del duelo. Nunca
+        // se envía este tiro a la partida, el rival, la economía o las copas.
+        resultadoClase=SimularEjemplo();
+        bool bien=fuerza && recto && centro;
+        acierto|=bien;
+        consejo=bien?"¡BUEN GESTO!":!fuerza?(ensayada<MetaPractica?"DALE MÁS FUERZA":"BAJA LA FUERZA"):
+            !recto?"JALA EN LÍNEA RECTA":"SUELTA CON LA AGUJA EN EL CENTRO";
+    }
+    string SimularEjemplo(){
+        if(leccion==0){
+            var blanco=Tiro.Apuntar(ladoClase+pulsoClase,ensayada);
+            var origen=ajustes?new Vector3(0,.58f,-3.1f):SalidaFisica;
+            var muestra=new Tiro(Tiro.Vuelo.Crear(origen,blanco),15,new Tiro.Disco{fuera=true});
+            muestra.Avanzar(4);
+            return muestra.Premio==9?"MOÑONA • 9":muestra.Premio==6?"EMBOCINADA • 6":muestra.Premio==3?"MECHA • 3":
+                muestra.actual.fuera?"FUERA DE LA CAJA":"EN LA GREDA";
         }
+        var mesa=ajustes?MesaSapo.Siloe:tipoMesa;
+        var ejemplo=new TandaSapo();
+        ejemplo.Recoger(mesa);
+        ejemplo.Lanzar(Argolla.ApuntarJugador(ladoClase,ensayada,pulsoClase,guiaSapo,mesa));
+        ejemplo.Avanzar(4);
+        return ejemplo.Puntos>=50?"¡SAPO! • "+ejemplo.Puntos:ejemplo.Puntos==40?"PARED • 40":
+            ejemplo.Puntos>0?"HUECO • "+ejemplo.Puntos:"SIN PUNTOS";
     }
     void PintarPractica(){
         Fill(new Rect(0,0,400,H),new Color(.065f,.024f,.105f,.91f));
-        Title("PRÁCTICA • "+Negocio.Juegos[leccion],H*.099f,23,gold);
-        Text(Centrar(H*.165f,380,29),"SIN PUNTOS • SIN GASTAR TURNOS",13,paper);
+        Title("PRÁCTICA • "+Negocio.Juegos[leccion],H*.089f,23,gold);
+        Text(Centrar(H*.151f,380,29),"SIN PREMIOS • SIN GASTAR TURNOS",13,paper);
         if(leccion==2){
-            Title("EL EXTREMO ES 5",H*.268f,20,paper);
-            DibujarFicha(new Domino.Ficha(3,5),new Vector2(200,H*.37f),54,false,gold);
+            Title(acierto?"QUEDAN EL 3 Y EL 1":"BUSCA UN CINCO",H*.221f,17,paper);
+            DibujarFicha(new Domino.Ficha(3,5),new Vector2(acierto?150:200,H*.306f),48,false,paper);
+            if(acierto)DibujarFicha(new Domino.Ficha(5,1),new Vector2(250,H*.306f),48,false,gold);
+            Button(LadoClase(true),"IZQUIERDA  3",ink,16);
+            Button(LadoClase(false),acierto?"DERECHA  1":"DERECHA  5",elegidaClase&&!acierto?gold:ink,16);
             for(int i=0;i<2;i++){
                 var r=Ejemplo(i);
-                Card(r,acierto && i==1?jade:uva,18);
-                DibujarFicha(i==0?new Domino.Ficha(2,4):new Domino.Ficha(5,1),r.center,49,true,paper);
+                if(acierto && i==1)continue;
+                Card(r,elegidaClase && i==1?jade:uva,18);
+                DibujarFicha(i==0?new Domino.Ficha(2,4):new Domino.Ficha(5,1),r.center,49,true,elegidaClase && i==1?gold:paper);
             }
         }else{
-            Title("JALA HACIA ABAJO HASTA EL "+Mathf.RoundToInt(MetaPractica*100)+" %",H*.253f,16,paper);
-            float y=H*.315f;
-            Fill(Centrar(y,310,19),uva,10);
-            Fill(new Rect(45,y-9,310*ensayada,18),gold,8);
-            Fill(new Rect(45+310*MetaPractica-19,y-13,38,26),new Color(.01f,.9f,.51f,.74f),8);
-            Text(Centrar(y,108,33),Mathf.RoundToInt(ensayada*100)+" %",17,paper,true);
+            var ritmo=RitmoClase;
+            Title("JALA HACIA ABAJO HASTA EL "+Mathf.RoundToInt(MetaPractica*100)+" %",H*.23f,16,paper);
+            float y=H*.285f;
+            Card(new Rect(49,y-9,302,ritmo.Guiado?53:79),ink,14);
+            Fill(new Rect(65,y+2,270,9),uva,4);
+            Fill(new Rect(65,y+2,270*ensayada,9),gold,4);
+            Fill(new Rect(65+270*MetaPractica-12,y-2,24,17),new Color(.01f,.9f,.51f,.75f),4);
+            Fill(new Rect(65+270*MetaPractica-2,y-4,4,21),paper,1);
+            if(!ritmo.Guiado)AgujaMedidor(y,ritmo,pulsoClase);
+            Text(Centrar(y+(ritmo.Guiado?29:56),292,24),"FUERZA "+Mathf.RoundToInt(ensayada*100)+"%",15,paper);
             var c=GestoPractica.center;
             Fill(new Rect(c.x-3,c.y,6,H*.24f),uva,3);
             Dot(c+Vector2.up*(H*.24f*MetaPractica),22,jade);
             Dot(c,33,uva);Dot(c,28,ink);
-            var actual=c+Vector2.up*(H*.24f*ensayada);
+            var actual=c+new Vector2(Mathf.Clamp(-ladoClase,-158,158),H*.24f*ensayada);
             Dot(actual,25,gold);Dot(actual,19,ink);
             Dibujo(Arte("flecha"),Cuadro(actual,27));
         }
-        Title(consejo,H*.766f,16,gold);
-        Text(Centrar(H*.823f,385,26),leccion==2?"En la mesa, elige ficha y luego extremo.":"En partida, suelta con la aguja en el centro.",13,paper);
+        Title(consejo,H*.775f,16,gold);
+        string ayuda=leccion==2?(acierto?"Gana quien se quede sin fichas.":"Primero la ficha y luego el extremo."):
+            resultadoClase!=null?"ENSAYO • "+resultadoClase+" • PUEDES REPETIR":
+            RitmoClase.Guiado?"La aguja aparece en la tercera ronda.":"Suelta cuando la aguja cruce el centro.";
+        Text(Centrar(H*.826f,385,26),ayuda,13,paper);
         Button(FinPractica,acierto?(ajustes?"VOLVER A AJUSTES":"¡A JUGAR!"):"SALTAR PRÁCTICA",acierto?gold:uva,18);
     }
 }
