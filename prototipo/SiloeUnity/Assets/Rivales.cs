@@ -12,16 +12,35 @@ public static class Rivales {
         "Intenta sacar tu tejo","Busca ganar por cercanía","Busca la mecha más libre"
     };
     public static readonly string[] Intencion={"AL BOCÍN","POR LA MOÑONA","A LA MECHA","AL CHOQUE","POR LA MANO"};
+    public static readonly float[] Ritmo={1.03f,.98f,.56f,.81f,.92f,.89f};
+    public static readonly string[] Estilo={"PULSO DE ORO","CON TUMBAO","A TODA MECHA","CON PIQUE","AL MILÍMETRO","MANO FIRME"};
+    // Acentos de muñeca en el plano de la cámara. Al soltar se conserva exactamente el tiro elegido.
+    public static Vector3 Muneca(int id,float t){
+        if(t<=0 || t>=1)return Vector3.zero;
+        float peso=Mathf.Sin(t*Mathf.PI),doble=Mathf.Sin(t*2*Mathf.PI);
+        switch(id){
+            case 0:return new Vector3(0,.035f,12)*peso;
+            case 1:return new Vector3(.085f*doble,.028f*Mathf.Cos(t*4*Mathf.PI),24*doble)*peso;
+            case 2:return new Vector3(-.038f,.115f,-31)*peso;
+            case 3:return new Vector3(.10f*doble,-.036f,37*doble)*peso;
+            case 4:return new Vector3(.036f*Mathf.Sin(4*Mathf.PI*t),0,4*doble)*peso;
+            default:return new Vector3(.034f,-.067f*Mathf.Abs(doble),-14)*peso;
+        }
+    }
     public struct Decision {
         public Vector2 blanco;
         public Plan plan;
         public float fuerza,lateral;
     }
-    static readonly float[] dispersion={.80f,1.02f,1.26f,1.05f,.86f,.88f};
+    // Radio máximo de error en metros. El segundo y tercer rival pueden variar con el personaje elegido.
+    static readonly float[] radio={.338f,.267f,.212f,.151f,.098f};
+    static readonly float[] dispersion={1.035f,1f,.99f,.87f,1.02f,.89f};
     public static Decision Elegir(System.Random azar,int id,int etapa,int mascara,Tiro.Disco otro,int desventaja,int rondas){
         bool libre=!otro.dentro;
         bool mover=!otro.fuera && libre && Tiro.Extremo(otro.p)<.37f;
-        bool remontar=desventaja>3*rondas && libre;
+        bool remontar=desventaja>=3*rondas && libre;
+        bool ultima=rondas==1;
+        bool manoPosible=mascara==15 && libre;
         int elegido=-1;
         float mejor=-1;
         // Descartar el papel consumido y preferir los que deja libres el primer tejo.
@@ -39,22 +58,30 @@ public static class Rivales {
                 case 0:plan=r<.79?Plan.Centro:Plan.Mecha;break;
                 case 1:plan=r<.87?Plan.Monona:Plan.Mecha;break;
                 case 2:plan=r<.80?Plan.Mecha:Plan.Monona;break;
-                case 3:plan=mover && r<.81?Plan.Choque:Plan.Mecha;break;
-                case 4:plan=(otro.fuera || otro.p.magnitude>.26f) && r<.70?Plan.Mano:Plan.Centro;break;
+                case 3:
+                    // El Mono disputa la mano con un choque. Con una mecha en contra necesita anotar.
+                    plan=mover && manoPosible && r<.73?Plan.Choque:Plan.Mecha;
+                    break;
+                case 4:
+                    plan=manoPosible && (otro.fuera || otro.p.magnitude>.26f) && (desventaja<=0 || r<.44)?Plan.Mano:Plan.Centro;
+                    break;
                 case 5:plan=r<.84?Plan.Mecha:Plan.Centro;break;
             }
+            // Con el último tiro, buscar los puntos que realmente permiten remontar.
             if(remontar)plan=desventaja>=6*rondas?Plan.Monona:Plan.Centro;
+            else if(ultima && desventaja>=1 && plan==Plan.Mano)plan=Plan.Mecha;
+            else if(ultima && desventaja==0 && manoPosible && otro.fuera && (id==4 || id==0))plan=Plan.Mano;
             if(elegido<0 && (plan==Plan.Mecha || plan==Plan.Monona))plan=Plan.Centro;
         }
         Vector2 punto;
         switch(plan){
             case Plan.Centro:punto=new Vector2(0,.008f);break;
             case Plan.Monona:punto=mecha.normalized*.029f+Vector2.up*.012f;break;
-            case Plan.Choque:punto=otro.p*.88f+Vector2.up*.026f;break;
+            case Plan.Choque:punto=otro.p-otro.p.normalized*.062f+Vector2.up*.026f;break;
             case Plan.Mano:punto=new Vector2(otro.p.x>0?-.176f:.176f,-.022f);break;
             default:punto=mecha*(id==2?1.18f:1)+Vector2.up*.013f;break;
         }
-        float error=Mathf.Lerp(.34f,.068f,Mathf.Clamp01(etapa/4f))*dispersion[id];
+        float error=radio[Mathf.Clamp(etapa,0,4)]*dispersion[id];
         float angulo=(float)azar.NextDouble()*Mathf.PI*2;
         punto+=new Vector2(Mathf.Cos(angulo),Mathf.Sin(angulo))*Mathf.Sqrt((float)azar.NextDouble())*error;
         // Invertir la curva de arrastre del jugador, incluidos sus límites de potencia.

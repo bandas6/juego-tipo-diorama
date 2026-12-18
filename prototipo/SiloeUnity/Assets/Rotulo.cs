@@ -94,6 +94,20 @@ public sealed partial class Tejo {
             }
         }
     }
+    void PresentarTiro(){
+        // La banda entra desde el lado del rival y queda por encima de la caja al acercarse la cámara.
+        float t=Mathf.Clamp01(elapsed/Rivales.Ritmo[Rival]);
+        float x=200+255*(1-Mathf.SmoothStep(0,1,t*6));
+        float y=Mathf.Max(168,H*.232f);
+        var previo=GUI.matrix;
+        GUI.matrix=previo*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.Euler(0,0,-3),Vector3.one);
+        Card(new Rect(-101,-24,219,48),red,8);
+        Text(new Rect(-59,-24,176,23),Nombres[Rival],14,paper);
+        Text(new Rect(-59,-3,176,23),Rivales.Intencion[(int)decision.plan],15,gold);
+        float latido=79+Mathf.Sin(t*Mathf.PI)*6;
+        Dibujo(medallas[Rival],Cuadro(new Vector2(-90,-1),latido));
+        GUI.matrix=previo;
+    }
     void Board(){
         Card(new Rect(20,30,360,63),ink,13);
         Fill(new Rect(21,31,178,60),gold,10);
@@ -144,15 +158,17 @@ public sealed partial class Tejo {
         Board();
         if(paused){PanelSonido();return;}
         if(mode==Mode.Ready){
-            Title("TU TURNO",Mathf.Max(151,H*.30f),23,gold);
+            Title(Decisiva?"¡ÚLTIMA RONDA!":"TU TURNO",Mathf.Max(151,H*.30f),23,gold);
             Dibujo(Arte("flecha"),new Rect(61,H*.79f-14,28,28));
             Text(new Rect(88,H*.79f-20,250,40),"ARRASTRA HACIA ABAJO",17,paper,true);
         }else if(mode==Mode.RivalAim){
-            Title(Nombres[Rival],H*.247f,18,paper);
-            Title(Rivales.Intencion[(int)decision.plan],H*.76f,21,gold);
+            PresentarTiro();
         }else if(mode==Mode.Aim) Guide();
         else{
-            Title(turn==0?"TU TIRO":Nombres[Rival],H*.25f,16,paper);
+            string titulo=turn==0?"TU TIRO":Nombres[Rival];
+            if(turn==1 && mode==Mode.Flying && tiro.golpe==Tiro.Golpe.Ninguno)titulo=Rivales.Estilo[Rival];
+            if(mode==Mode.Impact && vuelco)titulo=anotador==0?"¡TE PUSISTE ARRIBA!":"¡LE DIO LA VUELTA!";
+            Title(titulo,H*.25f,16,paper);
             if(tiro.golpe!=Tiro.Golpe.Ninguno && !tiro.actual.fuera){
                 float age=tiro.DesdeGolpe+elapsed*(mode==Mode.Impact?1:0);
                 if(age<.56f)Sparks(age/.56f);

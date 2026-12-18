@@ -18,10 +18,24 @@ Shader "Tejo/Siloe" {
    float _Mode;
    half4 _Team;
    float4 _Cara;
+   float4 _PatioSiloe;
    struct vin { float4 pos:POSITION; float3 normal:NORMAL; float4 col:COLOR; float2 uv:TEXCOORD0; };
    struct vary { float4 pos:SV_POSITION; float4 col:COLOR; float2 uv:TEXCOORD0; float3 p:TEXCOORD1; half3 n:TEXCOORD2; };
    vary vert(vin v){
     vary o;
+    if(_Mode<.5 && v.uv.x>.5){
+     float fase=_PatioSiloe.x*2.4+v.pos.x*1.7+v.pos.z*1.3;
+     float brisa=sin(fase)+.34*sin(2.4*fase);
+     if(v.uv.x<1.5){
+      // Solo se mueven las puntas libres, permanecen cosidas al cable.
+      v.pos.x+=.048*brisa;
+      v.pos.z+=.077*brisa;
+      v.pos.y+=.023*brisa*brisa;
+     }else if(v.uv.x>2.5){
+      v.pos.x+=.021*brisa;
+      v.pos.y+=.01*sin(fase*.82);
+     }
+    }
     o.pos=UnityObjectToClipPos(v.pos);
     o.n=UnityObjectToWorldNormal(v.normal);
     o.p=mul(unity_ObjectToWorld,v.pos).xyz;

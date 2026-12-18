@@ -5,6 +5,7 @@ from collections import defaultdict
 
 sc=bpy.data.scenes['02 · Vista de tiro']
 bpy.context.window.scene=sc
+luces=0
 for obj in sc.objects:
     for mod in obj.modifiers:
         if mod.type=='BEVEL':
@@ -52,12 +53,21 @@ for obj in sc.objects:
     pos=[matrix @ v.co for v in me.vertices]
     colors=[pigment(m) for m in me.materials]
     tex=me.uv_layers.active if key in ('Cielo','Personas') else None
+    # El primer par de UV del patio se reserva para el viento y la guirnalda.
+    bandera=obj.name.startswith('Banderín')
+    punta=min(p.z for p in pos) if bandera else 0
+    bombillo=obj.name.startswith('Bombillo')
+    if bombillo:luces+=1
+    follaje=obj.name.startswith(('Copa','Mango maduro'))
     normals=me.corner_normals
     for t in me.loop_triangles:
         for li in t.loops:
             p=pos[me.loops[li].vertex_index]
             n=(norm @ normals[li].vector).normalized()
             uv=tex.data[li].uv if tex else (0,0)
+            if bandera and p.z<punta+.01:uv=(1,0)
+            if bombillo:uv=(2,luces)
+            if follaje:uv=(3,0)
             packed=struct.pack('<8f4B',p.x,p.z,p.y,round(n.x,3),round(n.z,3),round(n.y,3),*uv,*colors[t.material_index])
             idx.append(vtx.setdefault(packed,len(vtx)))
     ob.to_mesh_clear()

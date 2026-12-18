@@ -44,3 +44,41 @@ La cancha registró entre 29,6 y 29,8 FPS en las muestras de lanzamientos e impa
 [Grabación del duelo desde la segunda ronda](../prototipo/SiloeUnity/capturas/torneo/El-Rey-de-Siloe.mp4) · [Cinco capturas reales](../prototipo/SiloeUnity/capturas/torneo/El-Rey-de-Siloe.jpg)
 
 El video dura 45 segundos y se grabó sin sonido. La presentación y la cancha de la lámina pertenecen a esa partida, antes de retocar la cámara, el marcador y la legibilidad de los XP. El patio, el torneo y la vitrina corresponden al APK actualizado.
+
+## Segunda etapa · Cancha y equilibrio
+
+[Ver dos rondas en el 2201117TL](../prototipo/SiloeUnity/capturas/verbena-viva/El-Flaco-y-Marleny.mp4) · [Fotogramas de la partida](../prototipo/SiloeUnity/capturas/verbena-viva/Cancha-Android.jpg) · [Prueba de la grada en el editor](../prototipo/SiloeUnity/capturas/verbena-viva/Grada-Editor.jpg)
+
+La grabación dura 17,5 segundos, sin audio ni barra del sistema. En partida rápida El Flaco abrió con una moñona. Doña Marleny hizo dos mechas y dejó el marcador 9 a 6. Unity registró 29,3 y 29,9 FPS en las dos muestras de vuelo a 720 × 1538 durante la grabación. No se midieron sesiones prolongadas ni se evaluó la mezcla por oído en el teléfono. Tras abandonar la prueba, el torneo conservó los 70 XP y la tercera ronda del segundo duelo contra Don Gilberto, empatado 6 a 6.
+
+Los banderines y el mango se mueven con la brisa. En la guirnalda aparecen polillas y una onda de luz al anotar. El papel picado sale de los costados con una moñona o al pasar de ir perdiendo a ir ganando. Las luces y el papel comparten una malla. Al pausar se detiene el reloj de los efectos y de la grada.
+
+Los hinchas se responden durante las esperas y reaccionan al punto por mano cuando se detiene el segundo tejo. El letrero de la última ronda aparece si la diferencia es de nueve puntos o menos.
+
+### Cómo reconocer al rival
+
+| Personaje | Preparación | Percusión |
+|---|---|---|
+| Don Efra | Pausa larga, levanta el tejo con calma. | Congas |
+| La Caleña | Balancea el tejo de lado a lado. | Clave y campana |
+| El Flaco | Eleva y suelta de golpe. | Bongó |
+| El Mono | Amaga hacia un lado. Solo busca choque cuando aún se puede disputar la mano. | Timbales |
+| Don Gilberto | Hace dos ajustes cortos. Descarta la mano si ya se quemó una mecha. | Bloques de madera |
+| Doña Marleny | Toma impulso en dos tiempos. | Güiro y conga |
+
+La percusión suena al preparar el primer y el último lanzamiento del rival. Se controla con **Grada**. [Escuchar las seis llamadas en el orden de la tabla](../arte/audio/siloe/musica/D-Rivales.mp3). La [partitura](../arte/audio/siloe/musica/rivales.mjs) se genera con el mismo banco de la rocola. Cada gesto termina en la posición prevista para soltar. Cuando el bocín está libre en el último tiro, perder por tres exige intentar una embocinada para ganar y perder por seis exige buscar la moñona.
+
+### Comparación de las dos versiones
+
+[BalanceSiloe.Medir](../prototipo/SiloeUnity/Assets/Editor/BalanceSiloe.cs) simula 12.000 duelos completos por versión. Se repiten las mismas secuencias de arrastre hacia el centro, con tres niveles de error. Por cada nivel se prueban los dos posibles rivales de cada etapa, 400 veces cada uno. El jugador lanza primero. Se descuentan las mechas quemadas y se resuelven las colisiones, el bocín ocupado, la mano y los empates. Los porcentajes son victorias del jugador simulado. Un empate requiere repetir el duelo.
+
+| Puntería | Versión | Duelo 1 | Duelo 2 | Duelo 3 | Duelo 4 | Final |
+|---|---|---:|---:|---:|---:|---:|
+| Imprecisa | Inicial | 87,8 % | 67,0 % | 43,1 % | 20,3 % | 3,3 % |
+| Imprecisa | Actual | 76,6 % | 59,8 % | 44,9 % | 25,4 % | 15,9 % |
+| Media | Inicial | 98,5 % | 89,5 % | 75,8 % | 54,0 % | 19,5 % |
+| Media | Actual | 95,4 % | 86,8 % | 77,8 % | 61,3 % | 43,3 % |
+| Precisa | Inicial | 99,6 % | 98,8 % | 94,4 % | 86,6 % | 53,4 % |
+| Precisa | Actual | 99,3 % | 97,9 % | 94,4 % | 88,9 % | 78,1 % |
+
+El primer duelo ofrece más resistencia y el salto a la final es menor. En el segundo duelo, la diferencia entre enfrentar al Mono o a Don Gilberto bajó de 14,5 a 2,5 puntos porcentuales con puntería media. La prueba automática avisa si los rivales de la misma etapa se separan más de diez puntos o si la victoria media en la final sale del intervalo de prueba del 32 al 55 %. Estos límites son criterios de diseño provisionales. La simulación se centra en tiros al bocín y pondera ambas rutas por igual. Queda medir a jugadores reales, especialmente a quienes apuntan a las mechas.

@@ -43,6 +43,7 @@ public sealed class Sonidos {
     public Sonidos(GameObject camara){
         camara.AddComponent<AudioListener>();
         foreach(string s in Efectos)Cargar(s);
+        for(int i=0;i<6;i++)Cargar("Turno"+i);
         foreach(string actor in actores)
             foreach(string reaccion in reacciones){
                 Cargar(actor+reaccion);
@@ -122,6 +123,13 @@ public sealed class Sonidos {
     public void Entrada(bool cierre){
         if(cierre)publico.PlayOneShot(clips["Palmas"],.64f);
         else material.PlayOneShot(clips["Vasos"],.44f);
+    }
+    public void Turno(int rival,int ronda){
+        // La percusión se reserva para la entrada y el cierre. Hereda el volumen de la grada.
+        if(ronda==1 || ronda==5)publico.PlayOneShot(clips["Turno"+rival],ronda==1?.79f:.64f);
+    }
+    public void Mano(){
+        publico.PlayOneShot(clips["Palmas"],.32f);
     }
     public void Soltar(float fuerza){
         viento.pitch=.87f+.24f*fuerza;

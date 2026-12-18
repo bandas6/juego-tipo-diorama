@@ -20,6 +20,8 @@ public sealed partial class Tejo : MonoBehaviour {
     Vector2 press,target;
     Vector3 start;
     string result;
+    bool vuelco;
+    bool Decisiva=>round==Rounds && Mathf.Abs(points[0]-points[1])<=9;
     int frames;
     float seconds;
     float Unit=>Screen.width/400f;
@@ -89,6 +91,7 @@ public sealed partial class Tejo : MonoBehaviour {
         burst=-1;
         anotador=-1;
         court.grada.Reposo();
+        court.ambiente.Reiniciar();
         Shader.SetGlobalVector("_Discos",new Vector4(9,9,9,9));
     }
     void PositionDisc(){
@@ -112,7 +115,7 @@ public sealed partial class Tejo : MonoBehaviour {
         p=new Vector2(p.x,Screen.height-p.y)/Unit;
         bool down=Input.GetMouseButtonDown(0),held=Input.GetMouseButton(0),up=Input.GetMouseButtonUp(0);
         if(down)press=p;
-        if(!paused)sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.Flying);
+        if(!paused)sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying);
         if(paused){
             sonido.musica.Actualizar(Time.unscaledDeltaTime,false);
             if((down && PlayButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape)){
@@ -207,11 +210,15 @@ public sealed partial class Tejo : MonoBehaviour {
                 }
                 break;
             case Mode.RivalAim:
-                float f=Mathf.SmoothStep(0,1,elapsed/.57f);
+                float ritmo=Mathf.Clamp01(elapsed/Rivales.Ritmo[Rival]);
+                float f=Mathf.SmoothStep(0,1,ritmo*1.12f);
                 power=decision.fuerza*f;lateral=decision.lateral*f;
                 zoom=Mathf.MoveTowards(zoom,1,Time.deltaTime*3);
                 PositionDisc();
-                if(elapsed>.62f)Fire();
+                var gesto=Rivales.Muneca(Rival,ritmo);
+                Disc.position+=court.cam.transform.right*gesto.x+court.cam.transform.up*gesto.y;
+                Disc.rotation=Quaternion.AngleAxis(gesto.z,court.cam.transform.forward)*orientacion;
+                if(ritmo>=1)Fire();
                 break;
             case Mode.Flying:
                 Simulate();
@@ -225,6 +232,7 @@ public sealed partial class Tejo : MonoBehaviour {
                     power=lateral=elapsed=0;
                     Disc.gameObject.SetActive(true);
                     mode=Mode.RivalAim;
+                    sonido.Turno(Rival,round);
                     PositionDisc();
                 }else if(round==Rounds){
                     Terminar();
@@ -244,10 +252,12 @@ public sealed partial class Tejo : MonoBehaviour {
             court.grada.AnimarPareja(Time.deltaTime,elapsed,H);
             return;
         }
+        court.ambiente.Actualizar(Time.deltaTime);
         if(mode==Mode.Finished)elapsed+=Time.deltaTime;
         bool vuelo=mode==Mode.Flying && tiro.golpe==Tiro.Golpe.Ninguno;
         float interes=vuelo?1:(mode==Mode.Aim || mode==Mode.RivalAim)?Mathf.Clamp01(power*1.3f):0;
         float mirada=vuelo?Mathf.Cos(tiro.tiempo/tiro.vuelo.duracion*Mathf.PI*2):interes;
+        if(mode==Mode.Ready || mode==Mode.Patio) court.grada.Espera(Time.deltaTime,mode==Mode.Ready && Decisiva);
         court.grada.Actualizar(Time.deltaTime,interes,mirada);
         if(mode==Mode.Impact){
             // Mantener el detalle del contacto, luego revelar la reacción de la grada.
@@ -307,6 +317,7 @@ public sealed partial class Tejo : MonoBehaviour {
         mode=Mode.Impact;
         int prize=tiro.Premio;
         if(prize>0)anotador=turn;
+        int ventaja=points[0]-points[1];
         points[turn]+=prize;
         result=prize==9?"¡MOÑONA!  +9":prize==6?"¡EMBOCINADA!  +6":prize==3?"¡MECHA!  +3":
             tiro.actual.fuera?"¡AFUERA!":tiro.golpe==Tiro.Golpe.Madera?"AL MARCO":
@@ -315,13 +326,17 @@ public sealed partial class Tejo : MonoBehaviour {
             resumen.Anotar(prize,tiro.actual.fuera);
             firstPrize=prize;
             previo=tiro.actual;
-        }else if(firstPrize+prize==0 && (!tiro.anterior.fuera || !tiro.actual.fuera)){
-            int winner=!tiro.anterior.fuera && (tiro.actual.fuera || tiro.anterior.p.sqrMagnitude<=tiro.actual.p.sqrMagnitude)?0:1;
+        }else if(tiro.Mano(firstPrize)>=0){
+            int winner=tiro.Mano(firstPrize);
             points[winner]++;
             if(winner==0)resumen.Mano();
             anotador=winner;
+            sonido.Mano();
+            court.grada.Mano(winner);
             result=winner==0?"TU MANO  +1":"SU MANO  +1";
         }
+        vuelco=ventaja*(points[0]-points[1])<0;
+        if(anotador>=0)court.ambiente.Celebrar(anotador,prize,vuelco);
         if(turn==1)GuardarRonda();
         Debug.Log($"Siloe ronda {round}, turno {turn}, {tiro.golpe} mira {target:F3} final {tiro.actual.p:F3} {result} {points[0]}-{points[1]}");
     }

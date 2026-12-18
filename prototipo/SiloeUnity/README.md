@@ -38,6 +38,14 @@ En **Ver copas** puedes consultar los campeones. La experiencia desbloquea los a
 
 [Reglas y pruebas](../../docs/REY-DE-SILOE.md) · [Capturas del teléfono](capturas/torneo/El-Rey-de-Siloe.jpg) · [Primer duelo desde la segunda ronda, sin audio](capturas/torneo/El-Rey-de-Siloe.mp4)
 
+### Cancha y rivales
+
+Cada rival prepara el tiro a su propio ritmo. El rótulo muestra su intención. En la primera y la última ronda suena una llamada de percusión. [Escuchar los seis motivos](../../arte/audio/siloe/musica/D-Rivales.mp3). Se regeneran con `node arte/audio/siloe/musica/rivales.mjs` desde la raíz y las [herramientas de la rocola](../../arte/audio/siloe/musica/README.md).
+
+El [exportador de Blender](exportar.py) marca las puntas de los banderines, los bombillos y las hojas en las UV de la malla Patio. [VerbenaViva](Assets/VerbenaViva.cs) lee las posiciones para ubicar el alumbrado y el papel picado. La pausa detiene los efectos. La grada responde también a la mano, después de resolver los rebotes.
+
+Al generar el APK, [BalanceSiloe](Assets/Editor/BalanceSiloe.cs) simula 12.000 duelos con semilla fija. La [comparación con la versión inicial](../../docs/REY-DE-SILOE.md#comparación-de-las-dos-versiones) incluye los empates como duelos sin victoria.
+
 ## Sonido
 
 [Ver las cinco rondas con la versión C en el 2201117TL](capturas/sonido/Partida-C.mp4) · [Escuchar las 24 reacciones humanas](capturas/sonido/Personajes-C.mp3) · [Comparar la versión animal con la humana](capturas/sonido/Comparacion-BC.mp3)

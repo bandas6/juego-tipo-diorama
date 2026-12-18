@@ -259,6 +259,23 @@ public sealed class Grada {
         }
         Debug.Log($"Grada {golpe} +{premio}: {actores[0].gesto}, {actores[1].gesto}, {actores[2].gesto}, {actores[3].gesto}");
     }
+    public void Mano(int ganador){
+        // La mano solo existe cuando ambos discos se han detenido.
+        for(int i=0;i<4;i++)actores[i].Gesticular(i%2==ganador?Gesto.Festejar:Gesto.Lamento,.26f);
+    }
+    float espera;
+    int animador;
+    public void Espera(float dt,bool decisiva){
+        espera+=dt;
+        if(decisiva)atencion=Mathf.MoveTowards(atencion,.58f,dt*5);
+        if(espera<(decisiva?2.3f:3.65f))return;
+        // Un hincha llama al de la otra orilla y este le responde algo después.
+        int a=animador%4;
+        actores[a].Gesticular(decisiva?Gesto.Asentir:Gesto.Festejar,.25f);
+        actores[(a+2)%4].Gesticular(Gesto.Asentir,-.24f);
+        espera=0;
+        animador++;
+    }
     public void Final(int resultado){
         for(int i=0;i<actores.Length;i++){
             actores[i].gesto=resultado==0?Gesto.Asentir:
@@ -311,7 +328,7 @@ public sealed class Grada {
     }
     public void Reposo(){
         foreach(var actor in actores)actor.gesto=Gesto.Respirar;
-        atencion=0;
+        atencion=espera=0;
     }
     public void Actualizar(float dt,float interes,float vista){
         reloj+=dt;

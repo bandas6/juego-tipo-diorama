@@ -6,6 +6,7 @@ using System.Collections.Generic;
 // Coordenadas de Blender (x,y,z) en Unity (x,z,y). Las mallas conservan los pivotes del plano de tiro.
 public sealed class Cancha {
     public readonly Camera cam;
+    public VerbenaViva ambiente {get;private set;}
     public Grada grada {get; private set;}
     public readonly GameObject[] fuses=new GameObject[4];
     public readonly Transform[] discs=new Transform[2];
@@ -59,6 +60,7 @@ public sealed class Cancha {
             grada=new Grada(pivot,publico);
             return;
         }
+        if(label=="Patio")ambiente=new VerbenaViva(pivot,v,uv);
         Mesh m=new Mesh{name=label,indexFormat=nv>65535?IndexFormat.UInt32:IndexFormat.UInt16};
         m.vertices=v;m.normals=n;m.uv=uv;m.colors32=c;m.triangles=idx;
         m.UploadMeshData(true);

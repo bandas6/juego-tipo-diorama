@@ -77,9 +77,13 @@ public static class VistasSiloe {
         foreach(int a in new[]{0,1,2,3,4,5})for(int b=a+1;b<6;b++){
             court.grada.EnCancha(a,b);
             for(int i=0;i<20;i++)court.grada.Actualizar(1f/30,0,0);
+            court.ambiente.Reiniciar();
+            court.ambiente.Actualizar(.65f);
             Foto(c,$"duelo-{a}-{b}");
             court.grada.Impacto(0,Tiro.Golpe.Bocin,9);
             for(int i=0;i<21;i++)court.grada.Actualizar(1f/30,0,0);
+            court.ambiente.Celebrar(0,9,false);
+            court.ambiente.Actualizar(.70f);
             Foto(c,$"salto-{a}-{b}");
         }
         c.targetTexture=null;

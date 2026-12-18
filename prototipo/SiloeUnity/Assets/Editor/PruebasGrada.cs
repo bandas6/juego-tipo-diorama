@@ -89,6 +89,10 @@ public static class PruebasGrada {
             grada.Reposo();
             grada.Actualizar(1f/30,0,0);
             foreach(var a in actores)Verificar(a.sharedMaterial.mainTexture.name=="grada","reinicio");
+            for(int ganador=0;ganador<2;ganador++){
+                grada.Mano(ganador);
+                for(int i=0;i<4;i++)Verificar(grada.Accion(i)==(i%2==ganador?G.Festejar:G.Lamento),"reacción a mano");
+            }
             Debug.Log("Siloe OK: 30 duelos, 6 personajes, 4 espectadores, 78 huesos, reacciones y retorno a reposo.");
         }finally{
             foreach(var a in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)){

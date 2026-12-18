@@ -32,6 +32,11 @@ public sealed class Tiro {
         return new Vector2(Mathf.Sign(lateral)*Mathf.Min(.69f,.30f*x+.08f*x*x),
             Mathf.Clamp(1.28f*y+7f*y*y*y,-.74f,.64f));
     }
+    // Se llama al detenerse el segundo tejo. -1 indica que no hay mano.
+    public int Mano(int primero){
+        if(primero+Premio!=0 || (anterior.fuera && actual.fuera))return -1;
+        return !anterior.fuera && (actual.fuera || anterior.p.sqrMagnitude<=actual.p.sqrMagnitude)?0:1;
+    }
     public static float Extremo(Vector2 p)=>Mathf.Max(Mathf.Abs(p.x),Mathf.Abs(p.y));
     public static Vector2 Mecha(int i)=>direcciones[i]*.151f;
     static float Distancia2(Vector2 p,Vector2 a,Vector2 b){

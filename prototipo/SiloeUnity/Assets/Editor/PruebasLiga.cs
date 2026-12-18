@@ -6,6 +6,18 @@ public static class PruebasLiga {
         if(!ok)throw new Exception("El Rey de Siloé: "+caso);
     }
     public static void Ejecutar(){
+        var semilla=new System.Random(413);
+        var disco=new Tiro.Disco(new Vector2(.23f,0));
+        for(int id=0;id<6;id++){
+            Exigir(Rivales.Muneca(id,0)==Vector3.zero && Rivales.Muneca(id,1)==Vector3.zero,"gesto al soltar");
+            Exigir(Rivales.Muneca(id,.33f).magnitude>0 && Rivales.Ritmo[id]>.5f,"preparación");
+            Exigir(Rivales.Elegir(semilla,id,4,15,disco,6,1).plan==Rivales.Plan.Monona,"necesita nueve");
+            Exigir(Rivales.Elegir(semilla,id,4,15,disco,3,1).plan==Rivales.Plan.Centro,"necesita seis");
+        }
+        for(int i=0;i<100;i++){
+            Exigir(Rivales.Elegir(semilla,3,1,7,disco,0,3).plan!=Rivales.Plan.Choque,"mecha contra el Mono");
+            Exigir(Rivales.Elegir(semilla,4,1,7,disco,0,3).plan!=Rivales.Plan.Mano,"mano ya perdida");
+        }
         var liga=LigaSiloe.Leer("");
         Exigir(liga.Acabados==1 && liga.Nivel==1,"perfil inicial");
         for(int jugador=0;jugador<6;jugador++){
