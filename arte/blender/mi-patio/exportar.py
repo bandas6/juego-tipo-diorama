@@ -10,7 +10,7 @@ base = Path(__file__).resolve().parent
 destino = base.parents[2] / 'prototipo/SiloeUnity/Assets/Resources/PatioD.bytes'
 gira=sys.argv[sys.argv.index('--gira')+1] if '--gira' in sys.argv else None
 ciudades=('Medellin','Bogota','Cartagena')
-if gira and (gira not in ciudades or any(s in sys.argv for s in ('--alameda','--doble','--tejo'))):
+if gira and (gira not in ciudades or any(s in sys.argv for s in ('--alameda','--doble'))):
     raise ValueError('Usa --gira Medellin, Bogota o Cartagena sin otra variante')
 alameda = '--alameda' in sys.argv or gira=='Bogota'
 doble = '--doble' in sys.argv or gira=='Cartagena'
@@ -217,7 +217,7 @@ if copa:
     tejo='--tejo' in sys.argv
     nombre=('EntornoTejo' if tejo else 'Copa')+('Siloe','Alameda','SanAntonio')[zona]
     if gira:
-        nombre='Viaje'+gira
+        nombre=('TejoViaje' if tejo else 'Viaje')+gira
         rotulo.data.body=('MEDELLÍN','BOGOTÁ','CARTAGENA')[zona]
         rotulo.data.size=.32 if zona!=2 else .276
     destino=destino.with_name(nombre+'.bytes')

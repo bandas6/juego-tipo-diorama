@@ -76,13 +76,17 @@ public sealed partial class Tejo : MonoBehaviour {
         court.discs[0].localScale=Vector3.one;
     }
     void LlenarGrada(){
+        if(EnGira){
+            court.grada.EnCancha(jugador,Rival,liga.Nivel,Pasaporte.Dificultad[escalaViaje],escalaViaje==1,escalaViaje==2);
+            return;
+        }
         court.grada.EnCancha(jugador,Rival,liga.Nivel,enLiga?paso:0,enLiga?Alameda:canchaLibre==1,enLiga?Mirador:canchaLibre==2);
     }
     void Play(){
         OcultarSolar();
-        int barrio=enLiga?zona:canchaLibre;
+        int barrio=EnGira?3+escalaViaje:enLiga?zona:canchaLibre;
         court.Escenario(barrio);
-        piezas.Aplicar(enLiga?default:decorado);
+        piezas.Aplicar(enLiga || EnGira?default:decorado);
         court.cam.cullingMask=-1;
         fondoPatio.SetActive(false);
         LlenarGrada();
@@ -94,12 +98,12 @@ public sealed partial class Tejo : MonoBehaviour {
             round=Ruta.rondas;
             points[0]=Ruta.propio;points[1]=Ruta.contrario;
             for(int i=0;i<round;i++)resumen.Restaurar(Ruta.Categoria(i));
-        }else paso=2;
+        }else paso=EnGira?Pasaporte.PasoTejo(escalaViaje):2;
         Tarima(false);
     }
     void NewRound(){
         round++;
-        punteria=new Punteria(paso,round,enLiga && zona>0,
+        punteria=new Punteria(paso,round,EnGira?escalaViaje>0:enLiga && zona>0,
             enLiga && !Alameda && paso==0 && round<=2 && (liga.negocio.jugados&1)==0);
         ResetShot();
         turn=0;
@@ -211,6 +215,7 @@ public sealed partial class Tejo : MonoBehaviour {
         }
         if(mode==Mode.Patio){AccionPatio(p,down,held,up);return;}
         if(mode==Mode.Finished){
+            if(EnGira){AccionResultadoViaje(p,down);return;}
             if(down && PlayButton.Contains(p)){
                 if(enLiga && premio.copa)AbrirVitrina();
                 else if(enLiga && points[0]>points[1])AbrirLiga();

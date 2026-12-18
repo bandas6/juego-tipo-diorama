@@ -110,7 +110,11 @@ Para regenerar cada escenario de viaje en Blender 5.3 se usa el mismo mueble de 
 ```powershell
 foreach ($ciudad in 'Medellin','Bogota','Cartagena') {
     blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --gira $ciudad
+    blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --tejo --gira $ciudad
 }
+blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/recuerdos.py
 ```
+
+El entorno de tejo deja libre el carril para la caja y las mechas de la cancha. En el archivo `Recuerdos.blend` la fila superior corresponde al tejo y la inferior al sapo. Se exportan seis mallas independientes para cargarlas solo al abrir la vitrina con el sello obtenido.
 
 La colocación de la mesa, el mueble y los premios está en `PiezasPatio` dentro de `Decoracion.cs`. Las cámaras y las áreas táctiles se definen en `EstacionesPatio.cs`. Las reglas se pueden probar sin representar la escena mediante `PruebasDomino.Ejecutar` en Unity.

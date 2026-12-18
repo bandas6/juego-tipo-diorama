@@ -44,7 +44,7 @@ public sealed partial class Tejo {
             entregar=true;
             zoom=0;tiro=null;
         }else{
-            decision=Rivales.Elegir(dado,Rival,paso,activas,previo,points[0]-points[1],Rounds-round+1,enLiga && Alameda,enLiga && Mirador);
+            decision=Rivales.Elegir(dado,Rival,paso,activas,previo,points[0]-points[1],Rounds-round+1,EnGira?escalaViaje==1:enLiga && Alameda,EnGira?escalaViaje==2:enLiga && Mirador);
             target=decision.blanco;
             mode=Mode.RivalAim;
         }

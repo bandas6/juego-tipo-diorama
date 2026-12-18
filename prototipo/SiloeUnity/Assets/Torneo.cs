@@ -211,8 +211,8 @@ public sealed partial class Tejo {
         bool cierre=mode==Mode.Festejo;
         Banderas(-20);
         Title(Dos?"DUELO LOCAL":cierre?(premio.copa?(Mirador?"¡COPA SAN ANTONIO!":Alameda?"¡COPA ALAMEDA!":"¡REY DE SILOÉ!"):"FIN DEL DUELO"):
-              enLiga?(paso==4?"LA FINAL":"DUELO "+(paso+1)+" DE 5"):"DUELO LIBRE",.12f*H,cierre && premio.copa && Mirador?25:29,gold);
-        string sede=enLiga?(Mirador?"COPA SAN ANTONIO":Alameda?Rival>=8?"COPA ALAMEDA  •  "+Rivales.Origen[Rival-6]:"COPA ALAMEDA":"EL REY DE SILOÉ"):barrios[canchaLibre];
+              enLiga?(paso==4?"LA FINAL":"DUELO "+(paso+1)+" DE 5"):EnGira?"PASAPORTE":"DUELO LIBRE",.12f*H,cierre && premio.copa && Mirador?25:29,gold);
+        string sede=enLiga?(Mirador?"COPA SAN ANTONIO":Alameda?Rival>=8?"COPA ALAMEDA  •  "+Rivales.Origen[Rival-6]:"COPA ALAMEDA":"EL REY DE SILOÉ"):EnGira?Pasaporte.Nombres[escalaViaje]:barrios[canchaLibre];
         Title(cierre?points[0]+"   -   "+points[1]:sede,.177f*H,cierre?28:enLiga && Alameda?14:17,paper);
         if(!cierre){
             Dot(new Vector2(200,.424f*H),27,ink);
@@ -283,6 +283,7 @@ public sealed partial class Tejo {
             Tarima(true);return;
         }
         premio=liga.Finalizar(jugador,enLiga,points[0],points[1],enLiga?zona:0);
+        if(EnGira)selloNuevo=Libreta.Registrar(escalaViaje,points[0],points[1]);
         Pagar(0,points[0].CompareTo(points[1]),premio.copa);
         if(enLiga && premio.copa)liga.ultimaZona=Mathf.Min(zona+1,2);
         liga.Guardar();

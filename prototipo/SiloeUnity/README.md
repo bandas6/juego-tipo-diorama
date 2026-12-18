@@ -10,9 +10,19 @@ La aplicación abre **Cali**. Elige **Tejo** o **Sapo** debajo del mapa. Toca un
 
 ### Pasaporte colombiano
 
-En **Cali → Viajar** toca Medellín, Bogotá o Cartagena y pulsa **Jugar**. Puedes empezar por cualquiera. Cada visita es un duelo de sapo de seis argollas por turno. Medellín tiene una ronda con el mueble de una boca. Bogotá y Cartagena tienen dos, con tres bocas en línea y dos en altura respectivamente. Vencer da un sello por destino. Repetir mejora el récord. Salir durante el duelo lo descarta y permite volver al mapa. La gira deja las copas de Cali como estaban.
+En **Cali → Viajar** toca Medellín, Bogotá o Cartagena y pulsa **Jugar**. Puedes empezar por cualquiera. El selector de arriba arranca con el juego elegido en el mapa. **Tejo** tiene cinco rondas. En **Sapo** tiras seis argollas por turno. Medellín tiene una ronda con el mueble de una boca. Bogotá y Cartagena tienen dos rondas con tres bocas en línea y dos en altura respectivamente. Salir durante el duelo lo descarta. La gira deja las copas de Cali como estaban.
 
-[Selección y sello en Unity para Windows](capturas/club/Pasaporte-Unity.jpg) · [Desde la raya en los tres destinos](capturas/club/Gira-Unity.jpg)
+Cada primera victoria da un sello por ciudad y juego. Tus seis recuerdos se guardan junto a las seis copas de tejo y sapo. En **Mi Patio → Vitrina → Viajes** toca cualquier puesto para ver la marca o volver al destino. Ganar de nuevo aumenta las victorias. Las miniaturas son cosméticas.
+
+| Destino | Anfitrión habitual | Recuerdo de tejo | Recuerdo de sapo |
+| --- | --- | --- | --- |
+| Medellín | Javier el Paisa | Cabina | Silleta |
+| Bogotá | Doña Luz | Santuario | Bicicleta |
+| Cartagena | El Coste | Reloj | Velero |
+
+Elige a un anfitrión como personaje y otro rival ocupará su lugar. La selección musical se conserva por ciudad.
+
+[Selección y sello en Unity para Windows](capturas/club/Pasaporte-Unity.jpg) · [Sapo desde la raya](capturas/club/Gira-Unity.jpg) · [Tejo y sello](capturas/club/Tejo-Gira-Unity.jpg) · [Vitrina de recuerdos](capturas/club/Recuerdos-Unity.jpg)
 
 ### Retos y visitas sin conexión
 
@@ -240,7 +250,7 @@ La versión C cubría al Flaco, el Mono, Don Gilberto y Marleny. La muestra C re
 
 Las comparaciones alternan la versión anterior y la siguiente de cada personaje. Se oyen el festejo del Flaco, la sorpresa del Mono, el lamento de Don Gilberto y el festejo de Marleny. La partida de 26 segundos se grabó directamente en Android con la versión B y su audio de juego.
 
-La nota musical del patio abre **La rocola**. En la cancha se abre con **Pausa**. Usa las flechas para elegir entre cinco canciones. El patio comienza con *Salsa de esquina*, Siloé con *Verbena de barrio*, Alameda con [Son de galería](../../arte/audio/siloe/musica/E-Son-de-galeria.mp3) y San Antonio con [Luna del mirador](../../arte/audio/siloe/musica/F-Luna-del-mirador.mp3). También puedes poner *Salsa caricaturesca*. [Escuchar los temas de Siloé](../../arte/audio/siloe/musica/README.md).
+La nota musical del patio abre **La rocola**. En la cancha se abre con **Pausa**. Usa las flechas para elegir entre ocho canciones. [Los tres temas y ambientes de la gira](../../arte/audio/siloe/musica/README.md#gira) se estrenan al viajar. El patio comienza con *Salsa de esquina*, Siloé con *Verbena de barrio*, Alameda con [Son de galería](../../arte/audio/siloe/musica/E-Son-de-galeria.mp3) y San Antonio con [Luna del mirador](../../arte/audio/siloe/musica/F-Luna-del-mirador.mp3). También puedes poner *Salsa caricaturesca*. [Escuchar los temas de Siloé](../../arte/audio/siloe/musica/README.md).
 
 La elección se recuerda por barrio y se comparte entre juegos. En sapo libre la mesa selecciona el ambiente y la música del barrio correspondiente, mientras conservas la vista de tu patio. [Escuchar los tres ambientes sin música](../../arte/audio/siloe/Ambientes.mp3).
 

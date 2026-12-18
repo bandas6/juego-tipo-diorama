@@ -143,9 +143,9 @@ public sealed partial class Tejo {
         Text(new Rect(201,31,60,60),points[1].ToString(),points[1]>=1000?17:points[1]>=100?22:31,paper);
         Text(new Rect(259,31,54,60),Dos?"J2":Rival==10?"JAVIER":Nombres[Rival].Replace(" ","\n"),Dos?16:Rival>=4?10:12,paper);
         if(mode==Mode.Sapo){ContadorSapo();return;}
-        var contador=Centrar(106,enLiga?246:130,29);
+        var contador=Centrar(106,EnGira?290:enLiga?246:130,29);
         Fill(contador,ink,8);
-        Text(contador,(enLiga?"DUELO "+(paso+1)+"   •   ":"")+"RONDA  "+round+" / "+Rounds,13,paper);
+        Text(contador,(EnGira?Pasaporte.Nombres[escalaViaje]+"   •   ":enLiga?"DUELO "+(paso+1)+"   •   ":"")+"RONDA  "+round+" / "+Rounds,13,paper);
     }
     void Sparks(float t){
         var origin=Project(tiro.punto);
@@ -203,7 +203,7 @@ public sealed partial class Tejo {
             if(paused)PanelSonido();else PintarSapo();
             return;
         }
-        if(mode==Mode.Finished){if(Dos){Board();ResultadoDos();}else Resultado();return;}
+        if(mode==Mode.Finished){if(EnGira){Board();ResultadoViaje();}else if(Dos){Board();ResultadoDos();}else Resultado();return;}
         Board();
         if(paused){PanelSonido();return;}
         if(mode==Mode.Ready){

@@ -1,5 +1,5 @@
 # El resumen solo imprime conteos. No modifica los registros ni muestra comentarios.
-param([string]$Directorio=$PSScriptRoot)
+param([string]$Directorio=$PSScriptRoot,[switch]$Desglosar)
 $ErrorActionPreference='Stop'
 function Measure-Prueba {
     param([object[]]$Filas,[string[]]$Metricas,[string]$Grupo)
@@ -42,8 +42,46 @@ $otros=@('encuentra_juego','explica_regla','termina_sin_ayuda','elige_repetir','
 foreach($fila in $extra){
     if($fila.tarea -notin @('B','P','R')){throw "Tarea incorrecta en la fila $($fila.id)"}
 }
+foreach($fila in $base){
+    if($fila.orden -notin @('TSD','TDS','STD','SDT','DTS','DST')){throw "Orden incorrecto en la fila $($fila.id)"}
+}
+# Admitir los dos archivos originales de las primeras sesiones.
+$viajes=@()
+$indicadoresViaje=@('encuentra_viajar','identifica_rival','termina_duelo','gana_duelo','encuentra_recuerdo','vuelve_desde_vitrina','conserva_copas')
+if(Test-Path -LiteralPath (Join-Path $Directorio 'viajes.csv')){
+    $viajes=@(Read-Registros 'viajes.csv')
+    foreach($fila in $viajes){
+        if($fila.destino -notin @('M','B','C') -or $fila.juego -notin @('T','S')){
+            throw "Destino o juego incorrecto en la fila $($fila.id)"
+        }
+        if($fila.termina_duelo -ne '1' -and $fila.gana_duelo -match '\S'){
+            throw "Comprueba el final del duelo en la fila $($fila.id)"
+        }
+        if($fila.gana_duelo -ne '1' -and $fila.encuentra_recuerdo -match '\S'){
+            throw "Solo se busca el recuerdo tras ganar, fila $($fila.id)"
+        }
+    }
+}
 Measure-Prueba $base $campos 'Inicial'
 foreach($tarea in @('B','P','R')){
     $tanda=@($extra | Where-Object { $_.tarea -eq $tarea })
     Measure-Prueba $tanda $otros $tarea
+}
+if($viajes.Count -gt 0){
+    Measure-Prueba $viajes $indicadoresViaje 'Viajes'
+    foreach($destino in @('M','B','C')){
+        foreach($juego in @('T','S')){
+            $grupo=@($viajes | Where-Object { $_.destino -eq $destino -and $_.juego -eq $juego })
+            if($grupo.Count){Measure-Prueba $grupo $indicadoresViaje "Viaje $destino-$juego"}
+        }
+    }
+}
+if($Desglosar){
+    foreach($columna in @('modelo','experiencia','calidad')){
+        foreach($grupo in ($base | Group-Object -Property $columna)){
+            if(![string]::IsNullOrWhiteSpace($grupo.Name)){
+                Measure-Prueba $grupo.Group $campos "$columna $($grupo.Name)"
+            }
+        }
+    }
 }

@@ -50,6 +50,16 @@ public sealed partial class Tejo {
             Patio();
             AbrirCiudad();
             while(entrar!=0)yield return null;
+            AbrirPasaporte();
+            if(viajeTejo!=(i%2==0))AccionViaje(JuegoGira(!viajeTejo).center,true);
+            AccionViaje(EscalaViaje(i%3).center,true);
+            yield return null;
+            IniciarEscala();
+            if(mode==Mode.Presentacion)SalirTarima();
+            yield return null;
+            SalirDelDuelo();
+            SalirPasaporte();
+            yield return null;
             if(i>=10 && i%5==0){
                 int ahora=Objetos();
                 if(objetos==0)objetos=ahora;
@@ -102,18 +112,23 @@ public sealed partial class Tejo {
     }
     IEnumerator EnsayoPasaporte(){
         void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
+        bool modoMusica(int i)=>sonido.musica.Titulo==Rocola.Titulos[5+i];
         var perfil=liga;var sapo=JsonUtility.ToJson(ligaSapo);
         int origen=zona,contrario=Rival,rondas=rondasSapo;
         bool eleccion=mapaSapo;
         var mueble=tipoMesa;
         liga=LigaSiloe.Leer("");
+        mapaSapo=false;
         yield return Captura("Viajar");
         AccionCiudad(PieCali(2).center,true);
         Ver(EnGira && escalaViaje==0 && !enLiga && mode==Mode.Viaje,"Abrir pasaporte");
+        Ver(viajeTejo,"Respetar el juego de Cali");
+        AccionViaje(JuegoGira(false).center,true);
+        Ver(!viajeTejo,"Elegir sapo");
         for(int i=0;i<3;i++){
             AccionViaje(EscalaViaje(i).center,true);
             while(llegadaViaje>0)yield return null;
-            Ver(escalaViaje==i && tipoMesa==LigaSapo.Mesa(i) && Rival!=jugador,"Cambiar mueble y rival");
+            Ver(modoMusica(i) && escalaViaje==i && tipoMesa==LigaSapo.Mesa(i) && Rival!=jugador,"Cambiar mueble y rival");
             yield return Captura("Gira"+i);
             AccionViaje(SalidaViaje.center,true);
             yield return new WaitForSeconds(.82f);
@@ -148,13 +163,58 @@ public sealed partial class Tejo {
                 SalirDelDuelo();
             }else AccionSapo(SiguienteEscala.center,true,true,false);
         }
+        var marcasSapo=JsonUtility.ToJson(liga.pasaporte);
+        AccionViaje(JuegoGira(true).center,true);
+        for(int i=0;i<3;i++){
+            AccionViaje(EscalaViaje(i).center,true);
+            while(llegadaViaje>0)yield return null;
+            Ver(viajeTejo && escalaViaje==i && modoMusica(i),"Cambiar a tejo con su música");
+            yield return Captura("GiraTejo"+i);
+            AccionViaje(SalidaViaje.center,true);
+            Ver(mode==Mode.Presentacion && !Dos && !enLiga,"Duelo de tejo de viaje");
+            SalirTarima();
+            yield return new WaitForSeconds(.4f);
+            yield return Captura("TejoViaje"+i);
+            if(i==0){
+                SalirDelDuelo();
+                Ver(mode==Mode.Viaje && Libreta.jugadas[0]==0,"Abandono sin marca");
+                AccionViaje(SalidaViaje.center,true);SalirTarima();
+            }
+            while(revelar>0)yield return null;
+            for(int k=0;k<10;k++){
+                Ver(turn==k%2 && round==k/2+1,"Alternancia en gira");
+                if(turn==0){
+                    Ver(mode==Mode.Ready,"Turno humano");
+                    power=.68f;target=Tiro.Apuntar(0,power);
+                    PositionDisc();Fire();
+                }else{
+                    Ver(mode==Mode.RivalAim,"Turno CPU");
+                    elapsed=3;yield return null;
+                }
+                for(int j=0;mode==Mode.Flying && j<3000;j++)Simulate();
+                Ver(mode==Mode.Impact,"Impacto de tejo en viaje");
+                elapsed=2;yield return null;
+            }
+            Ver(mode==Mode.Festejo && Libreta.jugadas[i]==1 && Libreta.marcas[i]==points[0],"Fin del duelo de tejo");
+            SalirTarima();
+            yield return Captura("PremioViaje"+i);
+            if(i==0){
+                AccionResultadoViaje(RepetirCiudad.center,true);
+                SalirTarima();
+                Ver(round==1 && !selloNuevo,"Revancha de tejo");
+                SalirDelDuelo();
+            }else AccionResultadoViaje(SiguienteEscala.center,true);
+        }
+        Ver(!EnGira && mode==Mode.Ciudad && !mapaSapo && marcasSapo==JsonUtility.ToJson(liga.pasaporte),"Salir en la tercera ciudad");
+        mapaSapo=eleccion;
+        AccionCiudad(PieCali(2).center,true);
         AccionViaje(RegresarCali.center,true);
         Ver(!EnGira && !enLiga && mode==Mode.Ciudad && mapaSapo==eleccion && zona==origen && tipoMesa==mueble &&
             Rival==contrario && rondasSapo==rondas && JsonUtility.ToJson(ligaSapo)==sapo,"Restituir Cali sin tocar las copas");
         Ver(LigaSiloe.Leer(JsonUtility.ToJson(liga)).pasaporte.Sellos==Libreta.Sellos,"Recargar sellos");
         liga=perfil;
         revelar=0;
-        Debug.Log("Gira jugable OK · tres ciudades, 60 argollas, pausa, sellos y regreso a Cali");
+        Debug.Log("Gira jugable OK · tres ciudades, 60 argollas, 30 tejos, pausa, sellos y regreso a Cali");
     }
     IEnumerator EnsayoParques(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception(caso);}
@@ -474,6 +534,25 @@ public sealed partial class Tejo {
         VistaPatio();
         Exigir(Expuestas==6,"Seis premios");
         yield return Captura("Premios");
+        AccionPatio(PaginaVitrina(true).center,true,true,false);
+        Exigir(recuerdos && Expuestas==0,"Separar los sellos de las copas");
+        yield return Captura("PorSellar");
+        for(int i=0;i<6;i++){
+            RegistroCasilla(i).Registrar(i%3,12,9);
+            AccionPatio(Hueco(i).center,true,true,false);
+            Exigir(casilla==i && Ganadas(i)==1 && Expuestas==i+1,"Miniatura "+i);
+        }
+        VistaPatio();
+        yield return Captura("Recuerdos");
+        AccionPatio(PaginaVitrina(false).center,true,true,false);
+        Exigir(!recuerdos && Expuestas==6,"Restituir trofeos");
+        yield return Captura("Restituida");
+        AccionPatio(PaginaVitrina(true).center,true,true,false);
+        AccionPatio(Hueco(1).center,true,true,false);
+        AccionPatio(IrACopa.center,true,true,false);
+        Exigir(EnGira && viajeTejo && escalaViaje==1 && !recuerdos,"Viajar desde la vitrina");
+        SalirPasaporte();revelar=0;ciudad.Ocultar();
+        Debug.Log("Vitrina OK · seis recuerdos, seis trofeos e inicio directo en Bogotá");
         liga=vieja;
         ligaSapo=otra;
         Patio();

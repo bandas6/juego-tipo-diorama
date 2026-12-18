@@ -94,9 +94,24 @@ public sealed class Cancha {
         r.shadowCastingMode=ShadowCastingMode.Off;
         return go;
     }
+    // Las tres canchas de gira comparten un solo espacio de malla en memoria.
+    GameObject visita;
     public void Escenario(int indice){
+        if(indice>=3){
+            string nombre=Pasaporte.Canchas[indice-3];
+            if(!visita)visita=Fondo(nombre);
+            else if(visita.name!=nombre){
+                var filtro=visita.GetComponent<MeshFilter>();
+                var anterior=filtro.sharedMesh;
+                filtro.sharedMesh=PiezasPatio.Pieza(nombre);
+                visita.name=nombre;
+                if(Application.isPlaying)Object.Destroy(anterior);
+                else Object.DestroyImmediate(anterior);
+            }
+        }
+        if(visita)visita.SetActive(indice>=3);
         zona=indice;
-        if(!fondos[zona])fondos[zona]=Fondo(Entornos[zona]);
+        if(zona<3 && !fondos[zona])fondos[zona]=Fondo(Entornos[zona]);
         for(int i=0;i<fondos.Length;i++)if(fondos[i])fondos[i].SetActive(i==zona);
         if(zona==1 && !mercado)mercado=Fondo("Alameda");
         if(mercado)mercado.SetActive(zona==1);

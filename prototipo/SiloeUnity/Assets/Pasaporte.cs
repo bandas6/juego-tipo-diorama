@@ -6,17 +6,22 @@ public sealed class Pasaporte {
     public const int Total=3;
     public static readonly string[] Nombres={"MEDELLÍN","BOGOTÁ","CARTAGENA"};
     public static readonly string[] Mallas={"ViajeMedellin","ViajeBogota","ViajeCartagena"};
+    public static readonly string[] Canchas={"TejoViajeMedellin","TejoViajeBogota","TejoViajeCartagena"};
     public static readonly string[] Lugares={"MIRADOR DE FLORES","PATIO DEL CERRO","BALCÓN DE LA BAHÍA"};
     public static readonly int[] Dificultad={1,6,11};
     static readonly int[] anfitriones={10,13,8},reservas={6,4,9};
     public static int Anfitrion(int ciudad,int jugador)=>anfitriones[ciudad]==jugador?reservas[ciudad]:anfitriones[ciudad];
+    public static int PasoTejo(int ciudad)=>1+ciudad;
     public static int Rondas(int ciudad)=>ciudad==0?1:2;
     public int destino;
     public int[] triunfos=new int[Total],marcas=new int[Total],jugadas=new int[Total];
     public int Sellos{
         get{int n=0;foreach(int cantidad in triunfos)if(cantidad>0)n++;return n;}
     }
-    public void Validar(){
+    [NonSerialized] bool tejo;
+    int Maximo(int ciudad)=>tejo?45:Rondas(ciudad)*6*80;
+    public void Validar(bool esTejo=false){
+        tejo=esTejo;
         if(destino<0 || destino>=Total)destino=0;
         Array.Resize(ref triunfos,Total);
         Array.Resize(ref marcas,Total);
@@ -24,11 +29,11 @@ public sealed class Pasaporte {
         for(int i=0;i<Total;i++){
             jugadas[i]=Math.Max(0,Math.Min(jugadas[i],1000000));
             triunfos[i]=Math.Max(0,Math.Min(triunfos[i],jugadas[i]));
-            marcas[i]=Math.Max(0,Math.Min(marcas[i],Rondas(i)*6*80));
+            marcas[i]=Math.Max(0,Math.Min(marcas[i],Maximo(i)));
         }
     }
     public bool Registrar(int id,int propio,int contrario){
-        if(id<0 || id>=Total || propio<0 || contrario<0 || Math.Max(propio,contrario)>Rondas(id)*6*80)
+        if(id<0 || id>=Total || propio<0 || contrario<0 || Math.Max(propio,contrario)>Maximo(id))
             throw new ArgumentOutOfRangeException();
         bool gana=propio>contrario;
         bool nuevo=gana && triunfos[id]==0;

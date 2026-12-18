@@ -13,6 +13,7 @@ public sealed partial class Tejo {
     void ReiniciarPaseo(){
         Shader.SetGlobalFloat("_CarrilSapo",0);
         mismoCelular=entregar=false;
+        recuerdos=false;
         lugar=Lugar.Patio;
         acercamiento=giroDetalle=0;
         tocandoSolar=regresando=arrastre=false;
@@ -33,7 +34,7 @@ public sealed partial class Tejo {
         piezas.MostrarClub(!EstadioSapo,lugar!=Lugar.Sapo);
         SalonVisible(lugar==Lugar.Billar);
         MostrarParques(lugar==Lugar.Parques);
-        for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:liga.Copas(i),EnVisita?0:ligaSapo.Copas(i));
+        for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:Ganadas(i),EnVisita?0:Ganadas(i+3),recuerdos);
         fondoPatio.layer=lugar==Lugar.Vitrina?EstacionesPatio.Exhibicion:EstacionesPatio.Capa;
         fondoPatio.SetActive(true);
         float h=cam.orthographicSize;

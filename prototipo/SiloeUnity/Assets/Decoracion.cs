@@ -73,9 +73,20 @@ public sealed class PiezasPatio {
             new Vector4(1.12f,.84f,.67f,.46f):new Vector4(1,1,1,0));
     }
     readonly GameObject[] trofeos=new GameObject[6],banderas=new GameObject[3];
-    public void Premios(int barrio,int tejo,int sapo){
-        trofeos[barrio].SetActive(tejo>0);
-        trofeos[barrio+3].SetActive(sapo>0);
+    static readonly string[] viajes={"Cabina","Santuario","Reloj","Silleta","Bicicleta","Velero"};
+    readonly Mesh[] miniaturas=new Mesh[6],originales=new Mesh[2];
+    readonly MeshFilter[] estantes=new MeshFilter[6];
+    void Premio(int id,bool visible,bool recuerdo){
+        if(visible){
+            if(recuerdo && !miniaturas[id])miniaturas[id]=Pieza(viajes[id]);
+            var m=recuerdo?miniaturas[id]:originales[id/3];
+            if(estantes[id].sharedMesh!=m)estantes[id].sharedMesh=m;
+        }
+        trofeos[id].SetActive(visible);
+    }
+    public void Premios(int barrio,int tejo,int sapo,bool viaje=false){
+        Premio(barrio,tejo>0,viaje);
+        Premio(barrio+3,sapo>0,viaje);
         banderas[barrio].SetActive(tejo>0 || sapo>0);
     }
     public void MostrarClub(bool local,bool mesa){
@@ -153,13 +164,15 @@ public sealed class PiezasPatio {
         muestra=Colocar(domino.transform,Pieza("FichasDomino"),Vector3.zero,1);
         vitrina=Colocar(solar.transform,Pieza("VitrinaPatio"),new Vector3(.407f,.06f,1.94f),1);
         vitrina.layer=EstacionesPatio.Exhibicion;
-        var tejo=Pieza("TrofeoTejo");
-        var sapo=Pieza("TrofeoSapo");
+        var tejo=originales[0]=Pieza("TrofeoTejo");
+        var sapo=originales[1]=Pieza("TrofeoSapo");
         for(int i=0;i<3;i++){
             float x=(i-1)*.938f;
             trofeos[i]=Colocar(vitrina.transform,tejo,new Vector3(x,.89f,-.19f),1);
             trofeos[i+3]=Colocar(vitrina.transform,sapo,new Vector3(x,.177f,-.19f),1);
             banderas[i]=Colocar(vitrina.transform,Pieza("Gallardete"+i),new Vector3(x-.24f,3.26f,1.84f),1);
+            estantes[i]=trofeos[i].GetComponent<MeshFilter>();
+            estantes[i+3]=trofeos[i+3].GetComponent<MeshFilter>();
             Premios(i,0,0);
         }
         var casa=new GameObject("Recuerdos de Mi Patio");
