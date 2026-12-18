@@ -36,12 +36,16 @@ public sealed partial class Tejo : MonoBehaviour {
     static void Boot(){new GameObject("El Patio").AddComponent<Tejo>();}
     void Start(){
         QualitySettings.antiAliasing=0;
-        if(Application.platform==RuntimePlatform.Android && Screen.width>720){
-            Screen.SetResolution(720,Mathf.RoundToInt(720f*Screen.height/Screen.width),true);
-        }
+        CargarCalidad();
+#if PRUEBA_PATIO
+        practicados=7;
+#else
+        practicados=PlayerPrefs.GetInt(ClavePractica,0)&7;
+#endif
         court=new Cancha(transform);
         PrepararLiga();
         LoadUI();
+        PresentarJuego();
         sonido=new Sonidos(court.cam.gameObject);
         ciudad=new Cali(transform,court.cam);
         piezas=new PiezasPatio(transform,ciudad.Maqueta);
@@ -54,6 +58,7 @@ public sealed partial class Tejo : MonoBehaviour {
         paused=false;
         sonido.Reiniciar(true);
         mode=Mode.Patio;
+        ajustes=false;
         court.Escenario(0);
         piezas.Aplicar(decorado);
         ResetShot();
@@ -99,6 +104,7 @@ public sealed partial class Tejo : MonoBehaviour {
         elapsed=zoom=0;
         mode=Mode.Ready;
         entregar=Dos;
+        if(!Dos)Ensenar(0);
         foreach(var f in court.fuses) f.SetActive(true);
         court.discs[0].gameObject.SetActive(true);
         court.discs[1].gameObject.SetActive(false);
@@ -126,6 +132,7 @@ public sealed partial class Tejo : MonoBehaviour {
         Disc.localScale=Vector3.one*readyScale;
     }
     void Update(){
+        RevisarFormato();
         frames++;
         seconds+=Time.unscaledDeltaTime;
         if(seconds>=4){
@@ -137,11 +144,18 @@ public sealed partial class Tejo : MonoBehaviour {
         bool down=Input.GetMouseButtonDown(0),held=Input.GetMouseButton(0),up=Input.GetMouseButtonUp(0);
         if(down && mode!=Mode.Aim && !(mode==Mode.Sapo && faseSapo==FaseSapo.Apunte))press=p;
         if(!paused)sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying || (mode==Mode.Sapo && (faseSapo==FaseSapo.Apunte || faseSapo==FaseSapo.Vuelo)));
+        if(bienvenida>0){
+            bienvenida=down?0:Mathf.Max(0,bienvenida-Mathf.Min(.1f,Time.unscaledDeltaTime));
+            return;
+        }
         if(revelar>0){
             revelar=Mathf.Max(0,revelar-Time.unscaledDeltaTime);
             return;
         }
+        if(leccion>=0){AccionPractica(p,down,held,up);return;}
         if(paused){
+            if(ajustes){AccionPreferencias(p,down);return;}
+            if(down && (mode==Mode.Patio || mode==Mode.Ciudad) && BackButton.Contains(p)){ajustes=true;return;}
             sonido.musica.Actualizar(Time.unscaledDeltaTime,false);
             if((down && PlayButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape)){
                 paused=false;
@@ -265,7 +279,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(enLiga)AbrirCiudad();else Patio();
     }
     void OnApplicationPause(bool value){
-        if(value){tocandoSolar=false;moviendo=-1;girando=false;}
+        if(value){tensando=false;tocandoSolar=false;moviendo=-1;girando=false;}
         if(value && mode==Mode.Sapo && faseSapo==FaseSapo.Apunte)PrepararArgolla();
         if(value && mode==Mode.Aim)mode=Mode.Ready;
         if(sonido!=null)sonido.Pausar(paused,value);

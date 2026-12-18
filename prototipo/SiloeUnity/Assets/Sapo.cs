@@ -63,6 +63,7 @@ public sealed partial class Tejo {
         Application.targetFrameRate=30;
         points[0]=points[1]=turn=0;
         entregar=Dos;
+        if(!Dos)Ensenar(1);
         round=1;
         if(EnCopaSapo){
             round+=RutaSapo.rondas;

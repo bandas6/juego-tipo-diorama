@@ -1,6 +1,7 @@
 # Ejecución local en Windows. No instala ni cambia datos del dispositivo.
 param(
     [ValidateSet('Todo','Interfaz','Android')][string]$Prueba='Todo',
+    [switch]$RecorridoLargo,
     [string]$Unity='C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe'
 )
 $ErrorActionPreference='Stop'
@@ -30,7 +31,8 @@ if($Prueba -ne 'Android'){
     foreach($alto in @(768,1025)){
         $id=[Math]::Round($alto*400/480)
         $registro="prueba$id"
-        Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "-screen-fullscreen 0 -screen-width 480 -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
+        $extra=if($RecorridoLargo -and $alto -eq 1025){'-recorridoLargo'}else{''}
+        Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "$extra -screen-fullscreen 0 -screen-width 480 -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
         if(!(Select-String -Path (Join-Path $logs "$registro.log") -Pattern 'Ensayo completo' -Quiet)){
             throw "Ensayo incompleto en 480 x $alto"
         }

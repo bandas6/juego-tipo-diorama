@@ -30,6 +30,13 @@ public static class PruebasNegocio {
         Ver(copia.etapa==2 && copia.letrero==5 && copia.ambiente==2 && copia.monedas==n.monedas,"persistencia");
         var roto=LigaSiloe.Leer("{\"negocio\":{\"monedas\":-20,\"etapa\":15,\"letrero\":98,\"ambiente\":99}}").negocio;
         Ver(roto.etapa==0 && roto.monedas==0 && roto.ambiente==0 && roto.letrero==0,"límites");
+        foreach(string json in new[]{JsonUtility.ToJson(anterior),JsonUtility.ToJson(LigaSapo.Leer(""))}){
+            const string rotoJSON="{\"rutas\":[";
+            Ver(Respaldo.Elegir(json,"","",out var ok)==Respaldo.Origen.Principal && ok==json,"leer original");
+            Ver(Respaldo.Elegir(rotoJSON,json,"",out ok)==Respaldo.Origen.Copia && ok==json,"recuperar la última copia");
+            Ver(Respaldo.Elegir("{}",rotoJSON,json,out ok)==Respaldo.Origen.Anterior && ok==json,"generación anterior");
+            Ver(Respaldo.Elegir("","","",out ok)==Respaldo.Origen.Vacio,"apertura inicial");
+        }
         Debug.Log("Mi negocio OK · guardado, migración, bonos, calendario y ampliaciones");
     }
 }

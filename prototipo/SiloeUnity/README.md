@@ -60,6 +60,16 @@ En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa de d
 
 Las dos tiras son capturas del reproductor de pruebas de Unity en Windows. Muestran distintos estados. La vitrina llena usa un perfil temporal de prueba. El teléfono conserva sus propios premios.
 
+### Práctica, gráficos y recuperación
+
+La bienvenida muestra el símbolo de la tienda y el tejo sobre Cali. Toca la pantalla para omitirla. El nombre **Juegos de Casa** sigue siendo provisional. La primera vez que abras un juego individual puedes hacer una práctica sin puntaje, saltarla o repetirla desde la rocola en **Ajustes y práctica**. En el ejercicio de lanzamiento empieza en el círculo y suelta cerca del 68 % en tejo o del 65 % en sapo. El ejercicio de dominó consiste en emparejar los puntos de una ficha.
+
+En Android, **Ahorro**, **Normal** y **Nítido** limitan el ancho de imagen a 540, 720 y 900 píxeles respectivamente, dentro de la resolución disponible. El ancho predeterminado sigue en 720. Los controles mantienen sus proporciones.
+
+El progreso de las ligas se guarda en el almacenamiento de la aplicación. Se conserva una copia de los últimos datos y una generación anterior para recuperarse de archivos de perfil ilegibles. Si se puede leer la copia, el juego la usa al arrancar. La recuperación se indica en los ajustes. Estas copias comparten dispositivo y almacenamiento con el perfil, y se pierden al borrar los datos de la aplicación o desinstalarla. Los ajustes y la decoración se conservan por separado.
+
+La opción `./Verificar.ps1 -Prueba Interfaz -RecorridoLargo` añade cuarenta ciclos de cambio de escena al ensayo en Windows. Solo escribe en los registros del reproductor de pruebas. [Capturas de bienvenida y práctica](capturas/club/Practicas-Unity.jpg).
+
 ### Mejorar Mi Patio y jugar de a dos
 
 En **Mi Patio → Mi local** puedes comparar la casa, la barra de jugos y la tarima. El nivel 2 requiere 75 monedas y 5 de fama. El nivel 3 requiere otras 220 monedas y 25 de fama. Solo gastas monedas. La vista previa no cambia los adornos ni el saldo. En **Estilo** elige entre nueve nombres y tres momentos del día. El letrero cambia en la fachada.

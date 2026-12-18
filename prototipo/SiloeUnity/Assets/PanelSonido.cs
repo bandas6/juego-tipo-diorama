@@ -71,6 +71,7 @@ public sealed partial class Tejo {
         }
         Button(TodoAudio,sonido.Silencio?"ACTIVAR SONIDO":"SILENCIAR TODO",sonido.Silencio?gold:red,16);
         Button(PlayButton,patio?"LISTO":"CONTINUAR",gold);
-        if(!patio)Button(BackButton,enLiga?"VOLVER A CALI":"VOLVER AL PATIO",red,15);
+        if(patio)Button(BackButton,"AJUSTES Y PRÁCTICA",uva,15);
+        else Button(BackButton,enLiga?"VOLVER A CALI":"VOLVER AL PATIO",red,15);
     }
 }

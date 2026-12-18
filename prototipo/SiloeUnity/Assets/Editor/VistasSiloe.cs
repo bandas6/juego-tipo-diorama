@@ -37,6 +37,7 @@ public static class VistasSiloe {
     }
     // Reproductor de pruebas para comprobar la interfaz IMGUI sin un teléfono.
     public static void PruebaEscritorio(){
+        IconoPatio.Configurar();
         PruebasNegocio.Ejecutar();
         PruebasDomino.Ejecutar();
         var informe=BuildPipeline.BuildPlayer(new BuildPlayerOptions{

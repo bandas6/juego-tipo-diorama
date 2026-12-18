@@ -159,10 +159,9 @@ public sealed class LigaSiloe {
         l.dominos.Validar();
         return l;
     }
-    public static LigaSiloe Cargar()=>Leer(PlayerPrefs.GetString(Clave,""));
+    public static LigaSiloe Cargar()=>Leer(Respaldo.Cargar(Clave));
     public void Guardar(){
-        PlayerPrefs.SetString(Clave,JsonUtility.ToJson(this));
-        PlayerPrefs.Save();
+        Respaldo.Guardar(Clave,JsonUtility.ToJson(this));
     }
     public struct Premio {
         public int xp;

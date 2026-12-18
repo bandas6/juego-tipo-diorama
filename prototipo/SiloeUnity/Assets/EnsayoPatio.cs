@@ -21,8 +21,44 @@ public sealed partial class Tejo {
         yield return null;
         var juego=FindFirstObjectByType<Tejo>();
         yield return juego.Ensayo();
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-recorridoLargo")>=0)
+            yield return juego.RecorridoLargo();
         Debug.Log("Ensayo completo");
         Application.Quit();
+    }
+    // Prueba de estabilidad. Los FPS de un reproductor oculto no representan una GPU móvil.
+    IEnumerator RecorridoLargo(){
+        int objetos=0;
+        int Objetos()=>FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length;
+        for(int i=0;i<40;i++){
+            Patio();
+            Local.etapa=i%3;
+            Local.reputacion=i;
+            Local.ambiente=(i/3)%3;
+            Local.letrero=i%Negocio.Nombres.Length;
+            VistaPatio();
+            yield return new WaitForSeconds(.36f);
+            var destino=i%3==0?EstacionesPatio.Lugar.Sapo:i%3==1?EstacionesPatio.Lugar.Domino:EstacionesPatio.Lugar.Tejo;
+            Visitar(destino);
+            while(EnMovimiento)yield return null;
+            if(i%3==0)AccionPatio(SelectorMesa((i/3)%3).center,true,true,false);
+            if(i%3==1)AccionPatio(ModalidadMesa(i%2).center,true,true,false);
+            AccionPatio(PlayButton.center,true,true,false);
+            if(mode==Mode.Presentacion)SalirTarima();
+            yield return new WaitForSeconds(.52f);
+            if(i%5==0)yield return Captura("Ciclo"+i);
+            Patio();
+            AbrirCiudad();
+            while(entrar!=0)yield return null;
+            if(i>=10 && i%5==0){
+                int ahora=Objetos();
+                if(objetos==0)objetos=ahora;
+                Debug.Log("Prueba larga · ciclo "+i+" objetos "+ahora+" memoria "+UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong());
+                if(ahora>objetos+10)throw new System.Exception("Aumento de objetos tras repetir escenas");
+            }
+            ciudad.Ocultar();
+        }
+        Debug.Log("40 ciclos completos");
     }
     IEnumerator Captura(string nombre){
         var rt=new RenderTexture(Screen.width,Screen.height,24);
@@ -66,9 +102,38 @@ public sealed partial class Tejo {
     }
     IEnumerator Ensayo(){
         void Exigir(bool ok,string msg){if(!ok)throw new System.Exception(msg);}
+        bienvenida=1;
+        yield return Captura("Entrada");
+        bienvenida=0;
         ciudad.Ocultar();
         Patio();
         yield return Captura("Local");
+        ajustes=true;
+        yield return Captura("Preferencias");
+        for(int i=0;i<3;i++){
+            AccionPreferencias(Clase(i).center,true);
+            Exigir(leccion==i,"Abrir práctica");
+            if(i==2){
+                AccionPractica(Ejemplo(0).center,true,true,false);
+                Exigir(!acierto,"Cinco pendiente");
+                yield return Captura("ClaseDomino");
+                AccionPractica(Ejemplo(1).center,true,true,false);
+            }else{
+                Vector2 inicio=GestoPractica.center;
+                AccionPractica(inicio,true,true,false);
+                AccionPractica(inicio,false,false,true);
+                Exigir(!acierto,"Soltar sin fuerza");
+                AccionPractica(inicio,true,true,false);
+                var soltar=inicio+Vector2.up*(H*.24f*MetaPractica);
+                AccionPractica(soltar,false,true,false);
+                AccionPractica(soltar,false,false,true);
+                yield return Captura(i==0?"ClaseTejo":"ClaseSapo");
+            }
+            Exigir(acierto,"Ejercicio resuelto");
+            AccionPractica(FinPractica.center,true,true,false);
+            Exigir(leccion<0,"Volver de práctica");
+        }
+        ajustes=false;
         var viejoNegocio=liga.negocio;
         liga.negocio=new Negocio{monedas=310,reputacion=28};
         AbrirNegocio();

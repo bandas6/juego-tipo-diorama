@@ -84,9 +84,8 @@ public sealed class LigaSapo {
         if(!liga.Abierta(liga.ultimaZona))liga.ultimaZona=0;
         return liga;
     }
-    public static LigaSapo Cargar()=>Leer(PlayerPrefs.GetString(Clave,""));
+    public static LigaSapo Cargar()=>Leer(Respaldo.Cargar(Clave));
     public void Guardar(){
-        PlayerPrefs.SetString(Clave,JsonUtility.ToJson(this));
-        PlayerPrefs.Save();
+        Respaldo.Guardar(Clave,JsonUtility.ToJson(this));
     }
 }

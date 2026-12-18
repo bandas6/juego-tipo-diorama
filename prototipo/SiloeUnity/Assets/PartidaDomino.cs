@@ -17,6 +17,7 @@ public sealed partial class Tejo {
     }
     void JugarDomino(bool revancha=false){
         NuevaMano(revancha);
+        Ensenar(2);
         piezas.Ampliar(0,0);
         piezas.muestra.SetActive(false);
         EstacionesPatio.SobreMesa(court.cam);

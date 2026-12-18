@@ -172,12 +172,15 @@ public sealed partial class Tejo {
         if(Event.current.type!=EventType.Repaint || court==null)return;
         GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1));
         PintarVista();
+        if(bienvenida>0)Portada();
         if(revelar>0)Fundir(revelar/DuracionLlegada);
     }
     void Fundir(float alpha){
         if(alpha>0)Fill(new Rect(0,0,400,H),new Color(ink.r,ink.g,ink.b,alpha));
     }
     void PintarVista(){
+        if(leccion>=0){PintarPractica();return;}
+        if(ajustes){Preferencias();return;}
         if(entregar){if(paused)PanelSonido();else AvisarCambio();return;}
         if(mode==Mode.NegocioPatio){PintarNegocio();return;}
         if(mode==Mode.Ciudad){PintarCiudad();return;}
