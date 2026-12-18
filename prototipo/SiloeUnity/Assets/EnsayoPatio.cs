@@ -209,6 +209,14 @@ public sealed partial class Tejo {
             yield return new WaitForSeconds(.82f);
             Ver(EnGira && !EnCopaSapo && mode==Mode.Sapo && turn==0,"Llegar al duelo");
             yield return Captura("Viaje"+i);
+            var antes=court.cam.transform.position;
+            float zoomAnterior=zoom;
+            AccionSapo(AbrirPuntos.center,true,true,false);
+            Ver(puntosAbiertos && !fichaSapo.gameObject.activeSelf && tanda.Cantidad==0,"Mostrar puntajes");
+            yield return Captura("GuiaMesa"+i);
+            AccionSapo(CerrarPuntos.center,true,true,false);
+            Ver(!puntosAbiertos && fichaSapo.gameObject.activeSelf && zoomAnterior==zoom &&
+                court.cam.transform.position==antes && faseSapo==FaseSapo.Listo,"Volver a la raya sin lanzar");
             if(i==0){
                 AccionSapo(PauseButton.center,true,true,false);
                 Ver(paused,"Pausa en gira");
@@ -227,6 +235,14 @@ public sealed partial class Tejo {
                 }
                 for(int j=0;j<4000 && faseSapo==FaseSapo.Vuelo;j++)AccionSapo(default,false,false,false);
                 Ver(faseSapo==FaseSapo.Resultado,"Impacto en gira");
+                if(k==5){
+                    int total=points[0];
+                    AccionSapo(AbrirPuntos.center,true,true,false);
+                    elapsed=2;
+                    yield return Captura("GuiaTanda"+i);
+                    Ver(puntosAbiertos && tanda.Completa && turn==0 && points[0]==total,"Revisar seis sin cobrar");
+                    AccionSapo(CerrarPuntos.center,true,true,false);
+                }
                 elapsed=2;AccionSapo(default,false,false,false);
             }
             Ver(faseSapo==FaseSapo.Final && Libreta.jugadas[i]==1 && Libreta.marcas[i]==points[0],"Registrar visita");
@@ -309,6 +325,25 @@ public sealed partial class Tejo {
             if(local==1)AccionPatio(ElegirDos.center,true,true,false);
             if(local==1)yield return Captura("MesaParques");
             AccionPatio(PlayButton.center,true,true,false);
+            if(local==1){
+                IniciarParques(311);
+                AccionCambio(RecibirCelular.center,true);
+                Ver(parques.Lanzar(4,4),"Liberar las dos fichas");
+                AccionParques(DadoParques(0).center,true);
+                var una=CentroPeon(0,0,out _);
+                var otra=CentroPeon(0,1,out _);
+                Ver(una!=otra && MetaPeon(0)==MetaPeon(1),"Dos fichas en una casilla");
+                AccionParques(MetaPeon(1),true);
+                Ver(parques.Usados==0,"Pedir elección si comparten destino");
+                yield return Captura("DosPeones");
+                AccionParques(otra,true);
+                Ver(animado==1 && parques.Avance(0,1)==4 && parques.Avance(0,0)==0,"Elegir segunda ficha superpuesta");
+                AnimarParques(1);
+                yield return Captura("PasosParques");
+                AccionParques(MetaPeon(1),true);
+                Ver(parques.Avance(0,1)==8 && parques.Usados==3,"Mover directamente al destino");
+                Debug.Log("Peones OK · ficha superpuesta, destino compartido y movimiento directo");
+            }
             IniciarParques(311+local);
             Ver(mode==Mode.Parques && entregar==(local==1),"Abrir parqués");
             int cambios=0,acciones=0;
@@ -388,7 +423,16 @@ public sealed partial class Tejo {
                 Ver(points[0]==1 && carambola.Bandas>=3,"Punto de tres bandas");
                 yield return Captura("PuntoBillar");
             }
-            ResolverBillar(2);
+            if(i<=2){
+                int ahora=points[turn],tirador=turn;
+                var origen=carambola.p[turn];
+                Tocar(BotonRecorrido.center);
+                ResolverBillar(2);
+                Ver(mirandoBillar && turn==tirador && faseBillar==FaseBillar.Resultado && trazo.Cuenta>=2,"Consultar trazado");
+                yield return Captura("RecorridoBillar"+i);
+                Tocar(BotonRecorrido.center);
+                Ver(!mirandoBillar && carambola.p[tirador]==origen && points[tirador]==ahora,"Mismas posiciones y marcador");
+            }else ResolverBillar(2);
         }
         Ver(faseBillar==FaseBillar.Final && perfil==JsonUtility.ToJson(liga),"Fin del billar local");
         yield return Captura("ResultadoBillar");

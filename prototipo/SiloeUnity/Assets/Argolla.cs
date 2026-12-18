@@ -34,6 +34,9 @@ public sealed class Argolla {
         float t=(subida+Mathf.Sqrt(subida*subida-2*G*(p.y-Inicio.y)))/G;
         return new Vector2(p.x*Tiempo/t,Inicio.z+(p.z-Inicio.z)*Tiempo/t);
     }
+    public const int PuntosPared=40;
+    public static int NumeroFiguras(MesaSapo mesa)=>Figuras(mesa).Length;
+    public static Figura FiguraEn(MesaSapo mesa,int indice)=>Figuras(mesa)[indice];
     public static Vector3 Pared(float lado)=>new Vector3(Mathf.Sign(lado)*.264f,1.325f,.515f);
     public static Vector2 BlancoPared(float lado)=>Objetivo(Pared(lado));
     public const float FuerzaPared=.94f;
@@ -253,7 +256,7 @@ public sealed class Argolla {
                 var paso=p+v*dt-Vector3.up*(.5f*G*dt*dt);
                 var q=new Vector2((paso.x-aro.x)/(.092f-Radio),(paso.y-aro.y)/.048f);
                 if(q.sqrMagnitude<=1){
-                    Anotar(40,aro+Vector3.forward*.09f);
+                    Anotar(PuntosPared,aro+Vector3.forward*.09f);
                     return;
                 }
             }

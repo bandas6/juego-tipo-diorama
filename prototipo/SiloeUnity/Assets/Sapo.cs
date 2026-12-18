@@ -57,6 +57,7 @@ public sealed partial class Tejo {
         Shader.SetGlobalFloat("_CarrilSapo",1);
         piezas.Ampliar(0,0);
         piezas.MostrarClub(false,false);
+        puntosAbiertos=false;
         mode=Mode.Sapo;
         giroDetalle=0;
         sonido.Reiniciar(false,EnGira?escalaViaje+3:tipoMesa==MesaSapo.Alameda?1:tipoMesa==MesaSapo.Doble?2:0);
@@ -99,6 +100,7 @@ public sealed partial class Tejo {
     }
     void AccionSapo(Vector2 p,bool down,bool held,bool up){
         bool atras=Input.GetKeyDown(KeyCode.Escape);
+        if(ConsultarPuntos(p,down,atras))return;
         if(faseSapo==FaseSapo.Final){
             if(retoIndividual){AccionFinReto(p,down);return;}
             if(EnGira){AccionResultadoViaje(p,down);return;}
@@ -201,24 +203,27 @@ public sealed partial class Tejo {
     Vector3 PosicionVuelo(Vector3 p,float t)=>
         p+(salidaVisual-Argolla.Inicio)*(1-Mathf.SmoothStep(0,1,t/.245f));
 
-    void VistaSapo(){
+    void VistaSapo(bool conservarZoom=false){
         var cam=court.cam;
         float edad=argolla?.edad??0;
+        float original=zoom;
         if(faseSapo==FaseSapo.Vuelo)zoom=Mathf.Lerp(zoomSalidaSapo,1,(edad-.19f)/.65f);
         else if(faseSapo==FaseSapo.Resultado)zoom=1-Mathf.Clamp01((elapsed-.22f)/.52f);
         else{
             float acercar=faseSapo==FaseSapo.Apunte && guiaSapo?.38f*Mathf.Clamp01(power/.36f):0;
             zoom=Mathf.MoveTowards(zoom,acercar,Time.deltaTime/.55f);
         }
+        if(conservarZoom)zoom=original;
         if(CamaraEstable)zoom=0;
-        CarrilSapo.Encuadrar(cam,mesaSapo,Mathf.SmoothStep(0,1,zoom));
+        float detalle=puntosAbiertos?1:zoom;
+        CarrilSapo.Encuadrar(cam,mesaSapo,Mathf.SmoothStep(0,1,detalle));
         float altoFondo=35*Mathf.Tan(cam.fieldOfView*Mathf.Deg2Rad*.5f);
         fondoPatio.transform.localScale=new Vector3(altoFondo*cam.aspect,altoFondo,1);
-        court.grada.EnPatio(cam.transform.rotation,zoom,true,EstadioSapo);
+        court.grada.EnPatio(cam.transform.rotation,detalle,true,EstadioSapo);
         // Preparación en la mano, detrás de la línea. A la salida se enlaza
         // con el tramo balístico sin alterar el punto de impacto.
         const float profundidad=1.73f;
-        if(argolla==null){
+        if(argolla==null && !puntosAbiertos){
             var mano=new Vector3(.5f-lateral*.00074f,.209f-.026f*power,profundidad);
             salidaVisual=mesaSapo.InverseTransformPoint(cam.ViewportToWorldPoint(mano));
         }
@@ -235,7 +240,7 @@ public sealed partial class Tejo {
         }
         float entrada=argolla?.entrada??0;
         Vector3 pos=argolla==null?salidaVisual:PosicionVuelo(argolla.posicion,edad);
-        fichaSapo.gameObject.SetActive(entrada<1 && faseSapo!=FaseSapo.Final);
+        fichaSapo.gameObject.SetActive(!puntosAbiertos && entrada<1 && faseSapo!=FaseSapo.Final);
         fichaSapo.localPosition=pos;
         float enMano=1-Mathf.SmoothStep(0,1,edad/.26f);
         float escalaMano=28*profundidad*(2*altoFondo/35)/(H*EstacionesPatio.EscalaSapo*Argolla.Radio);
@@ -245,7 +250,7 @@ public sealed partial class Tejo {
         float balanceo=argolla==null?-lateral*.12f:Mathf.Sin(edad*31)*Mathf.Clamp01((pos.y-Argolla.Tabla)*4)*13;
         fichaSapo.localRotation=Quaternion.Euler(-27*enMano,0,balanceo)*Quaternion.Euler(0,giro,0);
         bool sombra=entrada==0 && pos.y>=Argolla.Tabla && Mathf.Abs(pos.x)<.65f && pos.z>-.56f && pos.z<.46f;
-        sombraSapo.gameObject.SetActive(sombra && faseSapo!=FaseSapo.Final);
+        sombraSapo.gameObject.SetActive(!puntosAbiertos && sombra && faseSapo!=FaseSapo.Final);
         if(sombra)sombraSapo.localPosition=new Vector3(pos.x,Argolla.Tabla+.003f,pos.z);
     }
 
@@ -286,6 +291,7 @@ public sealed partial class Tejo {
     }
     void PintarSapo(){
         Board();
+        if(puntosAbiertos){PuntosDeMesa();return;}
         if(faseSapo==FaseSapo.Final){
             if(retoIndividual){ResultadoReto();return;}
             if(Dos){ResultadoDos();return;}
@@ -361,6 +367,7 @@ public sealed partial class Tejo {
             }
         }
         ControlesTiro();
+        if(PuedeConsultar)Button(AbrirPuntos,"PUNTAJES",ink,14);
         if(!Humano)Button(AcelerarSapo,rapidoSapo?"RIVAL  X2":"RIVAL  X1",rapidoSapo?gold:ink,14);
     }
 }

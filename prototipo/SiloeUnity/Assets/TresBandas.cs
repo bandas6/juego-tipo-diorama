@@ -14,6 +14,8 @@ public sealed class TresBandas {
     public bool Choque{get;private set;}
     public int Golpes{get;private set;}
     public float DistanciaFinal{get;private set;}
+    public TrazoBillar Trazo{get;set;}
+    public int Primera=>primera;
     int primera;
     public TresBandas(){
         p[0]=new Vector2(-.20f,-.71f);
@@ -32,6 +34,7 @@ public sealed class TresBandas {
         if(Rodando || bola<0 || bola>1 || !(fuerza>=.08f && fuerza<=1) ||
             !(direccion.sqrMagnitude>.0001f && direccion.sqrMagnitude<10000))return false;
         Tiradora=bola;
+        Trazo?.Iniciar(p[bola]);
         Bandas=Tocadas=Golpes=0;primera=-1;
         DistanciaFinal=4;
         v[bola]=direccion.normalized*(fuerza*5.1f);
@@ -42,8 +45,18 @@ public sealed class TresBandas {
         if(fuerza>Impulso){Impulso=fuerza;Choque=bola;}
         Golpes++;
     }
-    void Borde(int i,float rapidez){
-        if(i==Tiradora && Tocadas<2)Bandas++;
+    void Borde(int i,float rapidez,Vector2 hasta,bool vertical,float limite){
+        if(i==Tiradora && Tocadas<2){
+            Bandas++;
+            if(Trazo!=null){
+                var desde=p[i];
+                float t=vertical?(limite-desde.x)/(hasta.x-desde.x):(limite-desde.y)/(hasta.y-desde.y);
+                var centro=Vector2.Lerp(desde,hasta,t);
+                centro.x=Mathf.Clamp(centro.x,-X,X);
+                centro.y=Mathf.Clamp(centro.y,-Y,Y);
+                Trazo.Agregar(centro,Bandas);
+            }
+        }
         Impacto(Mathf.Abs(rapidez),false);
     }
     void Avanzar(int i){
@@ -54,13 +67,13 @@ public sealed class TresBandas {
         var q=p[i]+u*Paso;
         if(q.x>X || q.x< -X){
             float borde=q.x>0?X:-X;
+            if(u.x*borde>0){Borde(i,u.x,q,true,borde);u.x*=-.865f;}
             q.x=borde-(q.x-borde)*.865f;
-            if(u.x*borde>0){Borde(i,u.x);u.x*=-.865f;}
         }
         if(q.y>Y || q.y< -Y){
             float borde=q.y>0?Y:-Y;
+            if(u.y*borde>0){Borde(i,u.y,q,false,borde);u.y*=-.865f;}
             q.y=borde-(q.y-borde)*.865f;
-            if(u.y*borde>0){Borde(i,u.y);u.y*=-.865f;}
         }
         p[i]=q;v[i]=u;
     }
@@ -89,6 +102,7 @@ public sealed class TresBandas {
         Impacto(relativo,true);
         if(Tocadas==2 || (a!=Tiradora && b!=Tiradora))return;
         int otra=Tiradora==a?b:a;
+        Trazo?.Agregar(p[Tiradora]-v[Tiradora]*tiempo,0,primera==otra?-1:otra);
         if(primera==otra)return;
         if(Tocadas==0)primera=otra;
         Tocadas++;
@@ -103,6 +117,7 @@ public sealed class TresBandas {
             p[i]=new Vector2(Mathf.Clamp(p[i].x,-X,X),Mathf.Clamp(p[i].y,-Y,Y));
             if(v[i].sqrMagnitude>.000025f)Rodando=true;else v[i]=Vector2.zero;
         }
+        if(!Rodando && Tocadas<2)Trazo?.Agregar(p[Tiradora]);
         if(Tocadas==1 && Bandas>=3)DistanciaFinal=Mathf.Min(DistanciaFinal,(p[Tiradora]-p[3-Tiradora-primera]).magnitude);
     }
     // Evalúa un candidato sin cambiar la mesa de juego. El rival distribuye

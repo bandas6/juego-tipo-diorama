@@ -25,11 +25,7 @@ public sealed partial class Tejo {
     void ReglaMano(Vector2 centro,Tiro.Disco disco,Color color,int n){
         if(disco.fuera)return;
         var p=centro+new Vector2(disco.p.x,-disco.p.y)*96;
-        var delta=p-centro;
-        var m=GUI.matrix;
-        GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg,centro);
-        Fill(new Rect(centro.x,centro.y-1.5f,delta.magnitude,3),color);
-        GUI.matrix=m;
+        Segmento(centro,p,3,color);
         Dot(p,7.6f,ink);
         Dot(p,6.4f,color);
         Text(new Rect(p.x-7,p.y-8,14,16),n==0?"1":"2",9,n==0?ink:paper);

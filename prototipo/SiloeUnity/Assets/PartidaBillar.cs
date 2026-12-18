@@ -36,6 +36,7 @@ public sealed partial class Tejo {
         leccionBillar=practicar;
         if(practicar)mismoCelular=false;
         carambola=retoIndividual?TresBandas.Postal(semillaReto):new TresBandas();
+        carambola.Trazo=trazo;
         turn=0;round=1;points[0]=points[1]=0;
         piezas.Ampliar(0,0);
         mode=Mode.Billar;
@@ -45,6 +46,7 @@ public sealed partial class Tejo {
         TurnoBillar();
     }
     void TurnoBillar(){
+        mirandoBillar=false;
         faseBillar=FaseBillar.Apuntar;
         indicando=potenciaBillar=false;
         esperaBillar=bancoBillar=0;
@@ -102,7 +104,7 @@ public sealed partial class Tejo {
             }
             return;
         }
-        if(faseBillar!=FaseBillar.Resultado)return;
+        if(faseBillar!=FaseBillar.Resultado || mirandoBillar)return;
         esperaBillar-=dt;
         if(esperaBillar>0)return;
         if(retoIndividual){
@@ -130,6 +132,11 @@ public sealed partial class Tejo {
             if(fin){Patio();return;}
             indicando=potenciaBillar=false;ajusteBillar=0;
             paused=true;sonido.Pausar(true);
+            return;
+        }
+        if(faseBillar==FaseBillar.Resultado && down && BotonRecorrido.Contains(p)){
+            mirandoBillar=!mirandoBillar;
+            if(!mirandoBillar)esperaBillar=0;
             return;
         }
         if(fin){
@@ -283,10 +290,16 @@ public sealed partial class Tejo {
             Title(leccionBillar?gesto:"TOCA EL PAÑO PARA APUNTAR",H-11,12,paper);
         }else{
             bool finTiro=faseBillar==FaseBillar.Resultado;
-            string texto=finTiro?(carambola.Punto?"¡CARAMBOLA!  +1":carambola.Tocadas==2?"FALTARON BANDAS":"FALTÓ CONTACTO"):
-                listo?Nombres[Rival]+" APUNTA":"J"+(turn+1)+(turn==0?" • BLANCA":" • AMARILLA");
+            if(finTiro){
+                if(mirandoBillar)DibujarRecorrido();
+                Title(MotivoBillar(),H-118,18,gold);
+                Title(carambola.Bandas+" BANDAS   •   "+carambola.Tocadas+" DE 2 BOLAS",H-88,15,paper);
+                Button(BotonRecorrido,mirandoBillar?"SEGUIR":"VER RECORRIDO",mirandoBillar?gold:uva,16);
+                return;
+            }
+            string texto=listo?Nombres[Rival]+" APUNTA":"J"+(turn+1)+(turn==0?" • BLANCA":" • AMARILLA");
             Title(texto,H-103,20,gold);
-            bool contar=finTiro || faseBillar==FaseBillar.Rodar;
+            bool contar=faseBillar==FaseBillar.Rodar;
             Title("BANDAS  "+(contar?carambola.Bandas:0)+" / 3     •     BOLAS  "+(contar?carambola.Tocadas:0)+" / 2",H-63,16,paper);
             Title("TOCA LA SEGUNDA TRAS TRES BANDAS",H-27,13,paper);
         }

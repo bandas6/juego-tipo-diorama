@@ -33,11 +33,32 @@ public static class PruebasBillar {
         mesa.Tirar(0,Vector2.right,1);Resolver(mesa);
         Ver(mesa.Tocadas==2 && mesa.Bandas==0 && !mesa.Punto,"carambola prematura");
         int aciertos=0;
+        var registro=new TrazoBillar();
         for(int i=0;i<720;i++){
             var m=new TresBandas();
             float a=i*Mathf.PI/360;
             m.Tirar(0,new Vector2(Mathf.Sin(a),Mathf.Cos(a)),.91f);
             Resolver(m);
+            var real=new TresBandas{Trazo=registro};
+            real.Tirar(0,new Vector2(Mathf.Sin(a),Mathf.Cos(a)),.91f);
+            Resolver(real);
+            int contactos=0,bandas=0;
+            Ver(registro.Cuenta>=2 && registro[0].centro==new Vector2(-.2f,-.71f),"salida");
+            for(int j=1;j<registro.Cuenta;j++){
+                var marca=registro[j];
+                if(marca.banda>0){
+                    Ver(marca.banda==++bandas,"orden de bandas");
+                    Ver(Mathf.Abs(Mathf.Abs(marca.centro.x)-TresBandas.X)<.0001f ||
+                        Mathf.Abs(Mathf.Abs(marca.centro.y)-TresBandas.Y)<.0001f,"centro al rebotar");
+                }
+                if(marca.bola>=0){
+                    Ver(marca.bola==(contactos==0?real.Primera:3-real.Primera),"color de bola");
+                    contactos++;
+                    Ver(contactos<2 || j==registro.Cuenta-1,"terminar en el segundo contacto");
+                }
+            }
+            Ver(contactos==m.Tocadas && bandas==m.Bandas && m.Punto==real.Punto,"conteo del recorrido");
+            for(int j=0;j<3;j++)Ver(m.p[j]==real.p[j],"mismo final con y sin recorrido");
             if(m.Punto){
                 if(aciertos==0)Debug.Log("Primer tiro válido "+i+" medios grados a 91%, bandas "+m.Bandas);
                 aciertos++;
@@ -50,6 +71,6 @@ public static class PruebasBillar {
             float valor=rival.Ensayar(mesa,1,i,out var d,out float f);
             Ver(valor>=0 && !rival.Rodando && f<=1 && d.sqrMagnitude>.99f && !mesa.Rodando,"planificación de CPU");
         }
-        Debug.Log($"Billar OK · transferencia, carambola prematura, 720 salidas, {aciertos} de tres bandas y 56 candidatas CPU");
+        Debug.Log($"Billar OK · transferencia, carambola prematura, 720 salidas con y sin recorrido, {aciertos} de tres bandas y 56 candidatas CPU");
     }
 }

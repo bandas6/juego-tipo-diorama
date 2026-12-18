@@ -177,20 +177,61 @@ public sealed partial class Tejo {
         for(int i=0;i<2;i++){
             if(DadoParques(i).Contains(p) && parques.Disponible(i)){
                 dadoActivo=i;dadoTocado=true;
-                avisoParques=leccionParques?parques.Usados==0?"3 • MUEVE LA FICHA 2":"4 • VUELVE A MOVER LA FICHA 2":"TOCA LA FICHA QUE QUIERES MOVER";return;
+                avisoParques=leccionParques?parques.Usados==0?"3 • MUEVE LA FICHA 2":"4 • VUELVE A MOVER LA FICHA 2":"TOCA TU FICHA O SU DESTINO";return;
             }
             if(FichaParques(i).Contains(p)){
                 if(leccionParques && (!dadoTocado || i!=1)){
                     avisoParques=dadoTocado?"PRUEBA CON LA FICHA 2":"TOCA UNO DE LOS DADOS PRIMERO";return;
                 }
+                if(!parques.Legal(dadoActivo,i)){avisoParques=LeyendaPeon(i);return;}
                 MoverPeon(dadoActivo,i);return;
             }
         }
         if(leccionParques && !dadoTocado)return;
-        for(int i=leccionParques?1:0;i<2;i++){
-            Vector2 centro=SitioParques(turn,i,parques.Avance(turn,i));
-            if((p-centro).sqrMagnitude<19*19 && parques.Legal(dadoActivo,i)){MoverPeon(dadoActivo,i);return;}
+        TocarPeon(p);
+    }
+    Vector2 CentroPeon(int j,int i,out float r){
+        var p=SitioParques(j,i,parques.Avance(j,i));
+        r=Celda*.444f;
+        int cuenta=0,n=0;
+        for(int u=0;u<2;u++)for(int f=0;f<2;f++){
+            if(SitioParques(u,f,parques.Avance(u,f))!=p)continue;
+            if(u*2+f<j*2+i)n++;
+            cuenta++;
         }
+        if(cuenta>1){
+            r=Celda*(cuenta==2?.329f:.283f);
+            p+=new Vector2(n%2==0?-1:1,cuenta==2?0:n<2?-1:1)*(r*.95f);
+        }
+        return p;
+    }
+    Vector2 MetaPeon(int i)=>SitioParques(turn,i,parques.Avance(turn,i)+parques.Dado(dadoActivo));
+    // El toque usa las mismas posiciones desplazadas que las fichas dibujadas.
+    // Una ficha propia tiene preferencia si tapa un destino. Los botones de
+    // abajo siempre permiten elegir por número.
+    void TocarPeon(Vector2 p){
+        int elegido=-1;
+        float mejor=19*19;
+        for(int i=0;i<2;i++){
+            float d=(p-CentroPeon(turn,i,out _)).sqrMagnitude;
+            if(d>=mejor)continue;
+            elegido=i;mejor=d;
+        }
+        if(elegido>=0){
+            if(leccionParques && elegido!=1){avisoParques="PRUEBA CON LA FICHA 2";return;}
+            if(!parques.Legal(dadoActivo,elegido)){avisoParques=LeyendaPeon(elegido);return;}
+            MoverPeon(dadoActivo,elegido);return;
+        }
+        for(int i=leccionParques?1:0;i<2;i++){
+            if(!parques.Legal(dadoActivo,i))continue;
+            float d=(p-MetaPeon(i)).sqrMagnitude;
+            if(elegido>=0 && MetaPeon(elegido)==MetaPeon(i)){
+                avisoParques="ELIGE LA FICHA 1 O LA 2";return;
+            }
+            if(d>=mejor)continue;
+            elegido=i;mejor=d;
+        }
+        if(elegido>=0)MoverPeon(dadoActivo,elegido);
     }
     void MarcadorParques(){
         for(int j=0;j<2;j++){
@@ -217,7 +258,12 @@ public sealed partial class Tejo {
         if(pausaParques<=0 && Humano){
             for(int i=0;i<2;i++){
                 if(!parques.Legal(dadoActivo,i) || leccionParques && (!dadoTocado || i!=1))continue;
-                var destino=SitioParques(turn,i,parques.Avance(turn,i)+parques.Dado(dadoActivo));
+                var destino=MetaPeon(i);
+                // Los pasos intermedios permiten seguir los giros del tablero.
+                for(int k=1;k<parques.Dado(dadoActivo);k++){
+                    var paso=SitioParques(turn,i,parques.Avance(turn,i)+k);
+                    Dot(paso,3.6f,ink);Dot(paso,2.24f,turn==0?gold:paper);
+                }
                 for(int k=0;k<10;k++){
                     float a=k*Mathf.PI/5+Time.time;
                     var p=destino+new Vector2(Mathf.Sin(a),Mathf.Cos(a))*Celda*.414f;
@@ -227,19 +273,7 @@ public sealed partial class Tejo {
             }
         }
         for(int j=0;j<2;j++)for(int i=0;i<2;i++){
-            int a=parques.Avance(j,i);
-            Vector2 p=SitioParques(j,i,a);
-            float r=Celda*.444f;
-            int cuenta=0,n=0;
-            for(int u=0;u<2;u++)for(int f=0;f<2;f++){
-                if(SitioParques(u,f,parques.Avance(u,f))!=p)continue;
-                if(u*2+f<j*2+i)n++;
-                cuenta++;
-            }
-            if(cuenta>1){
-                r=Celda*(cuenta==2?.329f:.283f);
-                p+=new Vector2(n%2==0?-1:1,cuenta==2?0:n<2?-1:1)*(r*.95f);
-            }
+            Vector2 p=CentroPeon(j,i,out float r);
             if(animado==i && j==turn && !leyendoDados){
                 float t=Mathf.Clamp01((tiempoPaso+.16f-pausaParques)/tiempoPaso)*(destinoPaso-origenPaso);
                 if(t<destinoPaso-origenPaso){
@@ -283,7 +317,7 @@ public sealed partial class Tejo {
         if(tope>124){
             Title(retoIndividual?"RETO   •   VENTAJA "+Puntaje(parques.Ventaja):"PARQUÉS   •   TIRADA "+Mathf.Max(1,parques.Tiradas),.5f*(tope+74),16,gold);
             if(!cierreParques && parques.Estado==Parques.Fase.Mover && Humano && pausaParques<=0)
-                Title("LOS CÍRCULOS MARCAN A DÓNDE LLEGAS",MedioParques+TamParques*.5f+26,12,paper);
+                Title("TOCA TU FICHA O EL DESTINO MARCADO",MedioParques+TamParques*.5f+26,12,paper);
         }
         Peones();
         if(cierreParques){

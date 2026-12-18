@@ -94,6 +94,8 @@ Cada duelo tiene dos rondas y cada final tiene tres. Cada ronda incluye seis arg
 
 ### Parqués rápido para dos
 
+Después de elegir el dado puedes tocar el botón numerado, la ficha en el tablero o su destino marcado. Los puntos señalan las casillas intermedias. Si las dos fichas llegan al mismo sitio, el juego pide elegir una por número. Si la meta señalada coincide con otra ficha tuya, el toque en el tablero elige la ficha que ya está allí. [Fichas en la misma casilla y recorrido en Unity](capturas/club/Pasos-Unity.jpg).
+
 En **Mi Patio → Parqués**, puedes enfrentarte a la CPU o compartir un celular. Esta variante de la casa usa dos fichas por persona. Empiezas con una en la salida y otra en casa. Gana quien lleve las dos al centro con el número exacto.
 
 1. Tira ambos dados. Si sacas pares, las fichas en casa salen al tablero. Usa los dados y repite el turno. Si todas tus fichas pendientes están en casa, tienes hasta tres intentos para sacar pares.
@@ -105,6 +107,8 @@ El duelo libre contra la CPU cuenta para la meta diaria. Los duelos compartidos 
 [Parqués en el reproductor de Windows](capturas/club/Parques-Unity.jpg) · [Tablero original y peones de Blender](../../arte/blender/mi-patio/README.md#tablero-de-parqués)
 
 ### Billar de tres bandas
+
+Tras el golpe, toca **Ver recorrido** para detener el cambio de turno y leer la trayectoria. Los números indican en orden las bandas que contaron y los puntos de color marcan los choques con las otras bolas. El trazo termina al tocar la segunda bola distinta o al detenerse el tiro si faltó un contacto. **Seguir** mantiene el resultado y las posiciones de la mesa. [Recorridos en el reproductor de Unity](capturas/club/Recorrido-Unity.jpg).
 
 En **Mi Patio → Billar**, la mesa de carambola ocupa el espacio de la mesa de dominó. Entra en **Ensayar un tiro**, toca el aro del paño, desliza la fuerza al 91 % y pulsa **Golpear**. El ensayo facilita ajustar la dirección y la fuerza cerca de esas marcas. Puedes repetirlo sin afectar tu perfil.
 
@@ -191,6 +195,8 @@ Elige un puesto para ver las victorias de tu personaje y entrar en la ruta. Si f
 En **Mi Patio → Tejo**, elige **Siloé**, **Alameda** o **San Antonio** antes de tocar **¡A jugar!**. La cámara sigue en tu patio hasta la presentación del duelo. Puedes probar las tres canchas desde el inicio. El duelo libre deja intactos los marcadores de las tres copas. [Comparar los tres barrios en tejo y la copa de sapo](capturas/sapo/Vida-Barrios.mp4) en el editor de Unity, sin interfaz y con una mezcla de los audios del juego.
 
 ### Sapo · duelo de argollas
+
+Toca **Puntajes** antes de lanzar o mientras se muestra tu resultado para consultar el valor de cada entrada del mueble. El turno queda en pausa. Abajo se ven las seis argollas con sus puntos actuales. Si una argolla empuja a otra hacia un hueco, se actualiza el valor de la que entró. **Volver a la raya** conserva el turno. [Los tres muebles y una tanda en Unity para Windows](capturas/club/Puntajes-Unity.jpg).
 
 [Las tres mesas en Android](capturas/sapo/Proporcion.jpg) · [Doble desde la raya](capturas/sapo/Doble.jpg)
 

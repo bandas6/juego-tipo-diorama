@@ -17,6 +17,26 @@ public sealed partial class Tejo {
     void Fill(Rect r,Color c,float radius=0){
         GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,0,radius);
     }
+    void Segmento(Vector2 a,Vector2 b,float grosor,Color color,bool flecha=false){
+        var d=b-a;
+        var m=GUI.matrix;
+        var tinte=GUI.color;
+        var giro=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
+        var baseLinea=m*Matrix4x4.TRS(a,giro,Vector3.one);
+        var largo=d.magnitude;
+        GUI.matrix=baseLinea;
+        GUI.color=color;
+        GUI.DrawTexture(new Rect(0,-.5f*grosor,largo,grosor),Texture2D.whiteTexture);
+        if(flecha && largo>40){
+            var mitad=Vector2.right*largo*.47f;
+            for(int lado=-1;lado<=1;lado+=2){
+                GUI.matrix=baseLinea*Matrix4x4.TRS(mitad,Quaternion.Euler(0,0,32*lado),Vector3.one);
+                GUI.DrawTexture(new Rect(-9,-1.3f,10,2.6f),Texture2D.whiteTexture);
+            }
+        }
+        GUI.color=tinte;
+        GUI.matrix=m;
+    }
     void Card(Rect r,Color fill,float radius=9){
         Fill(new Rect(r.x-3,r.y-3,r.width+6,r.height+10),ink,radius+3);
         Fill(r,fill,radius);
