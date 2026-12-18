@@ -82,7 +82,7 @@ public sealed partial class Tejo {
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         Card(Centrar(49,225,57),ink,16);
         Title("MIS ARGOLLAS",40,19,gold);
-        Title("SAPO • SOLO CAMBIA EL COLOR",65,11,paper);
+        Title("MISMO PESO Y TAMAÑO",65,11,paper);
         Title(FichaSapo.Nombres[candidatoAro],H*.476f,26,gold);
         Title("DESLIZA PARA GIRAR",H*.52f,12,paper);
         for(int i=0;i<4;i++){
@@ -93,7 +93,11 @@ public sealed partial class Tejo {
             Fill(nombre,elegida?gold:uva,9);
             Text(nombre,FichaSapo.Nombres[i],13,elegida?ink:paper);
             if(!libre)IconoCiudad("llave",new Vector2(r.xMax-11,r.y+11),18,paper);
-            else if(i==ligaSapo.Acabado)IconoCiudad("listo",new Vector2(r.xMax-11,r.y+11),17,gold);
+            else if(i==ligaSapo.Acabado){
+                var sitio=new Vector2(r.xMax-11,r.y+11);
+                Dot(sitio,11,ink);Dot(sitio,9,gold);
+                IconoCiudad("listo",sitio,16,ink);
+            }
         }
         bool actual=candidatoAro==ligaSapo.Acabado;
         bool disponible=ligaSapo.Disponible(candidatoAro);

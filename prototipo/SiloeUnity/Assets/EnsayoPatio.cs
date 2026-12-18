@@ -161,6 +161,7 @@ public sealed partial class Tejo {
             Local.semanasCompletas=3;
             Local.Equipar(i%4);
             Local.ambiente=(i/3)%3;
+            Local.mesa=(i/9)%3;
             Local.letrero=i%Negocio.Nombres.Length;
             VistaPatio();
             yield return new WaitForSeconds(.36f);
@@ -1052,6 +1053,7 @@ public sealed partial class Tejo {
         yield return EnsayoMapaMesa();
         yield return EnsayoGiraMesa();
         yield return EnsayoArgollas();
+        yield return EnsayoMesaPatio();
         ciudad.Ocultar();
         Patio();
         yield return Captura("Local");

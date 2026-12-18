@@ -38,6 +38,31 @@ public sealed class MuebleBillar {
         cam.cullingMask|=1<<Capa;
         raiz.SetActive(true);
     }
+    public bool Visible=>raiz.activeInHierarchy;
+    // La exhibición no comparte ni las bolas ni el historial del duelo.
+    readonly TresBandas muestra=new TresBandas();
+    int turno;
+    float resto,espera=.75f;
+    public void Exhibicion(float dt){
+        if(!muestra.Rodando){
+            espera-=dt;
+            if(espera<=0){
+                turno=1-turno;
+                var blanco=muestra.p[2]-muestra.p[turno];
+                var rumbo=blanco.normalized+new Vector2(-blanco.y,blanco.x).normalized*(.032f/Mathf.Max(.1f,blanco.magnitude));
+                muestra.Tirar(turno,rumbo,.73f);
+                espera=1.5f;
+            }
+        }
+        if(muestra.Rodando){
+            resto+=Mathf.Min(dt,.1f);
+            while(resto>=TresBandas.Paso){
+                if(muestra.Rodando)muestra.Actualizar();
+                resto-=TresBandas.Paso;
+            }
+        }
+        Colocar(muestra,turno,Vector2.up,-1);
+    }
     public void Ocultar(){raiz.SetActive(false);}
     public void Encuadrar(Camera cam,float alto,float longitud,float centro){
         cam.orthographic=true;

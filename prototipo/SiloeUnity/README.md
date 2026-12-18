@@ -142,7 +142,7 @@ Completa los cinco juegos contra la CPU en al menos tres días de la misma seman
 
 [Recorrido en el 2201117TL](capturas/patio-d/Recorrido.mp4) · [Capturas de las tres vistas](capturas/patio-d/Patio-D.jpg) · [Escena de Blender y exportador](../../arte/blender/mi-patio/README.md)
 
-En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa de dominó para acercarte. Los cinco botones debajo del diorama abren tejo, sapo, dominó, billar y parqués. Deslizar gira la cámara. La flecha y el botón Atrás de Android recuperan el ángulo general.
+En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa que hayas elegido para acercarte. Los cinco botones debajo del diorama abren tejo, sapo, dominó, billar y parqués. Deslizar gira la cámara. La flecha y el botón Atrás de Android recuperan el ángulo general.
 
 [Mi Patio en Unity](capturas/club/Mi-Patio-Unity.jpg) · [Dominó en una pantalla corta](capturas/club/Domino-Unity.jpg)
 
@@ -251,11 +251,13 @@ En pausa se puede ajustar la rocola, continuar o volver al patio. La guía se pu
 
 ### Decorar Mi Patio
 
+En **Decorar → Mesa** elige dominó, billar o parqués. Alterna entre **Ver patio** y **Ver mesa**. Pulsa **Guardar patio** y toca el mueble para abrir ese juego. La elección es gratuita y local. Los otros juegos siguen disponibles con sus botones. Cuando llegan los primeros clientes, la mesa de billar muestra una exhibición con las físicas del duelo, sin puntuación. [El taller y los tres niveles de Mi Patio en Unity para Windows](capturas/club/MesaDeCasa-Unity.jpg).
+
 [Capturas del taller, Cali y un duelo libre en el 2201117TL](capturas/mi-patio/Mi-Patio.jpg)
 
 1. En Cali, toca **Mi Patio** y **Decorar**. Desliza el dedo sobre la cancha para girarla.
 2. Escoge el color del toldo. En **Mover**, toca un signo más o arrastra una matera o canasta. Hay tres posiciones por lado y cabe un adorno en cada lado. En **Luces** puedes probar los faroles antes de ganar la primera copa de Siloé. Si ya ganaste una, también puedes instalarlos desde **Mis copas**.
-3. Toca **Ver desde la raya** para mirar la cancha desde el punto de lanzamiento. Toca la pantalla para volver. **Deshacer** revierte el último cambio y la flecha sale sin guardar.
+3. En las pestañas de adornos, toca **Ver desde la raya** para mirar la cancha desde el punto de lanzamiento. Toca la pantalla para volver. **Deshacer** revierte el último cambio y la flecha sale sin guardar.
 4. **Guardar patio** aplica el diseño a la casita de Cali y al duelo libre de cualquier personaje. Si estás probando un premio bloqueado, **Guardar sin faroles** conserva el toldo y las materas. El torneo se juega en la cancha original del barrio.
 
 ### Patio y partida rápida

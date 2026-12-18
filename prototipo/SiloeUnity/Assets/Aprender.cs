@@ -43,6 +43,7 @@ public sealed partial class Tejo {
         mismoCelular=entregar=ajustes=paused=false;
         if(eraCiudad)ciudad.Ocultar();
         piezas.solar.SetActive(true);
+        piezas.MostrarClub(true,true);
         SalonVisible(juego==3);
         MostrarParques(juego==4);
         if(juego==3)JugarBillar(true);

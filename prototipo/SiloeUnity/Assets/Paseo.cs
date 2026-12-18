@@ -3,6 +3,7 @@ using Lugar=EstacionesPatio.Lugar;
 
 public sealed partial class Tejo {
     Lugar lugar;
+    Lugar MesaDeCasa=>(mode==Mode.Decorar?mesaTaller:Local.mesa) switch {1=>Lugar.Billar,2=>Lugar.Parques,_=>Lugar.Domino};
     int canchaLibre;
     Rect OpcionCancha(int i)=>new Rect(14+i*126,Mathf.Max(94,H*.139f),118,47);
     float acercamiento,giroDetalle,origenGiro;
@@ -33,6 +34,13 @@ public sealed partial class Tejo {
             var centro=new Vector3(1.4f,3.32f,2.53f)+rot*Vector3.up*((InicioLocal*.5f+19-H*.5f)*ancho/400);
             cam.transform.SetPositionAndRotation(centro-rot*Vector3.forward*19,rot);
         }
+        if(mode==Mode.Decorar && seccion==4 && !verPatioTaller){
+            var rot=Quaternion.Euler(49,orbit,0);
+            float ancho=Mathf.Max(4.42f,1080/Mathf.Max(160,Tope-154));
+            cam.orthographicSize=ancho/(2*cam.aspect);
+            var centro=EstacionesPatio.Tablero+rot*Vector3.up*((Tope*.5f+9-H*.5f)*ancho/400);
+            cam.transform.SetPositionAndRotation(centro-rot*Vector3.forward*19,rot);
+        }
         if(mode==Mode.Decorar && seccion==1){
             var rot=Quaternion.Euler(61,0,0);
             float ancho=Mathf.Clamp(1700/(Tope-143),5.56f,7.35f);
@@ -42,8 +50,10 @@ public sealed partial class Tejo {
         }
         piezas.solar.SetActive(true);
         piezas.MostrarClub(!EstadioSapo,lugar!=Lugar.Sapo);
-        SalonVisible(lugar==Lugar.Billar);
-        MostrarParques(lugar==Lugar.Parques);
+        // La mesa del patio es local. Las postales y los torneos conservan su propia preparación.
+        var mesa=!EnDetalle && (mode==Mode.Patio || mode==Mode.NegocioPatio || mode==Mode.Decorar)?MesaDeCasa:lugar;
+        SalonVisible(mesa==Lugar.Billar);
+        MostrarParques(mesa==Lugar.Parques);
         for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:Ganadas(i),EnVisita?0:Ganadas(i+3),estante);
         fondoPatio.layer=lugar==Lugar.Vitrina?EstacionesPatio.Exhibicion:EstacionesPatio.Capa;
         fondoPatio.SetActive(true);
@@ -157,7 +167,8 @@ public sealed partial class Tejo {
         tocandoSolar=false;
         if(arrastre || EnDetalle)return;
         var rayo=court.cam.ViewportPointToRay(new Vector3(p.x/400,1-p.y/H,0));
-        Visitar(EstacionesPatio.Tocar(rayo));
+        var destino=EstacionesPatio.Tocar(rayo);
+        Visitar(destino==Lugar.Domino?MesaDeCasa:destino);
     }
     void OpcionJuego(int i){
         var r=AccesoJuego(i);

@@ -51,6 +51,7 @@ public sealed partial class Tejo : MonoBehaviour {
         AbrirCiudad();
     }
     void Patio(){
+        if(mode==Mode.Billar && salon!=null)salon.Colocar(new TresBandas(),0,Vector2.up,-1);
         mesaDesdeCali=false;
         retoMesa=false;
         if(sala!=null)CerrarSala();
@@ -345,6 +346,8 @@ public sealed partial class Tejo : MonoBehaviour {
             court.grada.Espera(Time.deltaTime,false);
             court.grada.Actualizar(Time.deltaTime,0,0);
             court.grada.AnimarClientes(court.cam.transform.rotation,Time.deltaTime);
+            if(!EnDetalle && mode==Mode.Patio && Local.reputacion>=2 && !CamaraEstable && salon!=null && salon.Visible)
+                salon.Exhibicion(Time.deltaTime);
             return;
         }
         court.ambiente.Actualizar(Time.deltaTime);

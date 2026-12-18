@@ -4,7 +4,7 @@ using UnityEngine;
 // Pertenece al perfil, nunca a un personaje concreto. No afecta a las físicas ni a la IA.
 [Serializable]
 public sealed class Negocio {
-    public int monedas,reputacion,etapa,dia,diarias,triunfos,jugados,letrero,ambiente;
+    public int monedas,reputacion,etapa,dia,diarias,triunfos,jugados,letrero,ambiente,mesa;
     public const int Maximo=100000000;
     public static readonly string[] Nombres={"MI PATIO","LA ESQUINA","EL PARCHE","LA CANCHA","EL SOLAR","LA VERBENA","EL CHONTADURO","LA SUCURSAL","LA TERRAZA"};
     public static readonly string[] Ambientes={"DÍA","TARDE","NOCHE"};
@@ -23,6 +23,7 @@ public sealed class Negocio {
     public void Validar(){
         monedas=Mathf.Clamp(monedas,0,Maximo);
         reputacion=Mathf.Clamp(reputacion,0,Maximo);
+        if(mesa<0 || mesa>2)mesa=0;
         if(etapa<0 || etapa>2)etapa=0;
         if(letrero<0 || letrero>=Nombres.Length)letrero=0;
         if(ambiente<0 || ambiente>=Ambientes.Length)ambiente=0;
