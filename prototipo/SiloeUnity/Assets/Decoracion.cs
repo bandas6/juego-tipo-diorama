@@ -111,6 +111,15 @@ public sealed class PiezasPatio {
     static readonly string[] viajes={"Cabina","Santuario","Reloj","Silleta","Bicicleta","Velero"};
     readonly Mesh[] miniaturas=new Mesh[6],originales=new Mesh[2],deMesa=new Mesh[6];
     readonly MeshFilter[] estantes=new MeshFilter[6];
+    public Mesh Recuerdo(int indice){
+        if(indice<6){
+            if(!miniaturas[indice])miniaturas[indice]=Pieza(viajes[indice]);
+            return miniaturas[indice];
+        }
+        int id=indice-6;
+        if(!deGira[id])deGira[id]=Pieza(gira[id]);
+        return deGira[id];
+    }
     void Premio(int id,bool visible,Estante pagina){
         if(visible){
             var m=originales[id/3];

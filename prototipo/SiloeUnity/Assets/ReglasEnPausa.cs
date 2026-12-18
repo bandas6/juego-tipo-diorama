@@ -85,15 +85,18 @@ public sealed partial class Tejo {
             PasoRegla(3,"QUÉDATE SIN FICHAS","Si la mesa se cierra, gana quien",PorParejas?"sume menos puntos en pareja.":"tenga menos puntos en la mano.");
         }else if(j==3){
             Card(Centrar(y,304,104),jade,9);
-            var inicio=new Vector2(69,y+19);
+            var inicio=new Vector2(63,y+6);
+            var contacto=new Vector2(82,y+6);
             var a=new Vector2(123,y-38);var b=new Vector2(195,y+38);
             var c=new Vector2(267,y-38);var fin=new Vector2(328,y+26);
-            Segmento(inicio,a,2,paper);Segmento(a,b,2,paper);Segmento(b,c,2,paper);Segmento(c,fin,2,paper);
+            Segmento(inicio,contacto,2,paper);Segmento(contacto,a,2,paper);Segmento(a,b,2,paper);Segmento(b,c,2,paper);Segmento(c,fin,2,paper);
             void Banda(Vector2 p,string n){
                 Dot(p,12,ink);Text(Cuadro(p,25),n,14,gold);
             }
             Banda(a,"1");Banda(b,"2");Banda(c,"3");
-            Dot(inicio,10,paper);Dot(fin,10,red);Dot(new Vector2(104,y+5),9,gold);
+            // La amarilla queda tangente a la salida de la blanca tras el primer toque.
+            var d=(a-contacto).normalized;
+            Dot(inicio,10,paper);Dot(fin,10,red);Dot(contacto+new Vector2(-d.y,d.x)*19,9,gold);
             PasoRegla(1,"TRES BANDAS","Toca las otras dos bolas con la tuya.",retoIndividual?"Cinco tiros con la blanca.":"J1 usa la blanca y J2 la amarilla.");
             PasoRegla(2,"APUNTA SOBRE EL PAÑO","Ajusta el ángulo con los botones.","Mueve la barra de fuerza y golpea.");
             PasoRegla(3,"CARAMBOLA • UN PUNTO","Rebota tres veces o más en las bandas","antes de tocar la segunda bola.");

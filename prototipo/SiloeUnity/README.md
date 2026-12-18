@@ -34,6 +34,10 @@ Cada primera victoria da un sello por ciudad y juego. Tus nueve recuerdos se gua
 
 Elige a un anfitrión como personaje y otro rival ocupará su lugar. La selección musical se conserva por ciudad.
 
+Antes del duelo toca **Ver premio** o el contador de sellos. Desliza sobre el recuerdo para girarlo, mira el rival y pulsa **Jugar** para entrar. La flecha regresa al escenario. Cuando ganes tu primer sello en esa prueba, toca el recuadro de resultado para ver el premio. Vuelve al resultado para elegir la siguiente ciudad o pedir la revancha.
+
+[Los nueve recuerdos en el reproductor de Unity](capturas/club/Recuerdos3D-Unity.jpg) · [Piezas de Blender de tejo y sapo](../../arte/blender/mi-patio/Recuerdos.blend)
+
 [Las mesas, la partida y la vitrina en Unity para Windows](capturas/club/Gira-Domino-Unity.jpg) · [Modelo en Blender](../../arte/blender/mi-patio/GiraDomino.blend) · [Generador de tapetes, insignias y recuerdos](../../arte/blender/mi-patio/gira_domino.py)
 
 [Selección y sello en Unity para Windows](capturas/club/Pasaporte-Unity.jpg) · [Sapo desde la raya](capturas/club/Gira-Unity.jpg) · [Tejo y sello](capturas/club/Tejo-Gira-Unity.jpg) · [Vitrina de recuerdos](capturas/club/Recuerdos-Unity.jpg)
@@ -157,6 +161,8 @@ En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa que 
 Las dos tiras son capturas del reproductor de pruebas de Unity en Windows. Muestran distintos estados. La vitrina llena usa un perfil temporal de prueba. El teléfono conserva sus propios premios.
 
 ### Práctica, gráficos y recuperación
+
+[La pausa y los cinco ejemplos en Unity para Windows](capturas/club/Reglas-Unity.jpg)
 
 En una partida, pulsa pausa y luego **Cómo jugar** para ver las reglas del juego actual. Los dibujos son ejemplos fijos. En sapo se explica el mueble que elegiste. En dominó la ayuda distingue la partida individual, la pareja y la copa. La flecha vuelve a la pausa y **Continuar partida** regresa al mismo turno. No hace falta abandonar la mesa ni tocar el volumen.
 

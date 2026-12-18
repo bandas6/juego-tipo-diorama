@@ -277,6 +277,7 @@ public sealed partial class Tejo {
             while(llegadaViaje>0)yield return null;
             Ver(modoMusica(i) && escalaViaje==i && tipoMesa==LigaSapo.Mesa(i) && Rival!=jugador,"Cambiar mueble y rival");
             yield return Captura("Gira"+i);
+            yield return EnsayoRecuerdo();
             AccionViaje(SalidaViaje.center,true);
             yield return new WaitForSeconds(.82f);
             Ver(EnGira && !EnCopaSapo && mode==Mode.Sapo && turn==0,"Llegar al duelo");
@@ -320,6 +321,7 @@ public sealed partial class Tejo {
             Ver(faseSapo==FaseSapo.Final && Libreta.jugadas[i]==1 && Libreta.marcas[i]==points[0],"Registrar visita");
             if(i==0)Ver(selloNuevo && Libreta.Sellos==1,"Primer sello");
             yield return Captura("Sello"+i);
+            if(selloNuevo)yield return EnsayoRecuerdo();
             if(i==2){
                 AccionSapo(RepetirCiudad.center,true,true,false);
                 Ver(round==1 && !selloNuevo,"Revancha de viaje");
@@ -333,6 +335,7 @@ public sealed partial class Tejo {
             while(llegadaViaje>0)yield return null;
             Ver(viajeTejo && escalaViaje==i && modoMusica(i),"Cambiar a tejo con su música");
             yield return Captura("GiraTejo"+i);
+            yield return EnsayoRecuerdo();
             AccionViaje(SalidaViaje.center,true);
             Ver(mode==Mode.Presentacion && !Dos && !enLiga,"Duelo de tejo de viaje");
             SalirTarima();
@@ -366,6 +369,7 @@ public sealed partial class Tejo {
             Ver(mode==Mode.Festejo && Libreta.jugadas[i]==1 && Libreta.marcas[i]==points[0],"Fin del duelo de tejo");
             SalirTarima();
             yield return Captura("PremioViaje"+i);
+            if(selloNuevo)yield return EnsayoRecuerdo();
             if(i==0){
                 AccionResultadoViaje(RepetirCiudad.center,true);
                 SalirTarima();

@@ -99,6 +99,7 @@ public sealed partial class Tejo {
         if(anchoAnterior==Screen.width && altoAnterior==Screen.height)return;
         anchoAnterior=Screen.width;altoAnterior=Screen.height;
         DatosDePantalla();
+        if(viendoRecuerdo){MostrarRecuerdo();return;}
         if(mode==Mode.Patio || mode==Mode.Retos)VistaPatio();
         if(mode==Mode.Viaje)VistaViaje();
         if(mode==Mode.Parques)SobreParques();

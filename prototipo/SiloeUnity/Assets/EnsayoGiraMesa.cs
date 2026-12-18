@@ -50,8 +50,10 @@ public sealed partial class Tejo {
             while(llegadaViaje>0)yield return null;
             Ver(mode==Mode.Viaje && escalaViaje==id && viajeMesa && PorParejas && sillas[1]==Rival,"mesa con anfitrión");
             yield return Captura("GiraPareja"+id);
-            Viaje(SalidaViaje);revelar=0;
-            Ver(mode==Mode.Domino && domino.Jugadores==4 && !EnCopaMesa && !EsSala && !retoMesa,"partida de viaje");
+            yield return EnsayoRecuerdo();
+            Viaje(FichaDelViaje);
+            AccionRecuerdo(SalidaViaje.center,true,true,false);revelar=0;
+            Ver(!viendoRecuerdo && mode==Mode.Domino && domino.Jugadores==4 && !EnCopaMesa && !EsSala && !retoMesa,"partida de viaje");
             yield return Captura("GiraPano"+id);
             int saldo=Local.monedas;
             Mesa(PausaMesa);SalirDelDuelo();
@@ -63,6 +65,7 @@ public sealed partial class Tejo {
             JugarMano(0);
             Ver(selloNuevo && Libreta.Sellos==id+1 && Libreta.jugadas[id]==2,"primer sello");
             yield return Captura("GiraSello"+id);
+            yield return EnsayoRecuerdo();
             Mesa(VerCuenta);Ver(contandoMesa,"ver conteo");
             Mesa(CerrarCuenta);Ver(!contandoMesa,"volver al resultado");
             Mesa(RepetirCiudad);revelar=0;

@@ -186,6 +186,7 @@ public sealed partial class Tejo : MonoBehaviour {
             revelar=Mathf.Max(0,revelar-Time.unscaledDeltaTime);
             return;
         }
+        if(viendoRecuerdo){AccionRecuerdo(p,down,held,up);return;}
         if(viendoArgollas){AccionArgollas(p,down,held,up);return;}
         if(leccion>=0){AccionPractica(p,down,held,up);return;}
         if(paused){
@@ -327,7 +328,7 @@ public sealed partial class Tejo : MonoBehaviour {
     }
     void OnApplicationPause(bool value){
         fluidez.Cortar();
-        if(value){tensando=false;tocandoSolar=false;moviendo=-1;girando=false;}
+        if(value){girandoRecuerdo=false;tensando=false;tocandoSolar=false;moviendo=-1;girando=false;}
         if(value && mode==Mode.Sapo && faseSapo==FaseSapo.Apunte)PrepararArgolla();
         if(value && mode==Mode.Domino && EsSala && domino.Estado==Domino.Fin.EnJuego)entregar=true;
         if(value && mode==Mode.Aim)mode=Mode.Ready;
@@ -335,6 +336,7 @@ public sealed partial class Tejo : MonoBehaviour {
     }
     void LateUpdate(){
         if(paused || court==null || mode==Mode.Seleccion || mode==Mode.Domino || mode==Mode.Billar || mode==Mode.Parques)return;
+        if(viendoRecuerdo){MostrarRecuerdo();return;}
         if(viendoArgollas){EncuadrarArgollas();return;}
         relojBarrio+=Time.deltaTime;
         Shader.SetGlobalFloat(TiempoBarrio,relojBarrio);

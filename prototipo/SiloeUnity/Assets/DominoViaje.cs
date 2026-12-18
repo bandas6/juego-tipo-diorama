@@ -43,7 +43,7 @@ public sealed partial class Tejo {
         Text(Centrar(y-43,343,25),Pasaporte.Nombres[id]+"   •   "+Libreta.Sellos+"/3 SELLOS",14,paper);
         Title(ganador<0?"EMPATE":ganador==0?"¡GANARON!":"GANARON LOS RIVALES",y-13,20,gold);
         Title((domino.Estado==Domino.Fin.Salida?"SALIDA":"CIERRE")+" • "+domino.PuntosEquipo(0)+" A "+domino.PuntosEquipo(1)+" EN MANO",y+17,14,paper);
-        Title(selloNuevo?"¡NUEVO RECUERDO EN VITRINA!":Libreta.triunfos[id]>0?
+        Title(selloNuevo?"VER "+Miniaturas[IdRecuerdo]+" EN 3D":Libreta.triunfos[id]>0?
             "RÉCORD • "+Libreta.marcas[id]+" PUNTOS AL RIVAL":"GANA UNA MANO PARA SELLAR",y+45,13,gold);
         BotonesViaje();
     }
