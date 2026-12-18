@@ -8,6 +8,7 @@ public sealed class LigaSiloe {
     const string Clave="siloe.liga.v1";
     static readonly int[] orden={2,3,4,5,1,0};
     public int experiencia,copas,campeones,acabado;
+    public Negocio negocio;
     public Ruta[] rutas=new Ruta[Total];
     public Ruta[] plaza,terraza;
     public int copasTerraza,campeonesTerraza,ultimaZona;
@@ -147,6 +148,12 @@ public sealed class LigaSiloe {
         l.experiencia=Mathf.Clamp(l.experiencia,0,100000000);
         l.campeones&=Mascara;
         l.acabado=Mathf.Clamp(l.acabado,0,l.Acabados-1);
+        // JsonUtility puede inicializar una clase embebida aunque el campo no exista en el JSON antiguo.
+        if(l.negocio==null || string.IsNullOrEmpty(json) || json.IndexOf("\"negocio\"",StringComparison.Ordinal)<0){
+            int copasPrevias=Math.Min(l.copas,6)+Math.Min(l.copasPlaza,6)+Math.Min(l.copasTerraza,6);
+            l.negocio=new Negocio{reputacion=copasPrevias*5,monedas=copasPrevias*30,jugados=l.experiencia>0?1:0};
+        }
+        l.negocio.Validar();
         return l;
     }
     public static LigaSiloe Cargar()=>Leer(PlayerPrefs.GetString(Clave,""));

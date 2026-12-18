@@ -81,4 +81,6 @@ blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio
 blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/club.py
 ```
 
+El script `ampliaciones.py` genera `Ampliaciones.blend`, el puesto de jugos y la tarima en coordenadas de la planta D. El exportador de la base escribe también las nueve variantes del letrero y marca la copa del árbol, la cabeza y la cola de Firulais para el material animado. Los escenarios de copa conservan sus rótulos propios.
+
 La colocación de la mesa, el mueble y los premios está en `PiezasPatio` dentro de `Decoracion.cs`. Las cámaras y las áreas táctiles se definen en `EstacionesPatio.cs`. Las reglas se pueden probar sin representar la escena mediante `PruebasDomino.Ejecutar` en Unity.

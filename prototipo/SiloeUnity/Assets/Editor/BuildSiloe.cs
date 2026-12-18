@@ -8,6 +8,7 @@ using System.IO;
 
 public static class BuildSiloe {
     public static void Android() {
+        PruebasNegocio.Ejecutar();
         PruebasDomino.Ejecutar();
         PruebasLiga.Ejecutar();
         BalanceSiloe.Medir();

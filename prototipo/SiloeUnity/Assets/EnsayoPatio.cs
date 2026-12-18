@@ -69,6 +69,36 @@ public sealed partial class Tejo {
         ciudad.Ocultar();
         Patio();
         yield return Captura("Local");
+        var viejoNegocio=liga.negocio;
+        liga.negocio=new Negocio{monedas=310,reputacion=28};
+        AbrirNegocio();
+        yield return Captura("Obra");
+        AccionNegocio(AccionLocal.center,true);
+        Exigir(confirmarObra && Local.etapa==0 && Local.monedas==310,"Confirmar");
+        yield return Captura("Precio");
+        AccionNegocio(Volver.center,true);
+        Exigir(!confirmarObra && Local.monedas==310,"Cancelar gasto");
+        for(int i=1;i<=2;i++){
+            AccionNegocio(ElegirObra(i).center,true);
+            AccionNegocio(AccionLocal.center,true);
+            AccionNegocio(AceptarObra.center,true);
+            Exigir(Local.etapa==i,"Ampliar");
+            AccionNegocio(Volver.center,true);
+            yield return Captura("Etapa"+(i+1));
+            AbrirNegocio();
+        }
+        Exigir(Local.monedas==15,"Costos");
+        AccionNegocio(PestanaLocal(1).center,true);
+        yield return Captura("Metas");
+        AccionNegocio(PestanaLocal(2).center,true);
+        AccionNegocio(FlechaLocal(1,-1).center,true);
+        AccionNegocio(FlechaLocal(0,1).center,true);
+        yield return Captura("Estilo");
+        AccionNegocio(AccionLocal.center,true);
+        Exigir(Local.ambiente==2 && Local.letrero==1,"Estilo");
+        yield return Captura("Noche");
+        liga.negocio=viejoNegocio;
+        Patio();
         int floresIniciales=decorado.flores;
         AccionPatio(DecorarPatio.center,true,true,false);
         AccionTaller(Pestana(1).center,true,true,false);
@@ -181,6 +211,53 @@ public sealed partial class Tejo {
         Exigir(mode==Mode.Ready && !piezas.solar.activeInHierarchy,"Cancha de tejo");
         yield return Captura("RayaTejo");
         Patio();
+        var perfilAntes=JsonUtility.ToJson(liga);
+        Visitar(EstacionesPatio.Lugar.Tejo);
+        while(EnMovimiento)yield return null;
+        AccionPatio(ElegirDos.center,true,true,false);
+        Exigir(Dos,"Selector humano");
+        yield return Captura("Dos");
+        AccionPatio(PlayButton.center,true,true,false);
+        SalirTarima();
+        for(int i=0;i<10;i++){
+            Exigir(turn==i%2 && mode==Mode.Ready && entregar && Humano,"Turno de tejo "+i);
+            if(i==1)yield return Captura("Pasar");
+            AccionCambio(RecibirCelular.center,true);
+            power=.68f;target=Tiro.Apuntar(0,power);
+            PositionDisc();Fire();
+            for(int j=0;mode==Mode.Flying && j<3000;j++)Simulate();
+            Exigir(mode==Mode.Impact,"Impacto local");
+            elapsed=2;
+            yield return null;
+        }
+        Exigir(mode==Mode.Festejo,"Fin de tejo compartido");
+        SalirTarima();
+        yield return Captura("FinDos");
+        Play();SalirTarima();
+        Exigir(Dos && entregar && round==1 && turn==0 && points[0]+points[1]==0,"Revancha de tejo");
+        Patio();
+        Exigir(!Dos && !entregar,"Salir de dos");
+        Visitar(EstacionesPatio.Lugar.Sapo);
+        while(EnMovimiento)yield return null;
+        AccionPatio(ElegirDos.center,true,true,false);
+        AccionPatio(PlayButton.center,true,true,false);
+        for(int i=0;i<12;i++){
+            Exigir(turn==i/6 && faseSapo==FaseSapo.Listo && entregar==(i%6==0) && Humano,"Turno de sapo "+i);
+            if(entregar)AccionCambio(RecibirCelular.center,true);
+            if(i==6)yield return Captura("SapoDos");
+            power=.65f;target=Argolla.ApuntarJugador(0,power,0,true,tipoMesa);
+            SoltarArgolla();
+            for(int j=0;faseSapo==FaseSapo.Vuelo && j<3500;j++)AccionSapo(default,false,false,false);
+            Exigir(faseSapo==FaseSapo.Resultado,"Resultado de argolla");
+            elapsed=2;AccionSapo(default,false,false,false);
+        }
+        Exigir(faseSapo==FaseSapo.Final && points[0]==points[1],"Empate local");
+        yield return Captura("FinSapoDos");
+        AccionSapo(PlayButton.center,true,true,false);
+        Exigir(Dos && entregar && turn==0 && points[0]+points[1]==0,"Revancha de sapo");
+        Patio();
+        Exigir(!Dos && !entregar && JsonUtility.ToJson(liga)==perfilAntes,"Sin recompensas ni copas locales");
+        Debug.Log("Dos OK · tejo 10 lanzamientos, sapo 12 argollas, cambio, empate y revancha");
     }
 }
 #endif

@@ -60,6 +60,16 @@ En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa de d
 
 Las dos tiras son capturas del reproductor de pruebas de Unity en Windows. Muestran distintos estados. La vitrina llena usa un perfil temporal de prueba. El teléfono conserva sus propios premios.
 
+### Mejorar Mi Patio y jugar de a dos
+
+En **Mi Patio → Mi local** puedes comparar la casa, la barra de jugos y la tarima. El nivel 2 requiere 75 monedas y 5 de fama. El nivel 3 requiere otras 220 monedas y 25 de fama. Solo gastas monedas. La vista previa no cambia los adornos ni el saldo. En **Estilo** elige entre nueve nombres y tres momentos del día. El letrero cambia en la fachada.
+
+Cada partida individual terminada contra la CPU paga 10, 14 o 20 monedas por derrota, empate o victoria, respectivamente. En **Metas**, la primera partida de cada juego del día suma 10 más, el primer triunfo de cada juego suma 15 una vez y completar una copa aporta 30. Las copas previas de tejo se reconocen una vez al migrar el perfil. La fama atrae visitantes. Ninguna mejora altera las físicas.
+
+En el duelo libre de tejo o sapo pulsa **VS. CPU** para cambiar a **2 personas**. El botón contiguo cambia el personaje de J2. Pasa el celular después de cada tejo o cada seis argollas y confirma con **¡Estoy listo!**. La revancha conserva el modo. Al salir vuelve a la CPU. Los duelos compartidos dejan intacta la carrera individual.
+
+[Los tres niveles en Unity](capturas/club/Crecimiento-Unity.jpg) · [Turnos en un celular](capturas/club/Dos-Unity.jpg). Pruebas locales con datos temporales y tiros reproducibles. En Windows, `./Verificar.ps1` ejecuta ambas alturas de pantalla y la compilación de Android. También se puede elegir `-Prueba Interfaz` o `-Prueba Android`.
+
 ### Dominó libre
 
 Desde **Mi Patio → Dominó** puedes cambiar el rival y empezar una mano. Usamos reglas de casa. Hay 28 fichas del doble seis, siete para cada participante y catorce en el pozo. Abres tú y la salida se alterna en las revanchas. Toca una ficha clara y luego el extremo dorado donde quieres pegarla. Si tienes más de siete fichas, usa las flechas de abajo para recorrer tu mano.

@@ -138,10 +138,10 @@ public sealed partial class Tejo {
         Fill(new Rect(21,31,178,60),gold,10);
         Fill(new Rect(201,31,178,60),new Color32(191,36,35,255),10);
         Retrato(0);Retrato(1);
-        Text(new Rect(85,31,50,60),"TÚ",16,ink);
+        Text(new Rect(85,31,50,60),Dos?"J1":"TÚ",16,ink);
         Text(new Rect(135,31,62,60),points[0].ToString(),points[0]>=1000?17:points[0]>=100?22:31,ink);
         Text(new Rect(201,31,60,60),points[1].ToString(),points[1]>=1000?17:points[1]>=100?22:31,paper);
-        Text(new Rect(259,31,54,60),Rival==10?"JAVIER":Nombres[Rival].Replace(" ","\n"),Rival>=4?10:12,paper);
+        Text(new Rect(259,31,54,60),Dos?"J2":Rival==10?"JAVIER":Nombres[Rival].Replace(" ","\n"),Dos?16:Rival>=4?10:12,paper);
         if(mode==Mode.Sapo){ContadorSapo();return;}
         var contador=Centrar(106,enLiga?246:130,29);
         Fill(contador,ink,8);
@@ -178,6 +178,8 @@ public sealed partial class Tejo {
         if(alpha>0)Fill(new Rect(0,0,400,H),new Color(ink.r,ink.g,ink.b,alpha));
     }
     void PintarVista(){
+        if(entregar){if(paused)PanelSonido();else AvisarCambio();return;}
+        if(mode==Mode.NegocioPatio){PintarNegocio();return;}
         if(mode==Mode.Ciudad){PintarCiudad();return;}
         if(mode==Mode.Domino){if(paused)PanelSonido();else PintarDomino();return;}
         if(mode==Mode.Decorar){PintarTaller();return;}
@@ -194,20 +196,20 @@ public sealed partial class Tejo {
             if(paused)PanelSonido();else PintarSapo();
             return;
         }
-        if(mode==Mode.Finished){Resultado();return;}
+        if(mode==Mode.Finished){if(Dos){Board();ResultadoDos();}else Resultado();return;}
         Board();
         if(paused){PanelSonido();return;}
         if(mode==Mode.Ready){
-            Title(Decisiva?"¡ÚLTIMA RONDA!":"TU TURNO",Mathf.Max(151,H*.30f),23,gold);
+            Title(Dos?TurnoLocal:Decisiva?"¡ÚLTIMA RONDA!":"TU TURNO",Mathf.Max(151,H*.30f),23,gold);
             Dibujo(Arte("flecha"),new Rect(61,H*.79f-14,28,28));
             Text(new Rect(82,H*.79f-20,268,40),punteria.Guiado?"JALA AL 68 % Y SUELTA":"JALA Y SUELTA AL CENTRO",16,paper,true);
         }else if(mode==Mode.RivalAim){
             PresentarTiro();
         }else if(mode==Mode.Aim) Guide();
         else{
-            string titulo=turn==0?"TU TIRO":Nombres[Rival];
-            if(turn==1 && mode==Mode.Flying && tiro.golpe==Tiro.Golpe.Ninguno)titulo=Rivales.Estilo[Rival];
-            if(mode==Mode.Impact && vuelco)titulo=anotador==0?"¡TE PUSISTE ARRIBA!":"¡LE DIO LA VUELTA!";
+            string titulo=Dos?TurnoLocal:turn==0?"TU TIRO":Nombres[Rival];
+            if(!Humano && mode==Mode.Flying && tiro.golpe==Tiro.Golpe.Ninguno)titulo=Rivales.Estilo[Rival];
+            if(!Dos && mode==Mode.Impact && vuelco)titulo=anotador==0?"¡TE PUSISTE ARRIBA!":"¡LE DIO LA VUELTA!";
             Title(titulo,H*.25f,16,paper);
             if(tiro.golpe!=Tiro.Golpe.Ninguno && !tiro.actual.fuera){
                 float age=tiro.DesdeGolpe+elapsed*(mode==Mode.Impact?1:0);
@@ -217,7 +219,7 @@ public sealed partial class Tejo {
             if(mode==Mode.Impact){
                 Acentos();
                 Title(result,H*.73f,27,gold);
-                if(turn==0 && tiro.Premio==0)Title(Punteria.Lectura(target),H*.73f+33,15,paper);
+                if(Humano && tiro.Premio==0)Title(Punteria.Lectura(target),H*.73f+33,15,paper);
             }
         }
         ControlesTiro();

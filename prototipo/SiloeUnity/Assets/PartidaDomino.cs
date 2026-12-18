@@ -27,6 +27,7 @@ public sealed partial class Tejo {
     void JugarDomino(bool revancha=false){
         saleCPU=revancha && !saleCPU;
         domino=new Domino(UnityEngine.Random.Range(0,int.MaxValue),saleCPU);
+        piezas.Ampliar(0,0);
         piezas.muestra.SetActive(false);
         EstacionesPatio.SobreMesa(court.cam);
         mode=Mode.Domino;
@@ -58,6 +59,7 @@ public sealed partial class Tejo {
         elegida=-1;
         pagina=Mathf.Max(0,Mathf.Min(pagina,Paginas-1));
         if(d.Estado!=Domino.Fin.EnJuego){
+            Pagar(2,d.Ganador==0?1:d.Ganador==1?-1:0,false);
             sonido.musica.Final(d.Ganador==0?1:0,d.Ganador==1?1:0);
             Debug.Log($"Siloe dominó {d.Estado} · {d.Mesa.Count} fichas · {d.Puntos(0)} - {d.Puntos(1)}");
         }else if(d.Turno==0){
@@ -117,7 +119,7 @@ public sealed partial class Tejo {
         Card(new Rect(307,14,78,55),uva,12);
         Text(new Rect(308,15,76,23),"POZO",12,paper);
         Text(new Rect(308,34,76,31),d.Reservas.ToString(),21,gold);
-        Title(fin?"FIN DE LA MANO":mensajeMesa,97,16,paper);
+        Title(fin?Recibo:mensajeMesa,97,16,fin?gold:paper);
         CadenaDomino();
         if(fin){
             Card(Centrar(H*.661f,344,150),ink,22);

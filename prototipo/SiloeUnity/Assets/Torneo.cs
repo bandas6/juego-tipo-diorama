@@ -210,7 +210,7 @@ public sealed partial class Tejo {
     void PintarDuelo(){
         bool cierre=mode==Mode.Festejo;
         Banderas(-20);
-        Title(cierre?(premio.copa?(Mirador?"¡COPA SAN ANTONIO!":Alameda?"¡COPA ALAMEDA!":"¡REY DE SILOÉ!"):"FIN DEL DUELO"):
+        Title(Dos?"DUELO LOCAL":cierre?(premio.copa?(Mirador?"¡COPA SAN ANTONIO!":Alameda?"¡COPA ALAMEDA!":"¡REY DE SILOÉ!"):"FIN DEL DUELO"):
               enLiga?(paso==4?"LA FINAL":"DUELO "+(paso+1)+" DE 5"):"DUELO LIBRE",.12f*H,cierre && premio.copa && Mirador?25:29,gold);
         string sede=enLiga?(Mirador?"COPA SAN ANTONIO":Alameda?Rival>=8?"COPA ALAMEDA  •  "+Rivales.Origen[Rival-6]:"COPA ALAMEDA":"EL REY DE SILOÉ"):barrios[canchaLibre];
         Title(cierre?points[0]+"   -   "+points[1]:sede,.177f*H,cierre?28:enLiga && Alameda?14:17,paper);
@@ -240,9 +240,15 @@ public sealed partial class Tejo {
             Card(r,i==0?gold:red,11);
             Text(r,Nombres[id],id==10?13:id>=4?16:18,i==0?ink:paper);
         }
+        if(Dos){
+            Title(cierre?(Ganador<0?"EMPATE":"GANÓ J"+(Ganador==jugador?1:2)):"DOS PERSONAS",.752f*H,21,gold);
+            Title(cierre?points[0]+" A "+points[1]:"5 RONDAS • MISMO CELULAR",.804f*H,15,paper);
+            Button(Omitir,cierre?"VER RESULTADO":"A LA CANCHA",gold,17);
+            return;
+        }
         Title(cierre?(premio.copa?"¡LA COPA ES TUYA!":points[0]==points[1]?"EMPATE":points[0]>points[1]?(cruce.racha<0?"¡TE DESQUITASTE!":"¡GANASTE!"):cruce.racha>0?"¡SE DESQUITÓ!":"GANÓ "+Nombres[Rival]):
               cruce.Jugado?cruce.Desafio:Rivales.Rasgo[Rival],.752f*H,Rival==10?17:20,gold);
-        Text(Centrar(.804f*H,394,36),cierre?"+"+premio.xp+" XP   •   NIVEL "+liga.Nivel:
+        Text(Centrar(.804f*H,394,36),cierre?"+"+premio.xp+" XP   •   "+Recibo:
              cruce.Jugado?cruce.Cuenta:Rivales.Pista[Rival].ToUpperInvariant(),14,paper);
         Button(Omitir,cierre?"VER RESULTADO":"A LA CANCHA",gold,17);
     }
@@ -271,7 +277,13 @@ public sealed partial class Tejo {
         }
     }
     void Terminar(){
+        if(Dos){
+            premio=default;
+            sonido.musica.Final(points[0],points[1]);
+            Tarima(true);return;
+        }
         premio=liga.Finalizar(jugador,enLiga,points[0],points[1],enLiga?zona:0);
+        Pagar(0,points[0].CompareTo(points[1]),premio.copa);
         if(enLiga && premio.copa)liga.ultimaZona=Mathf.Min(zona+1,2);
         liga.Guardar();
         Debug.Log($"Siloe cierre torneo={enLiga} zona={zona} paso={paso} XP={liga.experiencia} copas={CopasZona}");

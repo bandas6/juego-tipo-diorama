@@ -37,6 +37,7 @@ public static class VistasSiloe {
     }
     // Reproductor de pruebas para comprobar la interfaz IMGUI sin un teléfono.
     public static void PruebaEscritorio(){
+        PruebasNegocio.Ejecutar();
         var informe=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
             scenes=new[]{"Assets/Patio.unity"},target=BuildTarget.StandaloneWindows64,
             extraScriptingDefines=new[]{"PRUEBA_PATIO"},locationPathName="Logs/Ensayo/Patio.exe"

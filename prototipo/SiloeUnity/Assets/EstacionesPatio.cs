@@ -31,7 +31,7 @@ public static class EstacionesPatio {
         if(estante.IntersectRay(dedo))return Lugar.Vitrina;
         return Lugar.Patio;
     }
-    public static void Encuadrar(Camera cam,Lugar sitio,float avance,float giro,float giroDetalle,bool taller=false){
+    public static void Encuadrar(Camera cam,Lugar sitio,float avance,float giro,float giroDetalle,bool taller=false,int nivel=0){
         bool vitrina=sitio==Lugar.Vitrina,domino=sitio==Lugar.Domino;
         cam.cullingMask=(1<<Exhibicion) | (vitrina && avance>=1?0:1<<Capa);
         cam.orthographic=true;
@@ -45,11 +45,14 @@ public static class EstacionesPatio {
         float alto=400/cam.aspect;
         float espacio=taller?alto-Mathf.Clamp(alto*.40f,254,342)-143:alto*.47f;
         float ancho=Mathf.Max(12.02f+.057f*Mathf.Abs(giro),400*11.3f/Mathf.Max(espacio,160));
+        if(nivel>0){
+            ancho=Mathf.Max(ancho,(nivel==1?14.38f:16.91f)+.037f*Mathf.Abs(giro));
+        }
         float cerca=vitrina?3.59f:domino?3.78f:esTejo?5.25f:2.73f;
         float escala=ancho*Mathf.Pow(cerca/ancho,f);
         cam.orthographicSize=escala/(2*cam.aspect);
         float centro=taller?(espacio*.5f+76)/alto:Mathf.Lerp(.422f,vitrina?.387f:esTejo?.396f:.446f,f);
-        var punto=Vector3.Lerp(new Vector3(0,1.02f,0),vitrina?Repisa:domino?Tablero:esTejo?caja:mesa,f);
+        var punto=Vector3.Lerp(new Vector3(nivel==1?-1:0,1.02f,0),vitrina?Repisa:domino?Tablero:esTejo?caja:mesa,f);
         punto+=rot*Vector3.up*((centro-.5f)*2*cam.orthographicSize);
         cam.transform.SetPositionAndRotation(punto-rot*Vector3.forward*19,rot);
     }

@@ -1,0 +1,171 @@
+using UnityEngine;
+
+public sealed partial class Tejo {
+    Negocio Local=>liga.negocio;
+    int fichaLocal,vistaLocal,horaLocal,nombreLocal;
+    bool confirmarObra;
+    float finMensaje;
+    string notaLocal;
+    Negocio.Pago pago;
+    string Recibo=>"+"+pago.monedas+" MONEDAS   •   +"+pago.rep+" FAMA"+(pago.xp==0?"":"   •   +"+pago.xp+" XP");
+    int EtapaVisible=>EnCopaSapo?0:mode==Mode.NegocioPatio?vistaLocal:Local.etapa;
+    int HoraVisible=>mode==Mode.NegocioPatio?horaLocal:Local.ambiente;
+    Rect EntradaNegocio=>Centrar(H*.155f,266,46);
+    float InicioLocal=>H-Mathf.Clamp(H*.38f,258,338);
+    float PasoLocal=>(H-InicioLocal-149)/3;
+    Rect PestanaLocal(int i)=>new Rect(15+i*125,InicioLocal+11,119,46);
+    Rect FilaLocal(int i)=>Centrar(InicioLocal+65+(i+.5f)*PasoLocal,365,PasoLocal);
+    Rect AceptarObra=>Centrar(H*.48f+108,310,56);
+    Rect AccionLocal=>Centrar(H-47,348,59);
+    Rect ElegirObra(int i)=>new Rect(19+i*124,InicioLocal+66,114,46);
+    Rect FlechaLocal(int fila,int dir)=>new Rect(dir<0?17:326,InicioLocal+65+fila*(H-InicioLocal-149)*.5f,57,(H-InicioLocal-149)*.5f-5);
+    static readonly string[] pestanasLocal={"AMPLIAR","METAS","ESTILO"};
+    void GuardarLocal(){
+#if !PRUEBA_PATIO
+        liga.Guardar();
+#endif
+    }
+    void Pagar(int juego,int resultado,bool copa){
+        pago=Local.Completar(juego,resultado,copa,Negocio.Hoy);
+        liga.experiencia=Mathf.Min(Negocio.Maximo,liga.experiencia+pago.xp);
+        if(juego!=0)GuardarLocal();
+    }
+    void RotuloNegocio(){
+        string nombre=Negocio.Nombres[Local.letrero];
+        Title(nombre,H*.081f,nombre.Length>10?18:23,gold);
+        var r=EntradaNegocio;
+        Card(r,ink,19);
+        Dot(new Vector2(r.x+19,r.center.y),10,gold);
+        Dot(new Vector2(r.x+19,r.center.y),6,new Color32(218,128,24,255));
+        Text(new Rect(r.x+31,r.y,64,46),Local.monedas.ToString(),Local.monedas>9999?11:16,gold);
+        Text(new Rect(r.x+96,r.y,158,46),"MI LOCAL • NIV. "+(Local.etapa+1),14,paper);
+    }
+    void AbrirNegocio(){
+        Local.NuevoDia(Negocio.Hoy);
+        fichaLocal=0;confirmarObra=false;
+        horaLocal=Local.ambiente;nombreLocal=Local.letrero;
+        vistaLocal=Mathf.Min(Local.etapa+1,2);
+        finMensaje=0;
+        mode=Mode.NegocioPatio;
+        VistaPatio();
+    }
+    void CambiarPaginaLocal(int i){
+        fichaLocal=i;confirmarObra=false;
+        horaLocal=Local.ambiente;nombreLocal=Local.letrero;
+        vistaLocal=i==0?Mathf.Min(Local.etapa+1,2):Local.etapa;
+        finMensaje=0;
+        VistaPatio();
+    }
+    void MensajeLocal(string nota){
+        finMensaje=Time.time+2.4f;notaLocal=nota;
+    }
+    void AccionNegocio(Vector2 p,bool down){
+        if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p))){
+            if(confirmarObra){confirmarObra=false;return;}
+            mode=Mode.Patio;VistaPatio();return;
+        }
+        if(!down)return;
+        if(confirmarObra){
+            if(AceptarObra.Contains(p) && Local.Ampliar(vistaLocal)){
+                GuardarLocal();
+                VistaPatio();
+                MensajeLocal("¡NIVEL "+(Local.etapa+1)+" ESTRENADO!");
+            }
+            confirmarObra=false;
+            return;
+        }
+        for(int i=0;i<3;i++)if(PestanaLocal(i).Contains(p)){CambiarPaginaLocal(i);return;}
+        if(fichaLocal==0){
+            for(int i=0;i<3;i++)if(ElegirObra(i).Contains(p)){
+                vistaLocal=i;finMensaje=0;VistaPatio();return;
+            }
+        }
+        if(fichaLocal==2){
+            for(int d=-1;d<=1;d+=2)for(int f=0;f<2;f++)if(FlechaLocal(f,d).Contains(p)){
+                if(f==0)nombreLocal=(nombreLocal+d+Negocio.Nombres.Length)%Negocio.Nombres.Length;
+                else horaLocal=(horaLocal+d+3)%3;
+                finMensaje=0;VistaPatio();return;
+            }
+        }
+        if(!AccionLocal.Contains(p))return;
+        if(fichaLocal==2){
+            Local.ambiente=horaLocal;Local.letrero=nombreLocal;
+            GuardarLocal();
+        }else if(fichaLocal==0 && vistaLocal>Local.etapa){
+            if(Local.Disponible(vistaLocal)){confirmarObra=true;return;}
+            if(vistaLocal>Local.etapa+1){vistaLocal=Local.etapa+1;VistaPatio();return;}
+            CambiarPaginaLocal(1);
+            return;
+        }
+        mode=Mode.Patio;VistaPatio();
+    }
+    void PintarNegocio(){
+        Card(Volver,paper,15);
+        Dibujo(Arte("volver"),Cuadro(Volver.center,31));
+        string nombre=Negocio.Nombres[nombreLocal];
+        Title(nombre,38,nombre.Length>11?21:25,gold);
+        Text(Centrar(73,330,26),Local.monedas+" MONEDAS    •    "+Local.reputacion+" FAMA",15,paper,true);
+        string aviso=fichaLocal==0?(vistaLocal==Local.etapa?"TU LOCAL":"VISTA PREVIA")+"   •   "+Negocio.Locales[vistaLocal]:
+            fichaLocal==1?"HOY • +10 POR CADA JUEGO":"VISTA PREVIA • "+Negocio.Ambientes[horaLocal];
+        Card(Centrar(InicioLocal-25,346,33),ink,15);
+        Text(Centrar(InicioLocal-25,344,33),Time.time<finMensaje?notaLocal:aviso,14,gold);
+        Fill(new Rect(0,InicioLocal-3,400,H-InicioLocal+20),gold,24);
+        Fill(new Rect(0,InicioLocal,400,H-InicioLocal+20),ink,24);
+        for(int i=0;i<3;i++){
+            var r=PestanaLocal(i);
+            Fill(r,i==fichaLocal?gold:uva,13);
+            Text(r,pestanasLocal[i],15,i==fichaLocal?ink:paper);
+        }
+        string accion="VOLVER AL PATIO";
+        if(fichaLocal==0){
+            for(int i=0;i<3;i++){
+                var r=ElegirObra(i);
+                Fill(r,vistaLocal==i?paper:uva,11);
+                Text(r,"NIVEL "+(i+1),15,vistaLocal==i?ink:paper);
+            }
+            bool falta=vistaLocal>Local.etapa;
+            bool salta=vistaLocal>Local.etapa+1;
+            float medio=(InicioLocal+114+H-79)/2;
+            string linea=salta?"AMPLÍA PRIMERO AL NIVEL 2":falta?Negocio.Precio(vistaLocal)+" MONEDAS   •   "+Negocio.Requisito(vistaLocal)+" FAMA":
+                vistaLocal<Local.etapa?"YA CONSTRUIDO":"NIVEL ACTUAL";
+            Text(Centrar(medio-13,370,26),linea,16,gold);
+            Text(Centrar(medio+12,370,22),vistaLocal==0?"La casa donde empezó todo":vistaLocal==1?
+                "Abre una barra de jugos en el costado":"Suma una tarima con música y luces",13,paper);
+            if(falta)accion=salta?"VER NIVEL 2":Local.Disponible(vistaLocal)?"AMPLIAR MI LOCAL":"CÓMO GANAR MONEDAS";
+        }else if(fichaLocal==1){
+            for(int i=0;i<3;i++){
+                var r=FilaLocal(i);
+                bool hecho=(Local.diarias&(1<<i))!=0;
+                bool gana=(Local.triunfos&(1<<i))!=0;
+                Text(new Rect(r.x,r.y,88,r.height),Negocio.Juegos[i],15,paper);
+                Text(new Rect(r.x+88,r.y,111,r.height),hecho?"LISTO":"JUEGA +10",13,hecho?gold:paper);
+                Text(new Rect(r.x+199,r.y,162,r.height),gana?"PRIMER TRIUNFO":"1ª VICTORIA +15",12,gana?gold:paper);
+                if(i<2)Fill(new Rect(r.x,r.yMax-1,365,1),uva);
+            }
+            accion="ELEGIR JUEGO";
+        }else{
+            for(int f=0;f<2;f++){
+                for(int d=-1;d<=1;d+=2){
+                    var r=FlechaLocal(f,d);
+                    Fill(r,paper,12);
+                    Text(r,d<0?"ANT.":"SIG.",14,ink);
+                }
+                float y=FlechaLocal(f,1).center.y;
+                Text(Centrar(y-11,240,20),f==0?"NOMBRE":"AMBIENTE",12,gold);
+                Text(Centrar(y+10,240,22),f==0?nombre:Negocio.Ambientes[horaLocal],16,paper);
+            }
+            accion="GUARDAR ESTILO";
+        }
+        if(confirmarObra){
+            Fill(new Rect(0,0,400,H),new Color(.07f,.02f,.12f,.82f));
+            Card(Centrar(H*.48f,348,169),uva,23);
+            Title(Negocio.Locales[vistaLocal],H*.48f-46,20,gold);
+            Title("GASTAS "+Negocio.Precio(vistaLocal)+" MONEDAS",H*.48f-6,16,paper);
+            Title("TE QUEDAN "+(Local.monedas-Negocio.Precio(vistaLocal)),H*.48f+26,15,gold);
+            Title("Toca fuera para cancelar",H*.48f+60,12,paper);
+            Button(AceptarObra,"CONFIRMAR MEJORA",gold,19);
+            return;
+        }
+        Button(AccionLocal,accion,gold,19);
+    }
+}

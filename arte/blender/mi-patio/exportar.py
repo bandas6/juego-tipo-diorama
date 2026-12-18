@@ -218,6 +218,30 @@ if not copa and not variante:
     # Dar espacio al adorno de la izquierda sin sacar al perro del jardín.
     perro=next((o for o in escena.objects if o.name.startswith('Firulais') and abs(o.location.x+2.917)<.01),None)
     if perro:perro.location.x-=.48
+    # Letreros intercambiables, con la tipografía y la posición de la tienda original.
+    sys.dont_write_bytecode=True
+    sys.path.insert(0,str(base.parent/'cali'))
+    import malla
+    rotulo_local=next(o for o in objetos if o.type=='FONT' and o.data.body=='MI PATIO')
+    objetos.remove(rotulo_local)
+    for i,nombre in enumerate(['MI PATIO','LA ESQUINA','EL PARCHE','LA CANCHA','EL SOLAR','LA VERBENA','EL CHONTADURO','LA SUCURSAL','LA TERRAZA']):
+        rotulo_local.data.body=nombre
+        rotulo_local.data.size=min(1.18,3.02/len(nombre)/.39)
+        bpy.context.view_layer.update()
+        rot=rotulo_local.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        letrero=rot.to_mesh()
+        ancho=max(v.co.x for v in letrero.vertices)-min(v.co.x for v in letrero.vertices)
+        for tri in letrero.loop_triangles:
+            pts=[]
+            for j in tri.vertices:
+                pos=letrero.vertices[j].co.copy()
+                pos.x*=min(1,3.03/ancho)
+                pts.append(rot.matrix_world @ pos)
+            malla.cara(pts,'fff1c4',1,True)
+        rot.to_mesh_clear()
+        clave='AvisoPatio'+str(i)
+        malla.pieza(clave)
+        malla.exportar(clave)
 dg = bpy.context.evaluated_depsgraph_get()
 sol = Vector((-.54,-.62,1)).normalized()
 rayos = [Vector(d).normalized() for d in [(-.6,-.38,1),(-.34,-.83,1),(.74,-.6,1),(.36,.71,1),(-.76,.6,1)]]
@@ -258,6 +282,12 @@ for original in objetos:
             tipo=10  # despejar el carril del sapo durante el duelo
         if not variante and not copa and padre and padre.name.startswith('Sapo'):
             tipo=11  # retirar la mesa local al elegir la de Alameda
+        if not copa and padre:
+            if padre.name.startswith('Mango de la abuela') and original.location.z>1.8:
+                tipo=23
+            if padre.name.startswith('Firulais'):
+                if original.location.z>.52:tipo=24
+                elif original.location.y>.30:tipo=25
         if copa:
             tipo=escenarios.tinta(original,tipo)
         if sombra:

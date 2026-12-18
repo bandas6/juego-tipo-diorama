@@ -47,6 +47,7 @@ public sealed class Grada {
         readonly float alto;
         public void Normal(){
             Visible(false);
+            marcha=0;
             raiz.gameObject.layer=0;
             raiz.localScale=Vector3.one;
             raiz.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
@@ -199,6 +200,12 @@ public sealed class Grada {
             return pose;
         }
         static float Vaiven(float t)=>Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/20))*Mathf.Sin(t*.62f);
+        public void Caminar(float fasePaso,float intensidad){
+            // Los clips están horneados en espacio del actor. Mezclar un paso de apoyo
+            // y otro de avance con la respiración, sin acumular offsets de un cuadro a otro.
+            paso=fasePaso;marcha=intensidad;
+        }
+        float paso,marcha;
         public void Animar(float reloj,float dt,float atencion,float vista){
             float quieto=(reloj*fps*ritmo+id*13)%64;
             float espera=id==1?.015f:id==2?.095f:id==0?.060f:.145f;
@@ -214,6 +221,15 @@ public sealed class Grada {
                 else if(atencion>0)pose=Pose.Mezcla(pose,Muestra(Gesto.Seguir,atencion*17,b),atencion);
                 // Transición de la anticipación al impacto, también al cancelar un tiro.
                 var bone=huesos[b];
+                if(marcha>0 && b>=7 && b<=12){
+                    float signo=b<10?1:-1;
+                    float apoyo=Mathf.Cos(paso)*signo;
+                    float levanta=Mathf.Max(0,Mathf.Sin(paso)*signo);
+                    float tramo=(b-7)%3;
+                    float avance=apoyo*marcha*alto*.063f*(.18f+tramo*.41f);
+                    float sube=levanta*marcha*alto*.031f*tramo;
+                    pose.p+=Quaternion.Inverse(frente)*(Vector3.right*avance+Vector3.up*sube);
+                }
                 var prev=new Pose(bone.localPosition,bone.localRotation);
                 var final=Pose.Mezcla(prev,pose,1-Mathf.Exp(-dt*34));
                 bone.SetLocalPositionAndRotation(final.p,final.q);
@@ -351,7 +367,58 @@ public sealed class Grada {
         }
     }
     readonly int[] puestos=new int[4];
+    readonly Actor[] clientes=new Actor[4];
+    int nClientes;
+    int ultimoSaludo=-1;
+    public void RetirarClientes(){
+        for(int i=0;i<nClientes;i++)clientes[i].Normal();
+        nClientes=0;ultimoSaludo=-1;
+    }
+    public void Recibir(int jugador,int rival,int fama,int etapa){
+        int cantidad=(fama>=2?2:0)+(etapa>=1?1:0)+(etapa>=2?1:0);
+        if(cantidad==nClientes)return;
+        RetirarClientes();
+        int usados=(1<<jugador)|(1<<rival);
+        foreach(int id in puestos)usados|=1<<id;
+        for(int i=0;i<cantidad;i++){
+            int id=(6+fama/5+i*3)%elenco.Length;
+            while((usados&(1<<id))!=0)id=(id+1)%elenco.Length;
+            usados|=1<<id;
+            clientes[nClientes++]=elenco[Indice(id)];
+        }
+    }
+    public void AnimarClientes(Quaternion camara,float dt){
+        if(nClientes==0)return;
+        int saludo=Mathf.FloorToInt(reloj/1.83f);
+        if(saludo!=ultimoSaludo){
+            ultimoSaludo=saludo;
+            int turno=saludo%2;
+            clientes[turno].Gesticular(saludo%4==1?Gesto.Asombro:Gesto.Asentir,.12f);
+            clientes[1-turno].Gesticular(saludo%3==0?Gesto.Festejar:Gesto.Asentir,-.31f);
+            if(nClientes>=3)clientes[2].Gesticular(Gesto.Asentir,.2f);
+            if(nClientes>=4)clientes[3].Gesticular(Gesto.Festejar,.22f);
+        }
+        for(int i=0;i<nClientes;i++){
+            var actor=clientes[i];
+            Vector3 pos;
+            bool izquierda=i==0;
+            if(i<2)pos=new Vector3(i==0?1.38f:3.22f,.066f,-2.58f);
+            else if(i==2){
+                float t=reloj*1.16f;
+                float movimiento=Mathf.Cos(t);
+                izquierda=movimiento>=0;
+                float peso=Mathf.Abs(movimiento);
+                actor.Caminar(4.2f*reloj,peso);
+                pos=new Vector3(-5.34f+.58f*Mathf.Sin(t),.068f+.037f*peso*Mathf.Abs(Mathf.Sin(4.2f*reloj)),-1.49f);
+            }else{
+                pos=new Vector3(5.39f+.11f*Mathf.Sin(reloj*4),.565f,-.73f);
+            }
+            actor.Ubicar(izquierda,pos,i==3?1.76f:1.62f,camara,EstacionesPatio.Capa);
+            actor.Animar(reloj,dt,0,0);
+        }
+    }
     public void EnCancha(int jugador,int rival,int nivel=1,int duelo=0,bool plaza=false,bool mirador=false){
+        RetirarClientes();
         foreach(var a in elenco)a.Normal();
         Publico(puestos,jugador,rival,nivel,duelo,plaza,mirador);
         for(int i=0;i<4;i++){

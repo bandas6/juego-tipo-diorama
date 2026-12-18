@@ -58,6 +58,20 @@ public sealed class PiezasPatio {
     }
     public readonly GameObject solar;
     public readonly GameObject vitrina,domino,muestra;
+    readonly GameObject[] alas=new GameObject[2];
+    readonly Material materialPatio;
+    readonly MeshFilter aviso;
+    readonly Mesh[] letreros=new Mesh[Negocio.Nombres.Length];
+    public void CambiarAviso(int id,bool visible){
+        if(!letreros[id])letreros[id]=Pieza("AvisoPatio"+id);
+        aviso.sharedMesh=letreros[id];
+        aviso.gameObject.SetActive(visible);
+    }
+    public void Ampliar(int etapa,int hora){
+        for(int i=0;i<alas.Length;i++)alas[i].SetActive(etapa>i);
+        materialPatio.SetVector("_HoraPatio",hora==2?new Vector4(.48f,.60f,.91f,1):hora==1?
+            new Vector4(1.12f,.84f,.67f,.46f):new Vector4(1,1,1,0));
+    }
     readonly GameObject[] trofeos=new GameObject[6],banderas=new GameObject[3];
     public void Premios(int barrio,int tejo,int sapo){
         trofeos[barrio].SetActive(tejo>0);
@@ -110,7 +124,7 @@ public sealed class PiezasPatio {
         canasta=Pieza("Canasta");
         luz=Pieza("Faroles");
         estrellas=Pieza("Estrellas");
-        var material=new Material(Resources.Load<Shader>("Barrio"));
+        var material=materialPatio=new Material(Resources.Load<Shader>("Barrio"));
         GameObject Colocar(Transform padre,Mesh m,Vector3 pos,float escala){
             var o=new GameObject(m.name);
             o.layer=padre.gameObject.layer;
@@ -128,6 +142,11 @@ public sealed class PiezasPatio {
         patio=piso.sharedMesh;
         solar.layer=EstacionesPatio.Capa;
         solar.SetActive(false);
+        alas[0]=Colocar(solar.transform,Pieza("JugosPatio"),Vector3.zero,1);
+        alas[1]=Colocar(solar.transform,Pieza("TarimaPatio"),Vector3.zero,1);
+        letreros[0]=Pieza("AvisoPatio0");
+        aviso=Colocar(solar.transform,letreros[0],Vector3.zero,1).GetComponent<MeshFilter>();
+        Ampliar(0,0);
         domino=Colocar(solar.transform,Pieza("MesaDomino"),EstacionesPatio.Tablero-Vector3.up*.916f,1);
         muestra=Colocar(domino.transform,Pieza("FichasDomino"),Vector3.zero,1);
         vitrina=Colocar(solar.transform,Pieza("VitrinaPatio"),new Vector3(.407f,.06f,1.94f),1);

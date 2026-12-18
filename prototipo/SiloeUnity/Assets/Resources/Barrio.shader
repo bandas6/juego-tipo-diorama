@@ -8,7 +8,7 @@ Shader "Tejo/Barrio" {
    #pragma fragment frag
    #pragma target 3.0
    #include "UnityCG.cginc"
-   float4 _ColorToldo, _PasoPatio;
+   float4 _ColorToldo, _PasoPatio, _HoraPatio;
    float _CarrilSapo, _MesaAlterna, _TiempoBarrio;
    struct entrada { float4 p:POSITION; float4 c:COLOR; };
    struct salida { float4 pos:SV_POSITION; half3 c:COLOR; };
@@ -46,8 +46,22 @@ Shader "Tejo/Barrio" {
           }
           if(id==20)luz=.85+.33*sin(u*5.03+p.y*4.8);
           if(id==22)luz=.98+.08*sin(u*2.7+p.x*2.1);
+          if(id==23)p.x+=.044*brisa*saturate(p.y-1.7);
+          if(id==24 || id==25){
+              // Firulais mira a los jugadores y mueve la cola desde su base.
+              float2 apoyo=id==24?float2(-3.384,-3.714):float2(-3.737,-3.33);
+              float a=id==24?.24*sin(u*1.66)*saturate(sin(u*.58)+.58):.48*sin(u*9.1);
+              float2 d=p.xz-apoyo;
+              p.xz=apoyo+float2(d.x*cos(a)-d.y*sin(a),d.x*sin(a)+d.y*cos(a));
+          }
       }
       o.pos=UnityObjectToClipPos(float4(p,1));
+      if(_HoraPatio.a>0){
+          half3 luzLocal=_HoraPatio.rgb;
+          float foco=saturate(1.0-length(p.xz-float2(.4,2.4))*.29);
+          luzLocal+=half3(.4,.16,.01)*foco*_HoraPatio.a;
+          v.c.rgb*=id==5?half3(1.25,1.14,1.01):luzLocal;
+      }
       o.c=v.c.rgb*luz;
       return o;
    }

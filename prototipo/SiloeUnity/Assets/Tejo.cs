@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public sealed partial class Tejo : MonoBehaviour {
-    enum Mode { Ciudad, Patio, Sapo, Domino, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
+    enum Mode { Ciudad, Patio, NegocioPatio, Sapo, Domino, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
     Mode mode;
     Cancha court;
     int round,turn;
@@ -93,11 +93,12 @@ public sealed partial class Tejo : MonoBehaviour {
     void NewRound(){
         round++;
         punteria=new Punteria(paso,round,enLiga && zona>0,
-            enLiga && !Alameda && paso==0 && round<=2 && liga.experiencia==0);
+            enLiga && !Alameda && paso==0 && round<=2 && (liga.negocio.jugados&1)==0);
         ResetShot();
         turn=0;
         elapsed=zoom=0;
         mode=Mode.Ready;
+        entregar=Dos;
         foreach(var f in court.fuses) f.SetActive(true);
         court.discs[0].gameObject.SetActive(true);
         court.discs[1].gameObject.SetActive(false);
@@ -150,6 +151,8 @@ public sealed partial class Tejo : MonoBehaviour {
             else if(down)AjustarSonido(p);
             return;
         }
+        if(entregar){AccionCambio(p,down);return;}
+        if(mode==Mode.NegocioPatio){AccionNegocio(p,down);return;}
         if(mode==Mode.Domino){AccionDomino(p,down);return;}
         if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
         if(mode==Mode.Ciudad){AccionCiudad(p,down);return;}
@@ -250,16 +253,8 @@ public sealed partial class Tejo : MonoBehaviour {
                 break;
             case Mode.Impact:
                 if(elapsed<1.23f)break;
-                if(turn==0){
-                    turn=1;
-                    decision=Rivales.Elegir(dado,Rival,paso,activas,previo,points[0]-points[1],Rounds-round+1,enLiga && Alameda,enLiga && Mirador);
-                    target=decision.blanco;
-                    power=lateral=elapsed=0;
-                    Disc.gameObject.SetActive(true);
-                    mode=Mode.RivalAim;
-                    sonido.Turno(Rival,round);
-                    PositionDisc();
-                }else if(round==Rounds){
+                if(turn==0)CambioTejo();
+                else if(round==Rounds){
                     Terminar();
                 }
                 else NewRound();
@@ -290,9 +285,10 @@ public sealed partial class Tejo : MonoBehaviour {
             court.grada.Actualizar(Time.deltaTime,foco,argolla==null?foco:Mathf.Cos(tanda.Tiempo*6));
             return;
         }
-        if(mode==Mode.Patio || (mode==Mode.Decorar && !vistaTiro)){
+        if(mode==Mode.Patio || mode==Mode.NegocioPatio || (mode==Mode.Decorar && !vistaTiro)){
             court.grada.Espera(Time.deltaTime,false);
             court.grada.Actualizar(Time.deltaTime,0,0);
+            court.grada.AnimarClientes(court.cam.transform.rotation,Time.deltaTime);
             return;
         }
         court.ambiente.Actualizar(Time.deltaTime);
@@ -330,7 +326,7 @@ public sealed partial class Tejo : MonoBehaviour {
                 activas&=~(1<<burst);
                 court.fuses[burst].SetActive(false);
             }
-            if(turn==0 && (burst>=0 || tiro.Premio>=6))Pulso();
+            if(Humano && (burst>=0 || tiro.Premio>=6))Pulso();
             sonido.Impacto(tiro.golpe,tiro.Premio,tiro.actual.p,turn,court.grada);
             court.grada.Impacto(turn,tiro.golpe,tiro.Premio);
             if(tiro.actual.fuera)Disc.gameObject.SetActive(false);
@@ -376,7 +372,7 @@ public sealed partial class Tejo : MonoBehaviour {
             anotador=winner;
             sonido.Mano();
             court.grada.Mano(winner);
-            result=winner==0?"TU MANO  +1":"SU MANO  +1";
+            result=Dos?"MANO J"+(winner+1)+"  +1":winner==0?"TU MANO  +1":"SU MANO  +1";
         }
         vuelco=ventaja*(points[0]-points[1])<0;
         if(anotador>=0)court.ambiente.Celebrar(anotador,prize,vuelco);
