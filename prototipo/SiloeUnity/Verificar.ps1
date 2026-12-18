@@ -1,6 +1,6 @@
 # Ejecución local en Windows. No instala ni cambia datos del dispositivo.
 param(
-    [ValidateSet('Todo','Interfaz','Android')][string]$Prueba='Todo',
+    [ValidateSet('Todo','Interfaz','Android','Perfiles')][string]$Prueba='Todo',
     [switch]$RecorridoLargo,
     [string]$Unity='C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe'
 )
@@ -25,8 +25,10 @@ function Invoke-PruebaUnity {
     if(!(Test-Path -LiteralPath $rutaLog)){ throw "Falta el registro de $Registro" }
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
-    $marcas=if($Registro -like 'prueba*'){
-        'Guardado aislado OK','Ensayo completo','Seguir jugando OK','Tejo en curso OK','Sapo en curso OK'
+    $marcas=if($Registro -eq 'perfiles'){
+        'Perfiles en memoria OK','144 duelos','Guardado aislado OK'
+    }elseif($Registro -like 'prueba*'){
+        'Guardado aislado OK','Perfiles en memoria OK','Ensayo completo','Seguir jugando OK','Tejo en curso OK','Sapo en curso OK'
         ('Domin'+[char]0xF3+' en curso OK')
         if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos','Ritmo local OK' }
     }else{
@@ -61,6 +63,10 @@ try {
     $comun='-batchmode -quit -nographics -projectPath "'+$raiz+'"'
     if($Prueba -ne 'Android'){
         Invoke-PruebaUnity $Unity ($comun+' -buildTarget Win64 -executeMethod VistasSiloe.PruebaEscritorio') 'ensayo'
+        if($Prueba -eq 'Perfiles'){
+            Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') '-soloPerfiles -batchmode -noaudio -force-d3d11 -screen-fullscreen 0 -screen-width 480 -screen-height 768' 'perfiles'
+            return
+        }
         foreach($alto in @(768,1025)){
             $id=[Math]::Round($alto*400/480)
             $registro="prueba$id"

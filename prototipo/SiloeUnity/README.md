@@ -166,11 +166,15 @@ En **Ajustes y práctica** también puedes ensayar las dos mesas nuevas y volver
 
 En Android, **Ahorro**, **Normal** y **Nítido** limitan el ancho de imagen a 540, 720 y 900 píxeles respectivamente, dentro de la resolución disponible. El ancho predeterminado sigue en 720. Los controles mantienen sus proporciones.
 
+En **Rocola → Ajustes y práctica** aparecen el código de esta compilación y la resolución actual de Unity. Al cambiar de calidad, espera a que se aplique el cambio para anotar la resolución. La cifra bajo los tres botones es el límite de ancho elegido. [Ejemplo en el reproductor de Windows](capturas/club/Version-Unity.jpg). Cada compilación de Windows o de Android tiene su propio código.
+
 El progreso de las ligas se guarda en el almacenamiento de la aplicación. Se conserva una copia de los últimos datos y una generación anterior para recuperarse de archivos de perfil ilegibles. Cuando el original y su copia difieren, una suma de control permite reconocer también un cambio accidental de cifras aunque ambos textos sean legibles. Si hay que recurrir a una copia, se lee al arrancar y se repara el original en el siguiente guardado. Los perfiles antiguos conservan su formato. Este mecanismo local no impide la manipulación intencional. La recuperación se indica en los ajustes. Estas copias comparten dispositivo y almacenamiento con el perfil, y se pierden al borrar los datos de la aplicación o desinstalarla. Los ajustes y la decoración se conservan por separado.
 
 En **Ajustes → Ayudas** puedes fijar la cámara de lanzamiento, poner un fondo oscuro a los avisos y desactivar la vibración del tejo. Los ajustes se guardan en el teléfono. La cámara fija mantiene la misma física y suprime las sacudidas al impactar. [Capturas de las ayudas en Unity](capturas/club/Ayudas-Unity.jpg).
 
 La opción `./Verificar.ps1 -Prueba Interfaz -RecorridoLargo` añade al ensayo en Windows una toma de tiempos a velocidad normal en Cali, el patio y los cinco juegos seguida de cuarenta ciclos de cambio de escena. [Cómo leer la fluidez](../../docs/beta/PRUEBA-JUGADORES.md#fluidez-en-el-dispositivo). El reproductor de ensayo usa un almacén en memoria para el perfil y las preferencias. Se reinicia en cada ejecución y prueba la recuperación tras dañar primero el original y luego la copia de cada liga. Los registros y las capturas quedan en `Logs`. El APK conserva las claves de guardado de Unity de las versiones anteriores. [Capturas de bienvenida y práctica](capturas/club/Practicas-Unity.jpg).
+
+Para medir solo lectura y escritura local, ejecuta `./Verificar.ps1 -Prueba Perfiles` desde esta carpeta. Crea un reproductor de Windows con almacenamiento temporal en memoria. En `Logs/perfiles.log` quedan las medianas y los percentiles 95 de 120 operaciones para tres y 144 duelos en curso. El ensayo reconstruye las tres partidas por personaje y barrio y comprueba que una copia dañada se pueda reparar. Los tiempos excluyen el almacenamiento físico de Android.
 
 ### La mano y la repetición de tejo
 

@@ -152,8 +152,9 @@ public sealed class LigaSapo {
         if(!liga.Abierta(liga.ultimaZona))liga.ultimaZona=0;
         return liga;
     }
-    public static LigaSapo Cargar()=>Leer(Respaldo.Cargar(Clave));
+    static readonly Respaldo respaldo=new Respaldo(Clave);
+    public static LigaSapo Cargar()=>Leer(respaldo.Cargar());
     public void Guardar(){
-        Respaldo.Guardar(Clave,JsonUtility.ToJson(this));
+        respaldo.Guardar(JsonUtility.ToJson(this));
     }
 }

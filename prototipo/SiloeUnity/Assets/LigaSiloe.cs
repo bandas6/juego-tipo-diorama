@@ -199,9 +199,10 @@ public sealed class LigaSiloe {
         l.dominos.Validar();
         return l;
     }
-    public static LigaSiloe Cargar()=>Leer(Respaldo.Cargar(Clave));
+    static readonly Respaldo respaldo=new Respaldo(Clave);
+    public static LigaSiloe Cargar()=>Leer(respaldo.Cargar());
     public void Guardar(){
-        Respaldo.Guardar(Clave,JsonUtility.ToJson(this));
+        respaldo.Guardar(JsonUtility.ToJson(this));
     }
     public struct Premio {
         public int xp;

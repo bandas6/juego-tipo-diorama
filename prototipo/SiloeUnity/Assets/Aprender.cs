@@ -9,6 +9,15 @@ public sealed partial class Tejo {
     float ensayada,inicioPractica;
     string consejo;
     int anchoAnterior,altoAnterior;
+    string codigoBeta,formatoBeta;
+    static string CodigoBeta(string guid){
+        if(!System.Guid.TryParse(guid,out var id) || id==System.Guid.Empty)return "EDITOR";
+        return id.ToString("N").Substring(0,8).ToUpperInvariant();
+    }
+    void DatosDePantalla(){
+        if(codigoBeta==null)codigoBeta=CodigoBeta(Application.buildGUID);
+        formatoBeta="BETA "+codigoBeta+"   •   "+Screen.width+" X "+Screen.height+" PX";
+    }
     Texture2D insignia;
     float bienvenida;
     void PresentarJuego(){
@@ -89,6 +98,7 @@ public sealed partial class Tejo {
     void RevisarFormato(){
         if(anchoAnterior==Screen.width && altoAnterior==Screen.height)return;
         anchoAnterior=Screen.width;altoAnterior=Screen.height;
+        DatosDePantalla();
         if(mode==Mode.Patio || mode==Mode.Retos)VistaPatio();
         if(mode==Mode.Viaje)VistaViaje();
         if(mode==Mode.Parques)SobreParques();
@@ -100,7 +110,8 @@ public sealed partial class Tejo {
         if(viendoAyudas){PanelAyudas();return;}
         Title("AJUSTES",H*.104f,30,gold);
         Button(AbrirAyudas,"AYUDAS",uva,14);
-        Title("DETALLE GRÁFICO",H*.222f,16,paper);
+        Title(formatoBeta,H*.167f,13,paper);
+        Title("DETALLE GRÁFICO",H*.222f,16,gold);
         for(int i=0;i<3;i++){
             Button(Calidad(i),calidades[i],i==calidad?gold:uva,15);
         }

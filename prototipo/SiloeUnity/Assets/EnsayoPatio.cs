@@ -20,6 +20,12 @@ public sealed partial class Tejo {
         yield return null;
         yield return null;
         var juego=FindFirstObjectByType<Tejo>();
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloPerfiles")>=0){
+            MedirPerfiles();
+            ProbarRecuperacion();
+            Application.Quit();
+            yield break;
+        }
         yield return juego.Ensayo();
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-recorridoLargo")>=0){
             yield return juego.EnsayoFluidez();
@@ -27,6 +33,7 @@ public sealed partial class Tejo {
         }
         juego.MedirGrada();
         juego.MedirBillar();
+        MedirPerfiles();
         ProbarRecuperacion();
         Debug.Log("Ensayo completo");
         Application.Quit();
@@ -60,7 +67,7 @@ public sealed partial class Tejo {
                 muestras[ronda]=cronometro.Elapsed.TotalMilliseconds*1000/cuadros;
             }
             System.Array.Sort(muestras);
-            Debug.Log($"CPU grada {(visitas?8:4)} actores · mediana {muestras[3]:F2} us/cuadro · asignación {asignados} bytes en {cuadros*muestras.Length} cuadros");
+            Debug.Log($"CPU grada {(visitas?8:4)} actores · mediana {muestras[3]:F2} us/cuadro · asignación {Asignacion(asignados)} en {cuadros*muestras.Length} cuadros");
         }
         g.RetirarClientes();
     }
@@ -86,7 +93,7 @@ public sealed partial class Tejo {
         }
         if(!(valor>0))throw new System.Exception("Simulación de billar inválida");
         System.Array.Sort(muestras);
-        Debug.Log($"CPU billar · dos candidatas, mediana {muestras[89]:F3} ms, p95 {muestras[170]:F3} ms, {asignado} bytes en {muestras.Length} lotes");
+        Debug.Log($"CPU billar · dos candidatas, mediana {muestras[89]:F3} ms, p95 {muestras[170]:F3} ms, {Asignacion(asignado)} en {muestras.Length} lotes");
     }
     static void ProbarRecuperacion(){
         // Solo existe en el reproductor con almacén de prueba en memoria.
@@ -148,6 +155,17 @@ public sealed partial class Tejo {
         DatosLocales.SetString(sapo+".copia","{}");
         ComprobarPerfil(134);
         ComprobarSapo(1);
+        var archivo=new Respaldo(tejo);
+        string anterior=DatosLocales.GetString(tejo+".anterior");
+        archivo.Guardar(anterior);
+        if(new Respaldo(tejo).Cargar()!=anterior)throw new System.Exception("Arranque sin memoria previa");
+        bool rechazado=false;
+        try{archivo.Guardar("{}");}catch(System.ArgumentException){rechazado=true;}
+        if(!rechazado || archivo.Cargar()!=anterior)throw new System.Exception("Escritura incompleta");
+        DatosLocales.SetInt(tejo+".control",0);
+        archivo.Guardar(anterior);
+        if(DatosLocales.GetInt(tejo+".control")==0 || DatosLocales.GetString(tejo+".anterior")!=anterior)
+            throw new System.Exception("Reparar control sin rotar el perfil");
         Debug.Log("Guardado aislado OK · perfil, copia y generación anterior de las dos ligas");
     }
     // Prueba de estabilidad. Los FPS de un reproductor oculto no representan una GPU móvil.
@@ -947,6 +965,16 @@ public sealed partial class Tejo {
         bool juego=mapaSapo;
         Ver(mode==Mode.Ciudad && preferenciasVista==0 && Vibracion,"Inicio de prueba");
         paused=ajustes=true;
+        Ver(CodigoBeta("ab5fb24b6e524ec1a51bf708c196b1dc")=="AB5FB24B" && CodigoBeta("")=="EDITOR","Formato de código");
+        Ver(codigoBeta!=null && codigoBeta.Length==8 && formatoBeta.Contains(Screen.width+" X "+Screen.height),"Resolución actual");
+        int previo=calidad;
+        for(int i=0;i<3;i++){
+            Tocar(Calidad(i));
+            Ver(calidad==i && DatosLocales.GetInt(ClaveCalidad,-1)==i,"Calidad guardada");
+        }
+        Tocar(Calidad(previo));
+        yield return Captura("VersionBeta");
+        Debug.Log("Pantalla de beta OK · "+formatoBeta);
         Tocar(AbrirAyudas);
         for(int i=0;i<3;i++)Tocar(AyudaJuego(i));
         Ver(viendoAyudas && AltoContraste && CamaraEstable && !Vibracion,"Conmutadores");

@@ -4,6 +4,8 @@ La primera ronda busca entender qué hace una persona sin instrucciones y si qui
 
 ## Preparación
 
+En el juego abre la rocola de Cali o Mi Patio y toca **Ajustes y práctica**. Bajo el título aparecen las ocho letras o cifras de la compilación y la resolución actual de Unity. Registra ambas después de aplicar el modo gráfico. Si se vuelve a compilar para Android, vuelve a comprobar el código. Las capturas de Windows pertenecen a otra compilación.
+
 Desde la raíz, ejecuta `./docs/beta/ComprobarApk.ps1` para revisar la compilación local antes de preparar las sesiones. Anota `Codigo` en la columna `version` del grupo que reciba ese APK. Son los primeros ocho caracteres del identificador de compilación de Unity. Las compilaciones de prueba pueden tener la misma versión de Android. Puedes comprobar otra copia pasando `-Apk` con la ruta y `-Codigo` con las ocho cifras o letras esperadas. El comando solo lee el archivo en el PC. Confirma por separado qué versión se instaló.
 
 Usa un dispositivo de prueba con un perfil reservado. Anota el commit, el modelo, la resolución y el modo gráfico. Conserva las partidas personales. Pide permiso para observar la sesión. Asigna un número anónimo del 01 al 30. Omite nombres, datos de contacto, ubicaciones precisas, grabaciones y cualquier contenido ajeno al juego.
