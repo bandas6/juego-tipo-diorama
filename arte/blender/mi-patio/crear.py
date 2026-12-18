@@ -14,7 +14,8 @@ arg.add_argument('--patios',default='ABCD')
 arg.add_argument('--boceto',action='store_true')
 arg.add_argument('--guardar',action='store_true')
 
-args=arg.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+if __name__=='__main__':
+    args=arg.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
 V=Vector
 Z=V((0,0,1))
 front=(pi/2,0,0)
@@ -776,4 +777,5 @@ def ensamblar():
             inicial.render.filepath=str((work if args.boceto else here)/"D-Inicio.png")
             bpy.ops.render.render(write_still=True,scene=inicial.name)
 
-for code in args.patios:ensamblar()
+if __name__=='__main__':
+    for code in args.patios:ensamblar()

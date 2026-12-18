@@ -1,5 +1,23 @@
 # El Rey de Siloé
 
+## Escenarios de la copa de sapo · 18 de diciembre de 2026
+
+[Siloé en Android](../prototipo/SiloeUnity/capturas/sapo/Estadero-Android.jpg) · [Comparación en el editor de Unity](../prototipo/SiloeUnity/capturas/sapo/Barrios-Unity.jpg) · [Acercamiento del editor](../prototipo/SiloeUnity/capturas/sapo/Detalle-Unity.jpg) · [Escenas editables en Blender](../arte/blender/mi-patio/README.md#escenarios-de-la-copa-de-sapo)
+
+Las tres escenas de la copa sustituyen al patio compartido durante la ruta y el duelo. En cada una, el color y el dibujo del piso permiten distinguir el lugar incluso cuando la cámara sube a la mesa. Las vistas del editor muestran la geometría del juego sin interfaz ni argolla en mano. Son interpretaciones de cada barrio.
+
+| Barrio | Identidad | Vértices | Triángulos |
+| --- | --- | ---: | ---: |
+| Siloé | Estadero de ladera, rocola, escalera, tapete rojo y estrellas | 56.389 | 36.501 |
+| Alameda | Galería, toldos, cajones de fruta y cenefa de baldosas turquesa | 92.122 | 60.106 |
+| San Antonio | Terraza nocturna, balcones floridos, faroles, campanario y piso azul | 82.516 | 49.862 |
+
+El escenario y el mueble de cada barrio comparten una malla con iluminación horneada. Unity conserva en memoria la última malla de copa y la sustituye al cambiar de zona. Los duelos libres recuperan el patio personal, sus adornos y la mesa elegida. En la copa se ve un vecino a cada lado para evitar superposiciones.
+
+**Verificación en Blender y Unity.** Se reabrieron las tres escenas con sus cámaras y la fuente empaquetada. Se revisaron la vista de ruta, la raya, el apunte y la llegada a cada mesa. Las pruebas contrastan los vértices de los huecos del tablero y del espaldar con la física. Se mantuvieron las medias de dificultad de los 15 duelos.
+
+**Verificación en el 2201117TL.** Tras instalar el APK se conservó el segundo duelo contra El Mono. Se revisaron la ruta y el primer turno en Siloé a 720 × 1538. El registro marcó 29,9 FPS en reposo. Alameda y San Antonio seguían bloqueados en ese perfil y se verificaron en el editor.
+
 ## Copa de sapo por barrios · 18 de diciembre de 2026
 
 [Cali, ruta y primer lanzamiento](../prototipo/SiloeUnity/capturas/sapo/Copa.jpg) · [San Antonio cerrado](../prototipo/SiloeUnity/capturas/sapo/SanAntonio.jpg). Capturas del APK en el 2201117TL. El selector de juego del mapa cambia la ruta del barrio. **Ver ruta** muestra el mueble que se usará, los cinco rivales, las copas y el próximo duelo. **Mi Patio** conserva los tres muebles y la elección de rival para practicar. Las tres zonas usan el mismo patio de lanzamiento, con cambios de mueble, público y rival.

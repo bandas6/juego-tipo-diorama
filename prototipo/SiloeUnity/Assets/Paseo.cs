@@ -22,7 +22,7 @@ public sealed partial class Tejo {
         fondoPatio.SetActive(true);
         float h=cam.orthographicSize;
         fondoPatio.transform.localScale=new Vector3(h*cam.aspect,h,1);
-        court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,acercamiento),lugar==Lugar.Sapo);
+        court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,acercamiento),lugar==Lugar.Sapo,EnCopaSapo);
     }
     void OcultarSolar(){
         piezas.solar.SetActive(false);

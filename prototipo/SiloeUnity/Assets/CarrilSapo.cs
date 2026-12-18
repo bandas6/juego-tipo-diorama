@@ -20,7 +20,7 @@ public static class CarrilSapo {
     }
 
     // Tapete desplegable sobre la zona de ampliación, sólo durante el duelo.
-    public static void Desplegar(Transform mesa){
+    public static Mesh Desplegar(Transform mesa){
         var v=new List<Vector3>();
         var c=new List<Color32>();
         var indices=new List<int>();
@@ -55,5 +55,14 @@ public static class CarrilSapo {
         r.sharedMaterial=mesa.parent.GetComponent<MeshRenderer>().sharedMaterial;
         r.shadowCastingMode=ShadowCastingMode.Off;
         r.receiveShadows=false;
+        return o.GetComponent<MeshFilter>().sharedMesh;
+    }
+    // Solo cambian los dos paños de base. La raya y la escala son comunes.
+    public static void Colorear(Mesh carril,int zona){
+        var c=carril.colors32;
+        Color32 fondo=zona==0?new Color32(101,28,52,0):zona==2?new Color32(23,32,72,0):new Color32(7,86,80,0);
+        Color32 frente=zona==0?new Color32(154,46,52,0):zona==2?new Color32(49,63,120,0):new Color32(5,118,107,0);
+        for(int i=0;i<4;i++){c[i]=fondo;c[i+4]=frente;}
+        carril.colors32=c;
     }
 }

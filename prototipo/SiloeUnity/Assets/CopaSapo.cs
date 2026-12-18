@@ -27,8 +27,7 @@ public sealed partial class Tejo {
         ReiniciarPaseo();
         lugar=EstacionesPatio.Lugar.Sapo;
         acercamiento=1;
-        piezas.ElegirMesa(tipoMesa);
-        piezas.Aplicar(decorado);
+        piezas.EscenarioCopa(zona);
         court.grada.EnCancha(jugador,Rival,liga.Nivel,paso+zona*5,zona==1);
         VistaPatio();
     }
@@ -38,6 +37,7 @@ public sealed partial class Tejo {
         tipoMesa=mesaLibre;
         rondasSapo=rondasLibres;
         piezas.ElegirMesa(tipoMesa);
+        piezas.Aplicar(decorado);
     }
     void GuardarCopaSapo(){
         int antes=liga.Ganados;

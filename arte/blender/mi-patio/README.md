@@ -2,7 +2,30 @@
 
 [Comparar las cuatro maquetas](index.html) · [Lámina conjunta](Comparativa.jpg)
 
-Las cuatro propuestas usan la misma parcela, cámara ortográfica y caja de tejo híbrida de Siloé. El encuadre vertical de 1200 × 1410 permite comparar el espacio disponible por juego. Son renders de Blender 5.3. Solo el tejo se puede jugar en la versión actual de Unity. Los letreros, las zonas de ampliación y los demás muebles sirven para estudiar la distribución.
+Las cuatro propuestas usan la misma parcela, cámara ortográfica y caja de tejo híbrida de Siloé. El encuadre vertical de 1200 × 1410 permite comparar el espacio disponible por juego. Son renders de Blender 5.3. En Unity se pueden jugar el tejo y el sapo.
+
+## Escenarios de la copa de sapo
+
+[Vista desde la raya en Unity](../../../prototipo/SiloeUnity/capturas/sapo/Barrios-Unity.jpg) · [Detalle de los muebles en Unity](../../../prototipo/SiloeUnity/capturas/sapo/Detalle-Unity.jpg)
+
+| Archivo editable de Blender 5.3 | Escenario | Mueble |
+| --- | --- | --- |
+| [CopaSiloe.blend](CopaSiloe.blend) | Estadero, rocola, escalera y ladera al atardecer | Clásico |
+| [CopaAlameda.blend](CopaAlameda.blend) | Galería con cerchas, toldos y cajones de fruta | Tres en línea |
+| [CopaSanAntonio.blend](CopaSanAntonio.blend) | Balcones, veraneras, faroles y campanario sobre la ciudad | Doble |
+
+Las colecciones separan mueble, piso, horizonte, arquitectura y cámara. La cámara **Desde la raya** reproduce el ángulo inicial en vertical. Unity añade los espectadores animados, los dos paños del carril, la raya, el marcador y la argolla. La luz de trabajo de Blender y el cielo del visor son referencias. La exportación hornea el color y la oclusión en los vértices y el material de Unity anima las luces.
+
+Para regenerar las tres escenas desde la raíz del proyecto, usar estos comandos. Cada uno reemplaza el archivo de Blender generado y su recurso de Unity. Guardar las variaciones manuales con otro nombre. Para cambios reproducibles editar [escenarios.py](escenarios.py) o [exportar.py](exportar.py). El origen de los tres escenarios es el anclaje del sapo de D.
+
+```powershell
+$blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
+& $blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --copa
+& $blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --copa --alameda
+& $blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --copa --doble
+```
+
+## Estudios iniciales
 
 | Propuesta | Escenario | Juegos representados | Blender |
 |---|---|---|---|

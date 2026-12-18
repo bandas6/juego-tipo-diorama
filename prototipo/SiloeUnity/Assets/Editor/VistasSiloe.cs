@@ -147,7 +147,7 @@ public static class VistasSiloe {
         mesa.localPosition=EstacionesPatio.BaseSapo;
         mesa.localRotation=EstacionesPatio.GiroSapo;
         mesa.localScale=Vector3.one*EstacionesPatio.EscalaSapo;
-        CarrilSapo.Desplegar(mesa);
+        var carril=CarrilSapo.Desplegar(mesa);
         Shader.SetGlobalFloat("_CarrilSapo",1);
         for(int i=0;i<=4;i++){
             CarrilSapo.Encuadrar(c,mesa,i*.25f);
@@ -169,7 +169,23 @@ public static class VistasSiloe {
         cancha.grada.EnPatio(c.transform.rotation,0,true);
         cancha.grada.Actualizar(1/30f,0,0);
         Foto(c,"TresSaposRaya");
+        for(int zona=0;zona<LigaSapo.Zonas;zona++){
+            piezas.EscenarioCopa(zona);
+            CarrilSapo.Colorear(carril,zona);
+            cancha.grada.EnCancha(1,LigaSapo.Oponente(1,zona,0),14,zona*5,zona==1);
+            for(int i=0;i<4;i++){
+                float t=i==0?0:i==1?.3235f:1;
+                mesa.gameObject.SetActive(i!=3);
+                if(i==3)EstacionesPatio.Encuadrar(c,EstacionesPatio.Lugar.Sapo,1,0,0);
+                else CarrilSapo.Encuadrar(c,mesa,t);
+                cancha.grada.EnPatio(c.transform.rotation,i==1?.38f:t,true,true);
+                cancha.grada.Actualizar(1/30f,0,0);
+                Foto(c,PiezasPatio.Escenarios[zona]+i);
+            }
+        }
         piezas.ElegirMesa(MesaSapo.Siloe);
+        if(piezas.solar.GetComponent<MeshFilter>().sharedMesh.name!="PatioD")
+            throw new System.Exception("No se recuperó Mi Patio");
         Shader.SetGlobalFloat("_CarrilSapo",0);
         Object.DestroyImmediate(mesa.gameObject);
         piezas.Aplicar(Decoracion.Leer(63,1,1));

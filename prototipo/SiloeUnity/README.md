@@ -22,7 +22,9 @@ La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **
 
 ### Copa de sapo por barrios
 
-[Mapa, ruta y primer duelo en Android](capturas/sapo/Copa.jpg) · [San Antonio antes de ganar Alameda](capturas/sapo/SanAntonio.jpg)
+[Los tres escenarios desde la raya](capturas/sapo/Barrios-Unity.jpg) · [Vista de impacto en el editor](capturas/sapo/Detalle-Unity.jpg) · [Archivos de Blender](../../arte/blender/mi-patio/README.md#escenarios-de-la-copa-de-sapo)
+
+Los escenarios de la copa aparecen tanto en **Ver ruta** como en el duelo. Siloé tiene un estadero en la loma, Alameda una galería de frutas y San Antonio una terraza nocturna. El duelo libre sigue en tu patio personalizado.
 
 En **Cali → Sapo → Ver ruta** puedes reconocer la mesa y los cinco rivales. Gana los cinco duelos de Siloé para abrir Alameda. Su copa abre San Antonio. Los barrios se abren para todo el perfil. Cada personaje lleva su propio marcador y sus victorias en cada zona.
 

@@ -17,9 +17,13 @@ public static class PruebasSapo {
         return a;
     }
     const MesaSapo Alameda=MesaSapo.Alameda;
-    static void VerificarMesa(MesaSapo mesa=MesaSapo.Siloe){
-        var m=Cali.Leer(Resources.Load<TextAsset>(mesa==MesaSapo.Siloe?"PatioD":"Sapo"+mesa).bytes);
+    static void VerificarMesa(MesaSapo mesa=MesaSapo.Siloe,string recurso=null){
+        var m=Cali.Leer(Resources.Load<TextAsset>(recurso??(mesa==MesaSapo.Siloe?"PatioD":"Sapo"+mesa)).bytes);
         try{
+            if(recurso!=null){
+                Comprobar(m.subMeshCount==1 && m.vertexCount<125000,"presupuesto de geometría "+recurso);
+                Debug.Log($"Sapo escenario {recurso} · {m.vertexCount} vértices, {m.GetIndexCount(0)/3} triángulos");
+            }
             int[] aros=new int[Argolla.NumeroHuecos(mesa)];
             int[] pared=new int[2];
             var inv=Quaternion.Inverse(EstacionesPatio.GiroSapo);
@@ -245,6 +249,7 @@ public static class PruebasSapo {
         Debug.Log($"Sapo · pared en tres mesas y doble a {alta:P0} verificados");
     }
     public static void Ejecutar(){
+        for(int z=0;z<LigaSapo.Zonas;z++)VerificarMesa(LigaSapo.Mesa(z),PiezasPatio.Escenarios[z]);
         ProbarPared();
         PrecisionBocas();
         ProbarAlameda();

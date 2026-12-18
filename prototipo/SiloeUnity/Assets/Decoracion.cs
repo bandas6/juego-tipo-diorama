@@ -34,8 +34,28 @@ public sealed class PiezasPatio {
         return m;
     }
     public readonly GameObject solar;
+    public static readonly string[] Escenarios={"CopaSiloe","CopaAlameda","CopaSanAntonio"};
+    readonly MeshFilter piso;
+    readonly Mesh patio;
+    Mesh escenario;
+    // El mueble forma parte del decorado horneado. Conservar solo la última
+    // zona de copa en memoria para repetir duelos sin volver a decodificarla.
+    public void EscenarioCopa(int zona){
+        ElegirMesa(MesaSapo.Siloe);
+        Aplicar(default);
+        if(!escenario || escenario.name!=Escenarios[zona]){
+            var previo=escenario;
+            escenario=Pieza(Escenarios[zona]);
+            if(previo){
+                if(Application.isPlaying)Object.Destroy(previo);
+                else Object.DestroyImmediate(previo);
+            }
+        }
+        piso.sharedMesh=escenario;
+    }
     readonly GameObject[] mesas=new GameObject[3];
     public void ElegirMesa(MesaSapo tipo){
+        piso.sharedMesh=patio;
         int indice=(int)tipo;
         if(indice!=0 && !mesas[indice]){
             var mesa=mesas[indice]=new GameObject("Sapo · "+tipo);
@@ -68,6 +88,8 @@ public sealed class PiezasPatio {
             return o;
         }
         solar=Colocar(cancha,Pieza("PatioD"),Vector3.zero,1);
+        piso=solar.GetComponent<MeshFilter>();
+        patio=piso.sharedMesh;
         solar.layer=EstacionesPatio.Capa;
         solar.SetActive(false);
         var casa=new GameObject("Recuerdos de Mi Patio");
