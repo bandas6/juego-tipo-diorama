@@ -202,6 +202,17 @@ public sealed partial class Tejo {
             ResumenEscuela();
             return;
         }
+        if(lugar==Lugar.Domino || lugar==Lugar.Billar || lugar==Lugar.Parques){
+            // Reservar una franja limpia para las reglas y la modalidad.
+            float avance=Mathf.SmoothStep(0,1,acercamiento);
+            float alto=H*.306f;
+            if(lugar==Lugar.Domino && EnCopaMesa)alto=Mathf.Max(alto,BarrioMesa(0).yMax+53);
+            Color fondo=new Color32(53,28,60,255);
+            fondo.a=avance;
+            Fill(new Rect(0,0,400,alto),fondo);
+            Fill(new Rect(0,H*.62f,400,H*.38f),fondo);
+            if(!EnMovimiento)Banderas(-36);
+        }
         Card(Volver,paper,15);
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         if(EnMovimiento)return;

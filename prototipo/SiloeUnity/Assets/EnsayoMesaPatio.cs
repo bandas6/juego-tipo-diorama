@@ -54,7 +54,7 @@ public sealed partial class Tejo {
         for(int i=0;i<720;i++)AnimarMesa(.05f);
         long bytes=System.GC.GetAllocatedBytesForCurrentThread()-inicio;
         Ver(partida==parques && perfil==JsonUtility.ToJson(liga),"Partida y perfil intactos");
-        Debug.Log("Peones OK · 40 pasos, dos salidas, pausa, cámara fija y "+bytes+" bytes en 720 cuadros");
+        Debug.Log("Peones de muestra OK · 40 pasos, dos salidas, pausa, cámara fija y "+bytes+" bytes en 720 cuadros");
     }
     IEnumerator EnsayoMesaPatio(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Mesa de casa · "+caso);}
@@ -105,6 +105,11 @@ public sealed partial class Tejo {
                 Ver(lugar==sitios[m],"toque real "+m+" giro "+giro+" en "+press);
                 while(EnMovimiento)yield return null;
                 Visible(m);
+                if(giro!=0){
+                    giroDetalle=giro*22;
+                    VistaPatio();
+                    yield return Captura("EncuadreMesa"+m+(giro<0?"Izq":"Der"));
+                }
                 if(giro==0){
                     if(m==2)yield return EnsayoPeones();
                     Tocar(PlayButton);

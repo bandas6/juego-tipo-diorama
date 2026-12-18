@@ -50,6 +50,33 @@ public sealed class Negocio {
             return cuenta;
         }
     }
+    public bool HoyCuenta=>(diasSemana&(1<<DiaSemana))!=0;
+    public bool AlcanzaSemana=>DiasJugados+6-DiaSemana+(HoyCuenta?0:1)>=3;
+    public int JuegosDelDia{
+        get{
+            int jugadosHoy=0;
+            for(int i=0;i<Juegos.Length;i++)if((diarias&(1<<i))!=0)jugadosHoy++;
+            return jugadosHoy;
+        }
+    }
+    // Solo sugiere una mesa. Se conservan las elecciones de rival y personaje.
+    public int Sugerir(bool semana){
+        if(semana && (VueltaLista || !AlcanzaSemana))return -1;
+        int registro=semana?juegosSemana:diarias;
+        for(int i=0;i<Juegos.Length;i++)if((registro&(1<<i))==0)return i;
+        if(semana)return HoyCuenta?-1:0;
+        if(!mechaDiaria)return 0;
+        for(int i=0;i<Juegos.Length;i++)if((triunfos&(1<<i))==0)return i;
+        return -1;
+    }
+    public string PistaSemana(bool relojAnterior){
+        if(relojAnterior)return "REVISA LA FECHA DEL TELÉFONO";
+        if(VueltaLista)return "YA RECIBISTE EL PREMIO DE ESTA SEMANA";
+        if(!AlcanzaSemana)return "AÚN PUEDES GANAR LOS BONOS DE HOY";
+        if(DiasJugados>=3)return "YA TIENES LOS DÍAS • COMPLETA LOS JUEGOS";
+        if(!HoyCuenta)return "TERMINA UN DUELO PARA SUMAR HOY";
+        return DiasJugados==2?"JUEGA OTRO DÍA PARA LLEGAR A TRES":"FALTAN DOS DÍAS DE JUEGO";
+    }
     public bool VueltaLista=>juegosSemana==(1<<Juegos.Length)-1 && DiasJugados>=3;
     public const int BonoVuelta=40,BonoMecha=5;
     void ValidarSemana(int mascara){

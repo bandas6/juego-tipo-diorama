@@ -47,7 +47,7 @@ public static class EstacionesPatio {
         float f=Mathf.SmoothStep(0,1,avance);
         var origen=Quaternion.Euler(0,giro,0)*new Vector3(4.25f,17.38f,-19);
         var inicial=Quaternion.LookRotation(-origen);
-        var detalle=barra || baile?Quaternion.Euler(barra?19:14,giroDetalle,0):vitrina?Quaternion.Euler(5,0,0):domino?Quaternion.Euler(visita?72:48,giroDetalle,0):Quaternion.Euler(esTejo?37:40,(esTejo?0:7.334f)+giroDetalle,0);
+        var detalle=barra || baile?Quaternion.Euler(barra?19:14,giroDetalle,0):vitrina?Quaternion.Euler(5,0,0):domino?Quaternion.Euler(visita?72:Mathf.Lerp(52,62,Mathf.InverseLerp(640,854,400/cam.aspect)),giroDetalle,0):Quaternion.Euler(esTejo?37:40,(esTejo?0:7.334f)+giroDetalle,0);
         var rot=Quaternion.Slerp(inicial,detalle,f);
         // Compensar el aumento de la diagonal al girar y respetar el panel del taller.
         float alto=400/cam.aspect;
@@ -65,10 +65,17 @@ public static class EstacionesPatio {
             if(sitio==Lugar.Sapo)cerca=3.30f+.018f*Mathf.Abs(giroDetalle)*Mathf.InverseLerp(740,640,alto);
             if(sitio==Lugar.Parques)cerca=2.87f;
         }
+        if(domino && !visita){
+            // La diagonal crece al girar. Mantener las cuatro esquinas entre
+            // los controles también en el formato corto.
+            float ajuste=Mathf.InverseLerp(860,640,alto);
+            cerca*=1+ajuste*(.035f+.013f*Mathf.Abs(giroDetalle));
+        }
         float escala=ancho*Mathf.Pow(cerca/ancho,f);
         cam.orthographicSize=escala/(2*cam.aspect);
         float centro=taller?(espacio*.5f+76)/alto:Mathf.Lerp(.422f,barra || baile?.391f:vitrina?.387f:esTejo?.396f:.446f,f);
         if(visita)centro=Mathf.Lerp(.422f,domino?Mathf.Lerp(.408f,.383f,Mathf.InverseLerp(640,854,alto)):.423f,f);
+        if(!visita && domino && !taller)centro=Mathf.Lerp(.422f,sitio==Lugar.Domino?.495f:.456f,f);
         var punto=Vector3.Lerp(new Vector3(nivel==1?-1:0,1.02f,0),barra?Barra:baile?Escenario:vitrina?Repisa:domino?Tablero:esTejo?caja:mesa,f);
         punto+=rot*Vector3.up*((centro-.5f)*2*cam.orthographicSize);
         cam.transform.SetPositionAndRotation(punto-rot*Vector3.forward*19,rot);

@@ -1161,6 +1161,71 @@ public sealed partial class Tejo {
         AbrirNegocio();CambiarPaginaLocal(1);actualizarMetas=0;
         Debug.Log("Cometas OK · bloqueo, tres premios, ahorro, cancelar, ocultar y retirar");
     }
+    IEnumerator EnsayoMetasPatio(){
+        void Ver(bool ok,string paso){if(!ok)throw new System.Exception("Metas · "+paso);}
+        void Tocar(Rect r)=>AccionNegocio(r.center,true);
+        void Empezar(int dia,bool semanal=false){
+            liga.negocio=new Negocio{etapa=1};
+            RevisarFecha(dia);
+            actualizarMetas=Time.unscaledTime+60;
+            mode=Mode.NegocioPatio;
+            CambiarPaginaLocal(1);
+            vistaSemana=semanal;
+        }
+        var destinos=new[]{EstacionesPatio.Lugar.Tejo,EstacionesPatio.Lugar.Sapo,EstacionesPatio.Lugar.Domino,
+            EstacionesPatio.Lugar.Billar,EstacionesPatio.Lugar.Parques};
+        for(int i=0;i<5;i++){
+            Empezar(5);
+            for(int j=0;j<i;j++)Local.Completar(j,0,false,5);
+            Ver(Sugerido==i && FilaLocal(i).height>=47 && FilaLocal(i).yMin>DiaOSemana(false).yMax,"Fila del día");
+            Ver(!FilaLocal(i).Overlaps(AccionLocal) && (i==0 || FilaLocal(i).yMin>=FilaLocal(i-1).yMax-.01f),"Fila separada");
+            var perfil=JsonUtility.ToJson(liga);
+            Tocar(FilaLocal(i));
+            Ver(EnDetalle && lugar==destinos[i] && !mismoCelular && perfil==JsonUtility.ToJson(liga),"Acceso directo sin pago "+i);
+            Patio();
+        }
+        Empezar(5,true);
+        Local.Completar(0,1,false,5);
+        Ver(Sugerido==1,"Falta sapo");
+        Tocar(AccionLocal);
+        Ver(lugar==destinos[1] && !mismoCelular,"Sugerencia semanal");
+        Patio();
+        Empezar(5);
+        for(int j=0;j<5;j++)Local.Completar(j,j==2?-1:1,false,5);
+        Ver(Sugerido==0 && Local.JuegosDelDia==5,"Mecha pendiente");
+        Local.Completar(0,0,false,5,true);
+        Ver(Sugerido==2,"Primer triunfo de dominó pendiente");
+        Tocar(AccionLocal);
+        Ver(lugar==destinos[2] && modalidadMesa==0,"Sugerencia individual");
+        Patio();
+        Empezar(10,true);
+        Ver(!Local.AlcanzaSemana && Sugerido==-1,"Sábado sin días anteriores");
+        yield return Captura("SemanaCorta");
+        Tocar(AccionLocal);
+        Ver(!vistaSemana && Sugerido==0,"Ganancias diarias todavía disponibles");
+        RevisarFecha(9);
+        Ver(relojAnterior && Sugerido==-1,"Fecha anterior");
+        yield return Captura("FechaAnterior");
+        Empezar(5,true);
+        for(int i=0;i<5;i++)Local.Completar(i,0,false,5);
+        Ver(Sugerido==-1 && Local.AlcanzaSemana,"Una jornada de cinco juegos");
+        RevisarFecha(6);
+        Ver(Sugerido==0 && !Local.HoyCuenta,"Segundo día");
+        Local.Completar(1,-1,false,6);
+        RevisarFecha(11);
+        Ver(Local.AlcanzaSemana && Sugerido==0,"Domingo todavía válido");
+        yield return Captura("UltimoDia");
+        Local.Completar(2,0,false,11);
+        Ver(VerCometa && Local.semanasCompletas==1,"Premio");
+        var final=JsonUtility.ToJson(liga);
+        Tocar(AccionLocal);
+        Ver(fichaLocal==2 && cometaLocal==1 && piezas.CometaVisible==1 && Local.cometa==0,"Vista previa");
+        yield return Captura("GanasteCometa");
+        Tocar(Volver);
+        Ver(JsonUtility.ToJson(liga)==final && piezas.CometaVisible==0,"Cancelar sin gastos ni cambios");
+        AbrirNegocio();CambiarPaginaLocal(1);
+        Debug.Log("Metas del patio OK · cinco accesos, sábado, domingo, reloj, bonos y cometa");
+    }
     IEnumerator EnsayoSemana(){
         void Ver(bool ok,string paso){if(!ok)throw new System.Exception("Semana · "+paso);}
         var original=Local;
@@ -1188,6 +1253,7 @@ public sealed partial class Tejo {
             AbrirNegocio();
             AccionNegocio(PestanaLocal(1).center,true);
         }
+        yield return EnsayoMetasPatio();
         liga.negocio=original;
         actualizarMetas=0;
         VistaPatio();
