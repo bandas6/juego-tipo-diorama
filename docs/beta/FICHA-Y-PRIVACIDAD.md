@@ -4,7 +4,7 @@
 
 **Nombre** · De Patio en Patio
 
-**Desarrollador público** · bandas6
+**Desarrollador público** · Bandsoft Group
 
 **Soporte** · admin@bandsoft.dev
 
@@ -32,6 +32,12 @@ Gana recuerdos en el camino y ponlos en Mi Patio. Juega sin conexión y conserva
 
 Prueba siete juegos en tu recorrido por Colombia. Al arrancar, el sapo te acompaña mientras carga el mapa. Puedes consultar las reglas con el signo de interrogación en Juegos. Prueba también cerrar y volver a abrir el juego. Si algo falla, cuéntanos en qué pantalla ocurrió y qué modelo de teléfono usaste.
 
+## Invitación a la prueba interna
+
+Estamos probando De Patio en Patio en Android antes de abrir la prueba cerrada. Entra desde [enlace de participación] con la cuenta invitada. Descarga la versión de Google Play, abre Juegos y comprueba si encuentras Privacidad. Elige un minijuego y juega una ronda. Cierra el juego y vuelve a entrar para revisar qué se conserva.
+
+Envíanos tus comentarios a admin@bandsoft.dev. Si algo falla, incluye el modelo, la versión de Android y los pasos para reproducirlo. No envíes credenciales ni pantallas con datos personales.
+
 ## Invitación a la prueba cerrada
 
 Te invito a probar De Patio en Patio en Android. Son siete juegos de barrio en una ruta por Colombia. Si quieres participar, abre [enlace de participación] con la cuenta invitada, acepta la prueba y descarga el juego desde Google Play. Por favor, mantén la inscripción al menos 14 días y vuelve a jugar en distintos momentos.
@@ -40,17 +46,21 @@ La primera vez elige un juego sin pedir pistas. Después cuéntanos qué te cost
 
 ## Política de privacidad de De Patio en Patio
 
-**Borrador interno.** Antes de utilizarlo, sustituir los campos entre corchetes, comprobar el paquete de distribución y el tratamiento de datos de soporte, revisar la audiencia y publicar la versión aprobada en una URL pública. Incluir el acceso desde el juego. [Política de Datos de Usuario de Google Play](https://support.google.com/googleplay/android-developer/answer/10144311?hl=es-es).
+[Aviso HTML autónomo para el sitio de Bandsoft Group](privacidad.html) · [Fuente incluida en el juego](../../prototipo/SiloeUnity/Assets/Resources/Privacidad.json)
 
-**Vigencia** · [fecha]. **Desarrollador en Google Play** · bandas6. **Contacto para consultas y solicitudes** · admin@bandsoft.dev.
+En **Juegos → Privacidad** y **Rocola → Ajustes → Privacidad** se puede consultar el texto completo sin red. Está vigente desde el 18 de diciembre de 2026. El soporte autorizado de Bandsoft Group y su proveedor de correo pueden acceder a las consultas. Se eliminan los mensajes y adjuntos dentro de los 90 días siguientes a la resolución, salvo obligación legal. Aplicar este plazo en el buzón y en cualquier sistema que conserve copias de los mensajes.
 
-De Patio en Patio permite jugar sin crear una cuenta. Guarda en el dispositivo tus preferencias, resultados, progreso, retos, partidas compatibles y recompensas para que puedas continuar. El juego funciona sin conexión. La compilación revisada no solicita acceso a Internet ni envía estos datos a un servidor del desarrollador.
+Para actualizar, editar el JSON, ejecutar `./docs/beta/ExportarPrivacidad.ps1`, comprobar con `./docs/beta/ExportarPrivacidad.ps1 -Comprobar` y generar otra versión del juego. Publicar el HTML en una dirección estable, de libre acceso y sin edición para el visitante. Comprobar el enlace en una sesión sin autenticar antes de registrarlo en la ficha. [Política de Datos de Usuario de Google Play](https://support.google.com/googleplay/android-developer/answer/10144311?hl=es-419).
 
-Si tocas Copiar en un reto, el juego escribe su código en el portapapeles. Si tocas Pegar, lee el contenido para intentar reconocer un código. Tú eliges si compartes ese código en otra aplicación. Esa aplicación administra los mensajes según su propia política.
+### Flujos observados en la versión 1.0
 
-Puedes borrar los datos locales desde los ajustes de aplicaciones de Android. Al hacerlo perderás el progreso guardado. Si tu sistema utiliza copias de seguridad, las copias pueden conservarse o restaurarse según tu configuración y las condiciones del servicio de respaldo.
-
-Si nos escribes para pedir ayuda, recibiremos tu dirección de contacto y el contenido que decidas enviar. Los usamos para atender tu solicitud. [Detallar quién tiene acceso, proveedores usados, medidas de protección, plazo de conservación, procedimiento de eliminación y derechos aplicables al canal elegido.]
+| Flujo | Dónde se procesa | Comprobación |
+| --- | --- | --- |
+| Preferencias, progreso, resultados, monedas, retos y recompensas | En la aplicación y su espacio local de Android | `DatosLocales.cs` y `Respaldo.cs`. Revisar las copias habilitadas por el sistema. |
+| Preferencia de movimiento al arrancar | SharedPreferences de la aplicación | `EntradaPatio.java.txt` guarda el ajuste de Cámara fija. |
+| Portapapeles | Copiar y Pegar a petición del jugador | `Retos.cs` y `TecladoPostal.cs`. El usuario decide si comparte el código fuera de la aplicación. |
+| Correo de soporte | Canal externo del usuario a admin@bandsoft.dev | El juego muestra la dirección. No adjunta archivos ni envía mensajes automáticamente. |
+| Distribución y comentarios de Play | Google Play y su consola | Administrar las listas de prueba por separado de la partida. No guardar identidades de participantes en el repo. |
 
 ## Revisión previa a la publicación
 

@@ -16,7 +16,7 @@ public sealed partial class Tejo {
     Rect PistaPrevia=>new Rect(12,78,129,44);
     float PasoMenu=>panelRuta==PanelRuta.Copas?Mathf.Min(132,(H-278)/3):Mathf.Min(101,(H-197)/7);
     Rect FilaMenu(int i)=>new Rect(16,116+i*PasoMenu,368,PasoMenu-8);
-    Rect TodasCopas=>new Rect(16,H-75,368,54);
+    Rect TodasCopas=>new Rect(16,H-75,panelRuta==PanelRuta.Juegos?206:368,54);
     Rect GuiaFila(int i)=>new Rect(330,FilaMenu(i).y,54,FilaMenu(i).height);
     int guiaJuego=-1;
     bool catalogoRural;
@@ -134,6 +134,7 @@ public sealed partial class Tejo {
         }
     }
     void TocarPanelRuta(Vector2 p,bool down,bool atras){
+        if(paginaDatos>=0){TocarAviso(p,down,atras);return;}
         if(guiaJuego>=0){
             if(atras || down && Volver.Contains(p)){guiaJuego=-1;return;}
             if(down && Input.touchCount<=1 && FinPractica.Contains(p)){
@@ -148,6 +149,7 @@ public sealed partial class Tejo {
             return;
         }
         if(!down || Input.touchCount>1)return;
+        if(panelRuta==PanelRuta.Juegos && PrivacidadJuegos.Contains(p)){AbrirAviso();return;}
         if(panelRuta==PanelRuta.Destinos && CambioCielo.Contains(p)){CambiarCielo();return;}
         if(panelRuta==PanelRuta.Juegos && TodasCopas.Contains(p)){panelRuta=PanelRuta.Copas;return;}
         if(panelRuta==PanelRuta.Copas && TodasCopas.Contains(p)){panelRuta=PanelRuta.Juegos;return;}
@@ -216,6 +218,7 @@ public sealed partial class Tejo {
         for(int lado=-1;lado<=1;lado+=2)Segmento(c+new Vector2(-4,lado*7),c+Vector2.right*4,4,gold);
     }
     void PintarPanelRuta(){
+        if(paginaDatos>=0){PintarAviso();return;}
         PrepararTapete();
         GUI.DrawTexture(new Rect(-margenUI.x,-margenUI.y,400+2*margenUI.x,H+margenUI.y),fieltro,ScaleMode.StretchToFill,true,0,new Color32(64,31,72,255),0,0);
         Banderas(-44);
@@ -259,8 +262,9 @@ public sealed partial class Tejo {
             var finca=FilaMenu(mesasJuegos.Length+1);
             RotuloMenu(finca,"CUCUNUBÁ","FINCA DEL TELAR  •  7 PUERTAS");
             Dibujo(medallas[Pasaporte.Anfitrion(Pasaporte.Cucunuba,jugador)],Cuadro(new Vector2(50,finca.center.y),47));
-            Button(TodasCopas,"COPAS DE CALI",jade,18);
-            IconoCiudad("copa",new Vector2(50,TodasCopas.center.y),30,gold);
+            Button(TodasCopas,"COPAS DE CALI",jade,14);
+            Button(PrivacidadJuegos,"PRIVACIDAD",uva,14);
+            IconoCiudad("copa",new Vector2(36,TodasCopas.center.y),23,gold);
         }
     }
 }

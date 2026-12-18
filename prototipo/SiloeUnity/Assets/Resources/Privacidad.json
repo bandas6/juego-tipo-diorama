@@ -1,0 +1,36 @@
+{
+  "titulo": "Política de privacidad de De Patio en Patio",
+  "fecha": "18 de diciembre de 2026",
+  "desarrollador": "Bandsoft Group",
+  "correo": "admin@bandsoft.dev",
+  "secciones": [
+    {
+      "nombre": "Tu privacidad",
+      "texto": "Bandsoft Group desarrolla De Patio en Patio. Puedes jugar sin conexión y sin crear una cuenta.\n\nEsta versión no tiene publicidad, compras ni rastreadores de análisis. No solicita acceso a Internet ni envía a Bandsoft Group tu actividad, identificadores del teléfono o datos sensibles."
+    },
+    {
+      "nombre": "Partidas y premios",
+      "texto": "El juego guarda en tu dispositivo los ajustes, el personaje elegido, las partidas compatibles, los retos, los resultados y los premios. Los usa para que puedas continuar y recuperar tu progreso.\n\nLos datos quedan en el espacio de la aplicación que protege Android. No vendemos esos datos."
+    },
+    {
+      "nombre": "Borrar tus datos",
+      "texto": "El progreso permanece en el teléfono hasta que lo reemplaces o borres. En Ajustes de Android, abre Aplicaciones, elige De Patio en Patio y entra en Almacenamiento para borrar los datos. Perderás el progreso local.\n\nAndroid puede guardar y restaurar copias según tus ajustes y el servicio de respaldo que uses."
+    },
+    {
+      "nombre": "Códigos de reto",
+      "texto": "Al tocar Copiar, el juego pone un código de reto en el portapapeles. Al tocar Pegar, lee el texto para reconocer un código de 16 dígitos. Lo procesa en el dispositivo.\n\nTú eliges si lo envías a otra persona. Si usas otra aplicación para enviarlo, esa aplicación lo trata según su propia política."
+    },
+    {
+      "nombre": "Correo de soporte",
+      "texto": "Si escribes a admin@bandsoft.dev, recibimos tu dirección, el mensaje y los archivos que adjuntes. Los usamos para responderte y resolver el problema. Evita enviar contraseñas o información sensible.\n\nSolo acceden el personal autorizado de soporte de Bandsoft Group y su proveedor de correo."
+    },
+    {
+      "nombre": "Consultas y derechos",
+      "texto": "Borramos los mensajes y adjuntos de soporte dentro de los 90 días siguientes a la resolución de tu consulta, salvo obligación legal de conservarlos más tiempo.\n\nPuedes escribir a admin@bandsoft.dev para consultar, corregir o pedir que eliminemos tus datos, retirar una autorización o presentar un reclamo."
+    },
+    {
+      "nombre": "Google Play y cambios",
+      "texto": "Google Play gestiona la descarga, las actualizaciones y la participación en las pruebas conforme a sus propias condiciones. Las listas de prueba y los comentarios de Play se gestionan fuera del juego.\n\nSi cambiamos el uso de tus datos, actualizaremos esta política y su fecha de vigencia."
+    }
+  ]
+}

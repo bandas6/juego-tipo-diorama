@@ -30,6 +30,17 @@ public sealed partial class Tejo {
         AvanzarPortada(false,.08f);
         Ver(bienvenida==0 && mode==Mode.Ciudad,"cierre automático de la portada");
         yield return Captura("RutaInicio");
+        paused=ajustes=true;
+        yield return Captura("AjustesPrivacidad");
+        AccionPreferencias(PrivacidadAjustes.center,true);
+        Ver(paginaDatos==0,"privacidad en ajustes");
+        AccionPreferencias(SiguienteAviso.center,true);
+        Ver(paginaDatos==1,"avanzar en ajustes");
+        AccionPreferencias(AnteriorAviso.center,true);
+        Ver(paginaDatos==0,"retroceder en ajustes");
+        AccionPreferencias(Volver.center,true);
+        Ver(paginaDatos<0 && paused && ajustes,"volver a ajustes");
+        paused=ajustes=false;
         int luzPrevia=cielo;
         cielo=2;luzRuta=Vector2.right;ActualizarCielo();
         yield return Captura("CaliOcaso");
@@ -352,6 +363,18 @@ public sealed partial class Tejo {
         liga.Actual(jugador,0).LimpiarDuelo();
         AccionViaje(PieCali(0).center,true);
         yield return Captura("RutaJuegos");
+        AccionViaje(PrivacidadJuegos.center,true);
+        Ver(paginaDatos==0 && avisoDatos.secciones.Length==7,"privacidad en juegos");
+        for(int pagina=0;pagina<avisoDatos.secciones.Length;pagina++){
+            Ver(paginaDatos==pagina,"orden de lectura");
+            yield return Captura("Privacidad"+pagina);
+            AccionViaje(SiguienteAviso.center,true);
+        }
+        Ver(paginaDatos<0 && panelRuta==PanelRuta.Juegos,"salir de privacidad");
+        AccionViaje(PrivacidadJuegos.center,true);
+        TocarPanelRuta(Vector2.zero,false,true);
+        Ver(paginaDatos<0 && panelRuta==PanelRuta.Juegos,"atrás de Android");
+        Debug.Log("Privacidad OK · siete páginas y regreso al catálogo");
         for(int id=0;id<7;id++){
             Ver(GuiaFila(id).height>=44 && GuiaFila(id).width>=44,"zona táctil de ayuda");
             AccionViaje(GuiaFila(id).center,true);

@@ -41,6 +41,16 @@ try{
         foreach($arte in 'tienda_patio','sapo_patio'){
             if(!($zip.Entries.FullName -match "^base/res/drawable-nodpi[^/]*/$arte[.]png$")){throw "Falta $arte"}
         }
+        # El TextAsset de Unity se identifica por su GUID dentro de esta compilacion.
+        $recurso=Join-Path $PSScriptRoot '../../prototipo/SiloeUnity/Assets/Resources/Privacidad.json'
+        $aviso=[IO.File]::ReadAllText($recurso).Trim().Replace("`r`n","`n")
+        $guid=[regex]::Match([IO.File]::ReadAllText("$recurso.meta"),'(?m)^guid: ([0-9a-f]{32})').Groups[1].Value
+        $entrada=$zip.GetEntry("base/assets/bin/Data/$guid")
+        if(!$entrada -or !$aviso){throw 'Falta el recurso de privacidad'}
+        $lector=[IO.StreamReader]::new($entrada.Open(),[Text.Encoding]::UTF8,$false)
+        try{$actual=$lector.ReadToEnd().Replace("`r`n","`n")}finally{$lector.Dispose()}
+        if(!$actual.Contains($aviso)){throw 'El aviso del AAB no coincide con el de Unity'}
+        $null=& (Join-Path $PSScriptRoot 'ExportarPrivacidad.ps1') -Comprobar
         $firmas=@($zip.Entries | Where-Object {$_.FullName -match '^META-INF/[^/]+\.(RSA|DSA|EC|SF)$'})
         if(!$CertificadoSHA256 -and $firmas.Count){throw 'El candidato debe salir de Unity sin firma.'}
         if($CertificadoSHA256){
@@ -78,6 +88,7 @@ try{
     BibliotecasArm64ConELF16K=$libs.Count
     AlineacionZip16KDeclarada=($config -match 'PAGE_ALIGNMENT_16K')
     SHA256=(Get-FileHash -LiteralPath $ruta).Hash
+    Privacidad=if($CodigoPlay){'AAB, Unity y HTML coinciden'}else{'Sin validar'}
     Firma=if($CertificadoSHA256){'Certificado de carga verificado'}elseif($CodigoPlay){'Sin firmar'}else{'Sin validar'}
     Uso=if($CertificadoSHA256){'Revisar en Play Console antes de distribuir'}elseif($CodigoPlay){'Candidato local pendiente de firma. No subir'}else{'Solo ensayo local'}
 }

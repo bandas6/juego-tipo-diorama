@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory)][string]$Almacen,
     [Parameter(Mandatory)][string]$AliasCarga,
     [Parameter(Mandatory)][ValidatePattern('^[a-fA-F0-9]{64}$')][string]$CertificadoSHA256,
+    [securestring]$Secreto,
     [string]$AndroidPlayer='C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Data\PlaybackEngines\AndroidPlayer'
 )
 $ErrorActionPreference='Stop'
@@ -22,8 +23,14 @@ $verificar=Join-Path $PSScriptRoot 'ComprobarBundle.ps1'
 $opciones=@{CodigoPlay=$CodigoPlay; Paquete='com.bandsoft.depatioenpatio'; AndroidPlayer=$AndroidPlayer}
 $null=& $verificar -Bundle $original @opciones
 $temporal="$base-revision-$([guid]::NewGuid().ToString('N')).aab"
-& (Join-Path $AndroidPlayer 'OpenJDK/bin/jarsigner.exe') -keystore $clave -signedjar $temporal $original $AliasCarga
-if($LASTEXITCODE -ne 0){throw 'No se pudo firmar el candidato'}
+$javaFirma=Join-Path $AndroidPlayer 'OpenJDK/bin/jarsigner.exe'
+if($Secreto){
+    . (Join-Path $PSScriptRoot 'ProcesoCarga.ps1')
+    Invoke-HerramientaCarga $javaFirma @('-keystore',$clave,'-signedjar',$temporal,$original,$AliasCarga) $Secreto
+}else{
+    & $javaFirma -keystore $clave -signedjar $temporal $original $AliasCarga
+    if($LASTEXITCODE -ne 0){throw 'No se pudo firmar el candidato'}
+}
 $informe=& $verificar -Bundle $temporal -CertificadoSHA256 $CertificadoSHA256 @opciones
 Move-Item -LiteralPath $temporal -Destination $salida -ErrorAction Stop
 $informe

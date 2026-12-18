@@ -188,11 +188,13 @@ public sealed partial class Tejo {
         if(mode==Mode.Ciudad && entrar==0)ciudad.Mostrar(ProporcionMapa);
     }
     void Preferencias(){
+        if(paginaDatos>=0){PintarAviso();return;}
         Fill(new Rect(0,0,400,H),new Color(.08f,.035f,.128f,.95f));
         if(escuela){PanelEscuela();return;}
         if(viendoAyudas){PanelAyudas();return;}
         Title("AJUSTES",H*.104f,30,gold);
         Button(AbrirAyudas,"AYUDAS",uva,14);
+        Button(PrivacidadAjustes,"PRIVACIDAD",uva,12);
         Title(formatoBeta,H*.167f,13,paper);
         Title("DETALLE GRÁFICO",H*.222f,16,gold);
         for(int i=0;i<3;i++){
@@ -205,8 +207,10 @@ public sealed partial class Tejo {
         Button(FinPractica,"VOLVER A LA ROCOLA",gold,17);
     }
     void AccionPreferencias(Vector2 p,bool down){
+        if(paginaDatos>=0){TocarAviso(p,down,Input.GetKeyDown(KeyCode.Escape));return;}
         if(escuela){TocarEscuela(p,down);return;}
         if(viendoAyudas){AccionAyudas(p,down);return;}
+        if(down && PrivacidadAjustes.Contains(p)){AbrirAviso();return;}
         if(down && AbrirAyudas.Contains(p)){viendoAyudas=true;return;}
         if(Input.GetKeyDown(KeyCode.Escape) || (down && FinPractica.Contains(p))){ajustes=false;return;}
         if(!down)return;
