@@ -17,8 +17,8 @@ public sealed partial class Tejo {
     float cambio;
     GameObject fondoPatio;
     readonly Dictionary<string,Texture2D> arte=new Dictionary<string,Texture2D>();
-    static string NombreTejo(int id)=>id==Grada.Ines?"INÉS":Nombres[id];
-    readonly Texture2D[] caras=new Texture2D[Grada.Nico+1],medallas=new Texture2D[Grada.Nico+1],cintas=new Texture2D[Nombres.Length];
+    static string NombreTejo(int id)=>id==Grada.Ines?"INÉS":id==Grada.Mauro?"MAURO":id==Grada.Vera?"VERA":Nombres[id];
+    readonly Texture2D[] caras=new Texture2D[Grada.Vera+1],medallas=new Texture2D[Grada.Vera+1],cintas=new Texture2D[Nombres.Length];
     Texture2D Arte(string id)=>arte[id];
     float Escala=>Mathf.Min(1,H/850);
     Rect Ficha{

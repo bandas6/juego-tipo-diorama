@@ -8,6 +8,19 @@ public sealed class Negocio {
     public const int Maximo=100000000;
     public static readonly string[] Nombres={"MI PATIO","LA ESQUINA","EL PARCHE","LA CANCHA","EL SOLAR","LA VERBENA","EL CHONTADURO","LA SUCURSAL","LA TERRAZA","EL ZAGUÁN"};
     public int visitasSalento,victoriasSalento,marcaSalento;
+    public int visitasMauro,victoriasMauro,marcaMauro,visitasVera,victoriasVera,marcaVera;
+    public void RegistrarNorte(bool vera,int propio,int rival){
+        if(vera){
+            visitasVera++;
+            if(propio>rival)victoriasVera++;
+            marcaVera=Math.Max(marcaVera,propio);
+        }else{
+            visitasMauro++;
+            if(propio>rival)victoriasMauro++;
+            marcaMauro=Math.Max(marcaMauro,propio);
+        }
+        Validar();
+    }
     public int AvisosDisponibles=>victoriasSalento>0?Nombres.Length:Nombres.Length-1;
     public bool RegistrarSalento(int propio,int rival){
         visitasSalento=Math.Min(1000000,visitasSalento+1);
@@ -38,6 +51,12 @@ public sealed class Negocio {
         visitasSalento=Math.Max(0,Math.Min(1000000,visitasSalento));
         victoriasSalento=Math.Max(0,Math.Min(visitasSalento,victoriasSalento));
         marcaSalento=Math.Max(0,Math.Min(45,marcaSalento));
+        visitasMauro=Mathf.Clamp(visitasMauro,0,1000000);
+        victoriasMauro=Mathf.Clamp(victoriasMauro,0,visitasMauro);
+        marcaMauro=Mathf.Clamp(marcaMauro,0,960);
+        visitasVera=Mathf.Clamp(visitasVera,0,1000000);
+        victoriasVera=Mathf.Clamp(victoriasVera,0,visitasVera);
+        marcaVera=Mathf.Clamp(marcaVera,0,7);
         if(letrero<0 || letrero>=AvisosDisponibles)letrero=0;
         if(ambiente<0 || ambiente>=Ambientes.Length)ambiente=0;
         int mascara=(1<<Juegos.Length)-1;

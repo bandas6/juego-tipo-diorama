@@ -75,6 +75,9 @@ public static class PruebasVerbena {
         Exigir(Resources.Load<Shader>("Barrio"),"material de la ciudad");
         Exigir(Resources.Load<Shader>("RutaD"),"material de la ruta");
         ProbarMovimiento("RutaD",6,170000);
+        ProbarMovimiento("RutaNorte",0,150000);
+        ProbarMovimiento("ViajeAltagracia",14,90000);
+        ProbarMovimiento("ViajeCaldas",14,60000);
         ProbarMovimiento("CamperoD",0,1000);
         var muestras=Resources.Load<TextAsset>("CaminoD").bytes;
         Exigir(muestras.Length>=32 && muestras.Length%8==0,"curva del campero");

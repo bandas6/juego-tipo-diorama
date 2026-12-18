@@ -91,27 +91,27 @@ public sealed class TresBandas {
         }
         p[i]=q;v[i]=u;
     }
-    internal static float Chocar(Vector2[] p,Vector2[] v,int a,int b,out float tiempo){
+    internal static float Chocar(Vector2[] p,Vector2[] v,int a,int b,out float tiempo,float radio=Radio,float transferencia=.978f){
         tiempo=0;
         var delta=p[b]-p[a];
         float d2=delta.sqrMagnitude;
-        if(d2>=4*Radio*Radio)return 0;
+        if(d2>=4*radio*radio)return 0;
         // Reconstruir la normal en el instante de contacto, antes de que
         // el solapamiento de un paso altere el ángulo de un roce fino.
         var dv=v[a]-v[b];
         float proyeccion=Vector2.Dot(dv,delta);
         float velocidad2=dv.sqrMagnitude;
-        float resto=4*Radio*Radio-d2;
+        float resto=4*radio*radio-d2;
         tiempo=proyeccion>0 && velocidad2>1e-8f?
             Mathf.Min(Paso,resto/(Mathf.Sqrt(proyeccion*proyeccion+velocidad2*resto)+proyeccion)):0;
         var inicial=delta+dv*tiempo;
         float d=inicial.magnitude;
         var normal=d<.000001f?Vector2.right:inicial/d;
-        var apartar=normal*((2*Radio-d)*.5f);
+        var apartar=normal*((2*radio-d)*.5f);
         p[a]-=apartar;p[b]+=apartar;
         float relativo=Vector2.Dot(dv,normal);
         if(relativo<=0)return 0;
-        var impulso=normal*(relativo*.978f);
+        var impulso=normal*(relativo*transferencia);
         v[a]-=impulso;v[b]+=impulso;
         p[a]-=impulso*tiempo;p[b]+=impulso*tiempo;
         return relativo;

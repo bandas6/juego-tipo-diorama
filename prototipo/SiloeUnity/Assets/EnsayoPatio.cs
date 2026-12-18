@@ -314,7 +314,8 @@ public sealed partial class Tejo {
         mapaSapo=false;
         yield return Captura("Viajar");
         AccionCiudad(PieCali(1).center,true);
-        AccionCiudad(FilaMenu(1).center,true);
+        AccionCiudad(FilaMenu(Pasaporte.Posicion(0)).center,true);
+        AccionViaje(SalidaViaje.center,true);
         Ver(EnGira && escalaViaje==0 && !enLiga && mode==Mode.Viaje,"Abrir pasaporte");
         Ver(viajeTejo,"Respetar el juego de Cali");
         AccionViaje(JuegoGira(1).center,true);
@@ -427,7 +428,8 @@ public sealed partial class Tejo {
         Ver(!EnGira && mode==Mode.Ciudad && !mapaSapo && marcasSapo==JsonUtility.ToJson(liga.pasaporte),"Salir en la tercera ciudad");
         mapaSapo=eleccion;
         AccionCiudad(PieCali(1).center,true);
-        AccionCiudad(FilaMenu(1).center,true);
+        AccionCiudad(FilaMenu(Pasaporte.Posicion(0)).center,true);
+        AccionViaje(SalidaViaje.center,true);
         AccionViaje(RegresarCali.center,true);
         Ver(!EnGira && !enLiga && mode==Mode.Ciudad && mapaSapo==eleccion && zona==origen && tipoMesa==mueble &&
             Rival==contrario && rondasSapo==rondas && JsonUtility.ToJson(ligaSapo)==sapo,"Restituir Cali sin tocar las copas");

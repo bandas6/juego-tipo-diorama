@@ -5,21 +5,24 @@ public sealed partial class Grada {
         // Coordenadas de la carretera de Blender. Los pies son fijos mientras la cámara recorre el mapa.
         static readonly Vector3[] pies={
             Cali.Parada(-80,71),Cali.Parada(155,189),Cali.Parada(-156,303),
-            Cali.Parada(62,51),Cali.Parada(-75,654),Cali.Parada(82,656)
+            Cali.Parada(62,51),Cali.Parada(-75,654),Cali.Parada(82,656),
+            Cali.Parada(45,1166),Cali.Parada(-55,1683),Cali.Parada(47,2207)
         };
-        static readonly float[] tallas={86,82,78,75,96,88};
+        static readonly float[] tallas={86,82,78,75,96,88,106,105,101};
         readonly Grada grada;
         readonly Transform mapa;
-        readonly Actor[] copias=new Actor[Nico+1];
-        readonly int[] presentes={-1,-1,-1,-1,-1,-1};
+        readonly Actor[] copias=new Actor[Vera+3];
+        readonly int[] presentes={-1,-1,-1,-1,-1,-1,-1,-1,-1};
         float reloj,siguiente;
         int turno,foco=-1;
-        bool enPueblo;
+        int destino=-1;
         public Vecinos(Grada origen,Cali ciudad){
             grada=origen;
             mapa=ciudad.Maqueta;
             ciudad.Apoyos(pies);
         }
+        // En Medellín puede recibirnos alguien que también está en una copa de Cali.
+        static int Copia(int i,int id)=>i==8?Vera+(id==10?1:2):id;
         public int Identidad(int i)=>presentes[i];
         public static Vector3 Centro(int i,Camera cam)=>pies[i]+cam.transform.up*(tallas[i]*.5f);
         public static int EnParada(Camera cam,Vector2 punto,float alto){
@@ -33,21 +36,24 @@ public sealed partial class Grada {
         public void Mostrar(int[] ids,Camera cam,float dt,int elegido,float viaje,bool estable){
             // Retirar primero a quienes cambian de sitio para intercambiar dos puestos sin duplicados.
             for(int i=0;i<pies.Length;i++){
-                if(ids[i]!=presentes[i] && presentes[i]>=0)copias[presentes[i]].Visible(false);
+                if(ids[i]!=presentes[i] && presentes[i]>=0)copias[Copia(i,presentes[i])].Visible(false);
             }
             reloj+=dt;
-            bool llegada=viaje>.82f;
-            bool saludar=llegada!=enPueblo || foco!=elegido;
-            enPueblo=llegada;foco=elegido;
+            int estacion=Mathf.RoundToInt(viaje);
+            bool llegada=estacion>0;
+            bool saludar=estacion!=destino || foco!=elegido;
+            destino=estacion;foco=elegido;
             if(saludar)siguiente=reloj+3.6f;
             bool relevo=reloj>=siguiente;
             if(relevo){siguiente=reloj+3.1f;turno++;}
             var giro=cam.transform.rotation;
             for(int i=0;i<pies.Length;i++){
                 int id=ids[i];
-                var actor=copias[id]??(copias[id]=new Actor(grada.elenco[Indice(id)],mapa));
+                int indice=Copia(i,id);
+                var actor=copias[indice]??(copias[indice]=new Actor(grada.elenco[Indice(id)],mapa));
                 bool nuevo=presentes[i]!=id;
                 if(nuevo){
+                    actor.Visible(true);
                     presentes[i]=id;
                     actor.Ubicar(pies[i].x<0,pies[i],tallas[i],giro,mapa.gameObject.layer);
                     actor.Animar(reloj,.35f,0,0);
@@ -57,9 +63,9 @@ public sealed partial class Grada {
                 if(!estable){
                     if((saludar || nuevo) && (llegada?i>=4:i==elegido))
                         actor.Gesticular(i==5?Gesto.Asentir:Gesto.Festejar,i==5?-.18f:.28f);
-                    else if(relevo && i==(llegada?4+turno%2:turno%4))actor.Gesticular(saludos[id],.18f);
+                    else if(relevo && i==(estacion>1?estacion+4:llegada?4+turno%2:turno%4))actor.Gesticular(saludos[id],.18f);
                 }
-                float atencion=estable?0:Mathf.Clamp01(1-Mathf.Abs(y-.46f)*5)*Mathf.Sin(viaje*Mathf.PI);
+                float atencion=estable?0:Mathf.Clamp01(1-Mathf.Abs(y-.46f)*5)*Mathf.Abs(Mathf.Sin(viaje*Mathf.PI));
                 actor.Animar(reloj,dt,atencion,0);
             }
         }
@@ -68,7 +74,7 @@ public sealed partial class Grada {
 
 public sealed partial class Tejo {
     Grada.Vecinos vecinos;
-    readonly int[] paradas={0,0,0,0,Grada.Ines,Grada.Nico};
+    readonly int[] paradas={0,0,0,0,Grada.Ines,Grada.Nico,Grada.Mauro,Grada.Vera,10};
     readonly int[] mesaParada=new int[4];
     int RivalParada(int z,int pasoParada){
         if(mapaDomino){
@@ -92,6 +98,7 @@ public sealed partial class Tejo {
             paradas[z]=id;
             ocupados|=1<<id;
         }
-        vecinos.Mostrar(paradas,court.cam,Time.deltaTime,zona,recorriendo?tramo:mode==Mode.Viaje?1:0,CamaraEstable);
+        paradas[8]=Pasaporte.Anfitrion(0,jugador);
+        vecinos.Mostrar(paradas,court.cam,Time.deltaTime,zona,recorriendo?tramo:ParadaActual,CamaraEstable);
     }
 }

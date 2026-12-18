@@ -1,6 +1,6 @@
 # Tejo Siloé · prueba de Android
 
-La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar y parqués. Incluye tres barrios de Cali, una gira por Salento, Medellín, Bogotá y Cartagena, dieciséis personajes seleccionables, dos personajes locales de Salento y un patio que se puede ampliar.
+La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar, parqués y una primera versión de canicas. Incluye tres barrios de Cali, una gira por Salento, Altagracia, Caldas, Medellín, Bogotá y Cartagena, dieciséis personajes seleccionables, cuatro personajes locales y un patio que se puede ampliar.
 
 **Mapa vertical 3D** · En Cali, toca un anfitrión o el nombre de su barrio para elegir la parada. Tu personaje espera en Mi Patio. Arrastra hacia abajo para traer Salento a la vista y el panel se apartará para mostrar el viaje del campero. Puedes detener el dedo, retroceder antes de soltar o tocar la señal de Salento para hacer el recorrido completo. En el pueblo toca a Inés, a Nico o la casa azul. Para volver, toca **Calle** desde el patio y arrastra el mapa hacia arriba. **Viajar** y **Cámara estable** permiten saltar el recorrido. [Mapa en Blender](../../arte/blender/ruta-vertical/README.md) · [Paradas y pruebas en Unity](../../docs/RUTA-VERTICAL.md).
 
@@ -12,8 +12,8 @@ Las seis capturas muestran partidas distintas en el reproductor de pruebas de Wi
 
 La aplicación abre **Cali**. Para jugar una copa, elige **Tejo**, **Sapo** o **Dominó** debajo del mapa. Toca un barrio y suelta para seleccionarlo. **Ver rivales** muestra los cinco duelos. El botón amarillo empieza o reanuda el duelo elegido. El retrato superior permite cambiar de personaje y la nota abre la rocola.
 
-- **Juegos** abre el catálogo. Toca tejo, sapo, dominó, billar o parqués para ver sus opciones. La flecha de la mesa te devuelve al catálogo. **Copas de Cali** vuelve al mapa con el juego elegido.
-- **Viajar** permite elegir una parada. También puedes deslizar el dedo hacia abajo sobre el escenario para avanzar una parada, hacia arriba para volver o tocar los letreros con flecha. El recorrido actual es Cali → Salento → Medellín → Bogotá → Cartagena.
+- **Juegos** abre el catálogo. Toca tejo, sapo, dominó, billar o parqués para ver sus opciones. La flecha de la mesa te devuelve al catálogo. **Canicas** te lleva al pasaje de Vera en Caldas. **Copas de Cali** vuelve al mapa con el juego elegido.
+- **Viajar** permite elegir una parada. También puedes deslizar el dedo hacia abajo sobre el escenario para avanzar una parada, hacia arriba para volver o tocar los letreros con flecha. El recorrido actual es Cali → Salento → Altagracia → Caldas → Medellín → Bogotá → Cartagena. El diorama continuo termina en Medellín.
 - **Mi Patio** abre tu diorama con juegos, retos, mejoras y recuerdos. Toca **Cali** para regresar a la ciudad.
 
 Desde esta carpeta, `.\Verificar.ps1 -Prueba Navegacion` compila el reproductor de Windows y comprueba los recorridos en 480 × 720 y 480 × 1025. Las capturas de prueba quedan en `Logs/Club/Ruta*.png`.
@@ -29,6 +29,14 @@ Si dejaste una partida de copa a medias, toca **Continuar** en Cali o en una vis
 ![Seguir jugando en el reproductor de Unity para Windows con perfiles temporales](capturas/club/Seguir-Unity.jpg)
 
 Este acceso reúne tejo, sapo y dominó de las copas de Cali en el mismo dispositivo. Los duelos libres, partidas compartidas, viajes y retos mantienen sus propias reglas. El juego guarda cada lanzamiento resuelto y cada jugada de dominó. Si sales durante el vuelo, te tocará repetir ese lanzamiento.
+
+### Rumbo a Medellín
+
+En **Altagracia**, corregimiento de Pereira, toca a Mauro o la terraza y elige **Jugar sapo con Mauro**. Se alternan dos tandas de seis argollas por persona en el mueble de tres bocas.
+
+En **Caldas**, Antioquia, entra al taller de Vera y toca **Jugar canicas con Vera**. Pon el dedo en la línea amarilla para ubicar la tiradora, hala hacia abajo y suelta. Vuelve al inicio del gesto para cancelar. Cada bola que sale por completo vale un punto. Quien saca cuatro gana. Si nadie llega a cuatro en seis tiros por persona, vence quien lleva más puntos o se declara empate. La revancha cambia quién empieza.
+
+Al llegar a **Medellín**, toca **Entrar al patio** para escoger tejo, sapo o dominó en el Mirador de Flores. Puedes viajar sin ganar los duelos anteriores. [Escenas y pruebas del tramo norte](../../docs/RUTA-VERTICAL.md).
 
 ### Salento · El zaguán de Inés
 

@@ -4,16 +4,16 @@ using System;
 [Serializable]
 public sealed class Pasaporte {
     // Las tres ciudades conservan sus índices en las nueve pruebas del pasaporte.
-    public const int Total=3,Salento=3;
-    public static readonly int[] Ruta={Salento,0,1,2};
+    public const int Total=3,Salento=3,Altagracia=4,Caldas=5;
+    public static readonly int[] Ruta={Salento,Altagracia,Caldas,0,1,2};
     public static int Posicion(int id)=>Array.IndexOf(Ruta,id);
-    public static readonly string[] Nombres={"MEDELLÍN","BOGOTÁ","CARTAGENA","SALENTO"};
-    public static readonly string[] Mallas={"ViajeMedellin","ViajeBogota","ViajeCartagena"};
+    public static readonly string[] Nombres={"MEDELLÍN","BOGOTÁ","CARTAGENA","SALENTO","ALTAGRACIA","CALDAS"};
+    public static readonly string[] Mallas={"ViajeMedellin","ViajeBogota","ViajeCartagena",null,"ViajeAltagracia","ViajeCaldas"};
     public static readonly string[] Canchas={"TejoViajeMedellin","TejoViajeBogota","TejoViajeCartagena","TejoViajeSalento"};
-    public static readonly string[] Lugares={"MIRADOR DE FLORES","PATIO DEL CERRO","BALCÓN DE LA BAHÍA","EL ZAGUÁN DE INÉS"};
-    public static readonly int[] Dificultad={1,6,11,0};
+    public static readonly string[] Lugares={"MIRADOR DE FLORES","PATIO DEL CERRO","BALCÓN DE LA BAHÍA","EL ZAGUÁN DE INÉS","LA TERRAZA DE MAURO","EL PASAJE DE VERA"};
+    public static readonly int[] Dificultad={1,6,11,0,5,6};
     static readonly int[] anfitriones={10,13,8},reservas={6,4,9};
-    public static int Anfitrion(int ciudad,int jugador)=>ciudad==Salento?Grada.Ines:anfitriones[ciudad]==jugador?reservas[ciudad]:anfitriones[ciudad];
+    public static int Anfitrion(int ciudad,int jugador)=>ciudad==Salento?Grada.Ines:ciudad==Altagracia?Grada.Mauro:ciudad==Caldas?Grada.Vera:anfitriones[ciudad]==jugador?reservas[ciudad]:anfitriones[ciudad];
     public static int PasoTejo(int ciudad)=>ciudad==Salento?1:1+ciudad;
     public static int Rondas(int ciudad)=>ciudad==0?1:2;
     public int destino;

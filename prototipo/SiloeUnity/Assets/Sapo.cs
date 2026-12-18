@@ -66,7 +66,7 @@ public sealed partial class Tejo {
         var modelo=FichaSapo.Modelo(ligaSapo.Acabado);
         fichaSapo.GetComponent<MeshFilter>().sharedMesh=modelo;
         foreach(var anterior in anteriores)anterior.GetComponent<MeshFilter>().sharedMesh=modelo;
-        CarrilSapo.Colorear(carril,retoIndividual?zonaPostal:EnGira?escalaViaje:EnCopaSapo?zona:-1);
+        CarrilSapo.Colorear(carril,retoIndividual?zonaPostal:EnMauro?1:EnGira?escalaViaje:EnCopaSapo?zona:-1);
         mesaSapo.gameObject.SetActive(true);
         Shader.SetGlobalFloat("_CarrilSapo",1);
         piezas.Ampliar(0,0);
@@ -74,7 +74,7 @@ public sealed partial class Tejo {
         puntosAbiertos=false;
         mode=Mode.Sapo;
         giroDetalle=0;
-        sonido.Reiniciar(false,EnGira?escalaViaje+3:tipoMesa==MesaSapo.Alameda?1:tipoMesa==MesaSapo.Doble?2:0);
+        sonido.Reiniciar(false,EnMauro?1:EnGira?escalaViaje+3:tipoMesa==MesaSapo.Alameda?1:tipoMesa==MesaSapo.Doble?2:0);
         Application.targetFrameRate=30;
         points[0]=points[1]=turn=0;
         entregar=Dos;
@@ -187,7 +187,8 @@ public sealed partial class Tejo {
                         }
                     }
                     if(!Dos && turn==1 && tanda.Completa && round==rondasSapo){
-                        if(EnGira)selloNuevo=Libreta.Registrar(escalaViaje,points[0],points[1]);
+                        if(EnMauro)Local.RegistrarNorte(false,points[0],points[1]);
+                        else if(EnGira)selloNuevo=Libreta.Registrar(escalaViaje,points[0],points[1]);
                         Pagar(1,points[0].CompareTo(points[1]),EnCopaSapo && copaSapo);
                     }
                     bool especial=tanda.Choques>0 || argolla.puntos>=50;
@@ -365,7 +366,7 @@ public sealed partial class Tejo {
             Title("JALA HACIA ABAJO Y SUELTA",H*.855f,16,paper);
         }else{
             bool plan=!Humano && (faseSapo==FaseSapo.Rival || faseSapo==FaseSapo.Vuelo);
-            string tirador=(Dos?"J"+(turn+1):turn==0?"TU TIRO":Nombres[Rival])+"  "+NumeroSapo+"/6";
+            string tirador=(Dos?"J"+(turn+1):turn==0?"TU TIRO":NombreTejo(Rival))+"  "+NumeroSapo+"/6";
             if(plan){
                 Fill(Centrar(156,288,55),ink,13);
                 Text(Centrar(144,280,24),tirador,16,paper);

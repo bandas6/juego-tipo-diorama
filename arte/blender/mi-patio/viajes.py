@@ -194,8 +194,68 @@ def cartagena():
             mesh('Hoja tropical',[p,v,q,w,r],[(0,1,2),(0,2,3),(1,4,2),(3,2,4)],['176c52','09a175','77a931'][j%3])['tinta']=39
         pot(None,1.72*s,.861,0,.81,True)
 
-def construir(zona):
+def altagracia():
+    section('02 · Cafetal en terrazas')
+    for j,c in enumerate(['609e92','29756a','205646']):
+        loma(14-j*2,c,lambda x:4.84-j*.99+1.08*cos(x*.62+1.8*j)+abs(x)*.07)
+    for j in range(4):
+        for i in range(-9,10):
+            x=i*.54+j*.18
+            z=1.02+j*.36+.23*x
+            y=5+j*.8
+            ball(None,(x,y,z),(.47,.36,.52),['33682e','609428','158249'][i%3],1)
+            for k in range(3):
+                ball(None,(x+.109*k,y-.307,z+.18*sin(i+k)),.056,red,1)
+    section('03 · Corredor de guadua y zinc')
+    muro('176957','ec9c41',.79)
+    bloque(0,2.38,1.15,1.65,.11,2.3,'254957')
+    for s in (-1,1):
+        x=2.56*s
+        rod(None,(x,.74,0),(x,.74,4.24),.105,wood)
+        rod(None,(x,.74,2.87),(x*.63,.74,3.83),.074,wood)
+        for i in range(6):
+            bloque(s*(1+i*.28),2.36,1.18,.063,.085,.84,wood)
+        bloque(s*1.69,2.36,1.62,1.66,.14,.11,'ffaf37')
+        pot(None,1.71*s,.61,0,1.05,True)
+    for i in range(-21,22):
+        x=i*.171
+        rod(None,(x,-.44,4.37),(x,1.58,3.85),.105,'476173' if i%2 else '8297a0')
+    bloque(0,.74,3.85,7,.17,.16,wood)
+    rod(None,(-4,1.6,3.75),(4,1.6,3.75),.097,oil)
+    sarta((-3,.81,3.85),(3,.81,3.85),17,.35,True)
+
+def caldas():
+    section('02 · Bajo el toldo de la loza')
+    bloque(0,2.8,2.5,12,.36,5,'ffb670')
+    bloque(0,2.57,.48,12,.19,.96,'66386a')
+    ventana(0,2.5,1.43,1.35,2.86,'382843')
+    for j in range(8):
+        bloque(-.57+j*.163,2.46,1.36,.14,.05,2.65,'78405e')
+    for s in (-1,1):
+        x=2.07*s
+        ventana(x,2.51,1.84,2.19,1.93,'252345')
+        for k in range(3):
+            z=.99+k*.59
+            bloque(x,2.27,z,2.34,.53,.088,wood)
+            for i in range(5):
+                a=x+(i-2)*.41
+                c=['21b3bd','ff682f','ffc93a','ffffcc','ab49b5'][(i+2*k)%5]
+                ball(None,(a,2.25,z+.215),(.182,.182,.186),c)
+                cyl(None,(a,2.25,z+.38),.122,.082,c)
+                cyl(None,(a,2.25,z+.401),.143,.031,white)
+                cyl(None,(a,2.25,z+.22),.185,.032,white)
+        pot(None,2.03*s,.49,0,.84,True)
+    for i in range(-15,16):
+        x=i*.33
+        c='ffe5ae' if i%2 else 'c23065'
+        rod(None,(x,2.44,4.05),(x,.61,3.29),.217,c)
+        disco(x,.58,3.27,.174,c)
+    label(None,'LOZA DE VERA',(0,2.36,3.08),1.82,'612052',.28)
+
+def construir(zona,gira):
     global rng
     rng=Random(210+zona)
     mesh('Cielo',[(-18,16,-4),(18,16,-4),(18,16,15),(-18,16,15)],[(0,1,2,3)],'5893db')['tinta']=14
-    (medellin,bogota,cartagena)[zona]()
+    if gira=='Altagracia':altagracia()
+    elif gira=='Caldas':caldas()
+    else:(medellin,bogota,cartagena)[zona]()

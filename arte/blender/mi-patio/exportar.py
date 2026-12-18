@@ -9,12 +9,12 @@ from mathutils.bvhtree import BVHTree
 base = Path(__file__).resolve().parent
 destino = base.parents[2] / 'prototipo/SiloeUnity/Assets/Resources/PatioD.bytes'
 gira=sys.argv[sys.argv.index('--gira')+1] if '--gira' in sys.argv else None
-ciudades=('Medellin','Bogota','Cartagena','Salento')
+ciudades=('Medellin','Bogota','Cartagena','Salento','Altagracia','Caldas')
 if gira=='Salento' and '--tejo' not in sys.argv:
     raise ValueError('El zaguán de Salento se exporta con --tejo')
 if gira and (gira not in ciudades or any(s in sys.argv for s in ('--alameda','--doble'))):
     raise ValueError('Indica una sola ciudad de la gira')
-alameda = '--alameda' in sys.argv or gira=='Bogota'
+alameda = '--alameda' in sys.argv or gira in ('Bogota','Altagracia')
 doble = '--doble' in sys.argv or gira=='Cartagena'
 variante = alameda or doble
 copa = '--copa' in sys.argv or bool(gira)
@@ -220,8 +220,8 @@ if copa:
     nombre=('EntornoTejo' if tejo else 'Copa')+('Siloe','Alameda','SanAntonio')[zona]
     if gira:
         nombre=('TejoViaje' if tejo else 'Viaje')+gira
-        rotulo.data.body=('MEDELLÍN','BOGOTÁ','CARTAGENA')[zona]
-        rotulo.data.size=.32 if zona!=2 else .276
+        rotulo.data.body='ALTAGRACIA' if gira=='Altagracia' else ('MEDELLÍN','BOGOTÁ','CARTAGENA')[zona]
+        rotulo.data.size=.245 if gira=='Altagracia' else .32 if zona!=2 else .276
     destino=destino.with_name(nombre+'.bytes')
     escena,objetos=escenarios.montar(zona,objetos,rotulo,base/(nombre+'.blend'),tejo,'--solo-malla' not in sys.argv,gira)
 if not copa and not variante:

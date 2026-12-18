@@ -159,7 +159,7 @@ public sealed class Sonidos {
         }
     }
     public void Entrada(bool cierre,int ganador,bool izquierda){
-        if(ganador==Grada.Ines)ganador=13;
+        ganador=Grada.Audio(ganador);
         if(!cierre){if(espacio<2)material.PlayOneShot(clips["Vasos"],.44f);return;}
         publico.PlayOneShot(clips["Palmas"],.53f);
         if(ganador<0)return;
@@ -167,7 +167,7 @@ public sealed class Sonidos {
         Reaccion(gesto,izquierda?0:3,Actores[Grada.Indice(ganador)]+"Fiesta",.38f);
     }
     public void Turno(int rival,int ronda){
-        if(rival==Grada.Ines)rival=13;
+        rival=Grada.Audio(rival);
         // La percusión se reserva para la entrada y el cierre. Hereda el volumen de la grada.
         if(ronda==1 || ronda==5)publico.PlayOneShot(clips["Turno"+rival],ronda==1?.79f:.64f);
     }
@@ -224,7 +224,7 @@ public sealed class Sonidos {
     public void ReaccionSapo(int actor,int equipo,int premio,bool especial){
         if(!especial && premio<30)return;
         string muestra=premio>0?"Fiesta":"Pena";
-        Reaccion(gesto,equipo,Actores[Grada.Indice(actor)]+muestra,.17f);
+        Reaccion(gesto,equipo,Actores[Grada.Indice(Grada.Audio(actor))]+muestra,.17f);
     }
     public void GolpeSapo(Argolla a){
         var c=a.contacto;

@@ -223,6 +223,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Domino){GestoDomino(p,down,held,up);return;}
         if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
         if(gestoRuta && !down && !held && !up && !Input.GetKeyDown(KeyCode.Escape))return;
+        if(mode==Mode.Viaje && apuntandoCanica && !held && !up && !down)apuntandoCanica=false;
         if(mode==Mode.Viaje){AccionViaje(p,down,up);return;}
         if(mode==Mode.Ciudad){AccionCiudad(p,down,up);return;}
         if(mode==Mode.Decorar){AccionTaller(p,down,held,up);return;}
@@ -357,6 +358,7 @@ public sealed partial class Tejo : MonoBehaviour {
     // Un dedo que quedó fuera del juego no debe lanzar ni elegir una mesa.
     void InterrumpirGesto(){
         CancelarRuta();
+        apuntandoCanica=false;
         CancelarArrastreFicha();
         CancelarGestoParques();
         girandoRecuerdo=rotandoAro=tocandoSolar=arrastre=girando=false;
@@ -384,7 +386,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(viendoArgollas){EncuadrarArgollas();return;}
         relojBarrio+=Time.deltaTime;
         Shader.SetGlobalFloat(TiempoBarrio,relojBarrio);
-        if(ciudad.Maqueta.gameObject.activeSelf && (mode==Mode.Ciudad || CalleSalento || (mode==Mode.Viaje && EnSalento))){
+        if(ciudad.Maqueta.gameObject.activeSelf && (mode==Mode.Ciudad || mode==Mode.Viaje)){
             AnimarParadas();
             return;
         }

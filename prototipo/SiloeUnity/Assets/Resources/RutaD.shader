@@ -23,6 +23,11 @@ Shader "Tejo/RutaD" {
      if(id==7)p.x+=25*sin(.25*t+p.z*.04);
      if(id==8)c.rgb*=.96+.10*sin(p.y*.53+t*6);
      if(id==9)c.rgb*=.93+.17*sin(p.z*.33+t*2);
+     if(id==10){
+       float viaje=32*sin(.36*t);
+       p.x+=viaje;
+       p.y+=.2*viaje;
+     }
      o.pos=UnityObjectToClipPos(p);
      o.c=c.rgb;
      return o;

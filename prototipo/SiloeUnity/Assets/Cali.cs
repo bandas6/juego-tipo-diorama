@@ -67,6 +67,7 @@ public sealed class Cali {
         }
     }
     readonly Transform campero;
+    readonly Renderer sur,norte;
     readonly Vector3[] camino;
     readonly Material tinta;
     public Cali(Transform raiz,Camera camara){
@@ -74,14 +75,25 @@ public sealed class Cali {
         tinta=new Material(Resources.Load<Shader>("RutaD"));
         ciudad=Pieza("RutaD",raiz);
         campero=Pieza("CamperoD",ciudad.transform).transform;
-        var archivo=Resources.Load<TextAsset>("CaminoD");
+        sur=ciudad.GetComponent<Renderer>();
+        norte=Pieza("RutaNorte",ciudad.transform).GetComponent<Renderer>();
+        var a=Curva("CaminoD");
+        var b=Curva("CaminoNorte");
+        camino=new Vector3[a.Length+b.Length-1];
+        a.CopyTo(camino,0);
+        b.CopyTo(camino,a.Length-1);
+        ciudad.SetActive(false);
+    }
+    static Vector3[] Curva(string nombre){
+        var archivo=Resources.Load<TextAsset>(nombre);
+        Vector3[] puntos;
         using(var r=new BinaryReader(new MemoryStream(archivo.bytes))){
-            camino=new Vector3[r.BaseStream.Length/8];
-            for(int i=0;i<camino.Length;i++)
-                camino[i]=new Vector3(r.ReadSingle(),1.25f,r.ReadSingle());
+            puntos=new Vector3[r.BaseStream.Length/8];
+            for(int i=0;i<puntos.Length;i++)
+                puntos[i]=new Vector3(r.ReadSingle(),1.25f,r.ReadSingle());
         }
         Resources.UnloadAsset(archivo);
-        ciudad.SetActive(false);
+        return puntos;
     }
     GameObject Pieza(string nombre,Transform padre){
         var go=new GameObject(nombre);
@@ -102,7 +114,8 @@ public sealed class Cali {
     // Muestras de Blender ordenadas por profundidad. El campero sigue la curva incluso
     // al invertir el arrastre, sin atravesar las barandas ni saltar entre tramos.
     void Conducir(float t){
-        float z=Mathf.Lerp(119,627,t)/Pendiente;
+        float s=t<=1?Mathf.Lerp(119,627,t):t<=2?Mathf.Lerp(627,1122,t-1):1122+(t-2)*520;
+        float z=s/Pendiente;
         int i=1;
         while(i<camino.Length-3 && camino[i+1].z<z)i++;
         float f=Mathf.InverseLerp(camino[i].z,camino[i+1].z,z);
@@ -111,6 +124,8 @@ public sealed class Cali {
     }
     void Encuadrar(float proporcion,float ancho,float altura,float x,float centro,float t){
         if(!ciudad.activeSelf)ciudad.SetActive(true);
+        sur.enabled=centro-altura*.5f<1060;
+        norte.enabled=centro+altura*.5f>750;
         cam.cullingMask=1<<Capa;
         cam.rect=new Rect(0,1-proporcion,1,proporcion);
         cam.aspect=ancho/altura;
@@ -126,7 +141,9 @@ public sealed class Cali {
         Encuadrar(proporcion,400*(1-acercamiento),h*(1-acercamiento),0,Centro+(h-Vista)*.5f,0);
     }
     public void Recorrer(float proporcion,float t,float puerta=0,float despeje=0){
-        float arco=Mathf.Sin(t*Mathf.PI);
+        float arco=Mathf.Abs(Mathf.Sin(t*Mathf.PI));
+        float distancia=Mathf.Max(0,t-1);
+        float viaje=t; t=Mathf.Min(1,t);
         float zoom=1-.53f*puerta;
         float alto=Altura(proporcion)-despeje;
         float h=AltoCali(alto);
@@ -135,10 +152,11 @@ public sealed class Cali {
         // El deslizamiento se mide desde el borde superior, para que al retirar el
         // panel la cámara no invierta la marcha. Dejar las últimas casas de Cali en cuadro.
         float altura=Mathf.Lerp(h,pueblo,t)+despeje;
-        float norte=Mathf.Lerp(Centro-Vista*.5f+h,llegada+pueblo*.5f,t);
-        float centro=norte-(altura-despeje*(1-t)*(1-t))*.5f;
+        float limite=Mathf.Lerp(Centro-Vista*.5f+h,llegada+pueblo*.5f,t)
+            +495*Mathf.Min(distancia,1)+520*Mathf.Max(0,distancia-1);
+        float centro=limite-(altura-despeje*(1-t)*(1-t))*.5f;
         Encuadrar(proporcion,(400-32*t+32*arco)*zoom,altura*zoom,
-            -18*arco,Mathf.Max(centro,altura*.5f-142),t);
+            -18*arco,Mathf.Max(centro,altura*.5f-142),viaje);
     }
     static readonly Vector2[] destinos={
         new Vector2(-107,126),new Vector2(116,225),new Vector2(-104,348),new Vector2(130,95)

@@ -1,7 +1,7 @@
 """Empaqueta la D con el puente. La interfaz de Unity dibuja los rótulos táctiles."""
 import struct
 
-def exportar(sc,dest,road):
+def exportar(sc,dest,road,norte=False):
     sc.frame_set(97)
     terreno,campero=({},[]),({},[])
     for ob in sorted(sc.objects,key=lambda o:o.name):
@@ -23,7 +23,8 @@ def exportar(sc,dest,road):
                 e=9 if ob.name=='Quebrada y reflejos' and rgb[1]>180 else efecto
                 v=struct.pack('<fff4B',p.x,p.z,p.y,*rgb,e)
                 ids.append(vs.setdefault(v,len(vs)))
-    for nombre,(vs,ids) in [('RutaD',terreno),('CamperoD',campero)]:
+    piezas=[('RutaNorte',terreno)] if norte else [('RutaD',terreno),('CamperoD',campero)]
+    for nombre,(vs,ids) in piezas:
         print(nombre,len(vs),len(ids)//3,'triángulos',set(p[-1] for p in vs))
         assert 0<len(vs)<=200000
         with (dest/(nombre+'.bytes')).open('wb') as f:
@@ -31,5 +32,5 @@ def exportar(sc,dest,road):
             f.writelines(vs)
             f.write(struct.pack('<%dI'%len(ids),*ids))
     # Puntos de la misma curva que forma la calzada, incluyendo el eje del puente.
-    with (dest/'CaminoD.bytes').open('wb') as f:
+    with (dest/('CaminoNorte.bytes' if norte else 'CaminoD.bytes')).open('wb') as f:
         for p in road:f.write(struct.pack('<ff',p.x,p.y))

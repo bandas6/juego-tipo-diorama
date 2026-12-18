@@ -642,6 +642,11 @@ def scene(L):
     sun=V((-.58,-.41,.70)).normalized()
     R=random.Random(804+ord(L))
     verts=[];faces=[];colors=[]
+    if '--norte' in args:
+        for ob in calim:bpy.data.objects.remove(ob,do_unlink=True)
+        norte=base/'norte.py'
+        exec(compile(norte.read_text(encoding='utf8'),str(norte),'exec'),globals())
+        return
     sky();ground();camino();town();details();markers();flush()
     for ob in calim:bpy.data.objects.remove(ob,do_unlink=True)
     cam=bpy.data.cameras.new('Recorrido')

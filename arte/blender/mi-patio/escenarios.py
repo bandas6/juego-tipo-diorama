@@ -14,6 +14,8 @@ def cielo(zona,h,gira=None):
     if gira:
         bajo,alto=[((255,224,135),(37,154,229)),((255,188,137),(52,55,140)),
                    ((255,176,66),(221,63,111))][zona]
+    if gira=='Altagracia':bajo,alto=(255,237,147),(52,164,213)
+    if gira=='Caldas':bajo,alto=(178,205,224),(70,67,126)
     if gira=='Salento':bajo,alto=(255,208,102),(78,181,224)
     t=max(0,min(1,(h-1.1)/7.5))
     return tuple(round(a*(1-t)+b*t) for a,b in zip(bajo,alto))
@@ -57,7 +59,7 @@ def cielo_y_lomas(zona):
         rod(None,(3.54,9.9,3.18),(3.54,9.9,4.56),.037,ink)
         star(None,(3.54,9.83,4.53),.46,light)
 
-def mosaico(zona,tejo=False):
+def mosaico(zona,tejo=False,canicas=False):
     section('01 · Piso y cenefas')
     oscuro,claro,medio=[('913e33','cf774b','c56140'),('826350','e4bb80','f2d298'),
                         ('44233d','924250','803943')][zona]
@@ -109,6 +111,16 @@ def mosaico(zona,tejo=False):
         a=.128
         o=ball(None,(v.x*cos(a)-v.y*sin(a),v.x*sin(a)+v.y*cos(a),.011),(.292,.139,.005),oscuro,2)
         o['tinta']=6+i
+    if canicas:
+        box(None,(0,-.046,.015),(2.09,2.35,.009),'515268',0)
+        cyl(None,(0,.015,.024),.827,.009,white,m=56)['tinta']=10
+        cyl(None,(0,.015,.035),.803,.009,'315259',m=56)['tinta']=10
+        box(None,(0,-.94,.038),(1.69,.028,.01),lemon,0)['tinta']=10
+        for i in range(7):
+            a=i*pi/3
+            r=.40 if i<6 else 0
+            ball(None,(r*cos(a),r*sin(a),.099),.061,[red,lemon,white,jade,rose,'79bde6',gold][i])['tinta']=10
+        return
     for x in [-.61,.61]:
         for y in [-.45,.45]:
             ball(None,(x,y,.008),(.192,.117,.003),borde,2)
@@ -392,15 +404,15 @@ def montar(zona,mesa,rotulo,ruta,tejo=False,guardar=True,gira=None):
     section('00 · Mueble de competición')
     ancla=rotulo.parent
     if not tejo:
-        for o in [ancla]+mesa:patio.group.objects.link(o)
+        for o in ([ancla]+mesa if gira!='Caldas' else []):patio.group.objects.link(o)
     # Cada decorado comparte las coordenadas locales de la física del sapo.
-    if gira!='Salento':mosaico(zona,tejo)
+    if gira!='Salento':mosaico(zona,tejo,gira=='Caldas')
     if gira=='Salento':
         import salento
         salento.construir()
     elif gira:
         import viajes
-        viajes.construir(zona)
+        viajes.construir(zona,gira)
     elif tejo:
         puestos_tejo(zona)
     else:

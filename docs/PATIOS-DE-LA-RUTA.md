@@ -2,6 +2,10 @@
 
 Propuesta de primera versión para evaluar. Los personajes, sus oficios, las casas y las reglas de los retos son creaciones para el juego. Las referencias respaldan la presencia de esas actividades o rasgos en la región. Ningún personaje representa a una persona real.
 
+## Estado de la primera prueba jugable
+
+[La ruta vertical en Unity](RUTA-VERTICAL.md) llega hasta Medellín. Ya se puede jugar tejo con Inés, sapo con Mauro y canicas con Vera. La terraza y el pasaje tienen modelos de Blender propios. Los récords y victorias de las dos nuevas visitas se guardan por separado. Los recuerdos decorativos de Mauro y Vera, el ensayo con una sola bola y los gestos específicos de cada oficio siguen como propuestas.
+
 ## Qué incluiría
 
 Mantener Cali y el pasaporte. Probar **tres patios visitables, tres anfitriones nuevos y una mecánica nueva** entre Cali y Medellín. Cada parada tiene un reto corto. No hace falta ganar los tres para viajar. Un jugador que entre por Juegos llega al patio correspondiente sin recorrer el mapa. La ruta es una gira con desvíos, no un trazado vial.

@@ -87,7 +87,40 @@ public static class PruebasPasaporte {
         Ver(errores==4,"rechazar resultados imposibles");
         Ver(copia.pasaporte.Sellos==3 && copia.pasaporteTejo.Sellos==3,"nueve sellos independientes");
     }
+    static void ProbarCanicas(){
+        var par=new Canicas(0);
+        par.Lanzar(Vector2.down,0);
+        Ver(!par.rodando,"cancelar");
+        for(int i=1;i<8;i++)par.p[i]=new Vector2(90,120);
+        par.p[1]=new Vector2(0,50);
+        par.p[2]=new Vector2(0,-40);
+        for(int i=3;i<8;i++)par.fuera[i]=true;
+        Ver(Mathf.Abs(par.Contacto(Vector2.down).y-72)<.01f,"primer contacto");
+        par.Lanzar(Vector2.down,1);
+        par.Avanzar(3);
+        Ver(par.fuera[2] && par.puntos[0]==1 && !par.rodando,"doble choque");
+        var cero=new Canicas(0);
+        for(int i=0;i<12;i++){
+            cero.Lanzar(Vector2.down,.16f);
+            cero.Avanzar(3);
+        }
+        Ver(cero.fin && cero.puntos[0]+cero.puntos[1]==0,"empate sin salidas");
+        for(int k=0;k<200;k++){
+            var a=new Canicas(0);var b=new Canicas(1);
+            var az=new System.Random(k);var bz=new System.Random(k);
+            for(int j=0;j<12 && !a.fin;j++){
+                a.ApuntarCPU(az);b.ApuntarCPU(bz);
+                a.Avanzar(3);
+                for(int paso=0;paso<90;paso++)b.Avanzar(1f/30);
+                Ver(!a.rodando && !b.rodando && a.puntos[0]==b.puntos[1] && a.puntos[1]==b.puntos[0],"simetría");
+                Ver(a.puntos[0]+a.puntos[1]==Array.FindAll(a.fuera,x=>x).Length && !a.fuera[0],"una salida por objetivo");
+            }
+            Ver(a.fin && b.fin,"límite de tiros");
+        }
+        Debug.Log("Canicas OK · 400 duelos, contacto, simetría y empate");
+    }
     public static void Ejecutar(){
+        ProbarCanicas();
         MedirAnfitriones();
         var liga=LigaSiloe.Leer("{\"experiencia\":99,\"copas\":1}");
         var libreta=liga.pasaporte;

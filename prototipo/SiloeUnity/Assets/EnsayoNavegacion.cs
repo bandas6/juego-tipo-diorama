@@ -116,8 +116,66 @@ public sealed partial class Tejo {
         yield return Captura("SalentoPatio");
         Ver(!court.cam.orthographic && court.cam.cullingMask!=1<<30,"cámara de la cancha");
         yield return EnsayarSalento();
+        var sellos=JsonUtility.ToJson(liga.pasaporte);
         Deslizar(95);
-        Ver(escalaViaje==0 && mode==Mode.Viaje,"ir a Medellín");
+        Ver(EnMauro && CalleRuta && Rival==Grada.Mauro,"Altagracia");
+        yield return Captura("RutaAltagracia");
+        AccionViaje(SalidaViaje.center,true);
+        while(llegadaViaje>0)yield return null;
+        yield return Captura("RutaTerraza");
+        AccionViaje(SalidaViaje.center,true);
+        Ver(mode==Mode.Sapo && tipoMesa==MesaSapo.Alameda && rondasSapo==2,"tres bocas");
+        leccion=-1;revelar=zoom=0;VistaSapo();
+        yield return Captura("RutaMauro");
+        for(int k=0;k<24;k++){
+            Ver(turn==k/6%2 && round==1+k/12,"seis por turno");
+            if(turn==0){power=.65f;target=Argolla.ApuntarJugador(0,power,0,true,tipoMesa);SoltarArgolla();}
+            else{elapsed=1;AccionSapo(default,false,false,false);}
+            for(int j=0;j<4000 && faseSapo==FaseSapo.Vuelo;j++)AccionSapo(default,false,false,false);
+            Ver(faseSapo==FaseSapo.Resultado,"contacto en Altagracia");
+            elapsed=2;AccionSapo(default,false,false,false);
+        }
+        Ver(faseSapo==FaseSapo.Final && Local.visitasMauro==1 && Local.marcaMauro==points[0],"resultado de Mauro");
+        yield return Captura("RutaFinMauro");
+        AccionResultadoViaje(SiguienteEscala.center,true);
+        Ver(CalleRuta && EnVera && Rival==Grada.Vera,"Caldas");
+        yield return Captura("RutaCaldas");
+        Deslizar(-100);
+        while(ajustando)yield return null;
+        Ver(CalleRuta && EnMauro,"volver al corregimiento");
+        Deslizar(110);
+        while(ajustando)yield return null;
+        Ver(CalleRuta && EnVera,"volver al pueblo");
+        AccionViaje(SalidaViaje.center,true);
+        while(llegadaViaje>0)yield return null;
+        yield return Captura("RutaPasaje");
+        AccionViaje(SalidaViaje.center,true);
+        var linea=EnTiza(canicas.p[0]);
+        AccionViaje(linea,true);AccionViaje(linea,false,true);
+        Ver(!canicas.rodando && canicas.tiros==0,"cancelación");
+        yield return Captura("RutaCanicas");
+        AccionViaje(linea,true);
+        AccionViaje(linea+Vector2.up*84,false,true);
+        Ver(canicas.rodando,"soltar");
+        for(int n=0;!canicas.fin && n<50000;n++){
+            if(!canicas.rodando)canicas.ApuntarCPU(azarCanicas);
+            AccionCanicas(default,false,false,false);
+        }
+        Ver(canicas.fin && Local.visitasVera==1 && canicas.tiros<=12,"final de canicas");
+        Ver(sellos==JsonUtility.ToJson(liga.pasaporte),"nueve sellos independientes");
+        yield return Captura("RutaFinVera");
+        AccionViaje(RepetirCiudad.center,true);
+        Ver(canicas.turno==1,"abre Vera");
+        AccionViaje(RegresarCali.center,true);
+        AccionViaje(VolverCalle.center,true);
+        Ver(CalleRuta && EnVera,"salir al pasaje");
+        Debug.Log("Norte OK · dos patios, sapo y canicas");
+        Deslizar(95);
+        while(ajustando)yield return null;
+        Ver(escalaViaje==0 && mode==Mode.Viaje && plazaMedellin,"ir a Medellín");
+        yield return Captura("RutaMedellin");
+        AccionViaje(SalidaViaje.center,true);
+        Ver(!plazaMedellin && viajeTejo,"mirador de flores");
         yield return Captura("RutaEscala");
         AccionViaje(PieCali(0).center,true);
         Ver(panelRuta==PanelRuta.Juegos,"catálogo en visita");
@@ -127,7 +185,10 @@ public sealed partial class Tejo {
         Ver(escalaViaje==1,"una parada");
         Deslizar(130);Deslizar(150);
         Ver(escalaViaje==2 && mode==Mode.Viaje,"fin de ruta");
-        Deslizar(-130);Deslizar(-130);Deslizar(-130);Deslizar(-130);
+        for(int i=0;i<Pasaporte.Ruta.Length;i++){
+            Deslizar(-130);
+            while(ajustando)yield return null;
+        }
         while(ajustando)yield return null;
         Ver(modoMapa() && zona==0,"volver por gesto");
         int antes=preferenciasVista;
@@ -150,12 +211,12 @@ public sealed partial class Tejo {
         ElegirCopa(0);
         Tocar(PieCali(1));
         yield return Captura("RutaDestinos");
-        Tocar(FilaMenu(2));
+        Tocar(FilaMenu(panelRuta==PanelRuta.Destinos?Pasaporte.Posicion(1):2));
         Ver(escalaViaje==1 && mode==Mode.Viaje,"Bogotá desde lista");
         AccionViaje(PistaPrevia.center,true);AccionViaje(PistaPrevia.center,false,true);
         Ver(escalaViaje==0,"flecha hacia Medellín");
         AccionViaje(PieCali(1).center,true);
-        AccionViaje(FilaMenu(3).center,true);
+        AccionViaje(FilaMenu(Pasaporte.Posicion(2)).center,true);
         Ver(escalaViaje==2,"cambio por lista en visita");
         AccionViaje(RegresarCali.center,true);revelar=0;
         liga.Actual(jugador,0).Registrar(6,3,1);
@@ -177,9 +238,13 @@ public sealed partial class Tejo {
             AccionPatio(Volver.center,true,true,false);
             Ver(mode==Mode.Ciudad && panelRuta==PanelRuta.Juegos,"retorno "+i);
         }
+        Tocar(FilaMenu(5));
+        Ver(EnVera && dentroZaguan,"acceso directo por Juegos");
+        AccionViaje(RegresarCali.center,true);revelar=0;
+        Tocar(PieCali(0));
         Tocar(TodasCopas);
         yield return Captura("RutaCopas");
-        Tocar(FilaMenu(2));
+        Tocar(FilaMenu(panelRuta==PanelRuta.Destinos?Pasaporte.Posicion(1):2));
         Ver(modoMapa() && mapaDomino,"selección de copa");
         yield return Captura("RutaPareja");
         Tocar(PieCali(2));AccionCiudad(default,true);

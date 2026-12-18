@@ -1,5 +1,42 @@
 # Una ruta vertical entre ciudades, pueblos y corregimientos
 
+## De Salento al valle de Aburrá
+
+El mapa recorre Cali, Salento, Altagracia, Caldas y Medellín. Representa un viaje con desvíos. Las distancias son de juego. Bogotá y Cartagena siguen disponibles mediante las señales y el menú **Viajar**. El dedo trae la siguiente parada al deslizar hacia abajo. Se puede volver hacia arriba o usar Cámara estable para cambiar de destino al soltar.
+
+- En el corregimiento de **Altagracia**, Pereira, Mauro recibe al jugador en una terraza con cafetales, alero de zinc y guadua. El mueble de tres bocas conserva las colisiones y la puntuación de Alameda. Hay dos rondas de seis argollas por participante.
+- En **Caldas**, Antioquia, Vera invita a jugar canicas bajo el toldo de la tienda de loza. La vista pasa del círculo en el suelo del patio a un tablero cenital táctil. Se alternan lanzamientos con siete objetivos. El primero en sacar cuatro gana. Si se agotan seis tiros por persona, se comparan las puntuaciones. En la revancha empieza el otro participante.
+- En **Medellín**, las cabinas cruzan la ladera sobre el Mirador de Flores. Javier recibe al jugador. Si se juega con Javier, lo recibe Nina. El patio abre las tres modalidades de la gira.
+
+El progreso de los dos duelos locales se guarda al terminar. Las visitas conservan las copas de Cali, los nueve sellos de la gira y los dieciséis personajes seleccionables. [Referencias regionales y propuestas pendientes](PATIOS-DE-LA-RUTA.md).
+
+### Prueba en el 2201117TL
+
+[Capturas del mapa en Android](../prototipo/SiloeUnity/capturas/club/Norte-Android.png). En la beta B04DFAA8, cuatro gestos de Cali a Medellín dieron 99 cuadros en 3319 ms según el registro de Unity, una media de 29,8 FPS durante esos movimientos. El viaje conservó el nivel 19, tres duelos pendientes y el récord de Salento. Se volvió desde Medellín a Caldas y Altagracia, se entró a ambos patios y se jugó el primer intercambio de canicas. El marcador quedó 1 a 1 y se salió antes de guardar una victoria o derrota. La tanda completa de sapo con Mauro y el desenlace con Vera se probaron con perfiles temporales de Windows.
+
+[Capturas de los patios y de canicas en Android](../prototipo/SiloeUnity/capturas/club/Patios-Norte-Android.png). La terraza corresponde a B04DFAA8. El pasaje y el tablero corresponden a **156A0D69**, instalada en el mismo equipo. En esta última se corrigió el material de una bola que seguía visible en el decorado al iniciar el duelo. Se comprobó el acceso por **Juegos → Canicas** y el regreso al mapa de Caldas.
+
+### Fuentes y pruebas
+
+[Mapa del norte](../arte/blender/ruta-vertical/RutaNorte.blend) · [Terraza](../arte/blender/mi-patio/ViajeAltagracia.blend) · [Pasaje](../arte/blender/mi-patio/ViajeCaldas.blend) · [Actores articulados](../arte/blender/cancha-siloe/Grada-Norte.blend) · [Lámina de trabajo generada con IA](../arte/krita/grada/Norte.png)
+
+El segundo tramo usa una malla CAL1 de 126 191 vértices y 60 949 triángulos. Cada mitad del diorama se deja de dibujar al salir del encuadre, aunque ambas mallas permanecen en memoria. El campero toma su posición de las curvas exportadas. El pasaje y la terraza comparten el espacio de la cámara de sapo y se cargan de uno en uno.
+
+Desde la raíz, con Blender 5.3, Node, Playwright y Chrome disponibles, se regeneran así.
+
+```powershell
+$blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
+node arte/krita/grada/alameda.cjs --norte
+& $blender -b --factory-startup --python-exit-code 1 --python arte/blender/cancha-siloe/animar_grada.py -- --norte
+& $blender -b --factory-startup --python-exit-code 1 --python arte/blender/ruta-vertical/mapas.py -- D --unity --norte
+& $blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --gira Altagracia
+& $blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --gira Caldas
+.\prototipo\SiloeUnity\Verificar.ps1 -Prueba Navegacion
+.\prototipo\SiloeUnity\Verificar.ps1 -Prueba Android
+```
+
+El ensayo de navegación recorre los patios y comprueba entrada, salida, revancha, cambio de sentido y marcadores en dos tamaños verticales. Las pruebas de canicas incluyen 200 pares de partidas con turnos invertidos, doble choque, cancelación y empate. El contacto comparte el cálculo de billar con radio y transferencia de impulso propios.
+
 ## Paradas con personajes
 
 **Beta 9FC3D293 en el 2201117TL** · [Vídeo de 17 segundos sin audio](../prototipo/SiloeUnity/capturas/club/Paradas-Android.mp4) · [Fotogramas de Cali, el puente y Salento](../prototipo/SiloeUnity/capturas/club/Paradas-Android.png)
@@ -35,15 +72,15 @@ El recorrido continuo cubre el primer tramo. Medellín, Bogotá y Cartagena cons
 
 ## Ruta y accesos
 
-La ruta actual es Cali → Salento → Medellín → Bogotá → Cartagena. Puedes desplazarte en ambos sentidos o saltar directamente desde **Viajar**. [Primera versión de Salento en Android](../prototipo/SiloeUnity/capturas/club/Salento-Android.png) incorpora el primer pueblo y conserva los nueve sellos de las tres ciudades. Su duelo de tejo tiene un premio propio.
+La ruta actual es Cali → Salento → Altagracia → Caldas → Medellín → Bogotá → Cartagena. Puedes desplazarte en ambos sentidos o saltar directamente desde **Viajar**. [Primera versión de Salento en Android](../prototipo/SiloeUnity/capturas/club/Salento-Android.png) incorpora el primer pueblo y conserva los nueve sellos de las tres ciudades. Su duelo de tejo tiene un premio propio.
 
-**Juegos** abre las cinco actividades de Mi Patio y ofrece las copas de Cali por separado. **Continuar** aparece cuando hay duelos guardados. **Ver rivales** abre el recorrido de la copa seleccionada. El botón de juego muestra la actividad y el lugar cuando empieza un duelo nuevo.
+**Juegos** abre las cinco actividades de Mi Patio, da acceso directo a las canicas de Vera y ofrece las copas de Cali por separado. **Continuar** aparece cuando hay duelos guardados. **Ver rivales** abre el recorrido de la copa seleccionada. El botón de juego muestra la actividad y el lugar cuando empieza un duelo nuevo.
 
 [Maqueta interactiva de navegación](ux/ruta.html) · [Diagnóstico y prueba con jugadores](ux/PRUEBA.md) · [Investigación de patios, juegos y personajes](PATIOS-DE-LA-RUTA.md)
 
 ## Ampliación propuesta
 
-Desde Cali se ve el letrero del próximo destino. Después de Salento se propone añadir Altagracia y Caldas antes de Medellín. Al arrastrar hacia abajo y soltar, la cámara avanza una parada o vuelve al punto de partida. El movimiento se limita al diorama. El panel inferior mantiene el juego, el rival y la acción principal al alcance del pulgar.
+Desde Cali se ve el letrero del próximo destino. Después de Salento se pasa por Altagracia y Caldas antes de Medellín. Al arrastrar hacia abajo y soltar, la cámara avanza una parada o vuelve al punto de partida. El movimiento se limita al diorama. El panel inferior mantiene el juego, el rival y la acción principal al alcance del pulgar.
 
 En Medellín, el cable lleva la vista hasta Javier el Paisa y el Mirador de Flores. El anfitrión invita al reto local. Quien prefiera tejo o dominó puede cambiar de juego antes de entrar. De vuelta de la partida se conserva el destino, con el sello ganado y la próxima parada a la vista. Mi Patio y los duelos pendientes siguen accesibles desde cualquier parada.
 
@@ -65,6 +102,6 @@ La dificultad puede subir por decisiones del rival, precisión o formato de mesa
 ## Criterios de prueba y próximos pasos
 
 1. En Unity, comprobar el gesto sobre los rótulos. Una pulsación de barrio se confirma al soltar en el mismo objetivo. Si el dedo se aleja más de 10 unidades de interfaz se descarta el toque. A partir de 52 unidades en vertical y con predominio vertical, la vista cambia una sola parada. Perder el foco o detectar otro dedo cancela el gesto. Los controles fuera del diorama conservan el toque directo.
-2. Repetir el recorrido de Cali a Salento con tejo y los tres juegos seleccionados en el mapa. Reutilizar la entrada de `Gira.cs` y conservar las marcas de `Pasaporte.cs`. Para Medellín hacen falta una vista de llegada y el enlace visual con el escenario existente. Usar una transición corta entre ambas vistas, con solo el destino actual y el vecino cargados. Con Cámara estable cambiar de vista sin desplazamiento.
+2. Repetir el recorrido de Cali a Salento con tejo y los tres juegos seleccionados en el mapa. Reutilizar la entrada de `Gira.cs` y conservar las marcas de `Pasaporte.cs`. En Medellín, comprobar la llegada al Mirador de Flores desde las cabinas y la vuelta a Caldas. Medir si conviene dividir las mallas cuando se extienda el viaje. Con Cámara estable cambiar de vista sin desplazamiento.
 3. Comparar en el 2201117TL la ruta vertical y el acceso directo. Probar el gesto desde cada barrio, cambios de dirección, desplazamientos cortos y vuelta a la partida pendiente. Verificar que ningún arrastre abra un duelo, que el sello se conserve y que se pueda volver al patio con un toque. Medir los tiempos de cuadro y la memoria al hacer diez viajes de ida y vuelta.
 4. Evaluar si alguien que ve el mapa por primera vez encuentra la siguiente parada, identifica el juego destacado y vuelve a Cali sin ayuda. Decidir después si conviene producir el resto de las vistas en Blender.

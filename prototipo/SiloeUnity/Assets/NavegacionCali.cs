@@ -14,9 +14,9 @@ public sealed partial class Tejo {
     Rect VerRivales=>new Rect(293,MapaH+SelectorH+4,95,46);
     Rect PistaSiguiente=>new Rect(255,78,129,44);
     Rect PistaPrevia=>new Rect(12,78,129,44);
-    float PasoMenu=>Mathf.Min(97,(H-197)/5);
+    float PasoMenu=>Mathf.Min(97,(H-197)/(panelRuta==PanelRuta.Destinos?Pasaporte.Ruta.Length:6));
     Rect FilaMenu(int i)=>new Rect(16,116+i*PasoMenu,368,PasoMenu-10);
-    Rect TodasCopas=>new Rect(16,130+5*PasoMenu,368,54);
+    Rect TodasCopas=>new Rect(16,130+6*PasoMenu,368,54);
     void ElegirCopa(int i){
         if(juegoCali==i && Disponible)return;
         juegoCali=i;
@@ -30,6 +30,11 @@ public sealed partial class Tejo {
         int id=Pasaporte.Ruta[destino];
         if(mode==Mode.Ciudad)AbrirPasaporte(destino:id);
         else CambiarEscala(id);
+        if(id==0 && !desdeVitrina){
+            plazaMedellin=true;
+            llegadaViaje=0;
+            VistaViaje();
+        }
     }
     // Solo el diorama inicia gestos. Soltar sobre una acción nunca la ejecuta.
     bool GestoRuta(Vector2 p,bool down,bool up,bool visita){
@@ -39,7 +44,7 @@ public sealed partial class Tejo {
         }
         int actual=visita?Pasaporte.Posicion(escalaViaje):-1;
         if(down){
-            gestoRuta=!(cantidadDuelos>0 && BotonDuelos.Contains(p)) && p.y>=73 && p.y<(visita?(EnSalento?AlturaViaje-5:FichaDelViaje.yMin):MapaH-6);
+            gestoRuta=!(cantidadDuelos>0 && BotonDuelos.Contains(p)) && p.y>=73 && p.y<(visita?(PlazaNorte?AlturaViaje-5:FichaDelViaje.yMin):MapaH-6);
             inicioRuta=p;
             arrastreRuta=false;
         }
@@ -50,16 +55,17 @@ public sealed partial class Tejo {
         if(arrastreRuta && SobreRuta && !CamaraEstable && (vertical || recorriendo)){
             float distancia=Mathf.Max(170,(visita?AlturaViaje:MapaH)*.65f);
             // En IMGUI Y crece hacia abajo. Tirar del mapa hacia abajo revela el norte.
-            float avance=Mathf.Clamp01((visita?-delta.y:delta.y)/distancia);
-            if(avance>0 || recorriendo)MostrarTramo(visita?1-avance:avance);
+            float avance=Mathf.Clamp(delta.y/distancia,-1,1);
+            float destino=Mathf.Clamp(ParadaActual+avance,0,4);
+            if(destino!=ParadaActual || recorriendo)MostrarTramo(destino);
         }
         if(!up)return true;
         gestoRuta=false;
         if(arrastreRuta){
             bool confirmar=Mathf.Abs(delta.y)>=52 && vertical;
             if(recorriendo){
-                bool cambia=confirmar && (visita?delta.y<0:delta.y>0);
-                AjustarTramo(visita!=cambia?1:0);
+                int paso=confirmar?(delta.y>0?1:-1):0;
+                AjustarTramo(Mathf.Clamp(ParadaActual+paso,0,4));
             }else if(confirmar){
                 if(delta.y>0)MoverRuta(actual+1);
                 else if(visita)MoverRuta(actual-1);
@@ -69,8 +75,8 @@ public sealed partial class Tejo {
         if(actual+1<Pasaporte.Ruta.Length && PistaSiguiente.Contains(inicioRuta) && PistaSiguiente.Contains(p))
             IrPorCarretera(actual+1);
         else if(actual>0 && PistaPrevia.Contains(inicioRuta) && PistaPrevia.Contains(p))
-            MoverRuta(actual-1);
-        else if(EnSalento && !dentroZaguan && PuertaSalento.Contains(inicioRuta) && PuertaSalento.Contains(p))EntrarZaguan();
+            IrPorCarretera(actual-1);
+        else if(CalleRuta && PuertaSalento.Contains(inicioRuta) && PuertaSalento.Contains(p))EntrarZaguan();
         else if(!visita){
             int id=ParadaEn(p);
             if(id>=0 && id==ParadaEn(inicioRuta)){
@@ -129,13 +135,18 @@ public sealed partial class Tejo {
         }
         if(!down || Input.touchCount>1)return;
         if(panelRuta==PanelRuta.Juegos && TodasCopas.Contains(p)){panelRuta=PanelRuta.Copas;return;}
-        int total=panelRuta==PanelRuta.Juegos?mesasJuegos.Length:panelRuta==PanelRuta.Destinos?Pasaporte.Ruta.Length:3;
+        int total=panelRuta==PanelRuta.Juegos?mesasJuegos.Length+1:panelRuta==PanelRuta.Destinos?Pasaporte.Ruta.Length:3;
         for(int i=0;i<total;i++){
             if(!FilaMenu(i).Contains(p))continue;
             var origen=panelRuta;
             panelRuta=PanelRuta.Mapa;
             if(origen==PanelRuta.Destinos){
                 MoverRuta(i);
+                return;
+            }
+            if(origen==PanelRuta.Juegos && i==mesasJuegos.Length){
+                MoverRuta(Pasaporte.Posicion(Pasaporte.Caldas));
+                EntrarZaguan();
                 return;
             }
             DejarVisita();
@@ -189,10 +200,11 @@ public sealed partial class Tejo {
             for(int j=0;j<Pasaporte.Ruta.Length;j++){
                 int i=Pasaporte.Ruta[j];
                 var r=FilaMenu(j);
-                RotuloMenu(r,Pasaporte.Nombres[i],i==Pasaporte.Salento?"TEJO  •  EL ZAGUÁN DE INÉS":"TEJO  •  SAPO  •  DOMINÓ");
+                RotuloMenu(r,Pasaporte.Nombres[i],i==Pasaporte.Salento?"TEJO  •  EL ZAGUÁN DE INÉS":
+                    i==Pasaporte.Altagracia?"SAPO  •  LA TERRAZA DE MAURO":i==Pasaporte.Caldas?"CANICAS  •  EL PASAJE DE VERA":"TEJO  •  SAPO  •  DOMINÓ");
                 Dibujo(medallas[Pasaporte.Anfitrion(i,jugador)],Cuadro(new Vector2(50,r.center.y),50));
             }
-            Title("ARRASTRA HACIA ABAJO PARA AVANZAR",FilaMenu(4).center.y,12,gold);
+            Title("ARRASTRA HACIA ABAJO PARA AVANZAR",FilaMenu(Pasaporte.Ruta.Length-1).yMax+29,12,gold);
             return;
         }
         for(int i=0;i<(juegos?mesasJuegos.Length:3);i++){
@@ -201,6 +213,9 @@ public sealed partial class Tejo {
             IconoJuego(i,new Vector2(50,r.center.y));
         }
         if(juegos){
+            var caldas=FilaMenu(mesasJuegos.Length);
+            RotuloMenu(caldas,"CANICAS","CALDAS  •  DUELO CONTRA VERA");
+            Dibujo(medallas[Grada.Vera],Cuadro(new Vector2(50,caldas.center.y),47));
             Button(TodasCopas,"COPAS DE CALI",jade,18);
             IconoCiudad("copa",new Vector2(50,TodasCopas.center.y),30,gold);
         }

@@ -6,6 +6,7 @@ public sealed partial class Tejo {
     Rect PuertaSalento=>new Rect(60,Mathf.Max(123,AlturaViaje*.5f-93),280,178);
     Rect VolverCalle=>new Rect(291,17,93,48);
     void EntrarZaguan(){
+        if(plazaMedellin){CambiarEscala(0);return;}
         dentroZaguan=true;
         sonido.CampanaTaller();
         llegadaViaje=CamaraEstable?0:1;
@@ -25,9 +26,9 @@ public sealed partial class Tejo {
     }
     void PintarSalento(){
         if(!recorriendo){
-            PistaRuta(1);
+            PistaRuta(ParadaActual);
             Card(new Rect(83,17,200,48),jade,13);
-            Text(new Rect(83,17,200,48),"SALENTO  •  QUINDÍO",15,paper);
+            Text(new Rect(83,17,200,48),EnMauro?"ALTAGRACIA  •  PEREIRA":EnVera?"CALDAS  •  ANTIOQUIA":plazaMedellin?"MEDELLÍN":"SALENTO  •  QUINDÍO",EnSalento?15:13,paper);
         }
         if(dentroZaguan && llegadaViaje>0){
             float opacidad=1-Mathf.Clamp01(Mathf.Abs(llegadaViaje-.72f)/.11f);
@@ -39,15 +40,26 @@ public sealed partial class Tejo {
         Fill(new Rect(0,AlturaViaje-4,400,PieViaje+28),gold,23);
         Fill(new Rect(0,AlturaViaje,400,PieViaje+25),ink,22);
         float y=AlturaViaje+35;
-        Dibujo(medallas[Grada.Ines],Cuadro(new Vector2(51,y),62));
-        Text(new Rect(84,y-24,299,20),"TEJO  •  5 RONDAS",13,gold);
-        Text(new Rect(84,y-4,299,28),"EL ZAGUÁN DE INÉS",19,paper);
+        Dibujo(medallas[Rival],Cuadro(new Vector2(51,y),62));
+        Text(new Rect(84,y-24,299,20),EnMauro?"SAPO  •  2 RONDAS DE 6":EnVera?"CANICAS  •  PRIMERO A 4":plazaMedellin?"TEJO  •  SAPO  •  DOMINÓ":"TEJO  •  5 RONDAS",13,gold);
+        Text(new Rect(84,y-4,299,28),Pasaporte.Lugares[escalaViaje],EnMauro?17:19,paper);
         var info=Centrar(H-141,362,32);
         Fill(info,uva,13);
-        Text(info,Local.victoriasSalento==0?"GANA EL LETRERO «EL ZAGUÁN»":"RÉCORD  "+Local.marcaSalento+"   •   VICTORIAS  "+Local.victoriasSalento,14,gold);
-        Button(SalidaViaje,!dentroZaguan?"ENTRAR AL PATIO":llegadaViaje>0?"AL PATIO...":"JUGAR TEJO CON INÉS",gold,19);
+        Text(info,EnMauro?(Local.visitasMauro==0?"CORREGIMIENTO  •  TRES BOCAS":"RÉCORD "+Local.marcaMauro+"  •  VICTORIAS "+Local.victoriasMauro):
+            EnVera?(Local.visitasVera==0?"SACA LAS BOLAS DEL CÍRCULO":"RÉCORD "+Local.marcaVera+"  •  VICTORIAS "+Local.victoriasVera):
+            plazaMedellin?"GANA UN SELLO POR JUEGO":Local.victoriasSalento==0?"GANA EL LETRERO «EL ZAGUÁN»":"RÉCORD  "+Local.marcaSalento+"   •   VICTORIAS  "+Local.victoriasSalento,14,gold);
+        Button(SalidaViaje,!dentroZaguan?"ENTRAR AL PATIO":llegadaViaje>0?"AL PATIO...":EnMauro?"JUGAR SAPO CON MAURO":EnVera?"JUGAR CANICAS CON VERA":"JUGAR TEJO CON INÉS",gold,EnVera?17:19);
         PintarPieRuta();
         GUI.matrix=matriz;
+    }
+    void ResultadoMauro(){
+        float y=H*.668f;
+        Card(Centrar(y,354,88),ink,17);
+        Title(points[0]>points[1]?"¡GANASTE!":points[0]==points[1]?"EMPATE":"GANÓ MAURO",y-17,21,gold);
+        Title("ALTAGRACIA  •  RÉCORD "+Local.marcaMauro,y+16,16,paper);
+        Button(SiguienteEscala,"IR A CALDAS",gold,18);
+        Button(RepetirCiudad,"REVANCHA",jade,15);
+        Button(VerCiudades,"VER PATIO",uva,15);
     }
     void ResultadoSalento(){
         float y=H*.653f;
@@ -55,7 +67,7 @@ public sealed partial class Tejo {
         Title(selloNuevo?"¡LETRERO GANADO!":points[0]>points[1]?"¡GANASTE!":points[0]==points[1]?"EMPATE":"GANÓ INÉS",y-37,20,gold);
         Title(selloNuevo?"EL ZAGUÁN":"SALENTO  •  RÉCORD "+Local.marcaSalento,y,18,paper);
         Title(selloNuevo?"MI PATIO  •  MI LOCAL  •  ESTILO":Recibo+"  •  +"+premio.xp+" XP",y+35,13,paper);
-        Button(SiguienteEscala,"IR A MEDELLÍN",gold,18);
+        Button(SiguienteEscala,"IR A ALTAGRACIA",gold,18);
         Button(RepetirCiudad,"REVANCHA",jade,15);
         Button(VerCiudades,"VER PATIO",uva,15);
     }
