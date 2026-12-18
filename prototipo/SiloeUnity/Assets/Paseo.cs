@@ -118,6 +118,7 @@ public sealed partial class Tejo {
                 if(EntradaNegocio.Contains(p)){AbrirNegocio();return;}
                 if(EntradaCopas.Contains(p)){Visitar(Lugar.Vitrina);return;}
                 if(DecorarPatio.Contains(p)){AbrirTaller(false);return;}
+                if(EntradaEscuela.Contains(p)){AbrirEscuela();return;}
                 if(Ficha.Contains(p)){
                     fichaVista=jugador;
                     seleccionCiudad=false;
@@ -194,6 +195,7 @@ public sealed partial class Tejo {
             AccesoColeccion();
             EntradaTaller();
             PerfilPatio();
+            ResumenEscuela();
             return;
         }
         Card(Volver,paper,15);

@@ -120,6 +120,7 @@ public sealed partial class Tejo {
         }
         if(leccionBillar || (turn==1 && round==TandasBillar)){
             faseBillar=FaseBillar.Final;
+            if(leccionBillar && points[0]>0)ResolverClase(3);
             if(!Dos && !leccionBillar)Pagar(3,points[0].CompareTo(points[1]),false);
             sonido.musica.Final(points[0],points[1]);
             return;

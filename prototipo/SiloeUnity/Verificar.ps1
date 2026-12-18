@@ -28,7 +28,7 @@ function Invoke-PruebaUnity {
     $marcas=if($Registro -eq 'perfiles'){
         'Perfiles en memoria OK','144 duelos','Guardado aislado OK'
     }elseif($Registro -like 'prueba*'){
-        'Guardado aislado OK','Perfiles en memoria OK','Ensayo completo','Seguir jugando OK','Tejo en curso OK','Sapo en curso OK','Reglas en pausa OK'
+        'Guardado aislado OK','Perfiles en memoria OK','Ensayo completo','Seguir jugando OK','Tejo en curso OK','Sapo en curso OK','Reglas en pausa OK','Recuerdo 3D OK','Escuela OK'
         ('Domin'+[char]0xF3+' en curso OK')
         if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos','Ritmo local OK' }
     }else{

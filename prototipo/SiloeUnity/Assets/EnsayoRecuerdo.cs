@@ -30,6 +30,7 @@ public sealed partial class Tejo {
         AccionRecuerdo(dedo+Vector2.right*81,false,true,false);
         AccionRecuerdo(dedo+Vector2.right*81,false,false,true);
         Ver(!girandoRecuerdo && Quaternion.Angle(rot,recuerdoGrande.transform.localRotation)>100,"rotación");
+        if(vista)yield return Captura("GiroPremio"+clave);
         if(vista && clave==0)yield return Captura("CabinaGirando");
         AccionRecuerdo(vista?Volver.center:SalidaViaje.center,true,true,false);
         Ver(!viendoRecuerdo && !recuerdoGrande.gameObject.activeSelf && cam.cullingMask==mascara &&

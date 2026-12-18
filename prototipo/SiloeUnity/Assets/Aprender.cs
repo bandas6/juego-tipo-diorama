@@ -44,7 +44,7 @@ public sealed partial class Tejo {
         new Rect(i==0 || i==3?25:204,H*.526f+(i>2?122:0)-25,171,50);
     Rect SalirEnsayo=>new Rect(12,16,86,51);
     bool volverAjustes,eraCiudad,compartidoPrevio;
-    string RegresoEnsayo=>volverAjustes?"VOLVER A AJUSTES":"MI PATIO";
+    string RegresoEnsayo=>volverAjustes?VolverDeClase:"MI PATIO";
     void PracticarMesa(int juego,bool desdeAjustes){
         volverAjustes=desdeAjustes;
         eraCiudad=mode==Mode.Ciudad;
@@ -86,6 +86,7 @@ public sealed partial class Tejo {
     float MetaPractica=>leccion==0?.68f:.65f;
     void CargarCalidad(){
         LeerAyudas();
+        LeerEscuela();
         anchoInicial=Screen.width;
         calidad=Mathf.Clamp(DatosLocales.GetInt(ClaveCalidad,1),0,2);
         AplicarCalidad();
@@ -108,6 +109,7 @@ public sealed partial class Tejo {
     }
     void Preferencias(){
         Fill(new Rect(0,0,400,H),new Color(.08f,.035f,.128f,.95f));
+        if(escuela){PanelEscuela();return;}
         if(viendoAyudas){PanelAyudas();return;}
         Title("AJUSTES",H*.104f,30,gold);
         Button(AbrirAyudas,"AYUDAS",uva,14);
@@ -123,6 +125,7 @@ public sealed partial class Tejo {
         Button(FinPractica,"VOLVER A LA ROCOLA",gold,17);
     }
     void AccionPreferencias(Vector2 p,bool down){
+        if(escuela){TocarEscuela(p,down);return;}
         if(viendoAyudas){AccionAyudas(p,down);return;}
         if(down && AbrirAyudas.Contains(p)){viendoAyudas=true;return;}
         if(Input.GetKeyDown(KeyCode.Escape) || (down && FinPractica.Contains(p))){ajustes=false;return;}
@@ -138,7 +141,7 @@ public sealed partial class Tejo {
         }
         for(int i=0;i<5;i++){
             if(!Clase(i).Contains(p))continue;
-            if(i<3)Ensenar(i,true);else PracticarMesa(i,true);
+            IniciarPractica(i);
             return;
         }
     }
@@ -174,7 +177,7 @@ public sealed partial class Tejo {
             if(Ejemplo(1).Contains(p)){elegidaClase=true;consejo="AHORA ELIGE UN EXTREMO";}
             else if(Ejemplo(0).Contains(p)){elegidaClase=false;consejo="BUSCA CINCO PUNTOS";}
             else if(elegidaClase && LadoClase(true).Contains(p))consejo="EL 5 NO ENCAJA CON EL 3";
-            else if(elegidaClase && LadoClase(false).Contains(p)){acierto=true;consejo="¡BIEN! EL CINCO CON EL CINCO";}
+            else if(elegidaClase && LadoClase(false).Contains(p)){acierto=true;ResolverClase(2);consejo="¡BIEN! EL CINCO CON EL CINCO";}
             return;
         }
         if(Input.touchCount>1 || (Input.touchCount==1 && Input.GetTouch(0).phase==TouchPhase.Canceled) || (tensando && !up && !held)){
@@ -202,6 +205,7 @@ public sealed partial class Tejo {
         // se envía este tiro a la partida, el rival, la economía o las copas.
         resultadoClase=SimularEjemplo();
         bool bien=fuerza && recto && centro;
+        if(bien)ResolverClase(leccion);
         acierto|=bien;
         consejo=bien?"¡BUEN GESTO!":!fuerza?(ensayada<MetaPractica?"DALE MÁS FUERZA":"BAJA LA FUERZA"):
             !recto?"JALA EN LÍNEA RECTA":"SUELTA CON LA AGUJA EN EL CENTRO";
@@ -263,6 +267,6 @@ public sealed partial class Tejo {
             resultadoClase!=null?"ENSAYO • "+resultadoClase+" • PUEDES REPETIR":
             RitmoClase.Guiado?"La aguja aparece en la tercera ronda.":"Suelta cuando la aguja cruce el centro.";
         Text(Centrar(H*.826f,385,26),ayuda,13,paper);
-        Button(FinPractica,acierto?(ajustes?"VOLVER A AJUSTES":"¡A JUGAR!"):"SALTAR PRÁCTICA",acierto?gold:uva,18);
+        Button(FinPractica,acierto?(ajustes?VolverDeClase:"¡A JUGAR!"):"SALTAR PRÁCTICA",acierto?gold:uva,18);
     }
 }

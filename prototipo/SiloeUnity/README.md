@@ -36,7 +36,7 @@ Elige a un anfitrión como personaje y otro rival ocupará su lugar. La selecci�
 
 Antes del duelo toca **Ver premio** o el contador de sellos. Desliza sobre el recuerdo para girarlo, mira el rival y pulsa **Jugar** para entrar. La flecha regresa al escenario. Cuando ganes tu primer sello en esa prueba, toca el recuadro de resultado para ver el premio. Vuelve al resultado para elegir la siguiente ciudad o pedir la revancha.
 
-[Los nueve recuerdos en el reproductor de Unity](capturas/club/Recuerdos3D-Unity.jpg) · [Piezas de Blender de tejo y sapo](../../arte/blender/mi-patio/Recuerdos.blend)
+[Los nueve recuerdos en el reproductor de Unity](capturas/club/Recuerdos3D-Unity.jpg) · [Giro de la cabina, la silleta y premio de dominó](capturas/club/ViajePremio-Unity.jpg) · [Piezas de Blender de tejo y sapo](../../arte/blender/mi-patio/Recuerdos.blend)
 
 [Las mesas, la partida y la vitrina en Unity para Windows](capturas/club/Gira-Domino-Unity.jpg) · [Modelo en Blender](../../arte/blender/mi-patio/GiraDomino.blend) · [Generador de tapetes, insignias y recuerdos](../../arte/blender/mi-patio/gira_domino.py)
 
@@ -161,6 +161,10 @@ En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa que 
 Las dos tiras son capturas del reproductor de pruebas de Unity en Windows. Muestran distintos estados. La vitrina llena usa un perfil temporal de prueba. El teléfono conserva sus propios premios.
 
 ### Práctica, gráficos y recuperación
+
+En **Mi Patio → Practicar** puedes elegir cualquiera de los cinco juegos. El botón amarillo propone el primer ejercicio que falta. La marca aparece al resolver el ejercicio, incluso si llegaste desde Ajustes o al entrar al juego por primera vez. Saltar conserva las marcas que ya tenías. El registro de las cinco prácticas se guarda en el dispositivo, separado de monedas, XP, partidas y copas. Las versiones anteriores solo registraban si la práctica ya había aparecido. Por eso los ejercicios antiguos se pueden repetir para obtener la marca.
+
+[Progreso en las cinco prácticas y acceso desde Mi Patio en Unity para Windows](capturas/club/Practicar-Unity.jpg)
 
 [La pausa y los cinco ejemplos en Unity para Windows](capturas/club/Reglas-Unity.jpg)
 

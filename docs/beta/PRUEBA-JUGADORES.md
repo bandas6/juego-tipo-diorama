@@ -52,6 +52,8 @@ Marca la tarea como terminada cuando la persona complete la acción pedida sin q
 
 ## Recorrido opcional por Mi Patio
 
+Una vez terminada la primera sesión, pide repetir una práctica de su elección sin darle la ruta. Observa si encuentra **Practicar** junto al personaje. Con un ejercicio pendiente, comprueba qué sucede al saltarlo, resolverlo y volver a entrar en el patio. Pregunta qué representa el contador y si reconoce la siguiente sugerencia. Mantén los resultados de este recorrido separados de las prácticas en la primera partida.
+
 Haz esta observación al terminar las tareas de la sesión. Usa un perfil de prueba que ya tenga los dos anexos y alguna copa de sapo. Si falta un desbloqueo, omite esa tarea. Conserva las preferencias iniciales y el volumen. Anota lo observado aparte de los indicadores de primera partida.
 
 1. Pide que dejen la mesa de parqués en el patio. Observa si encuentran cómo cambiar el mueble, guardarlo y entrar tocándolo. Después pide abrir dominó. Comprueba si identifican que los cinco botones siguen funcionando.

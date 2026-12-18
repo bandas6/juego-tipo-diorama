@@ -20,7 +20,13 @@ public sealed partial class Tejo {
     readonly Texture2D[] caras=new Texture2D[Nombres.Length],medallas=new Texture2D[Nombres.Length],cintas=new Texture2D[Nombres.Length];
     Texture2D Arte(string id)=>arte[id];
     float Escala=>Mathf.Min(1,H/850);
-    Rect Ficha=>Centrar(H*.923f,258,Mathf.Clamp(H*.078f,50,66));
+    Rect Ficha{
+        get{
+            var r=Centrar(H*.923f,232,Mathf.Clamp(H*.078f,50,66));
+            r.x=14;
+            return r;
+        }
+    }
     Rect Volver=>new Rect(18,22,54,54);
     Rect FlechaActor(int paso)=>Cuadro(new Vector2(200+paso*154,H*.338f),56);
     static int IdEn(int pos)=>pos<6?pos:LigaSiloe.Invitado(pos-6);
@@ -77,13 +83,13 @@ public sealed partial class Tejo {
         Fill(r,new Color(.98f,.83f,.65f,.4f),35);
         r.xMin+=2;r.xMax-=2;r.yMin+=2;r.yMax-=2;
         Fill(r,new Color32(28,15,43,255),33);
-        var cara=new Vector2(r.x+36,r.center.y);
+        var cara=new Vector2(r.x+28,r.center.y);
         float lado=Mathf.Min(52,r.height-6);
         Fill(Cuadro(cara,lado),gold,28);
         Dibujo(caras[jugador],Cuadro(cara,lado-4),26);
-        Text(new Rect(136,r.center.y-24,138,24),"TU PERSONAJE",12,gold);
-        Text(new Rect(132,r.center.y-4,146,28),Nombres[jugador],jugador==10?12:jugador>=4?14:17,paper);
-        Dibujo(Arte("cambio"),Cuadro(new Vector2(298,r.center.y),28));
+        Text(new Rect(69,r.center.y-24,142,24),"TU PERSONAJE",12,gold);
+        Text(new Rect(67,r.center.y-4,146,28),Nombres[jugador],jugador==10?12:jugador>=4?14:17,paper);
+        Dibujo(Arte("cambio"),Cuadro(new Vector2(226,r.center.y),23));
     }
     void RivalPatio(){
         var cap=CambiarRival;

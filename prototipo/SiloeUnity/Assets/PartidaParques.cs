@@ -114,6 +114,7 @@ public sealed partial class Tejo {
         animado=-1;
         if(leccionParques){
             cierreParques=parques.Usados==3;
+            if(cierreParques)ResolverClase(4);
             avisoParques=cierreParques?"¡LLEGASTE AL SEGURO!":parques.Usados==0?"2 • ELIGE UN DADO":"4 • USA EL OTRO DADO EN LA FICHA 2";
             dadoTocado=parques.Usados!=0;
             ElegirDado();
