@@ -51,7 +51,7 @@ function Invoke-PruebaUnity {
         ('Domin'+[char]0xF3+' en curso OK')
         if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos','Ritmo local OK' }
     }else{
-        'Build Successful','Fluidez OK','Giro OK','Reglas individuales OK','Tradicional OK'
+        'Build Successful','Identidad OK','Fluidez OK','Giro OK','Reglas individuales OK','Tradicional OK'
         if($Registro -eq 'ensayo'){
             'Sala TCP OK'
             ('Reanudar domin'+[char]0xF3+' OK')

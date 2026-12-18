@@ -1,6 +1,6 @@
 # De Patio en Patio · prueba cerrada en Google Play
 
-Nombre elegido para evaluar en la tienda. El proyecto local y la beta USB conservan el nombre Tejo Siloé. El alcance recomendado para 1.0 termina en la Finca del Telar. El siguiente hito es instalar desde Google Play en un perfil nuevo y actualizarlo sin perder progreso. No hay una publicación ni una prueba cerrada iniciada desde este proyecto.
+El nombre visible de la beta USB es **De Patio en Patio**. La [tienda de barrio y el sapo de latón](identidad-patio/README.md) identifican la versión de prueba. La carpeta de Unity, el nombre del APK local y el paquete de pruebas se mantienen por compatibilidad. El alcance recomendado para 1.0 termina en la Finca del Telar. El siguiente hito es instalar desde Google Play en un perfil nuevo y actualizarlo sin perder progreso. No hay una publicación ni una prueba cerrada iniciada desde este proyecto.
 
 ## Qué recibe el jugador
 
@@ -17,7 +17,7 @@ El plantel incluye 16 personajes seleccionables y 4 locales. Hay nueve sellos en
 
 ## Estado del paquete
 
-El APK local 48626C4F funciona en el 2201117TL y conserva la instalación previa. El archivo de ensayo pesa 51 487 662 bytes. Ambos usan `co.juegosdecasa.siloe.prueba`, código de versión 1, ARM64, OpenGL ES 3, Android mínimo 8.0 y [API objetivo 36](https://support.google.com/googleplay/android-developer/answer/11926878?hl=es). La compilación no declara permiso de Internet. El AAB pasó bundletool, la configuración de alineación de 16 KB y la revisión de segmentos ELF de las seis bibliotecas ARM64. El APK pasó zipalign. Falta ejecutar en un [sistema con páginas de 16 KB](https://developer.android.com/guide/practices/page-sizes) y probar los APK entregados por Play. [Auditoría y capturas de la beta](AUDITORIA-UX.md).
+El APK local 42EEC70E de 54 828 359 bytes actualizó la beta del 2201117TL. [Ver bienvenida, mapa y guía en Android](../../prototipo/SiloeUnity/capturas/club/Identidad-Android.png). El AAB de ensayo anterior de 51 487 662 bytes corresponde a la presentación previa. Ambos usan `co.juegosdecasa.siloe.prueba`, código de versión 1, ARM64, OpenGL ES 3, Android mínimo 8.0 y [API objetivo 36](https://support.google.com/googleplay/android-developer/answer/11926878?hl=es). La compilación no declara permiso de Internet. El AAB pasó bundletool, la configuración de alineación de 16 KB y la revisión de segmentos ELF de las seis bibliotecas ARM64. El APK pasó zipalign. Falta ejecutar en un [sistema con páginas de 16 KB](https://developer.android.com/guide/practices/page-sizes) y probar los APK entregados por Play. [Auditoría y capturas de la beta](AUDITORIA-UX.md).
 
 Desde la raíz del repositorio, con Unity cerrado, se reproduce el ensayo local con estos comandos.
 

@@ -18,24 +18,42 @@ public sealed partial class Tejo {
         if(codigoBeta==null)codigoBeta=CodigoBeta(Application.buildGUID);
         formatoBeta="BETA "+codigoBeta+"   •   "+Screen.width+" X "+Screen.height+" PX";
     }
-    Texture2D insignia;
+    Texture2D insignia,rotuloPatio,sapoPatio;
+    const float DuracionPortada=2.15f;
     float bienvenida;
     void PresentarJuego(){
         insignia=Resources.Load<Texture2D>("InsigniaPatio");
+        rotuloPatio=Resources.Load<Texture2D>("RotuloPatio");
+        sapoPatio=Resources.Load<Texture2D>("SapoPatio");
 #if !PRUEBA_PATIO
-        bienvenida=1.25f;
+        bienvenida=DuracionPortada;
 #endif
     }
+    void AvanzarPortada(bool saltar,float delta){
+        bienvenida=saltar?0:Mathf.Max(0,bienvenida-Mathf.Min(.1f,delta));
+        ciudad.Mostrar(bienvenida>0?1:ProporcionMapa);
+    }
+    void Mascota(Vector2 centro,float lado){
+        Fill(Cuadro(centro+Vector2.up*2,lado+8),ink,(lado+8)/2);
+        Fill(Cuadro(centro,lado+5),gold,(lado+5)/2);
+        Dibujo(sapoPatio,Cuadro(centro,lado),lado/2);
+    }
     void Portada(){
-        // La ciudad real permanece detrás del rótulo. Un toque lo retira.
         var anterior=GUI.color;
-        GUI.color=new Color(1,1,1,Mathf.SmoothStep(0,1,bienvenida/.29f));
-        Fill(new Rect(0,0,400,H),new Color(.08f,.02f,.1f,.72f));
-        float y=H*.45f;
-        float escala=146-16*Mathf.SmoothStep(0,1,(bienvenida-.85f)/.4f);
-        if(insignia)Dibujo(insignia,Cuadro(new Vector2(200,y-58),escala),22);
-        Title("DE PATIO EN PATIO",y+57,29,gold);
-        Title("7 JUEGOS  •  UNA RUTA POR COLOMBIA",y+96,14,paper);
+        GUI.color=new Color(1,1,1,Mathf.SmoothStep(0,1,bienvenida/.22f));
+        Fill(new Rect(0,0,400,H),new Color32(32,12,43,62));
+        Banderas(-37);
+        float t=DuracionPortada-bienvenida;
+        float w=Mathf.Min(382,H*.52f);
+        if(!CamaraEstable)w*=Mathf.SmoothStep(.93f,1,t/.32f);
+        Dibujo(rotuloPatio,Centrar(H*.22f,w,w*rotuloPatio.height/rotuloPatio.width));
+        float pie=H-53;
+        Fill(Centrar(pie+4,343,53),new Color32(23,10,32,205),25);
+        Fill(Centrar(pie,343,53),ink,25);
+        Text(new Rect(90,pie-26,262,27),"7 JUEGOS",17,gold);
+        Text(new Rect(90,pie-3,262,25),"UNA RUTA POR COLOMBIA",13,paper);
+        float salto=CamaraEstable?0:Mathf.Sin(Mathf.PI*Mathf.Clamp01((t-.28f)/.46f))*12;
+        Mascota(new Vector2(59,pie-salto),58);
         GUI.color=anterior;
     }
     Rect FinPractica=>Centrar(H-55,342,58);

@@ -1,6 +1,8 @@
-# Tejo Siloé · prueba de Android
+# De Patio en Patio · prueba de Android
 
-La prueba de Unity 6000.3.28f1 reúne siete juegos de **De Patio en Patio** (nombre propuesto para la tienda). Se puede jugar tejo, sapo, dominó, billar, parqués, canicas y cucunubá. Incluye tres barrios de Cali, una gira por Salento, Altagracia, Caldas, Medellín, Cucunubá, Bogotá y Cartagena, dieciséis personajes seleccionables, cuatro personajes locales y un patio que se puede ampliar.
+La prueba de Unity 6000.3.28f1 reúne siete juegos de **De Patio en Patio**. Se puede jugar tejo, sapo, dominó, billar, parqués, canicas y cucunubá. Incluye tres barrios de Cali, una gira por Salento, Altagracia, Caldas, Medellín, Cucunubá, Bogotá y Cartagena, dieciséis personajes seleccionables, cuatro personajes locales y un patio que se puede ampliar.
+
+**Bienvenida** · La tienda de barrio aparece sobre el mapa vivo de Cali. Toca una vez para saltarla o espera unos dos segundos. El sapo de latón también identifica las guías de los siete juegos. Cámara fija desactiva el salto de la mascota. [Identidad elegida y pruebas](../../docs/beta/identidad-patio/README.md).
 
 **Para probar la finca** · En **Viajar**, toca **Luz** para alternar Auto, Día, Tarde y Noche. Entra a **Cucunubá → Entrar al patio → Jugar cucunubá**. Hala desde la línea amarilla y suelta. La puerta central vale diez. La primera victoria da una ovejita para Mi Patio. También se llega por **Juegos → Cucunubá**. [Capturas reales de Android](capturas/club/Sabana-Android.png) · [Ciclo en Unity para Windows](capturas/club/Ciclo-Unity.png).
 

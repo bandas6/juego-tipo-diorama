@@ -230,8 +230,8 @@ public sealed partial class Tejo {
             if(mode!=Mode.Parques || paused || entregar)Fill(new Rect(0,0,AnchoVista,400),ink);
             GUI.matrix*=Matrix4x4.Translate(OrigenPanelVertical)*Matrix4x4.Scale(new Vector3(EscalaPanelVertical,EscalaPanelVertical,1));
         }
+        if(bienvenida>0){Portada();return;}
         PintarVista();
-        if(bienvenida>0)Portada();
         if(revelar>0)Fundir(revelar/DuracionLlegada);
     }
     void Fundir(float alpha){

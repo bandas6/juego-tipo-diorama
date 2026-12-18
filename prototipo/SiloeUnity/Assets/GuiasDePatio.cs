@@ -5,7 +5,8 @@ public sealed partial class Tejo {
     void PintarGuiaJuego(){
         int id=guiaJuego;
         string nombre=id==5?"CANICAS":id==6?"CUCUNUBÁ":Negocio.Juegos[id];
-        Text(new Rect(79,20,304,53),nombre,25,gold);
+        Text(new Rect(79,20,242,53),nombre,25,gold);
+        Mascota(new Vector2(354,46),46);
         float y=H*.223f;
         if(id<5)InsigniaJuego(id,new Vector2(200,y));
         else if(id==5){

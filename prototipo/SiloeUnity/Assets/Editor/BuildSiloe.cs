@@ -33,7 +33,7 @@ public static class BuildSiloe {
         }
         EditorBuildSettings.scenes = new[]{new EditorBuildSettingsScene(path,true)};
         PlayerSettings.companyName = "Juegos de casa";
-        PlayerSettings.productName = "Tejo Siloé";
+        PlayerSettings.productName = "De Patio en Patio";
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"co.juegosdecasa.siloe.prueba");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;

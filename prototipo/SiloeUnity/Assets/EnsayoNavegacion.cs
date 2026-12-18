@@ -18,9 +18,17 @@ public sealed partial class Tejo {
         }
         int original=juegoCali,origen=zona;
         ElegirCopa(0);
+        Ver(rotuloPatio && sapoPatio && insignia,"arte del inicio");
+        bienvenida=DuracionPortada;
+        AvanzarPortada(false,0);
+        Ver(court.cam.rect.height==1,"mapa a pantalla completa");
         bienvenida=1;
         yield return Captura("RutaPortada");
-        bienvenida=0;
+        AvanzarPortada(true,.016f);
+        Ver(bienvenida==0 && Mathf.Approximately(court.cam.rect.height,ProporcionMapa),"saltar la portada");
+        bienvenida=.05f;
+        AvanzarPortada(false,.08f);
+        Ver(bienvenida==0 && mode==Mode.Ciudad,"cierre automático de la portada");
         yield return Captura("RutaInicio");
         int luzPrevia=cielo;
         cielo=2;luzRuta=Vector2.right;ActualizarCielo();

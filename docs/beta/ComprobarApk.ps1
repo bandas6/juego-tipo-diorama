@@ -37,6 +37,7 @@ try{
     }
     $numero=[int]$Matches[1]
     $version=$Matches[2]
+    if(!($datos -match "^application-label:'De Patio en Patio'$")){throw 'Nombre inesperado en el lanzador.'}
     foreach($linea in @("sdkVersion:'26'","targetSdkVersion:'36'","native-code: 'arm64-v8a'",
         "uses-gl-es: '0x30000'","uses-feature: name='android.hardware.screen.portrait'")){
         if(!($datos -match ('^\s*'+[regex]::Escape($linea)+'\s*$'))){throw "Revisar el ajuste $linea"}
@@ -56,6 +57,7 @@ try{
         Version=$version
         VersionCode=$numero
         Paquete=$paquete
+        Nombre='De Patio en Patio'
         Bytes=$archivo.Length
         FechaLocal=$archivo.LastWriteTime
         Arquitectura='ARM64 IL2CPP'

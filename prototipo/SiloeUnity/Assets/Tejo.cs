@@ -202,7 +202,7 @@ public sealed partial class Tejo : MonoBehaviour {
             sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying || (mode==Mode.Sapo && (faseSapo==FaseSapo.Apunte || faseSapo==FaseSapo.Vuelo)));
         }
         if(bienvenida>0){
-            bienvenida=down?0:Mathf.Max(0,bienvenida-Mathf.Min(.1f,Time.unscaledDeltaTime));
+            AvanzarPortada(down,Time.unscaledDeltaTime);
             return;
         }
         if(revelar>0){
