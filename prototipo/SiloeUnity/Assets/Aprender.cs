@@ -77,7 +77,7 @@ public sealed partial class Tejo {
     void CargarCalidad(){
         LeerAyudas();
         anchoInicial=Screen.width;
-        calidad=Mathf.Clamp(PlayerPrefs.GetInt(ClaveCalidad,1),0,2);
+        calidad=Mathf.Clamp(DatosLocales.GetInt(ClaveCalidad,1),0,2);
         AplicarCalidad();
     }
     void AplicarCalidad(){
@@ -117,10 +117,8 @@ public sealed partial class Tejo {
         for(int i=0;i<3;i++){
             if(Calidad(i).Contains(p)){
                 calidad=i;
-#if !PRUEBA_PATIO
-                PlayerPrefs.SetInt(ClaveCalidad,calidad);
-                PlayerPrefs.Save();
-#endif
+                DatosLocales.SetInt(ClaveCalidad,calidad);
+                DatosLocales.Save();
                 AplicarCalidad();
                 return;
             }
@@ -138,10 +136,8 @@ public sealed partial class Tejo {
     }
     void SalirPractica(){
         practicados|=1<<leccion;
-#if !PRUEBA_PATIO
-        PlayerPrefs.SetInt(ClavePractica,practicados);
-        PlayerPrefs.Save();
-#endif
+        DatosLocales.SetInt(ClavePractica,practicados);
+        DatosLocales.Save();
         leccion=-1;tensando=false;
     }
     void AccionPractica(Vector2 p,bool down,bool held,bool up){

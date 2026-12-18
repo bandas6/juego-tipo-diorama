@@ -28,7 +28,7 @@ public sealed partial class Tejo {
         liga=LigaSiloe.Cargar();
         ligaSapo=LigaSapo.Cargar();
         liga.invitadosSapo=ligaSapo.Invitados();
-        mapaSapo=PlayerPrefs.GetInt(ClaveJuego,0)==1;
+        mapaSapo=DatosLocales.GetInt(ClaveJuego,0)==1;
         zona=mapaSapo?ligaSapo.ultimaZona:liga.ultimaZona;
         metal=court.discs[0].GetComponent<Renderer>().material;
         metal.SetColor("_Team",LigaSiloe.Tinte(liga.acabado));

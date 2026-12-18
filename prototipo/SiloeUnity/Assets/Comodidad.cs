@@ -18,9 +18,7 @@ public sealed partial class Tejo {
         "Al acertar en tejo, si el teléfono lo permite."
     };
     void LeerAyudas(){
-#if !PRUEBA_PATIO
-        preferenciasVista=PlayerPrefs.GetInt(ClaveAyudas,0)&7;
-#endif
+        preferenciasVista=DatosLocales.GetInt(ClaveAyudas,0)&7;
     }
     void PanelAyudas(){
         Title("AYUDAS",H*.104f,29,gold);
@@ -43,10 +41,8 @@ public sealed partial class Tejo {
         for(int i=0;i<3;i++){
             if(!AyudaJuego(i).Contains(p))continue;
             preferenciasVista^=1<<i;
-#if !PRUEBA_PATIO
-            PlayerPrefs.SetInt(ClaveAyudas,preferenciasVista);
-            PlayerPrefs.Save();
-#endif
+            DatosLocales.SetInt(ClaveAyudas,preferenciasVista);
+            DatosLocales.Save();
             return;
         }
     }

@@ -46,10 +46,8 @@ public sealed partial class Tejo {
     }
     void GuardarPostal(){
         ultimaPostal=new Invitacion(semillaReto,marcaReto,Local.etapa,Local.ambiente,Local.letrero,decorado,juegoPostal).Codigo();
-#if !PRUEBA_PATIO
-        PlayerPrefs.SetString(clavesPostal[juegoPostal],ultimaPostal);
-        PlayerPrefs.Save();
-#endif
+        DatosLocales.SetString(clavesPostal[juegoPostal],ultimaPostal);
+        DatosLocales.Save();
     }
     void VerCodigo(){
         Patio();

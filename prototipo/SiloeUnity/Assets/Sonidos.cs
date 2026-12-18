@@ -37,12 +37,12 @@ public sealed class Sonidos {
     public int Nivel(int i)=>niveles[i];
     public void Ajustar(int i,int paso){
         niveles[i]=Mathf.Clamp(paso,0,Pasos);
-        PlayerPrefs.SetInt("siloe."+claves[i],niveles[i]);
+        DatosLocales.SetInt("siloe."+claves[i],niveles[i]);
         Mezclar();
     }
     public void Silenciar(){
         Silencio=!Silencio;
-        PlayerPrefs.SetInt("siloe.silencio",Silencio?1:0);
+        DatosLocales.SetInt("siloe.silencio",Silencio?1:0);
         Mezclar();
     }
     public Sonidos(GameObject camara){
@@ -54,8 +54,8 @@ public sealed class Sonidos {
                 Cargar(actor+reaccion);
                 Cargar(actor+reaccion+"2");
             }
-        for(int i=0;i<claves.Length;i++)niveles[i]=Mathf.Clamp(PlayerPrefs.GetInt("siloe."+claves[i],defecto[i]),0,Pasos);
-        Silencio=PlayerPrefs.GetInt("siloe.silencio",0)!=0;
+        for(int i=0;i<claves.Length;i++)niveles[i]=Mathf.Clamp(DatosLocales.GetInt("siloe."+claves[i],defecto[i]),0,Pasos);
+        Silencio=DatosLocales.GetInt("siloe.silencio",0)!=0;
         AudioSource Canal(float pan=0){
             var a=camara.AddComponent<AudioSource>();
             a.playOnAwake=false;
@@ -116,7 +116,7 @@ public sealed class Sonidos {
     public void Pausar(bool activo,bool suspendido=false){
         musica.EscucharEnPausa(activo && !suspendido);
         AudioListener.pause=activo || suspendido;
-        if(!activo || suspendido)PlayerPrefs.Save();
+        if(!activo || suspendido)DatosLocales.Save();
     }
     public void Actualizar(float dt,bool concentrado){
         tiempoGolpe-=dt;

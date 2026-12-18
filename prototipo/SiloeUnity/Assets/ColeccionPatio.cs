@@ -86,8 +86,8 @@ public sealed partial class Tejo {
         }
         mapaSapo=meta>=3;
         zona=meta%3;
-        PlayerPrefs.SetInt(ClaveJuego,mapaSapo?1:0);
-        PlayerPrefs.Save();
+        DatosLocales.SetInt(ClaveJuego,mapaSapo?1:0);
+        DatosLocales.Save();
         ReiniciarPaseo();
         OcultarSolar();
         AbrirLiga();

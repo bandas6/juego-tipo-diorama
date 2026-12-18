@@ -106,8 +106,8 @@ public sealed partial class Tejo {
             mapaSapo=i==1;
             if(mapaSapo)zona=ligaSapo.ultimaZona;
             else zona=liga.ultimaZona;
-            PlayerPrefs.SetInt(ClaveJuego,i);
-            PlayerPrefs.Save();
+            DatosLocales.SetInt(ClaveJuego,i);
+            DatosLocales.Save();
             return;
         }
         if(PieCali(2).Contains(p)){AbrirPasaporte();return;}

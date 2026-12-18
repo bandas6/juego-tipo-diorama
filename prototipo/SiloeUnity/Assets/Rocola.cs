@@ -17,7 +17,7 @@ public sealed class Rocola {
     public Rocola(GameObject camara){
         mezcla=new float[fuentes.Length];
         for(int i=0;i<elegidas.Length;i++)
-            elegidas[i]=Mathf.Clamp(PlayerPrefs.GetInt(preferencias[i],i>=2?i+1:i),0,Titulos.Length-1);
+            elegidas[i]=Mathf.Clamp(DatosLocales.GetInt(preferencias[i],i>=2?i+1:i),0,Titulos.Length-1);
         for(int i=0;i<fuentes.Length;i++){
             var pista=(Pista)i;
             var fuente=camara.AddComponent<AudioSource>();
@@ -37,7 +37,7 @@ public sealed class Rocola {
     }
     public void Cambiar(int paso){
         elegidas[zona]=Siguiente(elegidas[zona],paso);
-        PlayerPrefs.SetInt(preferencias[zona],elegidas[zona]);
+        DatosLocales.SetInt(preferencias[zona],elegidas[zona]);
         Poner((Pista)elegidas[zona]);
     }
     public void Final(int jugador,int rival){

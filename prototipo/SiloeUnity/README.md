@@ -138,7 +138,7 @@ El progreso de las ligas se guarda en el almacenamiento de la aplicación. Se co
 
 En **Ajustes → Ayudas** puedes fijar la cámara de lanzamiento, poner un fondo oscuro a los avisos y desactivar la vibración del tejo. Los ajustes se guardan en el teléfono. La cámara fija mantiene la misma física y suprime las sacudidas al impactar. [Capturas de las ayudas en Unity](capturas/club/Ayudas-Unity.jpg).
 
-La opción `./Verificar.ps1 -Prueba Interfaz -RecorridoLargo` añade cuarenta ciclos de cambio de escena al ensayo en Windows. Solo escribe en los registros del reproductor de pruebas. [Capturas de bienvenida y práctica](capturas/club/Practicas-Unity.jpg).
+La opción `./Verificar.ps1 -Prueba Interfaz -RecorridoLargo` añade cuarenta ciclos de cambio de escena al ensayo en Windows. El reproductor de ensayo usa un almacén en memoria para el perfil y las preferencias. Se reinicia en cada ejecución y prueba la recuperación tras dañar primero el original y luego la copia de cada liga. Los registros y las capturas quedan en `Logs`. El APK conserva las claves de guardado de Unity de las versiones anteriores. [Capturas de bienvenida y práctica](capturas/club/Practicas-Unity.jpg).
 
 ### Mejorar Mi Patio y jugar de a dos
 

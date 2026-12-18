@@ -40,7 +40,7 @@ public sealed partial class Tejo : MonoBehaviour {
 #if PRUEBA_PATIO
         practicados=7;
 #else
-        practicados=PlayerPrefs.GetInt(ClavePractica,0)&7;
+        practicados=DatosLocales.GetInt(ClavePractica,0)&7;
 #endif
         court=new Cancha(transform);
         PrepararLiga();
@@ -216,8 +216,8 @@ public sealed partial class Tejo : MonoBehaviour {
                     zona=DestinoFicha;
                     if(fichaVista>=11){
                         mapaSapo=false;
-                        PlayerPrefs.SetInt(ClaveJuego,0);
-                        PlayerPrefs.Save();
+                        DatosLocales.SetInt(ClaveJuego,0);
+                        DatosLocales.Save();
                     }
                     AbrirCiudad();
                 }else CerrarSeleccion();

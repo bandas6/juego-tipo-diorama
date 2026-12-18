@@ -23,9 +23,20 @@ Reserva una segunda sesión de hasta diez minutos para los juegos y retos nuevos
 
 - **B · Billar.** Pide completar el ensayo y explicar cuándo cuenta el tercer rebote. Después de un tiro libre observa si ajusta la fuerza y las décimas de grado sin ayuda.
 - **P · Parqués.** Pide completar un turno usando dos dados, señalar una casilla segura y explicar cómo sacar una ficha de casa. Observa si distingue la selección del dado y la de la ficha.
-- **R · Retos.** Proporciona un código de prueba creado en el otro equipo, escrito en papel. Pide visitar el patio, repetir el reparto y comparar las marcas. Comprueba que al volver se conservan la decoración y el saldo propios. En una sala local comprueba que nadie ve la mano ajena al pasar el teléfono.
+- **R · Retos.** Proporciona un código de prueba creado en el otro equipo, escrito en papel. Para las sesiones 03 y 30 usa tejo, 06 y 27 sapo, 09 y 24 dominó, 12 y 21 billar y 15 y 18 parqués. Pide visitar el patio, jugar el reto y comparar las marcas. Observa si entiende qué se mantiene igual entre intentos. Comprueba que al volver se conservan la decoración y el saldo propios. En una sala local comprueba que nadie ve la mano ajena al pasar el teléfono.
 
 Marca la tarea como terminada cuando la persona complete la acción pedida sin que el observador explique los controles. El indicador de progreso exige comprobar antes y después los datos del perfil. Registra una repetición solo si la elige sin sugerencia. Evita pedir que comparta códigos reales. Si falta una segunda visita deja esa fila sin rellenar.
+
+## Comprobación opcional de las ayudas
+
+Usa [ayudas.csv](ayudas.csv) en una visita posterior, con tejo (T) o sapo (S). Anota la versión, el modelo y las preferencias iniciales para restaurarlas al terminar. Deja la vibración y el volumen como estaban. Si alguien prefiere evitar una cámara en movimiento, omite esa comparación.
+
+1. Pide encontrar cómo ajustar la cámara y el texto. Anota si llega sin instrucciones. Si necesita ayuda, muestra la ruta desde la rocola.
+2. Mantén la cámara fija. En la misma cancha y con el mismo personaje, realiza un tiro por condición en el orden de la plantilla. A corresponde al texto normal y B al fondo oscuro. Después de cada impacto pide leer el aviso. Marca 1 si identifica correctamente lo ocurrido y los puntos, 0 si lo interpreta mal. Pregunta qué texto prefiere.
+3. Con el texto elegido, prueba un tiro con cada cámara. Empieza por la automática en AB y por la fija en BA. Pregunta cuál usaría para jugar otra vez. En ambas preferencias registra 1 si elige el ajuste indicado en la columna, 0 si elige el otro y deja vacío si no hay preferencia o no se compararon.
+4. Vuelve al menú con la configuración elegida. Cierra y abre el juego de prueba y comprueba si los ajustes se conservaron. Restaura las preferencias iniciales.
+
+El resumen agrupa las observaciones por juego y orden. Compara la lectura de los avisos por separado de la preferencia personal.
 
 ## Prueba opcional del pasaporte
 

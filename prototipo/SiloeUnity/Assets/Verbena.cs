@@ -10,8 +10,8 @@ public sealed partial class Tejo {
     Rect CambiarRival=>Centrar(H*.948f,346,50);
     void SiguienteRival(){
         do{Rival=Vecino(Rival,1);}while(Rival==jugador || !liga.Disponible(Rival));
-        PlayerPrefs.SetInt(ClaveRival,Rival);
-        PlayerPrefs.Save();
+        DatosLocales.SetInt(ClaveRival,Rival);
+        DatosLocales.Save();
         LlenarGrada();
     }
     float cambio;
@@ -44,9 +44,9 @@ public sealed partial class Tejo {
         Dibujo(t,Centrar(y,ancho,ancho*t.height/t.width));
     }
     void CargarVerbena(){
-        jugador=PlayerPrefs.GetInt(Preferencia,0);
+        jugador=DatosLocales.GetInt(Preferencia,0);
         if(!liga.Disponible(jugador))jugador=0;
-        Rival=PlayerPrefs.GetInt(ClaveRival,1);
+        Rival=DatosLocales.GetInt(ClaveRival,1);
         if(!liga.Disponible(Rival))Rival=1;
         if(Rival==jugador)Rival=jugador==1?0:1;
         foreach(var t in Resources.LoadAll<Texture2D>("Verbena"))arte.Add(t.name,t);
@@ -104,10 +104,10 @@ public sealed partial class Tejo {
         jugador=nuevo;
         if(jugador==Rival){
             Rival=anterior;
-            PlayerPrefs.SetInt(ClaveRival,Rival);
+            DatosLocales.SetInt(ClaveRival,Rival);
         }
-        PlayerPrefs.SetInt(Preferencia,jugador);
-        PlayerPrefs.Save();
+        DatosLocales.SetInt(Preferencia,jugador);
+        DatosLocales.Save();
     }
     void CerrarSeleccion(){
         if(seleccionCiudad){AbrirCiudad();return;}

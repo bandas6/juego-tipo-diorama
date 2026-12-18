@@ -23,8 +23,49 @@ public sealed partial class Tejo {
         yield return juego.Ensayo();
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-recorridoLargo")>=0)
             yield return juego.RecorridoLargo();
+        ProbarRecuperacion();
         Debug.Log("Ensayo completo");
         Application.Quit();
+    }
+    static void ProbarRecuperacion(){
+        // Solo existe en el reproductor con almacén de prueba en memoria.
+        const string tejo="siloe.liga.v1",sapo="siloe.sapo.liga.v1";
+        void ComprobarPerfil(int saldo){
+            var leido=LigaSiloe.Cargar();
+            if(leido.negocio.monedas!=saldo || leido.dominos.pano!=1 ||
+               leido.pasaporte.Sellos!=1 || leido.pasaporteTejo.Sellos!=1)
+                throw new System.Exception("Recuperación del perfil de tejo y mesas");
+        }
+        void ComprobarSapo(int copas){
+            if(LigaSapo.Cargar().Actual(0,0).copas!=copas)throw new System.Exception("Recuperación de la copa de sapo");
+        }
+        var perfil=LigaSiloe.Leer("");
+        perfil.negocio.monedas=134;
+        perfil.pasaporte.Registrar(0,100,90);
+        perfil.pasaporteTejo.Registrar(1,15,6);
+        perfil.dominos.Actual(0,0).copas=1;
+        perfil.dominos.pano=1;
+        perfil.Guardar();
+        perfil.negocio.monedas=74;
+        perfil.Guardar();
+        var otra=LigaSapo.Leer("");
+        otra.Actual(0,0).copas=1;
+        otra.Guardar();
+        otra.Actual(0,0).copas=2;
+        otra.Guardar();
+        ComprobarPerfil(74);
+        ComprobarSapo(2);
+        if(Respaldo.Recuperado)throw new System.Exception("Aviso de recuperación innecesario");
+        DatosLocales.SetString(tejo,"{");
+        DatosLocales.SetString(sapo,"");
+        ComprobarPerfil(74);
+        ComprobarSapo(2);
+        if(!Respaldo.Recuperado)throw new System.Exception("Falta aviso de recuperación");
+        DatosLocales.SetString(tejo+".copia","{}");
+        DatosLocales.SetString(sapo+".copia","{}");
+        ComprobarPerfil(134);
+        ComprobarSapo(1);
+        Debug.Log("Guardado aislado OK · perfil, copia y generación anterior de las dos ligas");
     }
     // Prueba de estabilidad. Los FPS de un reproductor oculto no representan una GPU móvil.
     IEnumerator RecorridoLargo(){
@@ -694,6 +735,7 @@ public sealed partial class Tejo {
     }
     IEnumerator Ensayo(){
         void Exigir(bool ok,string msg){if(!ok)throw new System.Exception(msg);}
+        Exigir(liga.pasaporte.Sellos==0 && liga.pasaporteTejo.Sellos==0 && liga.negocio.monedas==0,"Ensayo sin datos previos");
         bienvenida=1;
         yield return Captura("Entrada");
         bienvenida=0;

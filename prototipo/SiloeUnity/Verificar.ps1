@@ -22,23 +22,50 @@ function Invoke-PruebaUnity {
         }
         throw "Falló $Registro. Código $($proceso.ExitCode)"
     }
+    if(!(Test-Path -LiteralPath $rutaLog)){ throw "Falta el registro de $Registro" }
+    $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
+    if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
+    $marcas=if($Registro -like 'prueba*'){
+        'Guardado aislado OK','Ensayo completo'
+        if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos' }
+    }else{
+        'Build Successful'
+        if($Registro -eq 'ensayo'){ 'Sala TCP OK' }
+    }
+    foreach($marca in $marcas){
+        if(!(Select-String -LiteralPath $rutaLog -SimpleMatch -Pattern $marca -Quiet)){
+            throw "Falta en $Registro la confirmación de $marca"
+        }
+    }
     Write-Output "Completado $Registro"
 }
 
-$comun='-batchmode -quit -nographics -projectPath "'+$raiz+'"'
-if($Prueba -ne 'Android'){
-    Invoke-PruebaUnity $Unity ($comun+' -buildTarget Win64 -executeMethod VistasSiloe.PruebaEscritorio') 'ensayo'
-    foreach($alto in @(768,1025)){
-        $id=[Math]::Round($alto*400/480)
-        $registro="prueba$id"
-        $extra=if($RecorridoLargo -and $alto -eq 1025){'-recorridoLargo'}else{''}
-        Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "$extra -screen-fullscreen 0 -screen-width 480 -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
-        if(!(Select-String -Path (Join-Path $logs "$registro.log") -Pattern 'Ensayo completo' -Quiet)){
-            throw "Ensayo incompleto en 480 x $alto"
+# Un solo proceso por proyecto, también durante el intervalo entre ambos reproductores.
+# Windows libera este bloqueo al salir del proceso, incluso si se interrumpe el script.
+$archivo=Join-Path $logs 'verificar.lock'
+try {
+    $bloqueo=[System.IO.File]::Open($archivo,'OpenOrCreate','ReadWrite','None')
+} catch [System.IO.IOException] {
+    throw "No se pudo reservar la prueba de SiloeUnity. Comprueba si hay otra verificación abierta. $($_.Exception.Message)"
+}
+try {
+    if(Test-Path -LiteralPath (Join-Path $raiz 'Temp/UnityLockfile')){
+        throw 'Unity tiene abierto este proyecto. Espera a que se cierre antes de verificarlo.'
+    }
+    $comun='-batchmode -quit -nographics -projectPath "'+$raiz+'"'
+    if($Prueba -ne 'Android'){
+        Invoke-PruebaUnity $Unity ($comun+' -buildTarget Win64 -executeMethod VistasSiloe.PruebaEscritorio') 'ensayo'
+        foreach($alto in @(768,1025)){
+            $id=[Math]::Round($alto*400/480)
+            $registro="prueba$id"
+            $extra=if($RecorridoLargo -and $alto -eq 1025){'-recorridoLargo'}else{''}
+            Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "$extra -screen-fullscreen 0 -screen-width 480 -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
         }
     }
-}
-if($Prueba -ne 'Interfaz'){
-    Invoke-PruebaUnity $Unity ($comun+' -buildTarget Android -executeMethod BuildSiloe.Android') 'compilar'
-    Get-Item -LiteralPath (Join-Path $raiz 'Build/Tejo-Siloe.apk') | Select-Object FullName,Length,LastWriteTime
+    if($Prueba -ne 'Interfaz'){
+        Invoke-PruebaUnity $Unity ($comun+' -buildTarget Android -executeMethod BuildSiloe.Android') 'compilar'
+        Get-Item -LiteralPath (Join-Path $raiz 'Build/Tejo-Siloe.apk') | Select-Object FullName,Length,LastWriteTime
+    }
+} finally {
+    $bloqueo.Dispose()
 }

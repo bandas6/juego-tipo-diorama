@@ -30,8 +30,8 @@ public static class Respaldo {
         return Origen.Vacio;
     }
     public static string Cargar(string clave){
-        string actual=PlayerPrefs.GetString(clave,"");
-        var origen=Elegir(actual,PlayerPrefs.GetString(clave+".copia",""),PlayerPrefs.GetString(clave+".anterior",""),out string json);
+        string actual=DatosLocales.GetString(clave,"");
+        var origen=Elegir(actual,DatosLocales.GetString(clave+".copia",""),DatosLocales.GetString(clave+".anterior",""),out string json);
         if(origen==Origen.Copia || origen==Origen.Anterior){
             Recuperado=true;
             Debug.LogWarning("Se recuperó una copia local de "+clave);
@@ -41,9 +41,9 @@ public static class Respaldo {
     public static void Guardar(string clave,string json){
         if(!Legible(json))throw new ArgumentException("Perfil incompleto");
         var previa=Cargar(clave);
-        if(previa!=json && Legible(previa))PlayerPrefs.SetString(clave+".anterior",previa);
-        PlayerPrefs.SetString(clave+".copia",json);
-        PlayerPrefs.SetString(clave,json);
-        PlayerPrefs.Save();
+        if(previa!=json && Legible(previa))DatosLocales.SetString(clave+".anterior",previa);
+        DatosLocales.SetString(clave+".copia",json);
+        DatosLocales.SetString(clave,json);
+        DatosLocales.Save();
     }
 }

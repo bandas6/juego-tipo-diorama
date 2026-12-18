@@ -62,6 +62,16 @@ if(Test-Path -LiteralPath (Join-Path $Directorio 'viajes.csv')){
         }
     }
 }
+$ayudas=@()
+$indicadoresAyuda=@('encuentra_ayudas','lee_normal','lee_con_fondo','prefiere_fondo','prefiere_camara_fija','conserva_ajustes')
+if(Test-Path -LiteralPath (Join-Path $Directorio 'ayudas.csv')){
+    $ayudas=@(Read-Registros 'ayudas.csv')
+    foreach($fila in $ayudas){
+        if($fila.orden -notin @('AB','BA') -or $fila.juego -notin @('T','S')){
+            throw "Orden o juego de ayudas incorrecto en la fila $($fila.id)"
+        }
+    }
+}
 Measure-Prueba $base $campos 'Inicial'
 foreach($tarea in @('B','P','R')){
     $tanda=@($extra | Where-Object { $_.tarea -eq $tarea })
@@ -73,6 +83,15 @@ if($viajes.Count -gt 0){
         foreach($juego in @('T','S')){
             $grupo=@($viajes | Where-Object { $_.destino -eq $destino -and $_.juego -eq $juego })
             if($grupo.Count){Measure-Prueba $grupo $indicadoresViaje "Viaje $destino-$juego"}
+        }
+    }
+}
+if($ayudas.Count){
+    Measure-Prueba $ayudas $indicadoresAyuda 'Ayudas'
+    foreach($juego in @('T','S')){
+        foreach($orden in @('AB','BA')){
+            $grupo=@($ayudas | Where-Object { $_.juego -eq $juego -and $_.orden -eq $orden })
+            if($grupo.Count){Measure-Prueba $grupo $indicadoresAyuda "Ayudas $juego-$orden"}
         }
     }
 }

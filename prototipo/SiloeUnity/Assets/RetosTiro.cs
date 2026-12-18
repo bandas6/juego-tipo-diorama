@@ -21,9 +21,7 @@ public sealed partial class Tejo {
     void ElegirPostal(int id){
         juegoPostal=id;
         notaPostal="";
-#if !PRUEBA_PATIO
-        ultimaPostal=PlayerPrefs.GetString(clavesPostal[id],"");
-#endif
+        ultimaPostal=DatosLocales.GetString(clavesPostal[id],"");
         if(!Invitacion.Leer(ultimaPostal,out var datos) || datos.juego!=id)ultimaPostal="";
     }
     void PrepararRetoIndividual(){

@@ -36,11 +36,11 @@ public struct Decoracion {
         if(codigo<0 || codigo>127 || (codigo&80)==80)return default;
         return new Decoracion{toldo=codigo&3,flores=(codigo>>2)&3,luces=copas>0 && (codigo&16)!=0,frutas=plaza>0 && (codigo&32)!=0,estrellas=terraza>0 && (codigo&64)!=0};
     }
-    public static Decoracion Cargar(int copas,int plaza,int terraza=0)=>Leer(PlayerPrefs.GetInt(Clave,0),copas,plaza,terraza).ConPosiciones(PlayerPrefs.GetInt(Posiciones,0));
+    public static Decoracion Cargar(int copas,int plaza,int terraza=0)=>Leer(DatosLocales.GetInt(Clave,0),copas,plaza,terraza).ConPosiciones(DatosLocales.GetInt(Posiciones,0));
     public void Guardar(int copas,int plaza,int terraza=0){
-        PlayerPrefs.SetInt(Posiciones,posiciones);
-        PlayerPrefs.SetInt(Clave,Codigo(copas,plaza,terraza));
-        PlayerPrefs.Save();
+        DatosLocales.SetInt(Posiciones,posiciones);
+        DatosLocales.SetInt(Clave,Codigo(copas,plaza,terraza));
+        DatosLocales.Save();
     }
 }
 

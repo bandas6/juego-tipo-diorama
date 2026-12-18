@@ -21,9 +21,7 @@ public sealed partial class Tejo {
     Rect FlechaLocal(int fila,int dir)=>new Rect(dir<0?17:326,InicioLocal+65+fila*(H-InicioLocal-149)*.5f,57,(H-InicioLocal-149)*.5f-5);
     static readonly string[] pestanasLocal={"AMPLIAR","METAS","ESTILO"};
     void GuardarLocal(){
-#if !PRUEBA_PATIO
         liga.Guardar();
-#endif
     }
     void Pagar(int juego,int resultado,bool copa){
         pago=Local.Completar(juego,resultado,copa,Negocio.Hoy);
