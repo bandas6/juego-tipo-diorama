@@ -34,8 +34,8 @@ public sealed partial class Tejo {
         float y=H*.45f;
         float escala=146-16*Mathf.SmoothStep(0,1,(bienvenida-.85f)/.4f);
         if(insignia)Dibujo(insignia,Cuadro(new Vector2(200,y-58),escala),22);
-        Title("JUEGOS DE CASA",y+57,31,gold);
-        Title("CALI  •  COLOMBIA",y+96,16,paper);
+        Title("DE PATIO EN PATIO",y+57,29,gold);
+        Title("7 JUEGOS  •  UNA RUTA POR COLOMBIA",y+96,14,paper);
         GUI.color=anterior;
     }
     Rect FinPractica=>Centrar(H-55,342,58);

@@ -34,6 +34,8 @@ public sealed partial class Tejo {
         CambiarEscala(destino>=0?destino:puesto<0?Libreta.destino:puesto%3);
     }
     void CambiarEscala(int id){
+        if(id!=escalaViaje)catalogoRural=false;
+        pausaRural=false;
         if(ciudad.Maqueta.gameObject.activeSelf)ciudad.Ocultar();
         paused=false;entregar=false;
         mode=Mode.Viaje;
@@ -162,11 +164,17 @@ public sealed partial class Tejo {
     }
     void AccionViaje(Vector2 p,bool down,bool up=false){
         bool atras=Input.GetKeyDown(KeyCode.Escape);
+        if((canicas!=null || puertas!=null) && GestionarPausaRural(p,down,atras))return;
         if(puertas!=null){TirarPuertas(p,down,up,atras);return;}
         if(canicas!=null){AccionCanicas(p,down,up,atras);return;}
         if(ActualizarTramo(atras))return;
         if(panelRuta!=PanelRuta.Mapa){TocarPanelRuta(p,down,atras);return;}
         if(verDuelos){TocarDuelos(p,down,atras);return;}
+        if(catalogoRural && (atras || down && RegresarCali.Contains(p))){
+            DejarVisita();
+            panelRuta=PanelRuta.Juegos;
+            return;
+        }
         if(atras && VisitaLocal && dentroZaguan){dentroZaguan=false;llegadaViaje=0;VistaViaje();return;}
         if(down && RegresarCali.Contains(p) && CalleSalento && !desdeVitrina){
             IrPorCarretera(-1);return;
@@ -189,7 +197,7 @@ public sealed partial class Tejo {
                 if(!dentroZaguan)EntrarZaguan();
                 else if(llegadaViaje==0)IniciarEscala();
             }else if(dentroZaguan && VolverCalle.Contains(p)){
-                dentroZaguan=false;llegadaViaje=0;VistaViaje();
+                catalogoRural=false;dentroZaguan=false;llegadaViaje=0;VistaViaje();
             }
             return;
         }
@@ -216,14 +224,17 @@ public sealed partial class Tejo {
     }
     void PintarViaje(){
         int id=escalaViaje;
-        if(puertas!=null){PintarPuertas();return;}
-        if(canicas!=null){PintarCanicas();return;}
+        if(puertas!=null || canicas!=null){
+            if(puertas!=null)PintarPuertas();else PintarCanicas();
+            if(pausaRural)PintarPausaRural();
+            return;
+        }
         if(panelRuta!=PanelRuta.Mapa){PintarPanelRuta();return;}
         if(verDuelos){DuelosEnCurso();return;}
         if(recorriendo)IndicadorTramo();
         else{
             if(cantidadDuelos>0)AvisoDuelos();
-            Button(RegresarCali,desdeVitrina?"VITRINA":"CALI",ink,desdeVitrina?11:15);
+            Button(RegresarCali,catalogoRural?"JUEGOS":desdeVitrina?"VITRINA":"CALI",ink,desdeVitrina || catalogoRural?11:15);
         }
         if(PlazaNorte){PintarSalento();return;}
         for(int j=0;j<3;j++)Button(JuegoGira(j),Negocio.Juegos[j],juegoGira==j?gold:ink,j==2?11:13);

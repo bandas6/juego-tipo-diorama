@@ -314,7 +314,7 @@ public sealed partial class Tejo {
             Dot(pos+new Vector2(1,3),a+1,ink);
             Dibujo(Vidrio(i),Cuadro(pos,a*2));
         }
-        Button(RegresarCali,"PATIO",ink,13);
+        Button(RegresarCali,HayTirosRurales?"PAUSA":"PATIO",ink,13);
         Card(new Rect(83,17,304,48),ink,15);
         Dibujo(medallas[jugador],Cuadro(new Vector2(108,41),43));
         Dibujo(medallas[Grada.Vera],Cuadro(new Vector2(360,41),43));

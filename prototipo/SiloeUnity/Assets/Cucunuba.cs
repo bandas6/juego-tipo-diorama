@@ -142,7 +142,7 @@ public sealed partial class Tejo {
     void PintarPuertas(){
         var c=puertas;
         float y=FrenteFinca,b=RayaFinca;
-        Button(RegresarCali,"FINCA",ink,13);
+        Button(RegresarCali,HayTirosRurales?"PAUSA":"FINCA",ink,13);
         Card(new Rect(82,17,305,49),ink,15);
         for(int j=0;j<2;j++){
             Dibujo(medallas[j==0?jugador:Rival],Cuadro(new Vector2(j==0?107:362,41),43));
@@ -192,7 +192,7 @@ public sealed partial class Tejo {
         }
         Fill(new Rect(13,y-82,374,8),paper,4);
         Fill(new Rect(25,b-2,350,4),gold);
-        string aviso=c.turno==1?"APUNTA "+Nombres[Rival]:"TOCA LA RAYA Y HALA HACIA ABAJO";
+        string aviso=c.turno==1?"APUNTA "+Nombres[Rival]:"HALA DESDE LA LÍNEA AMARILLA";
         if(c.rodando)aviso="EN JUEGO";
         if(anotadoPuerta)aviso=c.corta?"FALTÓ FUERZA":c.rebote?"¡AL POSTE!":"¡ENTRÓ!  +"+Cucunuba.Valor(c.puerta);
         var pos=EnPista(c.bola);

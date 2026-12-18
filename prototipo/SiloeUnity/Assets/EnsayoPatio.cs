@@ -263,6 +263,7 @@ public sealed partial class Tejo {
         }
         Debug.Log("40 ciclos completos");
     }
+    string vistaAuditada;
     IEnumerator Captura(string nombre){
         var rt=new RenderTexture(Screen.width,Screen.height,24);
         court.cam.targetTexture=rt;
@@ -283,9 +284,11 @@ public sealed partial class Tejo {
         try{
             GUI.skin=null;
             GUI.BeginClip(new Rect(0,0,Screen.width,Screen.height));
+            vistaAuditada=nombre;
             OnGUI();
             GUI.EndClip();
         }finally{
+            vistaAuditada=null;
             gui.GetMethod("EndContainer",flags).Invoke(null,null);
             Destroy(owner);
             GL.PopMatrix();

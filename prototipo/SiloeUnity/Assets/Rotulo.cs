@@ -60,6 +60,13 @@ public sealed partial class Tejo {
     }
     void Text(Rect r,string msg,int size,Color c,bool outline=false){
         type.fontSize=size;
+#if PRUEBA_PATIO && UNITY_STANDALONE_WIN
+        if(vistaAuditada!=null && !string.IsNullOrEmpty(msg)){
+            textoLegible.text=msg;
+            float ancho=type.CalcSize(textoLegible).x;
+            if(ancho>r.width+1)Debug.Log("Ancho UI · "+vistaAuditada+" · "+msg+" · "+ancho+" / "+r.width);
+        }
+#endif
         if(outline && AltoContraste && !string.IsNullOrEmpty(msg)){
             PlacaTexto(r,msg,size);
             if(c==ink || c==uva)c=paper;
@@ -264,7 +271,7 @@ public sealed partial class Tejo {
             Title(Dos?TurnoLocal:Decisiva?"¡ÚLTIMA RONDA!":"TU TURNO",Mathf.Max(151,H*.30f),23,gold);
             Dibujo(Arte("flecha"),new Rect(61,H*.79f-14,28,28));
             bool debut=enLiga && !Alameda && paso==0 && round==3 && (liga.negocio.jugados&1)==0;
-            Text(new Rect(82,H*.79f-20,268,40),punteria.Guiado?"JALA AL 68 % Y SUELTA":debut?"SUELTA LA AGUJA AL CENTRO":"JALA Y SUELTA AL CENTRO",16,paper,true);
+            Text(new Rect(82,H*.79f-20,268,40),punteria.Guiado?"JALA AL 68 % Y SUELTA":debut?"SUELTA LA AGUJA AL CENTRO":"JALA HACIA ABAJO Y SUELTA",16,paper,true);
             if(debut)Title("AHORA LA MIRA SE MUEVE",H*.845f,14,gold);
         }else if(mode==Mode.RivalAim){
             PresentarTiro();

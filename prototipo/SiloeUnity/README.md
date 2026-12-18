@@ -4,6 +4,8 @@ La prueba de Unity 6000.3.28f1 reúne siete juegos de **De Patio en Patio** (nom
 
 **Para probar la finca** · En **Viajar**, toca **Luz** para alternar Auto, Día, Tarde y Noche. Entra a **Cucunubá → Entrar al patio → Jugar cucunubá**. Hala desde la línea amarilla y suelta. La puerta central vale diez. La primera victoria da una ovejita para Mi Patio. También se llega por **Juegos → Cucunubá**. [Capturas reales de Android](capturas/club/Sabana-Android.png) · [Ciclo en Unity para Windows](capturas/club/Ciclo-Unity.png).
 
+**Guías de juego** · Abre **Juegos** y toca el signo de interrogación junto a cualquier mesa. Puedes abrir el juego desde su guía. En canicas y cucunubá, usa **Pausa** o Atrás para detener un duelo en curso. [Auditoría y capturas](../../docs/beta/AUDITORIA-UX.md) · [Plan para evaluar la monetización](../../docs/beta/MONETIZACION.md).
+
 **Prueba cerrada** · [Inventario, ficha y pasos para Google Play](../../docs/beta/LANZAMIENTO.md). El APK y el AAB de ensayo conservan la identidad de pruebas. No subirlos a Play Console.
 
 **Mapa vertical 3D** · En Cali, toca un anfitrión o el nombre de su barrio para elegir la parada. Tu personaje espera en Mi Patio. Arrastra hacia abajo para traer Salento a la vista y el panel se apartará para mostrar el viaje del campero. Puedes detener el dedo, retroceder antes de soltar o tocar la señal de Salento para hacer el recorrido completo. En el pueblo toca a Inés, a Nico o la casa azul. Para volver, toca **Calle** desde el patio y arrastra el mapa hacia arriba. **Viajar** y **Cámara estable** permiten saltar el recorrido. [Mapa en Blender](../../arte/blender/ruta-vertical/README.md) · [Paradas y pruebas en Unity](../../docs/RUTA-VERTICAL.md).

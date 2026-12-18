@@ -359,6 +359,8 @@ public sealed partial class Tejo {
             if(EstadioSapo){
                 alto=144;
                 Fill(Centrar(157,302,61),new Color32(32,19,37,226),14);
+            }else{
+                Fill(Centrar(alto+15,332,68),new Color32(32,19,37,228),14);
             }
             Title(retoIndividual?MesasZona[zonaPostal]:(Dos?"J"+(turn+1)+" • ":EnCopaSapo?barrios[zona]+"   •   ":EnGira?Pasaporte.Nombres[escalaViaje]+" • ":"TU ")+"ARGOLLA "+(tanda.Cantidad+1)+" / 6",alto-5,EstadioSapo?15:19,gold);
             string pista=tipoMesa==MesaSapo.Alameda?"CENTRO +50   •   LADOS +80   •   65%":

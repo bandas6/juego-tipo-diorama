@@ -18,6 +18,9 @@ public sealed partial class Tejo {
         }
         int original=juegoCali,origen=zona;
         ElegirCopa(0);
+        bienvenida=1;
+        yield return Captura("RutaPortada");
+        bienvenida=0;
         yield return Captura("RutaInicio");
         int luzPrevia=cielo;
         cielo=2;luzRuta=Vector2.right;ActualizarCielo();
@@ -200,6 +203,13 @@ public sealed partial class Tejo {
         AccionViaje(linea,true);
         AccionViaje(linea+Vector2.up*84,false,true);
         Ver(canicas.rodando,"soltar");
+        var posicion=canicas.p[0];
+        AccionViaje(RegresarCali.center,true);
+        AccionViaje(default,false);
+        Ver(pausaRural && canicas.rodando && canicas.p[0]==posicion,"pausa de canicas sin mover");
+        yield return Captura("PausaCanicas");
+        AccionViaje(SeguirRural.center,true);
+        Ver(!pausaRural && canicas.rodando,"reanudar canicas");
         for(int n=0;!canicas.fin && n<50000;n++){
             if(!canicas.rodando){
                 if(canicas.turno==1)canicas.Lanzar(Vector2.down,.16f);
@@ -257,6 +267,12 @@ public sealed partial class Tejo {
         AccionViaje(salida,true);AccionViaje(salida,false,true);
         Ver(!puertas.rodando && puertas.tiros==0,"cancelar en la raya");
         AccionViaje(salida,true);AccionViaje(salida+Vector2.up*80,false,true);
+        GestionarPausaRural(default,false,true);
+        AccionViaje(default,false);
+        Ver(pausaRural && puertas.rodando && puertas.tiros==0,"atrás no pierde el lanzamiento");
+        yield return Captura("PausaFinca");
+        GestionarPausaRural(default,false,true);
+        Ver(!pausaRural && puertas.rodando,"atrás reanuda el tiro");
         for(int i=0;i<10;i++){
             if(i>0){
                 puertas.Siguiente();anotadoPuerta=false;
@@ -328,6 +344,14 @@ public sealed partial class Tejo {
         liga.Actual(jugador,0).LimpiarDuelo();
         AccionViaje(PieCali(0).center,true);
         yield return Captura("RutaJuegos");
+        for(int id=0;id<7;id++){
+            Ver(GuiaFila(id).height>=44 && GuiaFila(id).width>=44,"zona táctil de ayuda");
+            AccionViaje(GuiaFila(id).center,true);
+            Ver(guiaJuego==id && panelRuta==PanelRuta.Juegos,"guía "+id);
+            yield return Captura("GuiaJuego"+id);
+            AccionViaje(Volver.center,true);
+            Ver(guiaJuego<0 && panelRuta==PanelRuta.Juegos,"cerrar ayuda");
+        }
         for(int i=0;i<5;i++){
             Tocar(FilaMenu(i));
             Ver(mode==Mode.Patio && lugar==mesasJuegos[i] && !EnMovimiento,"selector "+i);
@@ -338,9 +362,24 @@ public sealed partial class Tejo {
         Tocar(FilaMenu(5));
         Ver(EnVera && dentroZaguan,"acceso directo por Juegos");
         AccionViaje(RegresarCali.center,true);revelar=0;
-        Tocar(PieCali(0));
+        Ver(mode==Mode.Ciudad && panelRuta==PanelRuta.Juegos,"regreso desde Caldas");
+        Tocar(GuiaFila(6));
+        Tocar(FinPractica);
+        Ver(EnFinca && dentroZaguan && catalogoRural,"jugar desde la guía de finca");
+        AccionViaje(SalidaViaje.center,true);
+        int ganadas=Local.victoriasFinca;
+        puertas.Soltar(Vector2.up,1);
+        AccionViaje(RegresarCali.center,true);
+        AccionViaje(SalirRural.center,true);
+        Ver(!pausaRural && puertas==null && Local.victoriasFinca==ganadas,"abandonar sin premio");
+        AccionViaje(RegresarCali.center,true);
+        Ver(mode==Mode.Ciudad && panelRuta==PanelRuta.Juegos,"regreso desde Cucunubá");
+        Debug.Log("Ayuda de ruta OK · siete guías y dos pausas");
         Tocar(TodasCopas);
         yield return Captura("RutaCopas");
+        Tocar(TodasCopas);
+        Ver(panelRuta==PanelRuta.Juegos,"volver al catálogo desde copas");
+        Tocar(TodasCopas);
         Tocar(FilaMenu(panelRuta==PanelRuta.Destinos?Pasaporte.Posicion(1):2));
         Ver(modoMapa() && mapaDomino,"selección de copa");
         yield return Captura("RutaPareja");

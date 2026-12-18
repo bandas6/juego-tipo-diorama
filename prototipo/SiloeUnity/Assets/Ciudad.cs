@@ -49,6 +49,8 @@ public sealed partial class Tejo {
     Rect PieCali(int i)=>new Rect(10+i*128,H-60,122,52);
 
     void AbrirCiudad(){
+        guiaJuego=-1;
+        catalogoRural=false;
         panelRuta=PanelRuta.Mapa;
         gestoRuta=false;
         BuscarDuelos();
