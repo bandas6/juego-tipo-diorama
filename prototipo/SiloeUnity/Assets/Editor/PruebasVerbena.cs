@@ -4,7 +4,7 @@ public static class PruebasVerbena {
         if(!ok)throw new System.Exception("Verbena: "+caso);
     }
     public static void Ejecutar(){
-        foreach(var n in new[]{"fondo","banderas","aviso","patio","titulo","jugar","revancha","boton","victoria","derrota","empate","corona","cambio","flecha","volver","listo"})
+        foreach(var n in new[]{"fondo","banderas","aviso","patio","titulo","jugar","revancha","boton","victoria","derrota","empate","corona","cambio","flecha","volver","listo","disco"})
             Exigir(Resources.Load<Texture2D>("Verbena/"+n),n);
         for(int i=0;i<Tejo.Nombres.Length;i++){
             foreach(var n in new[]{"cara","cinta","medalla"})

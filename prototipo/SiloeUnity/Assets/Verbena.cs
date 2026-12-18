@@ -72,6 +72,7 @@ public sealed partial class Tejo {
     }
     void Inicio(){
         Banderas(0);
+        InsigniaTorneo();
         float t=Time.time;
         Rotulo("aviso",H*.196f+1.8f*Mathf.Sin(t*2),375*Escala);
         IconoRocola();
@@ -184,7 +185,15 @@ public sealed partial class Tejo {
             Text(new Rect(x,panel.center.y-27,ancho,32),resumen.Cantidad(i).ToString(),22,gold);
             Text(new Rect(x,panel.center.y+3,ancho,26),resumen.Etiqueta(i),columnas==3?12:11,paper);
         }
-        Rotulo("revancha",PlayButton.center.y+2,350);
+        var banda=Centrar(H*.043f,premio.desbloqueo?342:premio.subio?313:225,33);
+        Fill(banda,ink,16);
+        Text(banda,premio.copa?"¡REY DE SILOÉ!   +"+premio.xp+" XP":
+            "+"+premio.xp+" XP   •   NIVEL "+liga.Nivel+(premio.desbloqueo?"   •   NUEVO TEJO":premio.subio?"   •   ¡SUBISTE!":""),14,gold);
+        if(!enLiga)Rotulo("revancha",PlayButton.center.y+2,350);
+        else{
+            Rotulo("boton",PlayButton.center.y+2,362);
+            Text(PlayButton,premio.copa?"VER MI COPA":estado>0?"SIGUIENTE DUELO":"REINTENTAR",21,ink);
+        }
         Text(BackButton,"VOLVER AL PATIO",16,paper,true);
     }
 }
@@ -193,11 +202,14 @@ public sealed partial class Tejo {
 public sealed class ResumenSiloe {
     static readonly string[] nombres={"MOÑONAS","EMBOCINADAS","MECHAS","MANOS","FUERA","SIN PUNTOS"};
     readonly int[] datos=new int[6];
+    public int Ultima {get;private set;}
     public void Reiniciar()=>System.Array.Clear(datos,0,datos.Length);
+    public void Restaurar(int categoria){datos[categoria]++;}
     public void Anotar(int premio,bool fuera){
-        datos[premio==9?0:premio==6?1:premio==3?2:fuera?4:5]++;
+        Ultima=premio==9?0:premio==6?1:premio==3?2:fuera?4:5;
+        datos[Ultima]++;
     }
-    public void Mano(){datos[5]--;datos[3]++;}
+    public void Mano(){datos[5]--;datos[3]++;Ultima=3;}
     int Indice(int columna){
         for(int i=0;i<datos.Length;i++)if(datos[i]>0 && columna--==0)return i;
         for(int i=0;i<datos.Length;i++)if(datos[i]==0 && columna--==0)return i;

@@ -119,6 +119,10 @@ public sealed class Sonidos {
             tiempoBarra=7f+6f*(float)azar.NextDouble();
         }
     }
+    public void Entrada(bool cierre){
+        if(cierre)publico.PlayOneShot(clips["Palmas"],.64f);
+        else material.PlayOneShot(clips["Vasos"],.44f);
+    }
     public void Soltar(float fuerza){
         viento.pitch=.87f+.24f*fuerza;
         viento.PlayOneShot(clips["Vuelo"],.54f+.46f*fuerza);
@@ -155,6 +159,12 @@ public sealed class Sonidos {
         bool porEquipo=puntos>0 || golpe==Golpe.Piso;
         int actor=porEquipo?equipo+2*lado[equipo]:siguiente;
         string nombre=Elegir(actor,turno,golpe,puntos,grada.Banco(actor));
+        if(golpe==Golpe.Piso){
+            // Réplica breve desde la grada rival sin tapar el lamento.
+            int burlon=(actor+1)%4;
+            string risa=actores[grada.Banco(burlon)]+"Fiesta";
+            Reaccion(eco,burlon,risa,.70f,grada.Relevo(burlon));
+        }
         if(nombre==null)return;
         if(porEquipo)lado[equipo]=1-lado[equipo];
         else siguiente=(siguiente+1)%actores.Length;

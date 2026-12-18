@@ -103,8 +103,9 @@ public sealed partial class Tejo {
         Text(new Rect(135,31,62,60),points[0].ToString(),31,ink);
         Text(new Rect(201,31,60,60),points[1].ToString(),31,paper);
         Text(new Rect(259,31,54,60),Nombres[Rival].Replace(" ","\n"),Rival>=4?10:12,paper);
-        Fill(new Rect(135,92,130,29),ink,8);
-        Text(new Rect(135,92,130,29),"RONDA  "+round+" / "+Rounds,13,paper);
+        var contador=Centrar(106,enLiga?246:130,29);
+        Fill(contador,ink,8);
+        Text(contador,(enLiga?"DUELO "+(paso+1)+"   •   ":"")+"RONDA  "+round+" / "+Rounds,13,paper);
     }
     void Sparks(float t){
         var origin=Project(tiro.punto);
@@ -130,6 +131,9 @@ public sealed partial class Tejo {
     void OnGUI(){
         if(Event.current.type!=EventType.Repaint || court==null)return;
         GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1));
+        if(mode==Mode.Vitrina){PintarVitrina();return;}
+        if(mode==Mode.Liga){PantallaLiga();return;}
+        if(mode==Mode.Presentacion || mode==Mode.Festejo){PintarDuelo();return;}
         if(mode==Mode.Seleccion){Seleccion();return;}
         if(mode==Mode.Patio){
             if(paused)PanelSonido();
@@ -143,6 +147,9 @@ public sealed partial class Tejo {
             Title("TU TURNO",Mathf.Max(151,H*.30f),23,gold);
             Dibujo(Arte("flecha"),new Rect(61,H*.79f-14,28,28));
             Text(new Rect(88,H*.79f-20,250,40),"ARRASTRA HACIA ABAJO",17,paper,true);
+        }else if(mode==Mode.RivalAim){
+            Title(Nombres[Rival],H*.247f,18,paper);
+            Title(Rivales.Intencion[(int)decision.plan],H*.76f,21,gold);
         }else if(mode==Mode.Aim) Guide();
         else{
             Title(turn==0?"TU TIRO":Nombres[Rival],H*.25f,16,paper);

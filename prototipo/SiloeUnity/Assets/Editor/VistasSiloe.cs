@@ -36,6 +36,29 @@ public static class VistasSiloe {
         RenderTexture.active=null;
     }
     // Prueba visual de los puestos de la grada sin cambiar la partida del teléfono.
+    public static void RevisarTarima(){
+        PruebasLiga.Ejecutar();
+        PruebasGrada.Ejecutar();
+        destino="Logs/tarima";
+        Directory.CreateDirectory(destino);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var court=new Cancha(new GameObject("Duelo").transform);
+        var c=court.cam;
+        c.enabled=false;c.allowHDR=false;
+        var rt=new RenderTexture(640,1320,24,RenderTextureFormat.ARGB32);
+        c.targetTexture=rt;c.aspect=640f/1320;
+        c.orthographic=true;c.orthographicSize=4.125f;
+        c.transform.SetPositionAndRotation(Vector3.back*10,Quaternion.identity);
+        c.cullingMask=1<<Grada.Capa;
+        c.backgroundColor=new Color(.31f,.104f,.30f);
+        for(int i=0;i<6;i++){
+            court.grada.Presentar(i,(i+1)%6,2);
+            for(int k=0;k<27;k++)court.grada.AnimarPareja(1/30f,k/30f,825);
+            Foto(c,"versus"+i);
+            court.grada.EnCancha(i,(i+1)%6);
+        }
+        c.targetTexture=null;rt.Release();
+    }
     public static void RevisarGrada(){
         destino="Logs/grada";
         Directory.CreateDirectory(destino);

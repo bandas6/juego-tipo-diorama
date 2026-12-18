@@ -42,6 +42,30 @@ public sealed class Grada {
         readonly Dictionary<Gesto,Pose[,]> clips=new Dictionary<Gesto,Pose[,]>();
         readonly int id;
         readonly Transform raiz;
+        readonly Vector3 pies;
+        readonly Quaternion frente;
+        readonly float alto;
+        public void Normal(){
+            Visible(false);
+            raiz.gameObject.layer=0;
+            raiz.localScale=Vector3.one;
+            raiz.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
+            gesto=Gesto.Respirar;
+            fase=0;
+        }
+        public void EnTarima(bool izquierda,float x,float y,float h){
+            raiz.gameObject.layer=Capa;
+            float s=h/alto;
+            bool espejo=izquierda!=(id<2 || Nuevo);
+            raiz.localScale=new Vector3(s,s,espejo?-s:s);
+            // Las posiciones de los huesos incluyen la ubicación original de la grada.
+            var giro=espejo?Quaternion.Euler(0,180,0)*Quaternion.Inverse(frente):frente;
+            raiz.SetLocalPositionAndRotation(new Vector3(x,y,0)-giro*Vector3.Scale(pies,raiz.localScale),giro);
+            Visible(true);
+        }
+        public void Gesticular(Gesto g,float inicio){
+            gesto=g;fase=inicio;
+        }
         public bool Nuevo=>id>=4;
         public int Banco=>Nuevo?id-2:id;
         public void Visible(bool value)=>raiz.gameObject.SetActive(value);
@@ -101,6 +125,9 @@ public sealed class Grada {
             skin.quality=SkinQuality.Bone2;
             skin.sharedMesh=mesh;
             var bounds=mesh.bounds;
+            pies=new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
+            alto=bounds.size.y;
+            frente=Quaternion.FromToRotation((v[22]-v[0]).normalized,Vector3.right);
             bounds.Expand(.95f);
             skin.localBounds=bounds;
             material=new Material(baseMaterial);
@@ -131,6 +158,35 @@ public sealed class Grada {
             int a=(int)frame;
             return Pose.Mezcla(poses[a,b],poses[Mathf.Min(a+1,fin),b],frame-a);
         }
+        // Pequeños remates sobre los huesos de Blender, en el espacio local del personaje.
+        Pose Remate(Pose pose,int hueso,float t){
+            float signo=(id==2 || id==3 || id==5)?-1:1;
+            float pulso=Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/20));
+            float vaiven=Vaiven(t);
+            bool pena=gesto==Gesto.Lamento;
+            if(huesos[hueso]==cabeza){
+                float giro;
+                switch(id){
+                    case 0:giro=9*vaiven;break;                 // El Flaco se ríe a saltos.
+                    case 1:giro=-11*pulso;break;                // El Mono alza la barbilla.
+                    case 2:giro=5*vaiven;break;                 // Gilberto aprueba con dos gestos.
+                    case 3:giro=9*pulso;break;                  // Marleny ladea la cabeza.
+                    case 4:giro=-6*pulso;break;                 // Efra desafía desde el ala del sombrero.
+                    default:giro=8*vaiven;break;                // La Caleña sigue el ritmo.
+                }
+                pose.q=Quaternion.AngleAxis(signo*(pena?-giro:giro),Vector3.forward)*pose.q;
+            }
+            // Al fallar el contrincante, cada hincha hace su propio gesto de picardía.
+            if(gesto==Gesto.Asentir && huesos[hueso]==cabeza)
+                pose.q=Quaternion.AngleAxis((id%2==0?6:-7)*vaiven,Vector3.up)*pose.q;
+            if(gesto==Gesto.Festejar || gesto==Gesto.Lamento){
+                float lateral=id==5?.051f*vaiven:id==3?.024f*vaiven:0;
+                float salto=id==0?.043f*Mathf.Abs(vaiven):id==1?.034f*pulso:0;
+                pose.p+=Vector3.right*(alto*lateral)+Vector3.up*(alto*(pena?0:salto));
+            }
+            return pose;
+        }
+        static float Vaiven(float t)=>Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/20))*Mathf.Sin(t*.62f);
         public void Animar(float reloj,float dt,float atencion,float vista){
             float quieto=(reloj*fps*ritmo+id*13)%64;
             float espera=id==1?.015f:id==2?.095f:id==0?.060f:.145f;
@@ -142,7 +198,7 @@ public sealed class Grada {
             }
             for(int b=0;b<huesos.Length;b++){
                 var pose=Muestra(Gesto.Respirar,quieto,b);
-                if(reaccion)pose=Muestra(gesto,frame,b);
+                if(reaccion)pose=Remate(Muestra(gesto,frame,b),b,frame);
                 else if(atencion>0)pose=Pose.Mezcla(pose,Muestra(Gesto.Seguir,atencion*17,b),atencion);
                 // Transición de la anticipación al impacto, también al cancelar un tiro.
                 var bone=huesos[b];
@@ -214,7 +270,7 @@ public sealed class Grada {
     public bool Relevo(int puesto)=>actores[puesto].Nuevo;
     public void EnCancha(int jugador,int rival){
         // Los índices del selector comienzan con Efra y La Caleña, los de Blender con la grada.
-        foreach(var a in elenco)a.Visible(false);
+        foreach(var a in elenco)a.Normal();
         bool efra=jugador!=0 && rival!=0;
         for(int i=0;i<4;i++){
             if(i+2==jugador || i+2==rival){
@@ -228,6 +284,30 @@ public sealed class Grada {
         }
         Reposo();
         Actualizar(0,0,0);
+    }
+    public const int Capa=29;
+    readonly Actor[] pareja=new Actor[2];
+    static readonly Gesto[] saludos={Gesto.Asentir,Gesto.Festejar,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir,Gesto.Asombro};
+    public void Presentar(int jugador,int rival,int estado){
+        foreach(var a in elenco)a.Normal();
+        for(int i=0;i<2;i++){
+            int id=i==0?jugador:rival;
+            var a=pareja[i]=elenco[(id+4)%6];
+            var g=estado==2?saludos[id]:estado==0?Gesto.Asentir:
+                (estado>0)==(i==0)?Gesto.Festejar:Gesto.Lamento;
+            a.Gesticular(g,.10f-i*.21f);
+        }
+    }
+    public void AnimarPareja(float dt,float t,float h){
+        reloj+=dt;
+        for(int i=0;i<2;i++){
+            var a=pareja[i];
+            float llegada=Mathf.SmoothStep(0,1,(t-.09f*i)/.32f);
+            float x=(i==0?-1:1)*(102+175*(1-llegada));
+            float alto=Mathf.Min(290,h*.343f);
+            a.EnTarima(i==0,x*.01f,-h*.106f*.01f,alto*.01f);
+            a.Animar(reloj,dt,0,0);
+        }
     }
     public void Reposo(){
         foreach(var actor in actores)actor.gesto=Gesto.Respirar;

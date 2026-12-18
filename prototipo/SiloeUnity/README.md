@@ -24,11 +24,19 @@ Todos lanzan en igualdad de condiciones.
 
 Gira el patio arrastrando a los lados y pulsa **¡A jugar!**. Toca el tejo, desliza hacia abajo y suelta. La marca blanca del 68 % corresponde al centro. El tejo se inclina al tensar y gana giro con la fuerza. Mueve el dedo a la izquierda para lanzar hacia la derecha. Vuelve al punto de inicio y suelta por debajo del 12 % para cancelar. El botón **Guía** alterna la trayectoria prevista. La pausa permite volver al patio.
 
-La partida dura cinco rondas, con un tiro por persona en cada una. El rival apunta con dispersión aleatoria. En estas reglas de prueba una mecha vale 3, una embocinada 6 y la combinación de ambas 9. Si nadie puntúa por esas vías, gana 1 quien termine más cerca del centro dentro de la caja. El segundo tiro puede desplazar al primero. La mano se decide al detenerse ambos discos. Una mecha consumida no vuelve a puntuar en esa ronda.
+La partida dura cinco rondas, con un tiro por persona en cada una. Cada rival decide dónde apuntar según su estilo, el marcador y la posición de los tejos. En estas reglas de prueba una mecha vale 3, una embocinada 6 y la combinación de ambas 9. Si nadie puntúa por esas vías, gana 1 quien termine más cerca del centro dentro de la caja. El segundo tiro puede desplazar al primero. La mano se decide al detenerse ambos discos. Una mecha consumida no vuelve a puntuar en esa ronda.
 
 Al terminar, el marcador muestra tus puntos a la izquierda y los del rival a la derecha.
 El resumen cuenta solo tus cinco lanzamientos. **Revancha** conserva el personaje
 y comienza con ambos marcadores en cero.
+
+## El Rey de Siloé
+
+Entra por **Torneo** arriba a la izquierda del patio. Gana cinco duelos para obtener la copa. La dificultad aumenta con cada rival. Si pierdes o empatas, puedes volver a intentarlo desde ese duelo. El teléfono guarda las rondas completas de cada personaje por separado.
+
+En **Ver copas** puedes consultar los campeones. La experiencia desbloquea los acabados Pacífico y Guayaba. La primera copa desbloquea Oro. Toca la fila del tejo para cambiar entre los acabados disponibles sin alterar el lanzamiento.
+
+[Reglas y pruebas](../../docs/REY-DE-SILOE.md) · [Capturas del teléfono](capturas/torneo/El-Rey-de-Siloe.jpg) · [Primer duelo desde la segunda ronda, sin audio](capturas/torneo/El-Rey-de-Siloe.mp4)
 
 ## Sonido
 

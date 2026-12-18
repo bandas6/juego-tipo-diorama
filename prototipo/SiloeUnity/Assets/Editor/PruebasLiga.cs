@@ -1,0 +1,61 @@
+using UnityEngine;
+using System;
+
+public static class PruebasLiga {
+    static void Exigir(bool ok,string caso){
+        if(!ok)throw new Exception("El Rey de Siloé: "+caso);
+    }
+    public static void Ejecutar(){
+        var liga=LigaSiloe.Leer("");
+        Exigir(liga.Acabados==1 && liga.Nivel==1,"perfil inicial");
+        for(int jugador=0;jugador<6;jugador++){
+            int vistos=1<<jugador;
+            for(int paso=0;paso<5;paso++){
+                int rival=LigaSiloe.Oponente(jugador,paso);
+                Exigir((vistos&(1<<rival))==0,"rival repetido");
+                vistos|=1<<rival;
+                var ruta=liga.rutas[jugador];
+                ruta.Registrar(9,3,0);ruta.Registrar(10,3,3);
+                liga=LigaSiloe.Leer(JsonUtility.ToJson(liga));
+                ruta=liga.rutas[jugador];
+                Exigir(ruta.rondas==2 && ruta.propio==10 && ruta.contrario==3 && ruta.Categoria(1)==3,"reanudación");
+                liga.Finalizar(jugador,false,42,0);
+                Exigir(ruta.rondas==2 && ruta.victorias==paso,"aislar duelo libre");
+                liga.Finalizar(jugador,true,11,11);
+                liga.Finalizar(jugador,true,3,12);
+                Exigir(ruta.rondas==0 && ruta.victorias==paso,"empate y derrota");
+                int xp=liga.experiencia;
+                var premio=liga.Finalizar(jugador,true,18,9);
+                Exigir(liga.experiencia==xp+premio.xp && premio.copa==(paso==4),"premio");
+                Exigir(ruta.victorias==(paso+1)%5,"avance");
+                liga=LigaSiloe.Leer(JsonUtility.ToJson(liga));
+            }
+            Exigir(vistos==63 && liga.Campeon(jugador) && liga.copas==jugador+1,"colección");
+        }
+        Exigir(liga.Acabados==4 && liga.campeones==63,"desbloqueos");
+        liga.rutas[3].rondas=4;liga.rutas[3].propio=35;
+        liga=LigaSiloe.Leer(JsonUtility.ToJson(liga));
+        Exigir(liga.rutas[3].rondas==0 && liga.copas==6,"reparar solo ruta inválida");
+        var azar=new System.Random(3117);
+        int[] totales=new int[5];
+        var vacio=new Tiro.Disco{fuera=true};
+        for(int nivel=0;nivel<5;nivel++)for(int id=0;id<6;id++){
+            int suma=0;
+            for(int i=0;i<400;i++){
+                var otro=i%3==0?vacio:i%3==1?new Tiro.Disco(new Vector2(.24f,.16f)):new Tiro.Disco(Vector2.zero){dentro=true};
+                int mascara=15^(1<<(i%4));
+                var d=Rivales.Elegir(azar,id,nivel,mascara,otro,0,4);
+                Exigir(d.blanco==Tiro.Apuntar(d.lateral,d.fuerza) && d.fuerza>=.12 && d.fuerza<=1,"mismo control");
+                Exigir(!otro.dentro || d.plan==Rivales.Plan.Mecha,"bocín ocupado");
+                var tiro=new Tiro(Tiro.Vuelo.Crear(new Vector3(0,.58f,-3.1f),d.blanco),mascara,otro);
+                tiro.Avanzar(4);
+                Exigir(tiro.Listo && tiro.mecha!=i%4,"física y mechas activas");
+                suma+=tiro.Premio;
+            }
+            totales[nivel]+=suma;
+            Debug.Log($"IA paso {nivel+1} rival {id} puntos por tiro {suma/400f:F2}");
+        }
+        for(int i=1;i<5;i++)Exigir(totales[i]>totales[i-1],"progresión "+i);
+        Debug.Log("Siloe OK: 12000 tiros de IA, progreso por etapa "+string.Join("/",totales)+", 6 copas, guardado, revancha y acabados");
+    }
+}
