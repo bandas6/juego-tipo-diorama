@@ -28,7 +28,7 @@ function Invoke-PruebaUnity {
     $marcas=if($Registro -eq 'perfiles'){
         'Perfiles en memoria OK','144 duelos','Guardado aislado OK'
     }elseif($Registro -like 'prueba*'){
-        'Guardado aislado OK','Perfiles en memoria OK','Ensayo completo','Seguir jugando OK','Tejo en curso OK','Sapo en curso OK'
+        'Guardado aislado OK','Perfiles en memoria OK','Ensayo completo','Seguir jugando OK','Tejo en curso OK','Sapo en curso OK','Reglas en pausa OK'
         ('Domin'+[char]0xF3+' en curso OK')
         if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos','Ritmo local OK' }
     }else{
@@ -39,6 +39,12 @@ function Invoke-PruebaUnity {
         }else{
             'Reanudar tejo OK','Reanudar sapo OK'
         }
+    }
+    if($Registro -like 'prueba*'){
+        $inicio=Get-Content -LiteralPath (Join-Path $logs 'Ensayo/Patio_Data/boot.config') -Raw
+        if($inicio -notmatch '(?m)^build-guid=([0-9a-f]{8})[0-9a-f]{24}\r?$'){throw 'Falta el codigo de Windows.'}
+        $codigo=$Matches[1].ToUpperInvariant()
+        $marcas+=@("BETA $codigo","480 X $alto PX")
     }
     foreach($marca in $marcas){
         if(!(Select-String -LiteralPath $rutaLog -Encoding UTF8 -SimpleMatch -Pattern $marca -Quiet)){

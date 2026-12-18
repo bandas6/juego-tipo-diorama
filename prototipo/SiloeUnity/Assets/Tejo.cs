@@ -189,15 +189,8 @@ public sealed partial class Tejo : MonoBehaviour {
         if(viendoArgollas){AccionArgollas(p,down,held,up);return;}
         if(leccion>=0){AccionPractica(p,down,held,up);return;}
         if(paused){
-            if(ajustes){AccionPreferencias(p,down);return;}
-            if(down && (mode==Mode.Patio || mode==Mode.Ciudad) && BackButton.Contains(p)){ajustes=true;return;}
-            sonido.musica.Actualizar(Time.unscaledDeltaTime,false);
-            if((down && PlayButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape)){
-                paused=false;
-                sonido.Pausar(false);
-            }
-            else if(mode!=Mode.Patio && mode!=Mode.Ciudad && down && BackButton.Contains(p))SalirDelDuelo();
-            else if(down)AjustarSonido(p);
+            if(!ajustes)sonido.musica.Actualizar(Time.unscaledDeltaTime,false);
+            AccionPausa(p,down,Input.GetKeyDown(KeyCode.Escape));
             return;
         }
         if(entregar){AccionCambio(p,down);return;}
@@ -255,9 +248,7 @@ public sealed partial class Tejo : MonoBehaviour {
             return;
         }
         if((down && PauseButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape)){
-            if(mode==Mode.Aim)mode=Mode.Ready;
-            paused=true;
-            sonido.Pausar(true);
+            PausarTejo();
             return;
         }
         if(mode==Mode.Impact){

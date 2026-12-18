@@ -6,7 +6,7 @@ public sealed partial class Tejo {
     float PanelY=>Mathf.Max(4,(H-164-464)*.5f);
     Rect ControlAudio(int i,bool subir)=>new Rect(subir?308:128,PanelY+158+i*56,48,48);
     Rect CambiarCancion(bool siguiente)=>new Rect(siguiente?308:44,PanelY+68,48,48);
-    Rect TodoAudio=>new Rect(47,PanelY+400,306,48);
+    Rect TodoAudio=>PausaDeJuego?new Rect(26,PanelY+400,169,48):new Rect(47,PanelY+400,306,48);
     void IconoRocola(){
         var r=BotonRocola;
         Vector2 c=r.center;
@@ -48,6 +48,7 @@ public sealed partial class Tejo {
         }
     }
     void PanelSonido(){
+        if(leyendoReglas){ReglasEnPausa();return;}
         Fill(new Rect(0,0,400,H),new Color(.09f,.04f,.12f,.65f));
         bool patio=mode==Mode.Patio || mode==Mode.Ciudad;
         Title(patio?"LA ROCOLA":"PAUSA",PanelY+19,31,gold);
@@ -69,7 +70,8 @@ public sealed partial class Tejo {
                 Fill(new Rect(184+k*23,y+15-h,18,h),!sonido.Silencio && k<sonido.Nivel(i)?gold:new Color(.34f,.24f,.34f),3);
             }
         }
-        Button(TodoAudio,sonido.Silencio?"ACTIVAR SONIDO":"SILENCIAR TODO",sonido.Silencio?gold:red,16);
+        Button(TodoAudio,sonido.Silencio?"ACTIVAR SONIDO":"SILENCIAR TODO",sonido.Silencio?gold:red,patio?16:13);
+        if(!patio)Button(BotonReglas,"CÓMO JUGAR",jade,15);
         Button(PlayButton,patio?"LISTO":"CONTINUAR",gold);
         if(patio)Button(BackButton,"AJUSTES Y PRÁCTICA",uva,15);
         else Button(BackButton,retoIndividual || retoMesa?"VOLVER A RETOS":EnGira?"VER PASAPORTE":enLiga || mesaDesdeCali?"VOLVER A CALI":"VOLVER AL PATIO",red,15);

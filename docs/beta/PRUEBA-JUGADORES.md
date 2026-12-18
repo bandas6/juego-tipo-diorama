@@ -75,6 +75,8 @@ Si el tiro todavía estaba en vuelo, espera que se repita. Una reanudación sin 
 
 ## Comprobación opcional de las ayudas
 
+Después de observar el primer intento, pide encontrar las reglas sin salir de una partida. Observa si la persona las localiza en la pausa, si vuelve al mismo turno y si puede poner en práctica uno de los consejos. Comprueba que conserva marcador y volumen. En dominó compartido verifica que la ayuda nunca desvele fichas privadas. Anota la dificultad concreta en el campo de incidencias de esa sesión.
+
 Usa [ayudas.csv](ayudas.csv) en una visita posterior, con tejo (T) o sapo (S). Anota la versión, el modelo y las preferencias iniciales para restaurarlas al terminar. Deja la vibración y el volumen como estaban. Si alguien prefiere evitar una cámara en movimiento, omite esa comparación.
 
 1. Pide encontrar cómo ajustar la cámara y el texto. Anota si llega sin instrucciones. Si necesita ayuda, muestra la ruta desde la rocola.
