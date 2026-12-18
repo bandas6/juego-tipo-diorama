@@ -99,6 +99,9 @@ public sealed partial class Tejo {
         if(nuevo==fichaVista)return;
         fichaVista=nuevo;
         cambio=Time.time;
+        CambiarProtagonista(nuevo);
+    }
+    void CambiarProtagonista(int nuevo){
         if(!liga.Disponible(nuevo) || nuevo==jugador)return;
         int anterior=jugador;
         jugador=nuevo;

@@ -12,6 +12,14 @@ La aplicación abre **Cali**. Elige **Tejo**, **Sapo** o **Dominó** debajo del 
 
 [Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
 
+### Duelos en curso
+
+Si dejaste una partida de copa a medias, toca el número de **Duelos** junto a la rocola de Cali. Si solo tienes una, verás los retratos y **Seguir el duelo**. Cuando hay varias, verás primero las de tu personaje actual. Cada fila muestra el juego, el barrio, el personaje y el avance. Tócala para volver con ese personaje. Puedes salir con la flecha sin cambiar de personaje. Cuando termines la última partida pendiente, el botón desaparece.
+
+![Seguir jugando en el reproductor de Unity para Windows con perfiles temporales](capturas/club/Seguir-Unity.jpg)
+
+Este acceso reúne tejo, sapo y dominó de las copas de Cali en el mismo dispositivo. Los duelos libres, partidas compartidas, viajes y retos mantienen sus propias reglas. El juego guarda cada lanzamiento resuelto y cada jugada de dominó. Si sales durante el vuelo, te tocará repetir ese lanzamiento.
+
 ### Pasaporte colombiano
 
 En **Cali → Viajar** toca Medellín, Bogotá o Cartagena y pulsa **Jugar**. Puedes empezar por cualquiera. El selector de arriba arranca con el juego elegido en el mapa. **Tejo** tiene cinco rondas. En **Sapo** tiras seis argollas por turno. Medellín tiene una ronda con el mueble de una boca. Bogotá y Cartagena tienen dos rondas con tres bocas en línea y dos en altura respectivamente. En **Dominó** se juega una mano por parejas con un socio diferente en cada ciudad. Empiezas tú. En una salida gana la pareja del primero en quedarse sin fichas. En un cierre gana la pareja con menos puntos en mano. La marca de dominó es la mayor suma que quedó en manos de los rivales cuando ganaste. Salir durante el duelo lo descarta. La gira deja las copas de Cali como estaban.
@@ -437,6 +445,8 @@ Para regenerar las mallas tras editar la escena **02 · Vista de tiro**, ejecuta
 ```
 
 El paquete `co.juegosdecasa.siloe.prueba` usa ARM64, IL2CPP y OpenGL ES 3. El APK se genera localmente y queda fuera de Git. [Bungee](LICENSE-Bungee.txt) se distribuye con licencia OFL.
+
+Para revisar un APK ya generado, ejecuta `./docs/beta/ComprobarApk.ps1` desde la raíz. Usa el SDK de Unity 6000.3.28f1 en Windows. Si está instalado en otro lugar, pasa la ruta de `aapt.exe` con `-Aapt`. Revisa el paquete, los SDK mínimo y objetivo, las bibliotecas ARM64, la actividad de arranque, la orientación, el icono adaptativo y la ausencia de permiso de Internet. Devuelve el código corto de la compilación para el [protocolo de pruebas](../../docs/beta/PRUEBA-JUGADORES.md). No requiere teléfono.
 
 ## Alcance y siguiente prueba
 

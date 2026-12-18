@@ -4,6 +4,8 @@ La primera ronda busca entender qué hace una persona sin instrucciones y si qui
 
 ## Preparación
 
+Desde la raíz, ejecuta `./docs/beta/ComprobarApk.ps1` para revisar la compilación local antes de preparar las sesiones. Anota `Codigo` en la columna `version` del grupo que reciba ese APK. Son los primeros ocho caracteres del identificador de compilación de Unity. Las compilaciones de prueba pueden tener la misma versión de Android. Puedes comprobar otra copia pasando `-Apk` con la ruta y `-Codigo` con las ocho cifras o letras esperadas. El comando solo lee el archivo en el PC. Confirma por separado qué versión se instaló.
+
 Usa un dispositivo de prueba con un perfil reservado. Anota el commit, el modelo, la resolución y el modo gráfico. Conserva las partidas personales. Pide permiso para observar la sesión. Asigna un número anónimo del 01 al 30. Omite nombres, datos de contacto, ubicaciones precisas, grabaciones y cualquier contenido ajeno al juego.
 
 Busca quince personas familiarizadas con alguno de los juegos tradicionales y quince principiantes. Para reducir el efecto del orden, asigna cinco sesiones a cada permutación de tejo, sapo y dominó. Si hay dos teléfonos, alterna qué dispositivo recibe el primer turno. Anota las ayudas que aparecen en pantalla.
@@ -57,7 +59,11 @@ Haz esta observación al terminar las tareas de la sesión. Usa un perfil de pru
 
 ## Interrupción de una copa
 
-En una sesión opcional usa el perfil de prueba y anota el personaje, el barrio, la ronda y el marcador. Pide volver a Cali con la pausa. Cierra el juego normalmente y vuelve a abrirlo sin borrar datos. Deja que la persona busque cómo seguir.
+En una sesión opcional usa [reanudacion.csv](reanudacion.csv). T, S y D indican tejo, sapo y dominó. Para U prepara un perfil de prueba con un único duelo en curso. Para V deja al menos dos duelos a medias con personajes distintos. Si falta una condición, omite esa prueba. Hay cinco plazas por combinación. Trabaja solo en las copas de Cali.
+
+Anota el personaje, el barrio, la ronda y el marcador. Pide volver a Cali con la pausa. Para V selecciona otro personaje antes de cerrar. Cierra el juego normalmente y vuelve a abrirlo sin borrar datos. Deja que la persona busque cómo seguir la partida con el personaje original.
+
+Registra si la recupera sin ayuda en el primer minuto. En `usa_acceso_duelos` indica 1 si usó el número de duelos junto a la rocola y 0 si siguió otra ruta. Si necesitó ayuda, muéstrale el acceso al cumplirse el minuto y continúa con las demás comprobaciones. Mantén vacíos los indicadores sin observar. Comprueba el estado de la mesa y el marcador al reanudar, antes de que cambie el turno. En `conserva_perfil` comprueba personaje, saldo, fama y copas. `Analizar.ps1` separa cada grupo con el nombre «Continuar» seguido de sus dos letras.
 
 - En tejo interrumpe tras la caída del primer tejo, antes de que termine el rival. Comprueba que quedan las mismas mechas y que la persona reconoce a quién le toca.
 - En sapo sal después de la quinta argolla asentada. Al volver, compara los puntos de cada pieza con **Puntajes**. Comprueba que sigue la sexta argolla.

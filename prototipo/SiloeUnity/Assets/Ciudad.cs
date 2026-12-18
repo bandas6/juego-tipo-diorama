@@ -43,6 +43,7 @@ public sealed partial class Tejo {
     Rect PieCali(int i)=>new Rect(10+(i==0?0:i==1?2:1)*128,H-60,122,52);
 
     void AbrirCiudad(){
+        BuscarDuelos();
         bool volver=mode==Mode.Liga || mode==Mode.Patio || mode==Mode.Sapo || mode==Mode.Domino || enLiga;
         destinoCali=mode==Mode.Patio?3:zona;
         OcultarSolar();
@@ -83,6 +84,8 @@ public sealed partial class Tejo {
             ciudad.Viajar(MapaH/H,H,destinoCali,Mathf.Abs(entrar));
             return;
         }
+        if(verDuelos){TocarDuelos(p,down,atras);return;}
+        if(down && cantidadDuelos>0 && BotonDuelos.Contains(p)){paginaDuelos=0;verDuelos=true;return;}
         if(atras)zona=0;
         ciudad.Mostrar(MapaH/H);
         if(!down)return;
@@ -154,6 +157,7 @@ public sealed partial class Tejo {
         GUI.matrix=matrix;
     }
     void PintarCiudad(){
+        if(verDuelos){DuelosEnCurso();return;}
         if(entrar!=0){
             float t=Mathf.Abs(entrar);
             float pie=H*(1-court.cam.rect.height);
@@ -172,8 +176,11 @@ public sealed partial class Tejo {
         Fill(new Rect(0,baseY-7,400,panel+SelectorH+29),new Color32(243,140,51,255),23);
         Fill(new Rect(0,baseY-3,400,panel+SelectorH+29),fondo,23);
         for(int i=0;i<4;i++)LetreroBarrio(i);
-        float ancho=Mathf.Min(195,MapaH*.344f);
-        Dibujo(Arte("cali"),Centrar(MapaH*.095f,ancho,ancho*130/210));
+        bool hay=cantidadDuelos>0;
+        float ancho=Mathf.Min(hay?137:195,MapaH*.344f);
+        var logo=Centrar(MapaH*.095f,ancho,ancho*130/210);
+        if(hay){logo.x-=12;AvisoDuelos();}
+        Dibujo(Arte("cali"),logo);
         Rect perfil=PerfilCali;
         Fill(new Rect(perfil.x,perfil.y+6,perfil.width,38),ink,19);
         Dibujo(medallas[jugador],Cuadro(new Vector2(32,perfil.center.y),48));

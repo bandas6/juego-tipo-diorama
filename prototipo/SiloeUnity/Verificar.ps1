@@ -26,14 +26,20 @@ function Invoke-PruebaUnity {
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
     $marcas=if($Registro -like 'prueba*'){
-        'Guardado aislado OK','Ensayo completo'
+        'Guardado aislado OK','Ensayo completo','Seguir jugando OK','Tejo en curso OK','Sapo en curso OK'
+        ('Domin'+[char]0xF3+' en curso OK')
         if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos','Ritmo local OK' }
     }else{
         'Build Successful','Fluidez OK'
-        if($Registro -eq 'ensayo'){ 'Sala TCP OK' }
+        if($Registro -eq 'ensayo'){
+            'Sala TCP OK'
+            ('Reanudar domin'+[char]0xF3+' OK')
+        }else{
+            'Reanudar tejo OK','Reanudar sapo OK'
+        }
     }
     foreach($marca in $marcas){
-        if(!(Select-String -LiteralPath $rutaLog -SimpleMatch -Pattern $marca -Quiet)){
+        if(!(Select-String -LiteralPath $rutaLog -Encoding UTF8 -SimpleMatch -Pattern $marca -Quiet)){
             throw "Falta en $Registro la confirmación de $marca"
         }
     }

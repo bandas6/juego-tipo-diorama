@@ -1,6 +1,7 @@
 # El resumen solo imprime conteos. No modifica los registros ni muestra comentarios.
-param([string]$Directorio=$PSScriptRoot,[switch]$Desglosar,[switch]$Metas)
+param([string]$Directorio,[switch]$Desglosar,[switch]$Metas)
 $ErrorActionPreference='Stop'
+if(!$Directorio){$Directorio=$PSScriptRoot}
 function Measure-Prueba {
     param([object[]]$Filas,[string[]]$Metricas,[string]$Grupo)
     foreach($campo in $Metricas){
@@ -148,6 +149,22 @@ if(Test-Path -LiteralPath $rutaRivales){
             $inverso=$orden.Substring(1,1)+$orden.Substring(0,1)
             $grupo=@($rivales | Where-Object { $_.juego -eq $juego -and $_.orden -in @($orden,$inverso) })
             if($grupo.Count){Measure-Prueba $grupo $indicadores "Rivales $juego-$orden"}
+        }
+    }
+}
+$rutaCortes=Join-Path $Directorio 'reanudacion.csv'
+if(Test-Path -LiteralPath $rutaCortes){
+    $cortes=@(Read-Registros 'reanudacion.csv')
+    $camposCorte=@('retoma_sin_ayuda','usa_acceso_duelos','identifica_turno','conserva_marcador','conserva_mesa','conserva_perfil')
+    foreach($fila in $cortes){
+        if($fila.juego -notin @('T','S','D') -or $fila.duelos -notin @('U','V')){
+            throw "Juego o cantidad de duelos incorrectos en la fila $($fila.id)"
+        }
+    }
+    foreach($juego in @('T','S','D')){
+        foreach($cantidad in @('U','V')){
+            $grupo=@($cortes | Where-Object { $_.juego -eq $juego -and $_.duelos -eq $cantidad })
+            if($grupo.Count){Measure-Prueba $grupo $camposCorte "Continuar $juego-$cantidad"}
         }
     }
 }
