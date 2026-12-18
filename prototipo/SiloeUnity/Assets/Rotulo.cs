@@ -71,7 +71,8 @@ public sealed partial class Tejo {
         Fill(new Rect(65,y+2,power*270,9),exceso?red:gold,4);
         if(mode==Mode.Sapo && guiaSapo){
             Fill(new Rect(65+270*.65f-2,y-3,4,19),paper,1);
-            if(tresSapos)Fill(new Rect(65+270*Argolla.FuerzaLateral-2,y-3,4,19),jade,1);
+            Fill(new Rect(65+270*Argolla.FuerzaPared-2,y-3,4,19),jade,1);
+            if(tipoMesa==MesaSapo.Doble)Fill(new Rect(65+270*Argolla.FuerzaAlta-2,y-3,4,19),paper,1);
         }
         string fuerza="FUERZA "+Mathf.RoundToInt(power*100)+"%";
         if(punteria.Guiado){

@@ -9,19 +9,20 @@ public sealed partial class Tejo {
     readonly System.Random azarSapo=new System.Random();
     readonly Transform[] anteriores=new Transform[TandaSapo.Capacidad];
     int rondasSapo=1;
-    bool tresSapos;
-    Rect SelectorMesa(int i)=>new Rect(28+i*176,Mathf.Max(115,H*.16f)-23,168,46);
-    static string PorcentajeLateral=>Mathf.RoundToInt(100*Argolla.FuerzaLateral)+"%";
+    MesaSapo tipoMesa;
+    static readonly string[] nombresMesa={"SILOÉ","DOBLE","ALAMEDA"};
+    Rect SelectorMesa(int i)=>new Rect(28+i*117,Mathf.Max(115,H*.16f)-23,110,46);
+    static string PorcentajeAlto=>Mathf.RoundToInt(100*Argolla.FuerzaAlta)+"%";
     float ultimoChoque,zoomSalidaSapo;
     bool rapidoSapo,guiaSapo=true;
     Vector3 destello,salidaVisual;
     Rect AcelerarSapo=>Centrar(H-44,144,48);
     Rect DuracionSapo(int i)=>new Rect(28+i*176,H*.722f-23,168,46);
     bool ElegirOpcionSapo(Vector2 p){
-        for(int i=0;i<2;i++){
+        for(int i=0;i<nombresMesa.Length;i++){
             if(SelectorMesa(i).Contains(p)){
-                tresSapos=i==1;
-                piezas.MesaAlameda(tresSapos);
+                tipoMesa=(MesaSapo)i;
+                piezas.ElegirMesa(tipoMesa);
                 return true;
             }
             if(!DuracionSapo(i).Contains(p))continue;
@@ -31,8 +32,8 @@ public sealed partial class Tejo {
         return false;
     }
     void OpcionesSapo(){
-        Button(SelectorMesa(0),"SILOÉ",tresSapos?ink:gold,16);
-        Button(SelectorMesa(1),"ALAMEDA",tresSapos?gold:ink,16);
+        for(int i=0;i<nombresMesa.Length;i++)
+            Button(SelectorMesa(i),nombresMesa[i],(int)tipoMesa==i?gold:ink,14);
         Button(DuracionSapo(0),"1 RONDA",rondasSapo==1?gold:ink,15);
         Button(DuracionSapo(1),Rounds+" RONDAS",rondasSapo==Rounds?gold:ink,15);
     }
@@ -54,12 +55,12 @@ public sealed partial class Tejo {
         Shader.SetGlobalFloat("_CarrilSapo",1);
         mode=Mode.Sapo;
         giroDetalle=0;
-        sonido.Reiniciar(false,tresSapos);
+        sonido.Reiniciar(false,tipoMesa==MesaSapo.Alameda);
         Application.targetFrameRate=30;
         points[0]=points[1]=turn=0;
         round=1;
         zoom=1;
-        tanda.Recoger(tresSapos);
+        tanda.Recoger(tipoMesa);
         PrepararArgolla();
         VistaSapo();
     }
@@ -71,7 +72,7 @@ public sealed partial class Tejo {
         punteria=new Punteria(0,1+tanda.Cantidad+(round-1)*TandaSapo.Capacidad,false,false);
         if(turn==1){
             int tramo=round==rondasSapo && tanda.Cantidad>=3?5:Mathf.Min(round,3);
-            target=Argolla.Rival(azarSapo,Rival,points[0]-points[1],tramo,tresSapos);
+            target=Argolla.Rival(azarSapo,Rival,points[0]-points[1],tramo,tipoMesa);
             if(tanda.Cantidad==0)sonido.Turno(Rival,round);
         }
     }
@@ -121,14 +122,14 @@ public sealed partial class Tejo {
                 if(up){
                     if(power<.12f)PrepararArgolla();
                     else{
-                        target=Argolla.ApuntarJugador(lateral,power,desvio,guiaSapo,tresSapos);
+                        target=Argolla.ApuntarJugador(lateral,power,desvio,guiaSapo,tipoMesa);
                         SoltarArgolla();
                     }
                 }
                 break;
             case FaseSapo.Rival:
                 float f=Mathf.SmoothStep(0,1,elapsed/.55f);
-                power=f*(.65f+(target.y-Argolla.Centro)/2.15f);
+                power=f*Argolla.Fuerza(target.y);
                 lateral=f*target.x/.006f;
                 if(elapsed>=.62f)SoltarArgolla();
                 break;
@@ -163,7 +164,7 @@ public sealed partial class Tejo {
                     }
                     if(turn==1)round++;
                     turn=1-turn;
-                    tanda.Recoger(tresSapos);
+                    tanda.Recoger(tipoMesa);
                 }
                 PrepararArgolla();
                 break;
@@ -227,7 +228,7 @@ public sealed partial class Tejo {
         int n=NumeroSapo;
         var barra=Centrar(108,312,32);
         Fill(barra,ink,10);
-        Text(new Rect(48,94,85,28),rondasSapo==1?(tresSapos?"ALAMEDA":"SAPO"):"RONDA "+round+"/"+rondasSapo,12,paper);
+        Text(new Rect(48,94,85,28),rondasSapo==1?nombresMesa[(int)tipoMesa]:"RONDA "+round+"/"+rondasSapo,12,paper);
         for(int i=0;i<TandaSapo.Capacidad;i++){
             var p=new Vector2(146+21*i,108);
             var a=tanda[i];
@@ -240,12 +241,17 @@ public sealed partial class Tejo {
         Text(new Rect(263,94,86,28),"+"+tanda.Puntos,15,gold);
     }
     string ConsejoSapo(){
-        var figura=Argolla.BocaCercana(target,tresSapos);
+        var figura=Argolla.BocaCercana(target,tipoMesa);
         var error=target-figura.objetivo;
         if(argolla.TocoBronce && Mathf.Abs(error.x)<.23f*figura.escala){
             if(Mathf.Abs(error.x)>.105f*figura.escala)
                 return error.x<0?"MUEVE LA MIRA A LA DERECHA":"MUEVE LA MIRA A LA IZQUIERDA";
             return error.y<0?"UN POCO MÁS DE FUERZA":"UN POCO MENOS DE FUERZA";
+        }
+        if(target.y>.54f){
+            if(figura.elevacion>0 && Mathf.Abs(target.x)<.14f)return "ARRIBA AL "+PorcentajeAlto;
+            if(Mathf.Abs(target.y-Argolla.BlancoPared(1).y)>.045f)return "PARED AL 94%";
+            return Mathf.Abs(target.x)<.26f?"ABRE UN POCO EL TIRO":"ACERCA LA MIRA AL CENTRO";
         }
         if(Mathf.Abs(target.x)>.645f)return target.x<0?"MUEVE LA MIRA A LA DERECHA":"MUEVE LA MIRA A LA IZQUIERDA";
         if(target.y<-.43f)return "TE QUEDASTE CORTO";
@@ -264,34 +270,45 @@ public sealed partial class Tejo {
         }
         float alto=Mathf.Max(149,H*.193f);
         if(faseSapo==FaseSapo.Apunte){
-            Medidor(Mathf.Clamp(H*.46f-181,138,alto),power<.29f || power>.94f);
+            Medidor(Mathf.Clamp(H*.46f-181,138,alto),power<.29f || power>.97f);
             if(guiaSapo && power>=.12f){
-                var mira=Argolla.ApuntarJugador(lateral,power,desvio,true,tresSapos);
+                var mira=Argolla.ApuntarJugador(lateral,power,desvio,true,tipoMesa);
                 for(int i=1;i<=8;i++){
                     float t=Argolla.Tiempo*i/12;
                     var punto=PantallaMesa(PosicionVuelo(Argolla.Trayectoria(mira,t),t));
                     Dot(punto,3.3f,ink);Dot(punto,2.2f,paper);
                 }
-                var figura=Argolla.BocaCercana(mira,tresSapos);
+                var figura=Argolla.BocaCercana(mira,tipoMesa);
                 var desajuste=mira-figura.objetivo;
                 bool boca=Mathf.Abs(desajuste.x)<.15f*figura.escala && Mathf.Abs(desajuste.y)<.07f*figura.escala;
-                var meta=PantallaMesa(boca?figura.boca+new Vector3(desajuste.x,desajuste.y,0):
-                    new Vector3(mira.x,Argolla.Tabla,mira.y));
+                bool altoDoble=figura.elevacion>0 && Mathf.Abs(mira.x)<.14f;
+                bool pared=mira.y>.54f && !altoDoble;
+                Vector3 puntoFinal=boca?figura.boca+new Vector3(desajuste.x,desajuste.y,0):
+                    new Vector3(mira.x,Argolla.Tabla,mira.y);
+                if(pared || altoDoble){
+                    float z=pared?Argolla.Pared(1).z:figura.boca.z;
+                    float tiempo=Argolla.Tiempo*(z-Argolla.Inicio.z)/(mira.y-Argolla.Inicio.z);
+                    puntoFinal=Argolla.Trayectoria(mira,tiempo);
+                }
+                var meta=PantallaMesa(puntoFinal);
                 Dot(meta,7,ink);Dot(meta,5,gold);Dot(meta,2,ink);
-                string referencia=figura.valor==80?"LATERAL "+PorcentajeLateral:"BOCA 65%";
+                string referencia=pared?"PARED 94%":altoDoble?"ARRIBA "+PorcentajeAlto:figura.valor==80?"LATERAL 65%":"BOCA 65%";
                 Title(referencia+"   •   ARGOLLA "+NumeroSapo+"/6",H*.685f,14,paper);
             }
         }else if(faseSapo==FaseSapo.Listo){
             if(zoom>0){ControlesTiro();return;}
             Title("TU ARGOLLA "+(tanda.Cantidad+1)+" / 6",alto-5,19,gold);
-            Title(tresSapos?"CENTRO +50 AL 65%   •   LADOS +80 AL "+PorcentajeLateral:"BOCA +50   •   FUERZA 65%",alto+17,tresSapos?12:14,paper);
-            Title("FILAS   10   /   20   /   30",alto+38,12,paper);
+            string pista=tipoMesa==MesaSapo.Alameda?"CENTRO +50   •   LADOS +80   •   65%":
+                tipoMesa==MesaSapo.Doble?"ABAJO +50 AL 65%   •   ARRIBA +80 AL "+PorcentajeAlto:"BOCA +50   •   FUERZA 65%";
+            Title(pista,alto+17,13,paper);
+            Title("FILAS 10 / 20 / 30    •    PARED +40 AL 94%",alto+38,12,paper);
             Title("JALA HACIA ABAJO Y SUELTA",H*.855f,16,paper);
         }else{
             Title((turn==0?"TU TIRO":Nombres[Rival])+"  "+NumeroSapo+"/6",alto,18,paper);
             if(faseSapo==FaseSapo.Resultado){
                 string marca=tanda.Premio==0?(tanda.Choques>0?"¡CHOQUE!":"SIN PUNTOS"):
-                    (tanda.Premio>argolla.puntos?"¡CARAMBOLA!":argolla.puntos==80?"¡LATERAL!":argolla.puntos==50?"¡SAPO!":
+                    (tanda.Premio>argolla.puntos?"¡CARAMBOLA!":argolla.puntos==40?"¡PARED!":
+                    argolla.puntos==80?(tipoMesa==MesaSapo.Doble?"¡ARRIBA!":"¡LATERAL!"):argolla.puntos==50?"¡SAPO!":
                     tanda.Choques>0 || argolla.rebotes>0?"¡DE REBOTE!":"¡ENTRÓ!")+" +"+tanda.Premio;
                 Title(marca,H*.744f,23,tanda.Premio>0?gold:paper);
                 if(tanda.Completa)Title("TOTAL DEL TURNO   "+tanda.Puntos,H*.811f,17,gold);

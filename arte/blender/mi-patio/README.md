@@ -20,13 +20,14 @@ La [escena inicial en Unity](../../../prototipo/SiloeUnity/README.md#mi-patio--t
 ```powershell
 & 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py
 & 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --alameda
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --doble
 ```
 
 El exportador usa la escena 01, hornea luz y oclusión y crea `PatioD.bytes`. Los personajes y los premios se colocan en Unity. Si se mueven los muebles, revisar las posiciones de cámara y los volúmenes táctiles en `EstacionesPatio.cs`, así como los anclajes de `Grada.EnPatio`.
 
-El segundo comando genera `SapoAlameda.bytes` con la mesa de tres bocas en coordenadas del mismo patio. Cada rana conserva sus ojos y patas al cambiar de escala respecto al plano del paño. Las figuras de cobre usan el 56 % del tamaño de Siloé y la central el 72 %. La malla de Alameda se carga al elegirla y sustituye visualmente al mueble original marcado con el identificador 11 de `Barrio.shader`. El resto del patio se comparte.
+El segundo comando genera `SapoAlameda.bytes` con tres figuras en línea. El tercero genera `SapoDoble.bytes` con una figura sobre el paño y una cabeza empotrada. Las escalas del modelo original son 0,50 para el sapo de Siloé y el inferior de Doble, 0,46 para el centro de Alameda y 0,40 para los de cobre. Las dos mallas alternativas se cargan al seleccionarlas. El identificador 11 de `Barrio.shader` oculta la mesa de Siloé. El resto del patio se comparte.
 
-Para el [duelo de sapo](../../../prototipo/SiloeUnity/README.md#sapo--duelo-de-argollas), `exportar.py` sustituye la tapa de exhibición por una malla con 13 perforaciones de radio 0,092, retira la pila de fichas y recoge las patas y el cuerpo de bronce. Añade paño verde, un marco de pino y la puntuación de cada entrada en el frente. Los ajustes se hacen en memoria y conservan la propuesta original en el archivo D. El patio exportado suma 64.095 triángulos. Si cambian los aros o la figura, actualizar también `Argolla.cs` y ejecutar `PruebasSapo.Ejecutar` en Unity.
+Para el [duelo de sapo](../../../prototipo/SiloeUnity/README.md#sapo--duelo-de-argollas), `exportar.py` sustituye la tapa de exhibición por una malla con 13 perforaciones de radio 0,092 (11 en Alameda) y perfora dos entradas más en el espaldar, retira la pila de fichas y recoge las patas y el cuerpo de bronce. Añade paño verde, un marco de pino y la puntuación de cada entrada en el frente. Los ajustes se hacen en memoria y conservan la propuesta original en el archivo D. El patio exportado suma 64.791 triángulos. Si cambian los aros o la figura, actualizar también `Argolla.cs` y ejecutar `PruebasSapo.Ejecutar` en Unity.
 
 ## Edición
 

@@ -9,8 +9,10 @@ from mathutils.bvhtree import BVHTree
 base = Path(__file__).resolve().parent
 destino = base.parents[2] / 'prototipo/SiloeUnity/Assets/Resources/PatioD.bytes'
 alameda = '--alameda' in sys.argv
-if alameda:
-    destino=destino.with_name('SapoAlameda.bytes')
+doble = '--doble' in sys.argv
+variante = alameda or doble
+if variante:
+    destino=destino.with_name('SapoAlameda.bytes' if alameda else 'SapoDoble.bytes')
 bpy.ops.wm.open_mainfile(filepath=str(base/'D-Mi-Patio.blend'))
 escena = bpy.data.scenes['D · 01 · Primeros juegos']
 bpy.context.window.scene = escena
@@ -20,7 +22,7 @@ def acabado(nombre,rgb):
     material.diffuse_color=tuple((c/255)**2.2 for c in rgb)+(1,)
     return material
 
-pano=acabado('Paño de billar',(152,33,60) if alameda else (20,143,102))
+pano=acabado('Paño de billar',(152,33,60) if alameda else (33,85,154) if doble else (20,143,102))
 azul=acabado('Azul de la galería',(14,79,103))
 turquesa=acabado('Esmalte turquesa',(12,165,166))
 cobre=acabado('Cobre',(233,126,57))
@@ -33,9 +35,11 @@ def numerar(rotulo):
     # corresponden a las tres filas de perforaciones.
     for fila in range(3):
         for columna in range(-2,3):
-            if fila==2 and columna==0:
-                continue
             valor=50 if fila==1 and columna==0 else 10*(fila+1)
+            if fila==2 and columna==0:
+                valor=40
+            if doble and fila==2 and abs(columna)==2:
+                valor=80
             if alameda and fila==2 and abs(columna)==2:
                 valor=80
             n=rotulo.copy()
@@ -73,8 +77,8 @@ def tablero(tapa):
             indices.append(len(v))
             v.append((px,py,h))
         return indices
-    limites = [-.62,-.31,.11,.62] if alameda else [-.62,-.225,.144,.62]
-    filas = [-.441,-.18,.388] if alameda else [-.388,-.062,.361]
+    limites = [-.62,-.366,.11,.62] if alameda else [-.62,-.225,.144,.62]
+    filas = [-.49,-.242,.388] if alameda else [-.388,-.062,.361]
     for j,y in enumerate(filas):
         xs = [-.59,-.372,0,.372,.59] if j else [i*.279 for i in range(-2,3)]
         if alameda and j:
@@ -95,9 +99,25 @@ def tablero(tapa):
             f.append(fondo)
             mat.append(2)
     banda(borde(0,0,0,1.01,(-.76,.76,-.62,.62)),borde(0,0,0,1.11,(-.76,.76,-.62,.62)),3)
+    # Perforar el frente del espaldar. El aro sobresale 8 mm del plano
+    # local y el fondo oscuro queda justo antes de la madera posterior.
+    inicio=len(v)
+    for x in (-.264,.264):
+        rect=(-.755,0,1.035,1.925) if x<0 else (0,.755,1.035,1.925)
+        marco=borde(x,1.325,0,-.523,rect)
+        aro=borde(x,1.325,.092,-.515)
+        fondo=borde(x,1.325,.092,-.607)
+        exterior=borde(x,1.325,.108,-.523)
+        banda(marco,exterior,4)
+        banda(exterior,aro,1)
+        banda(aro,fondo,2)
+        f.append(fondo)
+        mat.append(2)
+    banda(borde(0,0,0,-.615,(-.755,.755,1.035,1.925)),borde(0,0,0,-.523,(-.755,.755,1.035,1.925)),4)
+    v[inicio:]=[(x,-d,h) for x,h,d in v[inicio:]]
     mesh = bpy.data.meshes.new('Tapa de juego')
     mesh.from_pydata(v,[],f)
-    for m in (pano,laton,interior,miel):
+    for m in (pano,laton,interior,miel,respaldo):
         mesh.materials.append(m)
     for cara,k in zip(mesh.polygons,mat):
         cara.material_index=k
@@ -106,28 +126,34 @@ def tablero(tapa):
     tapa.scale=(1,1,1)
     tapa.data=mesh
 
-def tres_bocas():
+def figuras():
     # Transformar la figura completa respecto al paño, incluidas patas y pupilas.
     for o in list(objetos):
+        if not o.parent or not o.parent.name.startswith('Sapo'):
+            continue
         x,y,z=o.location
-        if o.type=='FONT':
-            o.data.body='ALAMEDA'
+        if variante and o.type=='FONT':
+            o.data.body='ALAMEDA' if alameda else 'DOBLE'
             o.data.size=.36
-        elif abs(z-1.48)<.001 or abs(z-1.67)<.001:
+        elif alameda and (abs(z-1.48)<.001 or abs(z-1.67)<.001):
             o.material_slots[0].link='OBJECT'
             o.material_slots[0].material=azul if z>1.6 else turquesa
         elif z>1.13 and z<1.60 and abs(x)<.40 and abs(y)<.37:
-            for lado in [-1,1]:
+            # La figura superior va empotrada en el espaldar, sin patas.
+            cabeza=any(abs(z-h)<.0001 for h in (1.375,1.374,1.298,1.535,1.576))
+            for lado in ([-1,1] if alameda else [0] if doble and cabeza else []):
                 copia=o.copy()
-                copia.location=(lado*.462+.56*x,.15+.56*y,1.11+.56*(z-1.11))
-                copia.scale*=.56
+                copia.location=(lado*.462+.40*x,(.49 if doble else -.005)+.40*y,
+                                (1.27 if doble else 1.11)+.40*(z-1.11))
+                copia.scale*=.40
                 if abs(z-1.374)>.0001 and abs(z-1.576)>.0001:
                     copia.material_slots[0].link='OBJECT'
                     copia.material_slots[0].material=brillo if abs(z-1.375)<.001 else cobre
                 escena.collection.objects.link(copia)
                 objetos.append(copia)
-            o.location=(.72*x,.72*y,1.11+.72*(z-1.11))
-            o.scale*=.72
+            escala=.46 if alameda else .50
+            o.location=(escala*x,escala*y-.005,1.11+escala*(z-1.11))
+            o.scale*=escala
 
 # Descartar el estudio y las láminas. En el teléfono los cuatro puestos usan los
 # esqueletos animados de la partida. Las sombras de sus pies sí van en el suelo.
@@ -137,7 +163,7 @@ for o in escena.objects:
         continue
     if o.dimensions.x > 100:
         continue
-    if alameda and not (o.parent and o.parent.name.startswith('Sapo')):
+    if variante and not (o.parent and o.parent.name.startswith('Sapo')):
         continue
     if o.parent and o.parent.name.startswith('Sapo'):
         x,y,z = o.location
@@ -159,6 +185,10 @@ for o in escena.objects:
         if abs(z-1.213)<.001 and abs(abs(x)-.283)<.001:
             o.location.x=.212 if x>0 else -.212
             o.location.y=.10  # recoger las patas para dejar libre la fila de 30
+        if abs(z-1.48)<.001:
+            respaldo=turquesa if alameda else azul if doble else o.data.materials[0]
+            o.location.y=.62
+            o.scale.y*=.01/.102
         if abs(z-1.06)<.001:
             tapa=o
     if o.type == 'FONT':
@@ -172,8 +202,7 @@ for o in escena.objects:
     objetos.append(o)
 
 tablero(tapa)
-if alameda:
-    tres_bocas()
+figuras()
 numerar(rotulo)
 dg = bpy.context.evaluated_depsgraph_get()
 sol = Vector((-.54,-.62,1)).normalized()
@@ -205,7 +234,7 @@ for original in objetos:
                       (padre.name.startswith('Matera') and abs(padre.location.x-1.728)<.001) or
                       (padre.name.startswith('Pedestal') and abs(original.location.y+4.985)<.001)):
             tipo=10  # despejar el carril del sapo durante el duelo
-        if not alameda and padre and padre.name.startswith('Sapo'):
+        if not variante and padre and padre.name.startswith('Sapo'):
             tipo=11  # retirar la mesa local al elegir la de Alameda
         if sombra:
             # Cuatro sombras de contacto en el mismo orden que Grada.EnPatio.

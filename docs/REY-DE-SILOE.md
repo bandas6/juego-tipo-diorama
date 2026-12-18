@@ -1,6 +1,27 @@
 # El Rey de Siloé
 
-## Sapo de Alameda · tres bocas · 17 de diciembre de 2026
+## Sapo · tres muebles y dos huecos de pared · 17 de diciembre de 2026
+
+[Las tres mesas del selector](../prototipo/SiloeUnity/capturas/sapo/Proporcion.jpg) · [Doble desde la raya](../prototipo/SiloeUnity/capturas/sapo/Doble.jpg). Capturas del 2201117TL tras instalar el APK. En Doble, Unity registró 29,9 FPS en espera del lanzamiento. Falta contrastar la dificultad con partidas manuales.
+
+**Proporciones.** En la [ficha del SENA, página 23](https://contratacion.sena.edu.co/_file/solicitudes/4254_1.pdf#page=23), la mesa mide 50 cm de ancho, la figura 10 cm y la abertura 6 cm. Las proporciones del 20 % y del 12 % son una referencia para un modelo con fichas. Conservamos las argollas de la versión de barrio. En la malla de Siloé la figura pasó del 42,4 % del ancho del tablero al 21,2 %. La boca ocupa cerca del 15 % para facilitar el aprendizaje. En Alameda el centro ocupa el 19,5 % y las laterales el 17 %, con bocas del 13,7 % y del 12 % respectivamente.
+
+**Distribución.** Siloé tiene un sapo. Doble tiene un sapo abajo y una cabeza de cobre en el espaldar, alineados en vertical. En Alameda las tres figuras están a la misma profundidad. El 65 % de fuerza alcanza las bocas del paño, el 92 % la superior. El dorado vale 50 puntos y cada boca de cobre vale 80. Los dos huecos del espaldar dan 40 puntos cada uno al 94 % de fuerza. Estas puntuaciones son decisiones del juego. Se conserva la raya a 3,50 m, las seis piezas y el alcance del gesto hasta la última fila del paño.
+
+**Dificultad.** La abertura útil descuenta el radio y el espesor de la argolla. El límite de corrección previa al tiro pasa del 44 % al 30 % en las bocas. Se mantiene el 44 % para los huecos. La guía se puede apagar. El vuelo y los rebotes usan la misma física para ambos jugadores.
+
+| Boca buscada | Antes con guía | Ahora con guía | Ahora sin guía |
+| --- | ---: | ---: | ---: |
+| Siloé | 421 | 225 | 102 |
+| Alameda central | 324 | 178 | 81 |
+| Alameda derecha | 246 | 118 | 55 |
+| Doble superior | Sin versión anterior | 95 | 34 |
+
+Cada columna cuenta aciertos en 500 gestos simulados por blanco, semilla 337. Se aplican los mismos errores de dirección (±12 unidades), fuerza (±4 puntos porcentuales) y pulso (±24) alrededor de la referencia de cada versión. La lateral antes se buscaba al 72 %. Las cifras sirven para comparar cambios del control, sin predecir el rendimiento de una persona.
+
+**Verificación.** Unity contrastó los aros del paño y la pared con los vértices exportados, verificó los tiros directos, los fallos junto al aro y la carambola de 30 + 30. Las pruebas de 400 tandas en Siloé y 240 en Alameda dieron resultados reproducibles a 20 y 60 FPS. Las muestras de CPU promediaron 14,20 puntos por tiro en Siloé y 14,26 en Alameda.
+
+## Primera versión de Alameda · tres bocas escalonadas · 17 de diciembre de 2026
 
 [Selector y vista de lanzamiento en el 2201117TL](../prototipo/SiloeUnity/capturas/sapo/Alameda.jpg). Se comprobó la entrada desde Mi Patio, el cambio a la música de Galería y el encuadre desde la raya. El registro de Unity indicó 29,8 a 29,9 FPS a la espera del primer lanzamiento.
 

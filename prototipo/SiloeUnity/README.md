@@ -30,16 +30,17 @@ En **Cali → Mi Patio**, pulsa la caja, el carril o la mesa de sapo para acerca
 
 ### Sapo · duelo de argollas
 
-[Mesa de Alameda en Android](capturas/sapo/Alameda.jpg)
+[Las tres mesas en Android](capturas/sapo/Proporcion.jpg) · [Doble desde la raya](capturas/sapo/Doble.jpg)
 
-En **Mi Patio → Sapo** puedes alternar entre las dos mesas antes de elegir la duración. La selección se mantiene durante la sesión. Ambas están disponibles en el duelo libre, independientemente del progreso en el torneo de tejo.
+En **Mi Patio → Sapo** puedes elegir una de tres mesas antes de decidir la duración del duelo libre. La selección se mantiene durante la sesión. Las tres están disponibles desde el inicio.
 
-| Mesa | Paño | Huecos | Bocas y fuerza de referencia |
+| Mesa | Paño | Huecos del paño | Bocas y fuerza de referencia |
 | --- | --- | --- | --- |
 | Siloé | Verde | 13 | Centro de 50 al 65 % |
-| Alameda | Vinotinto | 11 | Centro de 50 al 65 % y dos laterales de 80 al 72 % |
+| Doble | Azul | 13 | Inferior de 50 al 65 % y superior de 80 al 92 % |
+| Alameda | Vinotinto | 11 | Tres en línea al 65 %. Centro de 50 y laterales de 80 |
 
-Para buscar la boca derecha en Alameda, jala hacia abajo y a la izquierda. Invierte el gesto para la izquierda. Con la guía activa, la marca verde señala la fuerza de los laterales y la blanca la del centro.
+En todas las mesas hay **dos huecos en la pared**. Cada uno da 40 puntos. Apunta al costado con un 94 % de fuerza y sigue la marca verde de la barra. Para buscar la boca derecha en Alameda, jala hacia abajo y a la izquierda. Invierte el gesto para la izquierda. En Doble, apunta al centro y usa la segunda marca blanca para la boca superior.
 
 [Tanda en el 2201117TL](capturas/sapo/Tanda.mp4) · [Capturas del juego](capturas/sapo/Seis.jpg) · [Prueba de carambola en Unity a un tercio de velocidad](capturas/sapo/Carambola-Unity.mp4)
 

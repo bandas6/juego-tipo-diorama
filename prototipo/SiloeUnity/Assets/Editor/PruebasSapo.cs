@@ -16,19 +16,24 @@ public static class PruebasSapo {
         Comprobar(p==a.posicion && puntos==a.puntos && a.contacto==Argolla.Contacto.Ninguno,"entrada repetida");
         return a;
     }
-    static void VerificarMesa(bool triple=false){
-        var m=Cali.Leer(Resources.Load<TextAsset>(triple?"SapoAlameda":"PatioD").bytes);
+    const MesaSapo Alameda=MesaSapo.Alameda;
+    static void VerificarMesa(MesaSapo mesa=MesaSapo.Siloe){
+        var m=Cali.Leer(Resources.Load<TextAsset>(mesa==MesaSapo.Siloe?"PatioD":"Sapo"+mesa).bytes);
         try{
-            int[] aros=new int[Argolla.NumeroHuecos(triple)];
+            int[] aros=new int[Argolla.NumeroHuecos(mesa)];
+            int[] pared=new int[2];
             var inv=Quaternion.Inverse(EstacionesPatio.GiroSapo);
             foreach(var vertice in m.vertices){
                 var p=inv*(vertice-EstacionesPatio.BaseSapo)/EstacionesPatio.EscalaSapo;
+                if(Mathf.Abs(p.z-.515f)<.0001f && Mathf.Abs(Vector3.Distance(p,Argolla.Pared(p.x))-.092f)<.0001f)
+                    pared[p.x<0?0:1]++;
                 if(Mathf.Abs(p.y-1.118f)>.0001f)continue;
                 for(int i=0;i<aros.Length;i++){
-                    float d=Vector2.Distance(new Vector2(p.x,p.z),Argolla.Hueco(i,triple));
+                    float d=Vector2.Distance(new Vector2(p.x,p.z),Argolla.Hueco(i,mesa));
                     if(Mathf.Abs(d-.092f)<.0001f)aros[i]++;
                 }
             }
+            Comprobar(pared[0]>=24 && pared[1]>=24,"aros en espaldar "+mesa);
             for(int i=0;i<aros.Length;i++)Comprobar(aros[i]>=24,"desajuste con Blender en hueco "+i);
         }finally{UnityEngine.Object.DestroyImmediate(m);}
     }
@@ -120,6 +125,29 @@ public static class PruebasSapo {
         Debug.Log($"Sapo · 400 tandas, {golpes} choques, {empujadas} tiros con fichas previas anotadas, {multiples} múltiples");
         Comprobar(golpes>0 && empujadas>0,"carambolas");
     }
+    static void PrecisionBocas(){
+        var t=new TandaSapo();
+        for(int blanco=0;blanco<4;blanco++){
+            var plaza=blanco==0?MesaSapo.Siloe:blanco==3?MesaSapo.Doble:Alameda;
+            int premio=blanco>=2?80:50;
+            var rng=new System.Random(337);
+            int libres=0,guiados=0;
+            for(int i=0;i<500;i++){
+                float lado=(blanco==2?80:0)+((float)rng.NextDouble()-.5f)*24;
+                float fuerza=(blanco==3?.92f:.65f)+((float)rng.NextDouble()-.5f)*.08f;
+                float pulso=(float)rng.NextDouble()*48-24;
+                for(int ayuda=0;ayuda<2;ayuda++){
+                    t.Recoger(plaza);
+                    var a=t.Lanzar(Argolla.ApuntarJugador(lado,fuerza,pulso,ayuda==1,plaza));
+                    t.Avanzar(4);
+                    if(a.puntos!=premio)continue;
+                    if(ayuda==0)libres++;else guiados++;
+                }
+            }
+            Comprobar(libres>0 && guiados>libres && guiados<300,"margen de puntería "+blanco);
+            Debug.Log($"Sapo precisión · blanco {blanco}, libres {libres}, guiados {guiados} de 500");
+        }
+    }
     static void VerificarGuia(){
         int libres=0,guiados=0;
         var rng=new System.Random(506);
@@ -137,27 +165,27 @@ public static class PruebasSapo {
         Comprobar(guiados>libres && guiados<600,"precisión de la ayuda");
     }
     static void ProbarAlameda(){
-        VerificarMesa(true);
+        VerificarMesa(Alameda);
         var tanda=new TandaSapo();
         int directos=0;
         for(int i=-3;i<11;i++){
-            var boca=Argolla.BocaCercana(new Vector2((i+2)*.5f,0),true);
-            Vector2 meta=i<0?boca.objetivo:Argolla.Hueco(i,true);
+            var boca=Argolla.BocaCercana(new Vector2((i+2)*.5f,0),Alameda);
+            Vector2 meta=i<0?boca.objetivo:Argolla.Hueco(i,Alameda);
             float fuerza=.65f+(meta.y-Argolla.Centro)/2.15f;
-            var mira=Argolla.ApuntarJugador(meta.x/.006f,fuerza,0,true,true);
+            var mira=Argolla.ApuntarJugador(meta.x/.006f,fuerza,0,true,Alameda);
             int premio=i<0?(i==-2?50:80):Argolla.Valor(i);
-            tanda.Recoger(true);
+            tanda.Recoger(Alameda);
             var ficha=tanda.Lanzar(mira);
             tanda.Avanzar(4);
             if(ficha.rebotes==0 && tanda.Premio==premio && fuerza<=1 && fuerza>=.12f)directos++;
             else Debug.Log($"Revisar Alameda {i}, mira {mira}, fuerza {fuerza}, puntos {ficha.puntos}, impacto {ficha.impacto}");
         }
-        Debug.Log($"Sapo Alameda · {directos}/14 directos, fuerza lateral {Argolla.FuerzaLateral:P1}");
+        Debug.Log($"Sapo Alameda · {directos}/14 directos");
         Comprobar(directos==14,"blancos Alameda");
         // El usuario ve porcentajes redondeados en el teléfono.
         foreach(int gesto in new[]{-80,0,80}){
-            tanda.Recoger(true);
-            var mira=Argolla.ApuntarJugador(gesto,gesto==0?.65f:.72f,0,true,true);
+            tanda.Recoger(Alameda);
+            var mira=Argolla.ApuntarJugador(gesto,.65f,0,true,Alameda);
             tanda.Lanzar(mira);
             tanda.Avanzar(4);
             Comprobar(tanda.Premio==(gesto==0?50:80),"referencia visible Alameda");
@@ -166,11 +194,11 @@ public static class PruebasSapo {
         var espejo=new TandaSapo();
         int centros=0,lados=0,choques=0,puntos=0;
         for(int serie=0;serie<240;serie++){
-            tanda.Recoger(true);
-            espejo.Recoger(true);
+            tanda.Recoger(Alameda);
+            espejo.Recoger(Alameda);
             int total=0;
             for(int i=0;i<6;i++){
-                var meta=Argolla.Rival(rng,serie%11,serie%100,serie%5+1,true);
+                var meta=Argolla.Rival(rng,serie%11,serie%100,serie%5+1,Alameda);
                 var ficha=tanda.Lanzar(meta);
                 espejo.Lanzar(meta);
                 while(tanda.EnJuego)tanda.Avanzar(1f/20);
@@ -188,7 +216,37 @@ public static class PruebasSapo {
         Comprobar(centros>0 && lados>0 && choques>0,"variedad de tiros Alameda");
         Debug.Log($"Sapo Alameda · 240 tandas, {centros} centros, {lados} laterales, {choques} choques, media CPU {puntos/1440f:F2}");
     }
+    static void ProbarPared(){
+        VerificarMesa(MesaSapo.Doble);
+        foreach(MesaSapo mesa in Enum.GetValues(typeof(MesaSapo))){
+            foreach(int lado in new[]{-1,1}){
+                foreach(bool guia in new[]{false,true}){
+                    var t=new TandaSapo();
+                    t.Recoger(mesa);
+                    var ficha=t.Lanzar(Argolla.ApuntarJugador(lado*47,.94f,0,guia,mesa));
+                    t.Avanzar(4);
+                    Comprobar(ficha.puntos==40 && ficha.rebotes==0 && t.Puntos==40,"pared "+mesa);
+                    t.Lanzar(Argolla.Apuntar(lado*62,.94f,0));
+                    t.Avanzar(4);
+                    Comprobar(t.Premio!=40,"fuera del aro en pared");
+                }
+            }
+        }
+        var alta=Mathf.Round(Argolla.FuerzaAlta*100)/100;
+        for(int i=0;i<Argolla.Huecos+2;i++){
+            var t=new TandaSapo();
+            t.Recoger(MesaSapo.Doble);
+            var meta=i<Argolla.Huecos?Argolla.Hueco(i):Argolla.ApuntarJugador(0,i==Argolla.Huecos?.65f:alta,0,true,MesaSapo.Doble);
+            int premio=i<Argolla.Huecos?Argolla.Valor(i):i==Argolla.Huecos?50:80;
+            var ficha=t.Lanzar(meta);
+            t.Avanzar(4);
+            Comprobar(ficha.puntos==premio && ficha.rebotes==0,"doble "+i+" premio "+ficha.puntos);
+        }
+        Debug.Log($"Sapo · pared en tres mesas y doble a {alta:P0} verificados");
+    }
     public static void Ejecutar(){
+        ProbarPared();
+        PrecisionBocas();
         ProbarAlameda();
         VerificarGuia();
         VerificarTandas();

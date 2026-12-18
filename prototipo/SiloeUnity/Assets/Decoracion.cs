@@ -34,20 +34,21 @@ public sealed class PiezasPatio {
         return m;
     }
     public readonly GameObject solar;
-    GameObject mesaAlameda;
-    public void MesaAlameda(bool activa){
-        if(activa && !mesaAlameda){
-            mesaAlameda=new GameObject("Alameda · tres sapos");
-            mesaAlameda.transform.SetParent(solar.transform,false);
-            mesaAlameda.layer=EstacionesPatio.Capa;
-            mesaAlameda.AddComponent<MeshFilter>().sharedMesh=Pieza("SapoAlameda");
-            var r=mesaAlameda.AddComponent<MeshRenderer>();
+    readonly GameObject[] mesas=new GameObject[3];
+    public void ElegirMesa(MesaSapo tipo){
+        int indice=(int)tipo;
+        if(indice!=0 && !mesas[indice]){
+            var mesa=mesas[indice]=new GameObject("Sapo · "+tipo);
+            mesa.transform.SetParent(solar.transform,false);
+            mesa.layer=EstacionesPatio.Capa;
+            mesa.AddComponent<MeshFilter>().sharedMesh=Pieza("Sapo"+tipo);
+            var r=mesa.AddComponent<MeshRenderer>();
             r.sharedMaterial=solar.GetComponent<MeshRenderer>().sharedMaterial;
             r.shadowCastingMode=ShadowCastingMode.Off;
             r.receiveShadows=false;
         }
-        if(mesaAlameda)mesaAlameda.SetActive(activa);
-        Shader.SetGlobalFloat("_MesaAlameda",activa?1:0);
+        for(int i=1;i<mesas.Length;i++)if(mesas[i])mesas[i].SetActive(indice==i);
+        Shader.SetGlobalFloat("_MesaAlterna",indice==0?0:1);
     }
     public PiezasPatio(Transform cancha,Transform mapa){
         flor=Pieza("Matera");
