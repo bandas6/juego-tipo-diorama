@@ -44,9 +44,9 @@ public sealed partial class Tejo {
     void SobreParques(){
         var cam=court.cam;
         float metros=1.36f/TamParques;
-        cam.orthographic=true;cam.orthographicSize=H*.5f*metros;
+        cam.orthographic=true;cam.orthographicSize=AltoPantalla*.5f*metros;
         cam.cullingMask=1<<25;
-        cam.transform.SetPositionAndRotation(EstacionesPatio.Tablero+Vector3.up*4+Vector3.forward*((MedioParques-H/2)*metros),Quaternion.Euler(90,0,0));
+        cam.transform.SetPositionAndRotation(EstacionesPatio.Tablero+Vector3.up*4+Vector3.forward*((MedioParques+margenUI.y-AltoPantalla/2)*metros),Quaternion.Euler(90,0,0));
     }
     static Vector2 CasillaParques(int j,int ficha,int avance){
         Vector2 punto;
