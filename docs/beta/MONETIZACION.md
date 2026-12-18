@@ -1,5 +1,7 @@
 # De Patio en Patio · cómo validar la monetización
 
+[Comparación de juegos y precios en Colombia](REFERENCIAS-MONETIZACION.md) · [Simulador mensual en pesos](simulador-patio.html)
+
 La combinación elegida para evaluar es decoración permanente de pago y anuncios voluntarios con una recompensa estética temporal. La beta cerrada mantiene los siete juegos completos sin publicidad, compras, conexión obligatoria ni herramientas de seguimiento. La integración definitiva depende de otra decisión del titular.
 
 ## Dos opciones dentro de Decorar
