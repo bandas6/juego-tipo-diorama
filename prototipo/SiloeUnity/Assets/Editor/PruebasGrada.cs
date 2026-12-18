@@ -122,6 +122,20 @@ public static class PruebasGrada {
                 grada.Mano(ganador);
                 for(int i=0;i<4;i++)Verificar(grada.Accion(i)==(i%2==ganador?G.Festejar:G.Lamento),"reacción a mano");
             }
+            for(int lado=0;lado<2;lado++){
+                grada.ReaccionSapo(lado,50,true,false,false);
+                for(int k=0;k<25;k++)grada.Actualizar(1f/30,0,0);
+                for(int i=0;i<4;i++){
+                    string nombre=i%2==lado?"Fiesta":"Asombro";
+                    Verificar(actores[i].sharedMaterial.mainTexture.name==nombre,"boca y grada "+i);
+                }
+                grada.ReaccionSapo(lado,0,false,true,false);
+                for(int i=0;i<4;i++)
+                    Verificar(grada.Accion(i)==(i%2==lado?G.Lamento:G.Asombro),"choque sin puntos");
+                grada.ReaccionSapo(lado,30,false,true,false);
+                for(int i=0;i<4;i++)
+                    Verificar(grada.Accion(i)==(i%2==lado?G.Festejar:G.Asombro),"carambola y grada");
+            }
             Debug.Log("Siloe OK: 110 parejas, 11 personajes, 4 espectadores, 143 huesos, reacciones y retorno a reposo.");
         }finally{
             foreach(var a in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)){

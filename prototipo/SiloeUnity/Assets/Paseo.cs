@@ -80,6 +80,7 @@ public sealed partial class Tejo {
                 if(AccesoJuego(true).Contains(p)){Visitar(Lugar.Tejo);return;}
                 if(AccesoJuego(false).Contains(p)){Visitar(Lugar.Sapo);return;}
             }else{
+                if(lugar==Lugar.Sapo && ElegirRondasSapo(p))return;
                 if(PlayButton.Contains(p)){
                     if(lugar==Lugar.Sapo)JugarSapo();else Play();
                     return;
@@ -133,7 +134,8 @@ public sealed partial class Tejo {
         Card(Centrar(52,184,60),ink,16);
         Text(Centrar(40,177,28),tejo?"TEJO":"SAPO",22,gold);
         Text(Centrar(67,177,19),"DUELO LIBRE",12,paper);
-        Title("DESLIZA PARA GIRAR",H*.733f,16,paper);
+        if(tejo)Title("DESLIZA PARA GIRAR",H*.733f,16,paper);
+        else OpcionesSapo();
         Rotulo("jugar",PlayButton.center.y+2,350);
         RivalPatio();
     }

@@ -5,7 +5,8 @@ using UnityEngine;
 public sealed class Argolla {
     public enum Contacto { Ninguno, Tabla, Baranda, Respaldo, Bronce, Aro, Entrada, Piso }
     public const float Radio=.05f, Tabla=1.11f, Tiempo=.90f, Boca=-.30f;
-    const float G=9.81f, Paso=1f/360, Base=Tabla+.018f, Altura=1.374f;
+    internal const float Paso=1f/360;
+    const float G=9.81f, Base=Tabla+.018f, Altura=1.374f;
     // Distancia medida en el patio desde el borde frontal, no desde el sapo.
     public const float Linea=-.62f-3.5f/EstacionesPatio.EscalaSapo;
     public static readonly Vector3 Inicio=new Vector3(0,1.06f,Linea-.17f);
@@ -21,6 +22,22 @@ public sealed class Argolla {
     public static int Valor(int i)=>i<5?10:i<9?20:30;
     public static Vector2 Apuntar(float lado,float fuerza,float pulso)=>
         new Vector2((lado+.63f*pulso)*.006f,Centro+(fuerza-.65f)*2.15f);
+    public static Vector2 ApuntarJugador(float lado,float fuerza,float pulso,bool guia){
+        // El pulso desplazado sigue siendo visible. Con guía se amortigua el
+        // movimiento fino del pulgar antes de soltar, nunca durante el vuelo.
+        float desvio=guia?pulso*(.35f+.45f*Mathf.InverseLerp(12,44,Mathf.Abs(pulso))):pulso;
+        var meta=Apuntar(lado,fuerza,desvio);
+        if(!guia)return meta;
+        var centro=new Vector2(0,Centro);
+        var cercano=centro;
+        for(int i=0;i<Huecos;i++){
+            var h=Hueco(i);
+            if((h-meta).sqrMagnitude<(cercano-meta).sqrMagnitude)cercano=h;
+        }
+        var delta=cercano-meta;
+        float ayuda=.44f*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.055f,.116f,delta.magnitude)));
+        return meta+ayuda*delta;
+    }
     public static Vector2 Rival(System.Random azar,int rival,int diferencia,int ronda){
         // El rival que necesita remontar arriesga más tiros a la boca.
         bool boca=azar.Next(100)<(diferencia>=30 && ronda>=4?73:21+5*(rival%4));
@@ -41,27 +58,51 @@ public sealed class Argolla {
     public Contacto contacto {get;private set;}
     public float entrada {get;private set;}
     Vector3 v,p=Inicio,destino;
-    float resto,quieta,ultimo=-1;
+    float quieta,ultimo=-1;
+    public bool EnMesa=>!fuera && puntos==0 && p.y>=Tabla;
+    public bool TocoBronce {get;private set;}
     bool fuera;
     public Argolla(Vector2 meta){v=Velocidad(meta);}
-    public void Avanzar(float dt){
-        contacto=Contacto.Ninguno;
+    internal void IniciarCuadro(){contacto=Contacto.Ninguno;}
+    internal void Integrar(){
         if(fin)return;
-        resto+=dt;
-        while(resto>=Paso && !fin){
-            resto-=Paso;
-            edad+=Paso;
-            if(puntos>0){
-                entrada=Mathf.Min(1,entrada+Paso/.18f);
-                posicion=Vector3.Lerp(p,destino,entrada);
-                fin=entrada>=1;
-            }else{
-                Simular();
-                posicion=p;
-                quieta=rebotes>0 && v.sqrMagnitude<.025f?quieta+Paso:0;
-                if(quieta>.08f)fin=true;
-            }
+        edad+=Paso;
+        if(puntos>0){
+            entrada=Mathf.Min(1,entrada+Paso/.18f);
+            posicion=Vector3.Lerp(p,destino,entrada);
+            fin=entrada>=1;
+            return;
         }
+        Simular();
+        posicion=p;
+        quieta=rebotes>0 && v.sqrMagnitude<.025f?quieta+Paso:0;
+        if(quieta>.08f)fin=true;
+        if(fin)v=Vector3.zero;
+    }
+    // Dos arandelas de igual masa. El espesor limita los contactos en altura.
+    // Separamos los cantos aun si ya se alejan, pero sólo hay impulso al acercarse.
+    internal bool Chocar(Argolla otra){
+        if((fin && otra.fin) || !EnMesa || !otra.EnMesa)return false;
+        var delta=p-otra.p;
+        if(Mathf.Abs(delta.y)>.029f)return false;
+        var plano=new Vector3(delta.x,0,delta.z);
+        if(plano.sqrMagnitude>=4*Radio*Radio)return false;
+        float d=plano.magnitude;
+        var eje=d>.0001f?plano/d:Vector3.back;
+        var separar=eje*(Radio-.5f*d+.00005f);
+        var normal=(eje+Vector3.up*(delta.y/.023f)).normalized;
+        float velocidad=Vector3.Dot(v-otra.v,normal);
+        var impulso=normal*Mathf.Max(0,-.74f*velocidad);
+        Desplazar(separar,impulso);
+        otra.Desplazar(-separar,-impulso);
+        return velocidad<-.12f;
+    }
+    void Desplazar(Vector3 mover,Vector3 impulso){
+        if(fin){edad=0;ultimo=-1;fin=false;}
+        quieta=0;
+        posicion=p+=mover;
+        v+=impulso;
+        if(p.y<=Base+.001f && v.y<0)v.y=0;
     }
     void Anotar(int valor,Vector3 fondo){
         puntos=valor;
@@ -75,6 +116,7 @@ public sealed class Argolla {
         v=(v-normal*vn)*roce-normal*(vn*restitucion);
         if(vn>-.18f)return;
         rebotes++;
+        if(superficie==Contacto.Bronce)TocoBronce=true;
         if(edad-ultimo<.048f)return;
         ultimo=edad;
         impacto=p;
@@ -160,7 +202,12 @@ public sealed class Argolla {
         if(d<.145f*.145f && v.y<-.55f){
             var borde=(pos-centro).normalized*.25f;
             Rebotar(new Vector3(borde.x,1,borde.y).normalized,.36f,.66f,Contacto.Aro);
-        }else Rebotar(Vector3.up,.30f,.62f,Contacto.Tabla);
-        if(v.y<.13f && v.sqrMagnitude<.11f)fin=true;
+        }else if(v.y<-.19f)Rebotar(Vector3.up,.26f,.57f,Contacto.Tabla);
+        else{
+            // Un empujón puede hacer deslizar una ficha dormida hasta un hueco.
+            v.y=0;
+            v=Vector3.MoveTowards(v,Vector3.zero,5.1f*Paso);
+        }
+        if(v.sqrMagnitude<.0064f)fin=true;
     }
 }

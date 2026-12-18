@@ -30,15 +30,16 @@ En **Cali → Mi Patio**, pulsa la caja, el carril o la mesa de sapo para acerca
 
 ### Sapo · duelo de argollas
 
-[Partida en el 2201117TL](capturas/sapo/Partida.mp4) · [Capturas del juego](capturas/sapo/Sapo.jpg)
+[Tanda en el 2201117TL](capturas/sapo/Tanda.mp4) · [Capturas del juego](capturas/sapo/Seis.jpg) · [Prueba de carambola en Unity a un tercio de velocidad](capturas/sapo/Carambola-Unity.mp4)
 
-Abre **Mi Patio → Sapo → ¡A jugar!** La raya queda a 3,50 m de la mesa. Al soltar, la cámara sigue el lanzamiento y se eleva para mostrar la caída. Cada jugador lanza una argolla por ronda. Gana quien acumule más puntos después de las cinco rondas. Si empatan, pueden pedir revancha. El duelo libre deja intactos los torneos, la experiencia y los desbloqueos. Las [referencias colombianas y las adaptaciones para móvil](../../docs/REY-DE-SILOE.md) están en la bitácora.
+En **Mi Patio → Sapo** elige una ronda rápida o cinco rondas y pulsa **¡A jugar!** Cada jugador tiene **seis argollas consecutivas por turno**. Lanzas primero desde la raya situada a 3,50 m y después juega tu rival con la mesa despejada. Puedes acelerar sus tiros con **Rival ×2**. Gana quien acumule más puntos. El duelo libre deja intactos los torneos, la experiencia y los desbloqueos. Las [referencias colombianas y las adaptaciones para móvil](../../docs/REY-DE-SILOE.md) están en la bitácora.
 
 1. Toca la mitad inferior de la pantalla y jala hacia abajo. Mueve el dedo hacia el lado contrario al que quieres lanzar.
-2. La guía marca el alcance sin desvío. Suelta cuando la aguja cruce el centro de la franja verde. Para cancelar, baja la fuerza a menos del 12 % antes de soltar.
-3. La fila cercana da 10 puntos, la intermedia 20 y la del fondo 30. Para los 50 de la boca, apunta al medio con un 65 % de fuerza. Un rebote puede llevar la argolla a otro hueco. Solo cuenta la entrada final.
+2. La guía muestra el efecto del pulso sobre la mira y suaviza las correcciones pequeñas. Suelta cuando la aguja cruce el centro de la franja verde. Para cancelar, baja la fuerza a menos del 12 % antes de soltar.
+3. La fila cercana da 10 puntos, la intermedia 20 y la del fondo 30. Para los 50 de la boca, apunta al medio con un 65 % de fuerza. La marca blanca en la barra superior indica esa fuerza.
+4. Espera a que las piezas dejen de moverse. Las que queden sobre el paño siguen en juego. Puedes empujarlas a un hueco con tus siguientes argollas. Cada entrada suma una sola vez, incluso si dos fichas entran en el mismo lanzamiento. Los seis círculos bajo el marcador indican el estado de la tanda y el número a la derecha muestra sus puntos.
 
-En pausa se puede ajustar la rocola, continuar o volver al patio. La guía se puede apagar en el botón inferior derecho.
+En pausa se puede ajustar la rocola, continuar o volver al patio. La guía se puede apagar en el botón inferior derecho. La preferencia del tejo es independiente.
 
 ### Decorar Mi Patio
 

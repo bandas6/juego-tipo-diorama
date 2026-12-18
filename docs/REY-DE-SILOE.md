@@ -1,6 +1,22 @@
 # El Rey de Siloé
 
-## Sapo en Mi Patio · 17 de diciembre de 2026
+## Sapo en Mi Patio · tandas de seis · 17 de diciembre de 2026
+
+[Mesa, puntería y caída en Android](../prototipo/SiloeUnity/capturas/sapo/Seis.jpg) · [Vídeo del cambio de turno](../prototipo/SiloeUnity/capturas/sapo/Tanda.mp4) · [Carambola en el editor a un tercio de velocidad](../prototipo/SiloeUnity/capturas/sapo/Carambola-Unity.mp4)
+
+**Mueble.** Se tomó como referencia la [rana de piso tapizada de Tejos La Moñona](https://www.tejoslamonona.com.co/producto/rana-de-piso-tapizada-y-bocelada/), que combina pino, paño, dos ranas y un sapo. La [rana bogotana de Billares Excalibur](https://billaresexcalibur.com/collections/juegos-de-sapo-juegos-de-sapo-pequenos/products/juego-de-rana-bogotana-en-pino-de-lujo) ofrece varios colores y seis argollas. En Siloé se conserva la figura central grande para distinguir la boca desde la raya. La tapa verde separa el dorado del bronce y las argollas del fondo. Los cajones de pino indican los puntos. Una mesa de tres figuras queda como opción para otro barrio.
+
+**Duelo.** Una ronda por defecto o cinco a elección. Cada participante dispone de seis lanzamientos consecutivos por ronda. Se recogen las argollas al pasar al rival. El botón de velocidad permite ver sus seis tiros al doble de velocidad. Los aros verdes del marcador indican entradas, el amarillo señala la argolla actual y el subtotal corresponde al turno activo.
+
+**Física y cámara.** `TandaSapo` comparte el reloj de simulación entre las seis piezas. Los cantos intercambian impulso cuando se acercan y coinciden en altura. Las piezas sobre el paño se pueden desplazar y anotar más tarde. Se contabiliza la diferencia del total de la tanda una vez al detenerse todas. Al alejarse la cámara vuelven a verse los vecinos, que siguen el vuelo, festejan, lamentan los fallos y se sorprenden con las carambolas.
+
+**Ayuda.** Con la guía activada, la cámara se acerca un poco al apuntar. Se amortigua el pulso cerca del centro y se facilita el ajuste fino alrededor de los blancos. Desactivar la guía recupera la respuesta directa. Después de soltar se aplican las mismas físicas a ambos lados. El ajuste de la guía del tejo es independiente.
+
+**Pruebas.** En 400 tandas con semilla fija hubo 607 choques y 67 tiros que anotaron con argollas anteriores, incluidos 12 en los que también entró la recién lanzada. A 20 y 60 FPS coincidieron posiciones, choques y puntos. Con 600 gestos simulados cerca de los blancos hubo 235 aciertos sin guía y 450 con guía. Estas cifras sirven para controlar la sensibilidad y no representan la precisión de jugadores reales.
+
+**Android.** En el 2201117TL se comprobaron dos duelos completos y una tercera tanda manual. Los marcadores de los dos primeros fueron 30 a 160 y 20 a 60. En la tercera tanda el jugador acertó cinco bocas y sumó 250. La muestra es pequeña para decidir cambios de dificultad. Unity registró 29,9 FPS durante el juego. Los choques entre piezas se comprobaron en Unity. Para reproducir el vídeo del editor se puede ejecutar `VistasSiloe.RevisarPatioD` con `-verCarambola`. La cámara queda fija sobre el mueble, sin interfaz. La segunda ficha empuja a la primera y ambas caen en la fila de 30. Se guardan imágenes a 90 Hz en `Logs/Patios/Choque*.png` para reproducir a 30 FPS.
+
+## Sapo en Mi Patio · primera versión de una argolla · 17 de diciembre de 2026
 
 [Vídeo de Android](../prototipo/SiloeUnity/capturas/sapo/Partida.mp4) · [Tres momentos del duelo](../prototipo/SiloeUnity/capturas/sapo/Sapo.jpg) · [Cómo lanzar](../prototipo/SiloeUnity/README.md#sapo--duelo-de-argollas)
 

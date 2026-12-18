@@ -11,6 +11,34 @@ bpy.ops.wm.open_mainfile(filepath=str(base/'D-Mi-Patio.blend'))
 escena = bpy.data.scenes['D · 01 · Primeros juegos']
 bpy.context.window.scene = escena
 
+def acabado(nombre,rgb):
+    material=bpy.data.materials.new(nombre)
+    material.diffuse_color=tuple((c/255)**2.2 for c in rgb)+(1,)
+    return material
+
+pano=acabado('Paño de billar',(20,143,102))
+pino=acabado('Pino lacado',(184,87,36))
+miel=acabado('Pino claro',(231,145,67))
+
+def numerar(rotulo):
+    # El cajón central de la segunda fila recoge la boca, los demás
+    # corresponden a las tres filas de perforaciones.
+    for fila in range(3):
+        for columna in range(-2,3):
+            if fila==2 and columna==0:
+                continue
+            valor=50 if fila==1 and columna==0 else 10*(fila+1)
+            n=rotulo.copy()
+            n.data=rotulo.data.copy()
+            n.data.body=str(valor)
+            n.data.size=.126
+            n.data.resolution_u=2
+            n.data.bevel_depth=0
+            n.data.extrude=.002
+            n.location=(columna*.266,-.627,.516+fila*.195)
+            escena.collection.objects.link(n)
+            objetos.append(n)
+
 def tablero(tapa):
     # Sustituir la tapa de exhibición por una sola malla perforada. En cada
     # celda la madera llega al aro, que baja hasta el interior del cajón.
@@ -53,10 +81,10 @@ def tablero(tapa):
             banda(aro,fondo,2)
             f.append(fondo)
             mat.append(2)
-    banda(borde(0,0,0,1.01,(-.76,.76,-.62,.62)),borde(0,0,0,1.11,(-.76,.76,-.62,.62)),0)
+    banda(borde(0,0,0,1.01,(-.76,.76,-.62,.62)),borde(0,0,0,1.11,(-.76,.76,-.62,.62)),3)
     mesh = bpy.data.meshes.new('Tapa de juego')
     mesh.from_pydata(v,[],f)
-    for m in (tapa.data.materials[0],laton,interior):
+    for m in (pano,laton,interior,miel):
         mesh.materials.append(m)
     for cara,k in zip(mesh.polygons,mat):
         cara.material_index=k
@@ -75,6 +103,11 @@ for o in escena.objects:
         continue
     if o.parent and o.parent.name.startswith('Sapo'):
         x,y,z = o.location
+        if o.type=='FONT':
+            rotulo=o
+        if abs(y+.565)<.001 or abs(z-.418)<.001 or abs(z-1.135)<.001:
+            o.material_slots[0].link='OBJECT'
+            o.material_slots[0].material=miel if abs(y+.565)<.001 else pino
         if abs(x+.49)<.001 and abs(y+.473)<.001:
             continue  # pila de fichas de la maqueta
         if abs(z-1.112)<.001:
@@ -101,6 +134,7 @@ for o in escena.objects:
     objetos.append(o)
 
 tablero(tapa)
+numerar(rotulo)
 dg = bpy.context.evaluated_depsgraph_get()
 sol = Vector((-.54,-.62,1)).normalized()
 rayos = [Vector(d).normalized() for d in [(-.6,-.38,1),(-.34,-.83,1),(.74,-.6,1),(.36,.71,1),(-.76,.6,1)]]
@@ -117,7 +151,7 @@ for original in objetos:
     sombra=any(c.name.startswith('09 · Personajes') for c in original.users_collection)
     for t in m.loop_triangles:
         cara = tuple(inicio+i for i in t.vertices)
-        material = m.materials[t.material_index]
+        material = obj.material_slots[t.material_index].material
         color = tuple(srgb(k) for k in material.diffuse_color[:3])
         tipo = 0
         if material.name.startswith('Esmalte · ff6227') and obj.parent and obj.parent.name=='Tienda':

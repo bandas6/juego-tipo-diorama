@@ -269,7 +269,13 @@ public sealed partial class Tejo : MonoBehaviour {
             court.grada.AnimarPareja(Time.deltaTime,elapsed,H);
             return;
         }
-        if(mode==Mode.Patio || mode==Mode.Sapo || (mode==Mode.Decorar && !vistaTiro)){
+        if(mode==Mode.Sapo){
+            float foco=faseSapo==FaseSapo.Vuelo?1:argolla==null?Mathf.Clamp01(power*1.6f):0;
+            if(faseSapo==FaseSapo.Listo) court.grada.Espera(Time.deltaTime,false);
+            court.grada.Actualizar(Time.deltaTime,foco,argolla==null?foco:Mathf.Cos(tanda.Tiempo*6));
+            return;
+        }
+        if(mode==Mode.Patio || (mode==Mode.Decorar && !vistaTiro)){
             court.grada.Espera(Time.deltaTime,false);
             court.grada.Actualizar(Time.deltaTime,0,0);
             return;

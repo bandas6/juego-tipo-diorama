@@ -155,6 +155,8 @@ public static class VistasSiloe {
             cancha.grada.Actualizar(1/30f,0,0);
             Foto(c,"Raya"+i);
         }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-verCarambola")>=0)
+            GrabarCarambola(c,mesa);
         Shader.SetGlobalFloat("_CarrilSapo",0);
         Object.DestroyImmediate(mesa.gameObject);
         piezas.Aplicar(Decoracion.Leer(63,1,1));
@@ -162,6 +164,37 @@ public static class VistasSiloe {
         cancha.grada.EnPatio(c.transform.rotation,0,false);
         Foto(c,"taller");
         c.targetTexture=null;rt.Release();
+    }
+    // Verificación visual opcional de una carambola en el mismo mueble.
+    // La cámara queda en el encuadre de impacto para seguir ambas entradas.
+    static void GrabarCarambola(Camera c,Transform mesa){
+        var t=new TandaSapo();
+        var a=new Vector2(.5292670f,.0566679f);
+        var b=new Vector2(.5310135f,-.0273721f);
+        var figuras=new[]{FichaSapo.Crear(mesa,false),FichaSapo.Crear(mesa,false)};
+        figuras[1].gameObject.SetActive(false);
+        int cuadro=0;
+        foreach(var meta in new[]{a,b}){
+            t.Lanzar(meta);
+            t.Avanzar(.63f);
+            for(int pausa=0;t.EnJuego || pausa<16;){
+                if(!t.EnJuego)pausa++;
+                t.Avanzar(1/90f);
+                for(int j=0;j<t.Cantidad;j++){
+                    var pieza=t[j];
+                    var f=figuras[j];
+                    f.gameObject.SetActive(pieza.entrada<1);
+                    f.localPosition=pieza.posicion;
+                    f.localScale=Vector3.one*(1-pieza.entrada*.62f);
+                    float balanceo=Mathf.Sin(pieza.edad*31)*Mathf.Clamp01((pieza.posicion.y-Argolla.Tabla)*4)*13;
+                    f.localRotation=Quaternion.Euler(0,0,balanceo)*Quaternion.Euler(0,pieza.edad*790,0);
+                }
+                Foto(c,"Choque"+(cuadro++).ToString("D3"));
+            }
+        }
+        if(t.Choques==0 || t[0].puntos!=30 || t[1].puntos!=30 || t.Premio!=60)
+            throw new System.Exception("La segunda argolla debe empujar a la primera y sumar 30 + 30");
+        Debug.Log($"Carambola verificada · {cuadro} cuadros a 90 Hz");
     }
     public static void RevisarPatio(){
         destino="Logs/miPatio";

@@ -285,6 +285,19 @@ public sealed class Grada {
         }
         Debug.Log($"Grada {golpe} +{premio}: {actores[0].gesto}, {actores[1].gesto}, {actores[2].gesto}, {actores[3].gesto}");
     }
+    public void ReaccionSapo(int turno,int puntos,bool boca,bool choque,bool cerca){
+        espera=0;
+        for(int i=0;i<actores.Length;i++){
+            bool aliado=i%2==turno;
+            Gesto g;
+            if(boca || (choque && puntos>0))g=aliado?Gesto.Festejar:Gesto.Asombro;
+            else if(puntos>0)g=aliado?Gesto.Festejar:Gesto.Asentir;
+            else if(cerca || choque)g=aliado?Gesto.Lamento:Gesto.Asombro;
+            else g=aliado?Gesto.Lamento:Gesto.Asentir;
+            // Arranca la reacción cuando la cámara regresa a la raya.
+            actores[i].Gesticular(g,aliado?-.04f:-.16f);
+        }
+    }
     public void Mano(int ganador){
         // La mano solo existe cuando ambos discos se han detenido.
         for(int i=0;i<4;i++)actores[i].Gesticular(i%2==ganador?Gesto.Festejar:Gesto.Lamento,.26f);

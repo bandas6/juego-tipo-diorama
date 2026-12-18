@@ -69,6 +69,9 @@ public sealed partial class Tejo {
         Card(new Rect(49,y-9,302,punteria.Guiado?51:78),ink,14);
         Fill(new Rect(65,y+2,270,9),new Color32(103,72,92,255),4);
         Fill(new Rect(65,y+2,power*270,9),exceso?red:gold,4);
+        if(mode==Mode.Sapo && guiaSapo){
+            Fill(new Rect(65+270*.65f-2,y-3,4,19),paper,1);
+        }
         string fuerza="FUERZA "+Mathf.RoundToInt(power*100)+"%";
         if(punteria.Guiado){
             Fill(new Rect(65+270*.68f-2,y-4,4,21),paper,1);
@@ -134,9 +137,10 @@ public sealed partial class Tejo {
         Fill(new Rect(201,31,178,60),new Color32(191,36,35,255),10);
         Retrato(0);Retrato(1);
         Text(new Rect(85,31,50,60),"TÚ",16,ink);
-        Text(new Rect(135,31,62,60),points[0].ToString(),points[0]>=100?22:31,ink);
-        Text(new Rect(201,31,60,60),points[1].ToString(),points[1]>=100?22:31,paper);
+        Text(new Rect(135,31,62,60),points[0].ToString(),points[0]>=1000?17:points[0]>=100?22:31,ink);
+        Text(new Rect(201,31,60,60),points[1].ToString(),points[1]>=1000?17:points[1]>=100?22:31,paper);
         Text(new Rect(259,31,54,60),Rival==10?"JAVIER":Nombres[Rival].Replace(" ","\n"),Rival>=4?10:12,paper);
+        if(mode==Mode.Sapo){ContadorSapo();return;}
         var contador=Centrar(106,enLiga?246:130,29);
         Fill(contador,ink,8);
         Text(contador,(enLiga?"DUELO "+(paso+1)+"   •   ":"")+"RONDA  "+round+" / "+Rounds,13,paper);
@@ -211,6 +215,7 @@ public sealed partial class Tejo {
     void ControlesTiro(){
         Card(PauseButton,ink);
         for(int j=0;j<2;j++)Fill(new Rect(30+j*12,H-54,6,20),paper,1);
-        Button(HelpButton,assist?"GUÍA   SÍ":"GUÍA   NO",assist?gold:ink,14);
+        bool ayuda=mode==Mode.Sapo?guiaSapo:assist;
+        Button(HelpButton,ayuda?"GUÍA   SÍ":"GUÍA   NO",ayuda?gold:ink,14);
     }
 }

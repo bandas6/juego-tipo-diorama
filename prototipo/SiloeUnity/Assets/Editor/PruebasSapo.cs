@@ -6,12 +6,13 @@ public static class PruebasSapo {
         if(!ok)throw new InvalidOperationException("Sapo · "+mensaje);
     }
     static Argolla Tirar(Vector2 meta,int fps=30){
-        var a=new Argolla(meta);
-        for(int i=0;i<4*fps && !a.fin;i++)a.Avanzar(1f/fps);
+        var t=new TandaSapo();
+        var a=t.Lanzar(meta);
+        for(int i=0;i<4*fps && !a.fin;i++)t.Avanzar(1f/fps);
         Comprobar(a.fin && a.edad<3,"atasco "+meta.ToString("F5")+" "+a.rebotes+" "+a.posicion.ToString("F5"));
         var p=a.posicion;
         int puntos=a.puntos;
-        a.Avanzar(.2f);
+        t.Avanzar(.2f);
         Comprobar(p==a.posicion && puntos==a.puntos && a.contacto==Argolla.Contacto.Ninguno,"entrada repetida");
         return a;
     }
@@ -63,9 +64,10 @@ public static class PruebasSapo {
         int superficies=0,tiros=0;
         for(int i=0;i<=42;i++){
             for(int j=0;j<=44;j++){
-                var a=new Argolla(Argolla.Apuntar((i-21)*6,.12f+.02f*j,0));
+                var t=new TandaSapo();
+                var a=t.Lanzar(Argolla.Apuntar((i-21)*6,.12f+.02f*j,0));
                 for(int cuadro=0;cuadro<180 && !a.fin;cuadro++){
-                    a.Avanzar(1f/60);
+                    t.Avanzar(1f/60);
                     superficies|=1<<(int)a.contacto;
                 }
                 Comprobar(a.fin && a.edad<3,"tiro fuera de rango "+i+" "+j);
@@ -76,7 +78,67 @@ public static class PruebasSapo {
             Comprobar((superficies & (1<<(int)c))!=0,"falta contacto "+c);
         Debug.Log($"Sapo · {tiros} tiros, todas las superficies y 13 aros verificados en PatioD");
     }
+    static void VerificarTandas(){
+        var azar=new System.Random(6398);
+        int golpes=0,empujadas=0,multiples=0;
+        var a=new TandaSapo();
+        var b=new TandaSapo();
+        for(int serie=0;serie<400;serie++){
+            int puntos=0;
+            for(int i=0;i<6;i++){
+                var meta=serie==0?new Vector2(0,Argolla.Centro):
+                    new Vector2((float)azar.NextDouble()*.55f+.08f,(float)azar.NextDouble()*.85f-.45f);
+                var ficha=a.Lanzar(meta);
+                b.Lanzar(meta);
+                for(int j=0;j<90 && a.EnJuego;j++)a.Avanzar(1f/20);
+                for(int j=0;j<270 && b.EnJuego;j++)b.Avanzar(1f/60);
+                Comprobar(!a.EnJuego && a.Tiempo<3.4f && ficha.fin,"reposo "+serie+" "+i);
+                Comprobar(a.Premio==b.Premio && a.Choques==b.Choques,"choques y FPS");
+                int entradas=0;
+                for(int j=0;j<=i;j++){
+                    Comprobar(a[j].posicion==b[j].posicion && a[j].fin,"posición final "+serie+"/"+i+"/"+j);
+                    entradas+=a[j].puntos;
+                }
+                golpes+=a.Choques;
+                if(a.Premio>ficha.puntos){
+                    empujadas++;
+                    if(ficha.puntos>0)multiples++;
+                }
+                puntos+=a.Premio;
+                Comprobar(puntos==entradas && a.Puntos==puntos,"conteo por lanzamiento");
+                Comprobar(a.Completa==(i==5),"seis argollas");
+                a.Avanzar(1);
+                Comprobar(a.Puntos==puntos && !a.EnJuego,"doble conteo");
+            }
+            if(serie==0)Comprobar(puntos==300,"seis bocas");
+            bool rechazo=false;
+            try{a.Lanzar(Vector2.zero);}catch(InvalidOperationException){rechazo=true;}
+            Comprobar(rechazo,"séptima argolla");
+            a.Recoger();b.Recoger();
+            Comprobar(a.Cantidad==0 && a.Puntos==0 && a[0]==null,"limpiar entre turnos");
+        }
+        Debug.Log($"Sapo · 400 tandas, {golpes} choques, {empujadas} tiros con fichas previas anotadas, {multiples} múltiples");
+        Comprobar(golpes>0 && empujadas>0,"carambolas");
+    }
+    static void VerificarGuia(){
+        int libres=0,guiados=0;
+        var rng=new System.Random(506);
+        for(int i=0;i<600;i++){
+            var punto=i%3==0?new Vector2(0,Argolla.Centro):Argolla.Hueco(i%13);
+            float dedo=punto.x/.006f+16*((float)rng.NextDouble()-.5f);
+            float fuerza=.65f+(punto.y-Argolla.Centro)/2.15f+.08f*((float)rng.NextDouble()-.5f);
+            float pulso=(float)rng.NextDouble()*64-32;
+            var libre=Argolla.ApuntarJugador(dedo,fuerza,pulso,false);
+            Comprobar(libre==Argolla.Apuntar(dedo,fuerza,pulso),"guía apagada");
+            if(Tirar(libre).puntos>0)libres++;
+            if(Tirar(Argolla.ApuntarJugador(dedo,fuerza,pulso,true)).puntos>0)guiados++;
+        }
+        Debug.Log($"Sapo · 600 gestos simulados, {libres} con puntos sin guía, {guiados} con guía");
+        Comprobar(guiados>libres && guiados<600,"precisión de la ayuda");
+    }
     public static void Ejecutar(){
+        VerificarGuia();
+        VerificarTandas();
         VerificarRaya();
         VerificarMesa();
         ProbarRebotes();
