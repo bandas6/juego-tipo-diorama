@@ -49,8 +49,13 @@ public static class PruebasTiro {
             var objetivo=new Vector2((float)rng.NextDouble()-.5f,(float)rng.NextDouble()-.5f);
             var a=Lanzar(objetivo,vacio);
             var b=Lanzar(objetivo+new Vector2((float)rng.NextDouble()-.5f,(float)rng.NextDouble()-.5f)*.28f,a.actual);
+            var copia=b.Repetir();
+            for(int i=0;!copia.Listo && i<400;i++)copia.Avanzar(.011f);
+            Exigir(copia.Listo && copia.actual.p==b.actual.p && copia.anterior.p==b.anterior.p &&
+                copia.golpe==b.golpe && copia.mecha==b.mecha && copia.Premio==b.Premio &&
+                copia.Mano(a.Premio)==b.Mano(a.Premio),"repetición "+k);
             Exigir(b.Premio==0 || b.Premio==3 || b.Premio==6 || b.Premio==9,"puntos");
         }
-        Debug.Log("Siloe OK: contactos, puntuación, FPS y 1500 pares de tiros.");
+        Debug.Log("Siloe OK: contactos, puntuación, FPS y 1500 pares de tiros con repetición.");
     }
 }

@@ -152,7 +152,7 @@ public sealed partial class Tejo {
         Fill(contador,ink,8);
         Text(contador,(EnGira?Pasaporte.Nombres[escalaViaje]+"   •   ":enLiga?"DUELO "+(paso+1)+"   •   ":"")+"RONDA  "+round+" / "+Rounds,13,paper);
     }
-    void Sparks(float t){
+    void Sparks(float t,Tiro tiro){
         var origin=Project(tiro.punto);
         if(burst<0){
             bool barro=tiro.golpe==Tiro.Golpe.Greda;
@@ -222,16 +222,23 @@ public sealed partial class Tejo {
             string titulo=Dos?TurnoLocal:turn==0?"TU TIRO":Nombres[Rival];
             if(!Humano && mode==Mode.Flying && tiro.golpe==Tiro.Golpe.Ninguno)titulo=Rivales.Estilo[Rival];
             if(!Dos && mode==Mode.Impact && vuelco)titulo=anotador==0?"¡TE PUSISTE ARRIBA!":"¡LE DIO LA VUELTA!";
-            Title(titulo,H*.25f,16,paper);
-            if(tiro.golpe!=Tiro.Golpe.Ninguno && !tiro.actual.fuera){
-                float age=tiro.DesdeGolpe+elapsed*(mode==Mode.Impact?1:0);
-                if(age<.56f)Sparks(age/.56f);
+            if(Repitiendo)PintarCopia();else Title(titulo,H*.25f,16,paper);
+            Tiro vista=copiaTiro??tiro;
+            if(vista.golpe!=Tiro.Golpe.Ninguno && !vista.actual.fuera){
+                float age=vista.DesdeGolpe+(Repitiendo?Mathf.Max(0,relojCopia-2.1f):mode==Mode.Impact?elapsed:0);
+                if(age<.56f)Sparks(age/.56f,vista);
                 if(mode==Mode.Flying && tiro.golpe==Tiro.Golpe.Tejo)Title("¡CHOQUE!",H*.704f,24,paper);
             }
             if(mode==Mode.Impact){
-                Acentos();
-                Title(result,H*.73f,27,gold);
-                if(Humano && tiro.Premio==0)Title(Punteria.Lectura(target),H*.73f+33,15,paper);
+                if(!Repitiendo || vista.Listo){
+                    if(!Repitiendo)Acentos();
+                    if(ganadorMano>=0)MedirMano();
+                    else{
+                        Title(result,H*.73f,27,gold);
+                        if(pistaImpacto!=null)Title(pistaImpacto,H*.73f+33,14,paper);
+                    }
+                }
+                Button(VerJugada,Repitiendo?"SEGUIR":"VER JUGADA",ink,14);
             }
         }
         ControlesTiro();

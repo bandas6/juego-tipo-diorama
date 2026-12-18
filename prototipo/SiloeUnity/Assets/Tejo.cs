@@ -121,7 +121,7 @@ public sealed partial class Tejo : MonoBehaviour {
         PositionDisc();
     }
     void ResetShot(){
-        tiro=null;
+        tiro=copiaTiro=null;
         previo=new Tiro.Disco{fuera=true};
         activas=15;
         power=lateral=0;
@@ -243,6 +243,10 @@ public sealed partial class Tejo : MonoBehaviour {
             sonido.Pausar(true);
             return;
         }
+        if(mode==Mode.Impact){
+            if(down && VerJugada.Contains(p)){AccionJugada();return;}
+            if(Repitiendo){Reproducir(Time.deltaTime);return;}
+        }
         if(mode!=Mode.Aim && down && HelpButton.Contains(p)){assist=!assist;return;}
         elapsed+=Time.deltaTime;
         switch(mode){
@@ -306,6 +310,7 @@ public sealed partial class Tejo : MonoBehaviour {
         }
     }
     void SalirDelDuelo(){
+        if(Repitiendo)CerrarCopia();
         if(retoIndividual){SalirRetoIndividual(false);return;}
         if(retoMesa){Patio();AbrirRetos();return;}
         if(EnGira){CambiarEscala(escalaViaje);return;}
@@ -351,7 +356,7 @@ public sealed partial class Tejo : MonoBehaviour {
         float mirada=vuelo?Mathf.Cos(tiro.tiempo/tiro.vuelo.duracion*Mathf.PI*2):interes;
         if(mode==Mode.Ready || mode==Mode.Decorar) court.grada.Espera(Time.deltaTime,mode==Mode.Ready && Decisiva);
         court.grada.Actualizar(Time.deltaTime,interes,mirada);
-        if(mode==Mode.Impact){
+        if(mode==Mode.Impact && !Repitiendo){
             // Mantener el detalle del contacto, luego revelar la reacción de la grada.
             zoom=Encuadre(tiro.DesdeGolpe+elapsed);
             court.Zoom(CamaraEstable?0:zoom);
@@ -370,13 +375,13 @@ public sealed partial class Tejo : MonoBehaviour {
         zoomSalida=zoom;
         burst=-1;
         spin=(turn==0?1:-1)*(360+power*360);
+        giroPrevio=court.discs[0].rotation;
         tiro=new Tiro(Tiro.Vuelo.Crear(SalidaFisica,target),activas,previo);
         sonido.Soltar(power);
     }
     void Simulate(){
         bool volando=tiro.golpe==Tiro.Golpe.Ninguno;
         tiro.Avanzar(Mathf.Min(Time.deltaTime,.1f));
-        float t=Mathf.Clamp01(tiro.tiempo/tiro.vuelo.duracion);
         bool contacto=tiro.golpe!=Tiro.Golpe.Ninguno;
         if(volando && contacto){
             burst=tiro.mecha;
@@ -389,6 +394,12 @@ public sealed partial class Tejo : MonoBehaviour {
             court.grada.Impacto(turn,tiro.golpe,tiro.Premio);
             if(tiro.actual.fuera)Disc.gameObject.SetActive(false);
         }
+        DibujarVuelo(tiro);
+        if(tiro.Listo)Score();
+    }
+    void DibujarVuelo(Tiro tiro){
+        float t=Mathf.Clamp01(tiro.tiempo/tiro.vuelo.duracion);
+        bool contacto=tiro.golpe!=Tiro.Golpe.Ninguno;
         zoom=Mathf.SmoothStep(zoomSalida,1.48f,Mathf.Clamp01(t*1.18f));
         float edad=tiro.DesdeGolpe;
         if(contacto)zoom=Encuadre(edad);
@@ -399,19 +410,19 @@ public sealed partial class Tejo : MonoBehaviour {
         float giro=contacto?tiro.contacto/tiro.vuelo.duracion+.11f*(1-Mathf.Exp(-edad*9)):t;
         var baseGiro=Quaternion.Slerp(orientacion,Quaternion.Euler(-30,0,0),Mathf.Clamp01(t*1.25f));
         Disc.rotation=baseGiro*Quaternion.Euler(0,spin*giro,0);
-        if(turn==1 && !previo.fuera){
+        if(turn==1 && !tiro.anterior.fuera){
             var otro=court.discs[0];
             otro.position=Cancha.OnClay(tiro.anterior.p,tiro.anterior.altura);
             otro.Rotate(0,tiro.anterior.v.x*Time.deltaTime*330f,0,Space.Self);
         }
         Vector2 a=contacto && !tiro.actual.fuera?tiro.actual.p:Vector2.one*9;
-        Vector2 b=previo.fuera?Vector2.one*9:tiro.anterior.p;
+        Vector2 b=tiro.anterior.fuera?Vector2.one*9:tiro.anterior.p;
         Shader.SetGlobalVector("_Discos",new Vector4(a.x,a.y,b.x,b.y));
-        if(tiro.Listo)Score();
     }
     void Score(){
         elapsed=0;
         mode=Mode.Impact;
+        LeerJugada();
         int prize=tiro.Premio;
         if(prize>0)anotador=turn;
         int ventaja=points[0]-points[1];
@@ -423,8 +434,8 @@ public sealed partial class Tejo : MonoBehaviour {
             resumen.Anotar(prize,tiro.actual.fuera);
             firstPrize=prize;
             previo=tiro.actual;
-        }else if(tiro.Mano(firstPrize)>=0){
-            int winner=tiro.Mano(firstPrize);
+        }else if(ganadorMano>=0){
+            int winner=ganadorMano;
             points[winner]++;
             if(winner==0)resumen.Mano();
             anotador=winner;

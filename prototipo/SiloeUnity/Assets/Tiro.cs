@@ -71,10 +71,12 @@ public sealed class Tiro {
     public Vector3 punto {get;private set;}
     public readonly Vuelo vuelo;
     readonly int activas;
+    readonly Disco enCaja;
+    public Tiro Repetir()=>new Tiro(vuelo,activas,enCaja);
     float resto;
 
     public Tiro(Vuelo v,int mascara,Disco previo){
-        vuelo=v;activas=mascara;anterior=previo;
+        vuelo=v;activas=mascara;anterior=enCaja=previo;
     }
     static bool Quieto(Disco d)=>d.fuera || (d.subida==0 && d.v.sqrMagnitude<.0001f);
     public void Avanzar(float dt){

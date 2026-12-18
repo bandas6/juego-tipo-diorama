@@ -140,6 +140,14 @@ En **Ajustes → Ayudas** puedes fijar la cámara de lanzamiento, poner un fondo
 
 La opción `./Verificar.ps1 -Prueba Interfaz -RecorridoLargo` añade cuarenta ciclos de cambio de escena al ensayo en Windows. El reproductor de ensayo usa un almacén en memoria para el perfil y las preferencias. Se reinicia en cada ejecución y prueba la recuperación tras dañar primero el original y luego la copia de cada liga. Los registros y las capturas quedan en `Logs`. El APK conserva las claves de guardado de Unity de las versiones anteriores. [Capturas de bienvenida y práctica](capturas/club/Practicas-Unity.jpg).
 
+### La mano y la repetición de tejo
+
+Cuando ninguno hizo mecha ni embocinada, la mano vale un punto. La vista superior mide desde el centro del bocín hasta cada tejo después de los rebotes. Si ambos salen de la caja nadie suma. En igualdad exacta prevalece quien lanzó primero. La distancia mostrada se redondea a un milímetro y la decisión usa las posiciones completas.
+
+Durante el resultado toca **Ver jugada** para repetir ese tiro en tres segundos o **Seguir** para saltar al siguiente turno. La repetición reconstruye el vuelo, el choque y las mechas disponibles al soltar. Conserva el marcador y el guardado originales. Si el tiro falla, la pista indica cómo corregir la puntería o avisa si el bocín está ocupado.
+
+[Capturas de la jugada en el reproductor de Unity para Windows](capturas/club/Jugada-Unity.jpg)
+
 ### Mejorar Mi Patio y jugar de a dos
 
 En **Mi Patio → Mi local** puedes comparar la casa, la barra de jugos y la tarima. El nivel 2 requiere 75 monedas y 5 de fama. El nivel 3 requiere otras 220 monedas y 25 de fama. Solo gastas monedas. La vista previa no cambia los adornos ni el saldo. En **Estilo** elige entre nueve nombres y tres momentos del día. El letrero cambia en la fachada.

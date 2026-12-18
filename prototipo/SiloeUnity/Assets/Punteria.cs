@@ -17,8 +17,11 @@ public readonly struct Punteria {
         fase=.52f+1.4f*(ronda-1)+.23f*grado+desplazamiento;
     }
     public float Desvio(float segundos)=>amplitud*Mathf.Sin(Mathf.PI*(fase+segundos/semiperiodo));
-    public static string Lectura(Vector2 blanco){
-        if(Mathf.Abs(blanco.x)>Mathf.Abs(blanco.y))return blanco.x<0?"A LA IZQUIERDA":"A LA DERECHA";
-        return blanco.y<0?"TE QUEDASTE CORTO":"TE PASASTE DE FUERZA";
+    public static string Consejo(Tiro tiro,Vector2 blanco){
+        if(tiro.golpe==Tiro.Golpe.Tejo)return "CHOCÓ CON EL OTRO TEJO";
+        if(tiro.anterior.dentro && blanco.magnitude<.1f)return "BOCÍN OCUPADO • BUSCA MECHA";
+        if(Mathf.Abs(blanco.x)>Mathf.Abs(blanco.y))
+            return blanco.x<0?"APUNTA UN POCO MÁS A LA DERECHA":"APUNTA UN POCO MÁS A LA IZQUIERDA";
+        return blanco.y<0?"DALE UN POCO MÁS DE FUERZA":"BAJA UN POCO LA FUERZA";
     }
 }

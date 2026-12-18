@@ -633,6 +633,68 @@ public sealed partial class Tejo {
         Ver(!retoMesa && mode==Mode.Patio && JsonUtility.ToJson(liga)==original && estilo.Equals(decorado),"Perfil intacto tras dos partidas");
         Debug.Log("Visitas OK · teclado, salida, aceptación, mismo reparto y marca sin pagar premios");
     }
+    IEnumerator EnsayoJugada(){
+        void Ver(bool ok,string detalle){if(!ok)throw new System.Exception("Jugada · "+detalle);}
+        for(int i=0;i<6;i++){
+            Ver(mode==Mode.Ready && entregar && turn==i%2,"Cambio de turno");
+            AccionCambio(RecibirCelular.center,true);
+            power=.68f;zoom=1;
+            PositionDisc();
+            target=i==0?new Vector2(.31f,.02f):i==1?new Vector2(-.24f,-.03f):
+                i==2?new Vector2(0,-.72f):i==3?new Vector2(.33f,0):
+                i==4?new Vector2(.024f,.024f):Vector2.zero;
+            if(i==4){
+                for(int k=16;k<=33;k++){
+                    target=Vector2.one*(k*.001f);
+                    var ejemplo=new Tiro(Tiro.Vuelo.Crear(SalidaFisica,target),activas,previo);
+                    ejemplo.Avanzar(3);
+                    if(ejemplo.Premio==9)break;
+                }
+            }
+            Fire();
+            for(int j=0;mode==Mode.Flying && j<4000;j++)Simulate();
+            Ver(mode==Mode.Impact,"Tiro hasta reposo");
+            if(i==0){
+                Ver(pistaImpacto.Contains("IZQUIERDA"),"Corrección hacia el centro");
+                yield return Captura("Consejo");
+            }
+            if(i==1){
+                Ver(ganadorMano==1 && points[1]==1 && points[0]==0 && !tiro.anterior.fuera,"Gana el más cercano");
+                yield return Captura("Metro");
+            }
+            if(i==3){
+                Ver(ganadorMano==1 && medidaUno=="FUERA" && points[1]==2,"Un tejo por fuera");
+                yield return Captura("PorFuera");
+            }
+            if(i==4){
+                Ver(tiro.Premio==9 && points[0]==9 && ganadorMano==-1,"Moñona");
+                yield return Captura("Monona");
+            }
+            if(i==5)Ver(ganadorMano==-1 && pistaImpacto.StartsWith("BOCÍN OCUPADO"),"Bocín ocupado");
+            var original=tiro;
+            int antes0=points[0],antes1=points[1],mechas=activas;
+            var fin=Disc.position;
+            AccionJugada();
+            Ver(Repitiendo && Disc.gameObject.activeSelf,"Reposición al inicio");
+            if(i==4){
+                Ver(court.fuses[burst].activeSelf,"Mecha visible antes del contacto");
+                while(relojCopia<1.14f)Reproducir(.02f);
+                yield return Captura("Rebobinar");
+            }
+            if(i==2)AccionJugada();
+            else{
+                while(Repitiendo && relojCopia<2.38f)Reproducir(.023f);
+                Ver(Repitiendo && copiaTiro.Listo && copiaTiro.actual.p==tiro.actual.p &&
+                    copiaTiro.anterior.p==tiro.anterior.p && copiaTiro.Premio==tiro.Premio,"Posiciones idénticas");
+                if(i==1)yield return Captura("MedirDeNuevo");
+                while(Repitiendo)Reproducir(.099f);
+            }
+            Ver(mode==Mode.Impact && !Repitiendo && original==tiro && points[0]==antes0 && points[1]==antes1 &&
+                activas==mechas && Disc.position==fin && (burst<0 || !court.fuses[burst].activeSelf),"Sin doble puntaje");
+            yield return null;
+        }
+        Debug.Log("Repetición OK · seis tiros, mano, fuera, moñona, bocín ocupado y salida sin puntuar dos veces");
+    }
     IEnumerator EnsayoAyudas(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Ayudas · "+caso);}
         void Tocar(Rect r)=>AccionPreferencias(r.center,true);
@@ -993,6 +1055,8 @@ public sealed partial class Tejo {
         yield return Captura("FinDos");
         Play();SalirTarima();
         Exigir(Dos && entregar && round==1 && turn==0 && points[0]+points[1]==0,"Revancha de tejo");
+        yield return EnsayoJugada();
+        Exigir(JsonUtility.ToJson(liga)==perfilAntes,"Repeticiones sin guardar partidas");
         Patio();
         Exigir(!Dos && !entregar,"Salir de dos");
         Visitar(EstacionesPatio.Lugar.Sapo);
