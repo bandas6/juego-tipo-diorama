@@ -30,6 +30,11 @@ public sealed class LigaDomino {
     public Ruta[] rutas;
     public int ultimaZona,pano;
     public Ruta Actual(int id,int zona)=>rutas[zona*LigaSiloe.Total+id];
+    public int Copas(int zona){
+        int cantidad=0;
+        for(int i=0;i<LigaSiloe.Total;i++)cantidad+=Actual(i,zona).copas;
+        return cantidad;
+    }
     public bool Campeon(int zona){
         for(int i=0;i<LigaSiloe.Total;i++)if(Actual(i,zona).copas>0)return true;
         return false;

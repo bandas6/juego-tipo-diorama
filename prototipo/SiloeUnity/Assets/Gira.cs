@@ -56,7 +56,8 @@ public sealed partial class Tejo {
         }
         sonido.Reiniciar(false,id+3);
         Application.targetFrameRate=30;
-        llegadaViaje=1;
+        llegadaViaje=CamaraEstable?0:1;
+        if(CamaraEstable)Application.targetFrameRate=20;
         VistaViaje();
     }
     void VistaViaje(){

@@ -20,7 +20,7 @@ public sealed partial class Tejo : MonoBehaviour {
     float zoomSalida;
     float elapsed,orbit,zoom,power,spin,readyScale;
     Vector2 press,target;
-    Vector3 start;
+    Vector3 start,inicioFisico;
     string result;
     bool vuelco;
     bool Decisiva=>round==Rounds && Mathf.Abs(points[0]-points[1])<=9;
@@ -134,8 +134,16 @@ public sealed partial class Tejo : MonoBehaviour {
     void PositionDisc(){
         court.Zoom(zoom);
         var cam=court.cam;
-        float depth=Mathf.Min(1.75f,1.1f/Mathf.Tan(.5f*cam.fieldOfView*Mathf.Deg2Rad));
-        start=cam.ViewportToWorldPoint(new Vector3(.5f-lateral*.00064f,.315f-power*.071f,depth));
+        Vector3 Mano(out float fondo){
+            fondo=Mathf.Min(1.75f,1.1f/Mathf.Tan(.5f*cam.fieldOfView*Mathf.Deg2Rad));
+            return cam.ViewportToWorldPoint(new Vector3(.5f-lateral*.00064f,.315f-power*.071f,fondo));
+        }
+        // La salida física siempre se calcula con la cámara de referencia.
+        inicioFisico=start=Mano(out float depth);
+        if(CamaraEstable){
+            court.Zoom(0);
+            start=Mano(out depth);
+        }
         readyScale=depth*Mathf.Tan(.5f*cam.fieldOfView*Mathf.Deg2Rad)*cam.aspect*2.48f;
         orientacion=Quaternion.Euler(-12-power*15,lateral*.25f,-lateral*.08f);
         Disc.SetPositionAndRotation(start,orientacion);
@@ -346,15 +354,15 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Impact){
             // Mantener el detalle del contacto, luego revelar la reacción de la grada.
             zoom=Encuadre(tiro.DesdeGolpe+elapsed);
-            court.Zoom(zoom);
+            court.Zoom(CamaraEstable?0:zoom);
         }
     }
     static float Encuadre(float edad)=>Mathf.SmoothStep(1.48f,-.085f,Mathf.Clamp01((edad-.16f)/.47f));
     // En una postal la cámara puede tener otra relación de aspecto.
     // El origen físico es común y el disco sale visualmente desde la mano.
-    Vector3 SalidaFisica=>retoIndividual?new Vector3(0,.58f,-3.1f):start;
+    Vector3 SalidaFisica=>retoIndividual?new Vector3(0,.58f,-3.1f):inicioFisico;
     Vector3 DesdeLaMano(Vector3 p,Tiro.Vuelo vuelo,float segundos)=>
-        retoIndividual && segundos<.22f?p+(start-vuelo.inicio)*(1-Mathf.SmoothStep(0,1,segundos/.22f)):p;
+        (retoIndividual || CamaraEstable) && segundos<.22f?p+(start-vuelo.inicio)*(1-Mathf.SmoothStep(0,1,segundos/.22f)):p;
     void Fire(){
         elapsed=0;
         anotador=-1;
@@ -376,7 +384,7 @@ public sealed partial class Tejo : MonoBehaviour {
                 activas&=~(1<<burst);
                 court.fuses[burst].SetActive(false);
             }
-            if(Humano && (burst>=0 || tiro.Premio>=6))Pulso();
+            if(Vibracion && Humano && (burst>=0 || tiro.Premio>=6))Pulso();
             sonido.Impacto(tiro.golpe,tiro.Premio,tiro.actual.p,turn,court.grada);
             court.grada.Impacto(turn,tiro.golpe,tiro.Premio);
             if(tiro.actual.fuera)Disc.gameObject.SetActive(false);
@@ -385,7 +393,7 @@ public sealed partial class Tejo : MonoBehaviour {
         float edad=tiro.DesdeGolpe;
         if(contacto)zoom=Encuadre(edad);
         float golpe=contacto?Mathf.Pow(Mathf.Max(0,1-edad*4.5f),2):0;
-        court.Zoom(zoom+golpe*(burst>=0?.15f:.048f)*Mathf.Sin(edad*46));
+        court.Zoom(CamaraEstable?0:zoom+golpe*(burst>=0?.15f:.048f)*Mathf.Sin(edad*46));
         Disc.position=DesdeLaMano(tiro.Posicion,tiro.vuelo,tiro.tiempo);
         Disc.localScale=Vector3.one*Mathf.Lerp(readyScale,1,Mathf.SmoothStep(0,1,t*1.7f));
         float giro=contacto?tiro.contacto/tiro.vuelo.duracion+.11f*(1-Mathf.Exp(-edad*9)):t;

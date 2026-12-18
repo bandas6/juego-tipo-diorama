@@ -13,7 +13,7 @@ public sealed partial class Tejo {
     void ReiniciarPaseo(){
         Shader.SetGlobalFloat("_CarrilSapo",0);
         mismoCelular=entregar=false;
-        recuerdos=false;
+        estante=PiezasPatio.Estante.Copas;
         lugar=Lugar.Patio;
         acercamiento=giroDetalle=0;
         tocandoSolar=regresando=arrastre=false;
@@ -34,7 +34,7 @@ public sealed partial class Tejo {
         piezas.MostrarClub(!EstadioSapo,lugar!=Lugar.Sapo);
         SalonVisible(lugar==Lugar.Billar);
         MostrarParques(lugar==Lugar.Parques);
-        for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:Ganadas(i),EnVisita?0:Ganadas(i+3),recuerdos);
+        for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:Ganadas(i),EnVisita?0:Ganadas(i+3),estante);
         fondoPatio.layer=lugar==Lugar.Vitrina?EstacionesPatio.Exhibicion:EstacionesPatio.Capa;
         fondoPatio.SetActive(true);
         float h=cam.orthographicSize;
@@ -68,7 +68,7 @@ public sealed partial class Tejo {
             return;
         }
         if(EnMovimiento){
-            acercamiento=Mathf.MoveTowards(acercamiento,regresando?0:1,Time.unscaledDeltaTime/(regresando?.55f:.76f));
+            acercamiento=Mathf.MoveTowards(acercamiento,regresando?0:1,CamaraEstable?1:Time.unscaledDeltaTime/(regresando?.55f:.76f));
             if(regresando && acercamiento==0){
                 ReiniciarPaseo();
                 Application.targetFrameRate=20;

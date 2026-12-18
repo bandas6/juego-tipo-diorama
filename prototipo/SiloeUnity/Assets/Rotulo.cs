@@ -23,7 +23,10 @@ public sealed partial class Tejo {
     }
     void Text(Rect r,string msg,int size,Color c,bool outline=false){
         type.fontSize=size;
-        if(outline){
+        if(outline && AltoContraste && !string.IsNullOrEmpty(msg)){
+            PlacaTexto(r,msg,size);
+            if(c==ink || c==uva)c=paper;
+        }else if(outline){
             type.normal.textColor=ink;
             for(int i=0;i<8;i++){
                 var a=r;

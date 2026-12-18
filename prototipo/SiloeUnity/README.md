@@ -12,7 +12,7 @@ La aplicación abre **Cali**. Elige **Tejo** o **Sapo** debajo del mapa. Toca un
 
 En **Cali → Viajar** toca Medellín, Bogotá o Cartagena y pulsa **Jugar**. Puedes empezar por cualquiera. El selector de arriba arranca con el juego elegido en el mapa. **Tejo** tiene cinco rondas. En **Sapo** tiras seis argollas por turno. Medellín tiene una ronda con el mueble de una boca. Bogotá y Cartagena tienen dos rondas con tres bocas en línea y dos en altura respectivamente. Salir durante el duelo lo descarta. La gira deja las copas de Cali como estaban.
 
-Cada primera victoria da un sello por ciudad y juego. Tus seis recuerdos se guardan junto a las seis copas de tejo y sapo. En **Mi Patio → Vitrina → Viajes** toca cualquier puesto para ver la marca o volver al destino. Ganar de nuevo aumenta las victorias. Las miniaturas son cosméticas.
+Cada primera victoria da un sello por ciudad y juego. Tus seis recuerdos se guardan junto a las nueve copas de tejo, sapo y dominó. En **Mi Patio → Vitrina → Viajes** toca cualquier puesto para ver la marca o volver al destino. Ganar de nuevo aumenta las victorias. Las miniaturas son cosméticas.
 
 | Destino | Anfitrión habitual | Recuerdo de tejo | Recuerdo de sapo |
 | --- | --- | --- | --- |
@@ -136,6 +136,8 @@ En Android, **Ahorro**, **Normal** y **Nítido** limitan el ancho de imagen a 54
 
 El progreso de las ligas se guarda en el almacenamiento de la aplicación. Se conserva una copia de los últimos datos y una generación anterior para recuperarse de archivos de perfil ilegibles. Si se puede leer la copia, el juego la usa al arrancar. La recuperación se indica en los ajustes. Estas copias comparten dispositivo y almacenamiento con el perfil, y se pierden al borrar los datos de la aplicación o desinstalarla. Los ajustes y la decoración se conservan por separado.
 
+En **Ajustes → Ayudas** puedes fijar la cámara de lanzamiento, poner un fondo oscuro a los avisos y desactivar la vibración del tejo. Los ajustes se guardan en el teléfono. La cámara fija mantiene la misma física y suprime las sacudidas al impactar. [Capturas de las ayudas en Unity](capturas/club/Ayudas-Unity.jpg).
+
 La opción `./Verificar.ps1 -Prueba Interfaz -RecorridoLargo` añade cuarenta ciclos de cambio de escena al ensayo en Windows. Solo escribe en los registros del reproductor de pruebas. [Capturas de bienvenida y práctica](capturas/club/Practicas-Unity.jpg).
 
 ### Mejorar Mi Patio y jugar de a dos
@@ -164,7 +166,11 @@ Cada barrio tiene cinco duelos de copa. Para llevarte un duelo gana dos manos. L
 
 ### La vitrina
 
-Toca **Vitrina** para ver tejo arriba y sapo abajo. Cada columna corresponde a un barrio. Las repeticiones suman en el contador del premio. La primera copa de cada barrio, en cualquiera de los dos juegos, pone un banderín en el techo. El taller y los objetos de premio de tejo conservan sus requisitos originales.
+En **Mi Patio → Vitrina** hay quince puestos de colección. Nueve son copas y seis son recuerdos de la gira. Las nuevas victorias en un puesto ya ocupado se suman a su historial.
+
+La pestaña **Dominó** muestra una copa y un paño por barrio. Toca el trofeo para ir a la mesa de la copa. Si el barrio sigue cerrado, el botón te lleva al torneo que debes completar. Al ganar puedes tocar el paño debajo del trofeo para usarlo o volver al verde. [Vitrina y acceso a la copa en Unity](capturas/club/Vitrina-Domino-Unity.jpg).
+
+En **Copas** se ve tejo arriba y sapo abajo. Cada columna corresponde a un barrio. Las repeticiones suman en el contador del premio. La primera copa de cada barrio, en cualquiera de los dos juegos, pone un banderín en el techo. El taller y los objetos de premio de tejo conservan sus requisitos originales.
 
 Elige un puesto para ver las victorias de tu personaje y entrar en la ruta. Si falta una copa previa, el botón conduce al primer barrio pendiente de ese mismo juego.
 

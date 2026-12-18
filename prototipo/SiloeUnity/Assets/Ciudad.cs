@@ -11,7 +11,7 @@ public sealed partial class Tejo {
     void Viajar(int destino,bool jugar=false){
         destinoCali=destino;
         directo=jugar;
-        entrar=.001f;
+        entrar=CamaraEstable?1:.001f;
         Application.targetFrameRate=30;
     }
     bool directo;
@@ -52,6 +52,7 @@ public sealed partial class Tejo {
         paused=false;
         seleccionCiudad=false;
         if(!Disponible)zona=ZonaPrevia;
+        volver&=!CamaraEstable;
         entrar=volver?-1:0;
         revelar=0;
         fondoPatio.SetActive(false);

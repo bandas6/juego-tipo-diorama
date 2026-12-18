@@ -75,6 +75,7 @@ public sealed partial class Tejo {
     Rect GestoPractica=>Centrar(H*.46f,280,84);
     float MetaPractica=>leccion==0?.68f:.65f;
     void CargarCalidad(){
+        LeerAyudas();
         anchoInicial=Screen.width;
         calidad=Mathf.Clamp(PlayerPrefs.GetInt(ClaveCalidad,1),0,2);
         AplicarCalidad();
@@ -95,7 +96,9 @@ public sealed partial class Tejo {
     }
     void Preferencias(){
         Fill(new Rect(0,0,400,H),new Color(.08f,.035f,.128f,.95f));
+        if(viendoAyudas){PanelAyudas();return;}
         Title("AJUSTES",H*.104f,30,gold);
+        Button(AbrirAyudas,"AYUDAS",uva,14);
         Title("DETALLE GRÁFICO",H*.222f,16,paper);
         for(int i=0;i<3;i++){
             Button(Calidad(i),calidades[i],i==calidad?gold:uva,15);
@@ -107,6 +110,8 @@ public sealed partial class Tejo {
         Button(FinPractica,"VOLVER A LA ROCOLA",gold,17);
     }
     void AccionPreferencias(Vector2 p,bool down){
+        if(viendoAyudas){AccionAyudas(p,down);return;}
+        if(down && AbrirAyudas.Contains(p)){viendoAyudas=true;return;}
         if(Input.GetKeyDown(KeyCode.Escape) || (down && FinPractica.Contains(p))){ajustes=false;return;}
         if(!down)return;
         for(int i=0;i<3;i++){

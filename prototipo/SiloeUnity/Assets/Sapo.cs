@@ -210,6 +210,7 @@ public sealed partial class Tejo {
             float acercar=faseSapo==FaseSapo.Apunte && guiaSapo?.38f*Mathf.Clamp01(power/.36f):0;
             zoom=Mathf.MoveTowards(zoom,acercar,Time.deltaTime/.55f);
         }
+        if(CamaraEstable)zoom=0;
         CarrilSapo.Encuadrar(cam,mesaSapo,Mathf.SmoothStep(0,1,zoom));
         float altoFondo=35*Mathf.Tan(cam.fieldOfView*Mathf.Deg2Rad*.5f);
         fondoPatio.transform.localScale=new Vector3(altoFondo*cam.aspect,altoFondo,1);
@@ -331,7 +332,7 @@ public sealed partial class Tejo {
                 alto=144;
                 Fill(Centrar(157,302,61),new Color32(32,19,37,226),14);
             }
-            Title((Dos?"J"+(turn+1)+" • ":EnCopaSapo?barrios[zona]+"   •   ":EnGira?Pasaporte.Nombres[escalaViaje]+" • ":"TU ")+"ARGOLLA "+(tanda.Cantidad+1)+" / 6",alto-5,EstadioSapo?15:19,gold);
+            Title(retoIndividual?MesasZona[zonaPostal]:(Dos?"J"+(turn+1)+" • ":EnCopaSapo?barrios[zona]+"   •   ":EnGira?Pasaporte.Nombres[escalaViaje]+" • ":"TU ")+"ARGOLLA "+(tanda.Cantidad+1)+" / 6",alto-5,EstadioSapo?15:19,gold);
             string pista=tipoMesa==MesaSapo.Alameda?"CENTRO +50   •   LADOS +80   •   65%":
                 tipoMesa==MesaSapo.Doble?"ABAJO +50 AL 65%   •   ARRIBA +80 AL "+PorcentajeAlto:"BOCA +50   •   FUERZA 65%";
             Title(pista,alto+(EstadioSapo?13:17),13,paper);

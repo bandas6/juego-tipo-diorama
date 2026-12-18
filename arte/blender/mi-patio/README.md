@@ -113,8 +113,11 @@ foreach ($ciudad in 'Medellin','Bogota','Cartagena') {
     blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --tejo --gira $ciudad
 }
 blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/recuerdos.py
+blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/premios_domino.py
 ```
 
 El entorno de tejo deja libre el carril para la caja y las mechas de la cancha. En el archivo `Recuerdos.blend` la fila superior corresponde al tejo y la inferior al sapo. Se exportan seis mallas independientes para cargarlas solo al abrir la vitrina con el sello obtenido.
+
+En `PremiosDomino.blend` se guardan tres copas de doble seis y tres muestras de paño a escala de la vitrina. Coinciden con los colores de la partida de cada barrio. El selector de Unity sustituye las mallas en los seis soportes existentes y conserva los premios obtenidos al cambiar de pestaña.
 
 La colocación de la mesa, el mueble y los premios está en `PiezasPatio` dentro de `Decoracion.cs`. Las cámaras y las áreas táctiles se definen en `EstacionesPatio.cs`. Las reglas se pueden probar sin representar la escena mediante `PruebasDomino.Ejecutar` en Unity.

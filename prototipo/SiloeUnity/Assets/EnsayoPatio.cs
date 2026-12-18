@@ -592,6 +592,59 @@ public sealed partial class Tejo {
         Ver(!retoMesa && mode==Mode.Patio && JsonUtility.ToJson(liga)==original && estilo.Equals(decorado),"Perfil intacto tras dos partidas");
         Debug.Log("Visitas OK · teclado, salida, aceptación, mismo reparto y marca sin pagar premios");
     }
+    IEnumerator EnsayoAyudas(){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Ayudas · "+caso);}
+        void Tocar(Rect r)=>AccionPreferencias(r.center,true);
+        string perfil=JsonUtility.ToJson(liga);
+        bool juego=mapaSapo;
+        Ver(mode==Mode.Ciudad && preferenciasVista==0 && Vibracion,"Inicio de prueba");
+        paused=ajustes=true;
+        Tocar(AbrirAyudas);
+        for(int i=0;i<3;i++)Tocar(AyudaJuego(i));
+        Ver(viendoAyudas && AltoContraste && CamaraEstable && !Vibracion,"Conmutadores");
+        yield return Captura("Ayudas");
+        Tocar(FinPractica);Tocar(FinPractica);
+        Ver(!viendoAyudas && !ajustes,"Volver a la rocola");
+        paused=false;mapaSapo=false;
+        AbrirPasaporte();
+        Ver(llegadaViaje==0,"Sin giro de llegada");
+        IniciarEscala();SalirTarima();revelar=0;
+        yield return Captura("Contraste");
+        float fijo=court.cam.fieldOfView;
+        zoom=1;power=.68f;lateral=0;
+        preferenciasVista=6;PositionDisc();
+        var desde=SalidaFisica;
+        Ver(fijo>court.cam.fieldOfView,"Zoom normal");
+        preferenciasVista=7;PositionDisc();
+        Ver(Vector3.Distance(SalidaFisica,desde)<.00001f && Mathf.Abs(fijo-court.cam.fieldOfView)<.001f,"Misma salida sin zoom");
+        target=Tiro.Apuntar(lateral,power);
+        Fire();
+        for(int i=0;i<4000 && mode==Mode.Flying;i++){
+            Simulate();
+            Ver(Mathf.Abs(fijo-court.cam.fieldOfView)<.001f,"Cámara fija al impacto");
+        }
+        Ver(mode==Mode.Impact && points[0]==6,"Embocinada sin alterar el premio");
+        yield return Captura("ImpactoFijo");
+        SalirDelDuelo();
+        AccionViaje(JuegoGira(false).center,true);
+        IniciarEscala();revelar=0;
+        float sapo=court.cam.fieldOfView;
+        power=.65f;target=Argolla.ApuntarJugador(0,power,0,true,tipoMesa);SoltarArgolla();
+        for(int j=0;j<4000 && faseSapo==FaseSapo.Vuelo;j++){
+            AccionSapo(default,false,false,false);
+            Ver(zoom==0 && Mathf.Abs(sapo-court.cam.fieldOfView)<.001f,"Sapo sin zoom");
+        }
+        Ver(faseSapo==FaseSapo.Resultado && points[0]==50,"Boca de sapo");
+        yield return Captura("SapoFijo");
+        SalirDelDuelo();SalirPasaporte();revelar=0;mapaSapo=juego;
+        paused=ajustes=true;
+        Tocar(AbrirAyudas);
+        for(int i=0;i<3;i++)Tocar(AyudaJuego(i));
+        Tocar(FinPractica);Tocar(FinPractica);
+        paused=false;
+        Ver(preferenciasVista==0 && perfil==JsonUtility.ToJson(liga),"Restaurar sin pago");
+        Debug.Log("Ayudas OK · vibración, fondo de texto, cámara fija y misma física");
+    }
     IEnumerator EnsayoClases(){
         void Ver(bool ok,string msg){if(!ok)throw new System.Exception("Práctica · "+msg);}
         void Billar(Vector2 p){AccionBillar(p,true,true,false);AccionBillar(p,false,false,true);}
@@ -645,6 +698,7 @@ public sealed partial class Tejo {
         yield return Captura("Entrada");
         bienvenida=0;
         yield return EnsayoPasaporte();
+        yield return EnsayoAyudas();
         yield return EnsayoClases();
         ciudad.Ocultar();
         Patio();
@@ -744,7 +798,7 @@ public sealed partial class Tejo {
         VistaPatio();
         Exigir(Expuestas==6,"Seis premios");
         yield return Captura("Premios");
-        AccionPatio(PaginaVitrina(true).center,true,true,false);
+        AccionPatio(PaginaVitrina(PiezasPatio.Estante.Viajes).center,true,true,false);
         Exigir(recuerdos && Expuestas==0,"Separar los sellos de las copas");
         yield return Captura("PorSellar");
         for(int i=0;i<6;i++){
@@ -754,15 +808,45 @@ public sealed partial class Tejo {
         }
         VistaPatio();
         yield return Captura("Recuerdos");
-        AccionPatio(PaginaVitrina(false).center,true,true,false);
+        AccionPatio(PaginaVitrina(PiezasPatio.Estante.Copas).center,true,true,false);
         Exigir(!recuerdos && Expuestas==6,"Restituir trofeos");
         yield return Captura("Restituida");
-        AccionPatio(PaginaVitrina(true).center,true,true,false);
+        void AbrirFicha(Rect r)=>AccionPatio(r.center,true,true,false);
+        AbrirFicha(PaginaVitrina(PiezasPatio.Estante.Domino));
+        Exigir(dobles && Expuestas==0 && !recuerdos,"Vitrina de dominó vacía");
+        AbrirFicha(Hueco(5));
+        Exigir(DestinoCopa==0 && !Alcanzable(5),"Paño cerrado vuelve a Siloé");
+        yield return Captura("PendientesMesa");
+        AbrirFicha(IrACopa);
+        Exigir(lugar==EstacionesPatio.Lugar.Domino && modalidadMesa==2 && zonaMesa==0 && tela==0,"Acceso a la primera copa");
+        Patio();
+        AbrirFicha(EntradaCopas);
+        while(EnMovimiento)yield return null;
+        for(int i=0;i<3;i++)LigaMesa.Actual((jugador+i)%LigaSiloe.Total,i).copas=1;
+        AbrirFicha(PaginaVitrina(PiezasPatio.Estante.Domino));
+        Exigir(Expuestas==3,"Premios de todos los jugadores");
+        for(int i=0;i<3;i++){
+            AbrirFicha(Hueco(i+3));
+            AbrirFicha(IrACopa);
+            Exigir(tela==i+1 && dobles,"Cambiar paño");
+            if(i==1)yield return Captura("PanosMesa");
+            AbrirFicha(IrACopa);
+            Exigir(tela==0,"Volver al verde");
+        }
+        AbrirFicha(Hueco(2));
+        yield return Captura("TrofeosMesa");
+        AbrirFicha(IrACopa);
+        Exigir(lugar==EstacionesPatio.Lugar.Domino && zonaMesa==2 && EnCopaMesa,"Iniciar la copa de San Antonio");
+        yield return Captura("IrADomino");
+        Patio();
+        AbrirFicha(EntradaCopas);
+        while(EnMovimiento)yield return null;
+        AccionPatio(PaginaVitrina(PiezasPatio.Estante.Viajes).center,true,true,false);
         AccionPatio(Hueco(1).center,true,true,false);
         AccionPatio(IrACopa.center,true,true,false);
         Exigir(EnGira && viajeTejo && escalaViaje==1 && !recuerdos,"Viajar desde la vitrina");
         SalirPasaporte();revelar=0;ciudad.Ocultar();
-        Debug.Log("Vitrina OK · seis recuerdos, seis trofeos e inicio directo en Bogotá");
+        Debug.Log("Vitrina OK · seis recuerdos, nueve copas, tres paños, requisitos e inicio directo");
         liga=vieja;
         ligaSapo=otra;
         Patio();

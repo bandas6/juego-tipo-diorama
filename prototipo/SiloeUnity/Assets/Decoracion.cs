@@ -73,21 +73,27 @@ public sealed class PiezasPatio {
             new Vector4(1.12f,.84f,.67f,.46f):new Vector4(1,1,1,0));
     }
     readonly GameObject[] trofeos=new GameObject[6],banderas=new GameObject[3];
+    public enum Estante { Copas, Domino, Viajes }
+    static readonly string[] dobles={"CopaMesa0","CopaMesa1","CopaMesa2","MuestraPano0","MuestraPano1","MuestraPano2"};
     static readonly string[] viajes={"Cabina","Santuario","Reloj","Silleta","Bicicleta","Velero"};
-    readonly Mesh[] miniaturas=new Mesh[6],originales=new Mesh[2];
+    readonly Mesh[] miniaturas=new Mesh[6],originales=new Mesh[2],deMesa=new Mesh[6];
     readonly MeshFilter[] estantes=new MeshFilter[6];
-    void Premio(int id,bool visible,bool recuerdo){
+    void Premio(int id,bool visible,Estante pagina){
         if(visible){
-            if(recuerdo && !miniaturas[id])miniaturas[id]=Pieza(viajes[id]);
-            var m=recuerdo?miniaturas[id]:originales[id/3];
+            var m=originales[id/3];
+            if(pagina!=Estante.Copas){
+                var piezas=pagina==Estante.Viajes?miniaturas:deMesa;
+                if(!piezas[id])piezas[id]=Pieza(pagina==Estante.Viajes?viajes[id]:dobles[id]);
+                m=piezas[id];
+            }
             if(estantes[id].sharedMesh!=m)estantes[id].sharedMesh=m;
         }
         trofeos[id].SetActive(visible);
     }
-    public void Premios(int barrio,int tejo,int sapo,bool viaje=false){
-        Premio(barrio,tejo>0,viaje);
-        Premio(barrio+3,sapo>0,viaje);
-        banderas[barrio].SetActive(tejo>0 || sapo>0);
+    public void Premios(int barrio,int arriba,int abajo,Estante pagina=Estante.Copas){
+        Premio(barrio,arriba>0,pagina);
+        Premio(barrio+3,abajo>0,pagina);
+        banderas[barrio].SetActive(arriba>0 || abajo>0);
     }
     public void MostrarClub(bool local,bool mesa){
         vitrina.SetActive(local);

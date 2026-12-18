@@ -1,30 +1,39 @@
 using UnityEngine;
+using Estante=PiezasPatio.Estante;
 
 public sealed partial class Tejo {
     int casilla;
-    bool recuerdos;
-    Rect PaginaVitrina(bool viaje)=>new Rect(viaje?203:80,16,117,49);
+    Estante estante;
+    bool recuerdos=>estante==Estante.Viajes;
+    bool dobles=>estante==Estante.Domino;
+    Rect PaginaVitrina(Estante id)=>new Rect(75+(int)id*85,19,81,49);
+    static readonly string[] seccionesVitrina={"COPAS","DOMINÓ","VIAJES"};
     static readonly string[] Miniaturas={"CABINA","SANTUARIO","RELOJ","SILLETA","BICICLETA","VELERO"};
     Pasaporte RegistroCasilla(int i)=>i<3?liga.pasaporteTejo:liga.pasaporte;
     Rect EntradaCopas=>new Rect(205,H*.822f-24,178,48);
-    int Ganadas(int i)=>recuerdos?RegistroCasilla(i).triunfos[i%3]:i<3?liga.Copas(i):ligaSapo.Copas(i-3);
+    int Ganadas(int i)=>dobles?LigaMesa.Copas(i%3):recuerdos?RegistroCasilla(i).triunfos[i%3]:i<3?liga.Copas(i):ligaSapo.Copas(i-3);
     int Expuestas {
-        get{int n=0;for(int i=0;i<6;i++)if(Ganadas(i)>0)n++;return n;}
+        get{int n=0;for(int i=0;i<(dobles?3:6);i++)if(Ganadas(i)>0)n++;return n;}
     }
     void AccesoColeccion(){
         var r=EntradaCopas;
         Card(r,uva,12);
         IconoCiudad("copa",new Vector2(r.x+26,r.center.y),32,Color.white);
         int total=Expuestas+liga.pasaporte.Sellos+liga.pasaporteTejo.Sellos;
-        Text(new Rect(r.x+42,r.y,130,r.height),"VITRINA "+total+"/12",13,gold);
+        for(int i=0;i<3;i++)if(LigaMesa.Campeon(i))total++;
+        Text(new Rect(r.x+42,r.y,130,r.height),"VITRINA "+total+"/15",13,gold);
     }
-    int Victorias(int i)=>i<3?liga.Actual(jugador,i).victorias:ligaSapo.Actual(jugador,i-3).victorias;
-    bool Alcanzable(int i)=>i<3?liga.Abierta(i):ligaSapo.Abierta(i-3);
+    int Victorias(int i)=>dobles?LigaMesa.Actual(jugador,i%3).victorias:i<3?liga.Actual(jugador,i).victorias:ligaSapo.Actual(jugador,i-3).victorias;
+    bool Alcanzable(int i)=>dobles?LigaMesa.Abierta(i%3):i<3?liga.Abierta(i):ligaSapo.Abierta(i-3);
     int DestinoCopa {
-        get{int i=casilla;while(i%3>0 && !Alcanzable(i))i--;return i;}
+        get{int i=dobles?casilla%3:casilla;while(i%3>0 && !Alcanzable(i))i--;return i;}
     }
     void SugerirCopa(){
         casilla=0;
+        if(dobles){
+            casilla=LigaMesa.ultimaZona;
+            return;
+        }
         if(recuerdos){
             for(int i=0;i<6;i++)if(Ganadas(i)>0){casilla=i;break;}
             return;
@@ -42,8 +51,10 @@ public sealed partial class Tejo {
     }
     Rect IrACopa=>Centrar(H-64,341,60);
     void TocarColeccion(Vector2 p){
-        if(PaginaVitrina(!recuerdos).Contains(p)){
-            recuerdos=!recuerdos;
+        for(int j=0;j<3;j++){
+            if(!PaginaVitrina((Estante)j).Contains(p))continue;
+            if(estante==(Estante)j)return;
+            estante=(Estante)j;
             SugerirCopa();
             VistaPatio();
             return;
@@ -57,6 +68,22 @@ public sealed partial class Tejo {
             return;
         }
         int meta=DestinoCopa;
+        if(dobles){
+            if(casilla>=3 && LigaMesa.Campeon(casilla%3)){
+                int id=casilla%3+1;
+                tela=tela==id?0:id;
+                GuardarLocal();
+                return;
+            }
+            ReiniciarPaseo();
+            lugar=EstacionesPatio.Lugar.Domino;
+            acercamiento=1;
+            modalidadMesa=2;
+            zonaMesa=meta;
+            ReunirMesa();
+            VistaPatio();
+            return;
+        }
         mapaSapo=meta>=3;
         zona=meta%3;
         PlayerPrefs.SetInt(ClaveJuego,mapaSapo?1:0);
@@ -66,9 +93,8 @@ public sealed partial class Tejo {
         AbrirLiga();
     }
     void MostrarColeccion(){
-        Button(PaginaVitrina(false),"COPAS",recuerdos?uva:gold,16);
-        Button(PaginaVitrina(true),"VIAJES",recuerdos?gold:uva,16);
-        Title(Expuestas==6?(recuerdos?"¡SEIS RECUERDOS!":"¡LAS SEIS COPAS!"):Expuestas+" DE 6 • TOCA UN PUESTO",84,14,paper);
+        for(int i=0;i<3;i++)Button(PaginaVitrina((Estante)i),seccionesVitrina[i],(int)estante==i?gold:uva,12);
+        Title(dobles?Expuestas+"/3 COPAS • PAÑO "+telas[tela]:Expuestas==6?(recuerdos?"¡SEIS RECUERDOS!":"¡LAS SEIS COPAS!"):Expuestas+" DE 6 • TOCA UN PUESTO",87,14,paper);
         float y=H*.387f;
         for(int i=0;i<6;i++){
             var r=Hueco(i);
@@ -80,13 +106,27 @@ public sealed partial class Tejo {
                 }
             }
             if(Ganadas(i)==0){
-                Text(r,i<3?"TEJO":"SAPO",14,i==casilla?gold:paper,true);
+                Text(r,dobles?i<3?"COPA":"PAÑO":i<3?"TEJO":"SAPO",14,i==casilla?gold:paper,true);
                 if(!recuerdos && !Alcanzable(i))IconoCiudad("llave",r.center+Vector2.down*21,17,gold);
             }
         }
         int meta=DestinoCopa;
         float info=(y+108+H-111)*.5f;
         Card(Centrar(info,356,116),ink,18);
+        if(dobles){
+            int id=casilla%3;
+            var ruta=LigaMesa.Actual(jugador,id);
+            bool usar=casilla>=3 && LigaMesa.Campeon(id);
+            string premio=casilla<3?"COPA":telas[id+1];
+            string avance=id!=meta?"PRIMERO GANA EN "+barrios[meta]:
+                usar?"PREMIO DE LA COPA":Ganadas(id)>0?"COPAS GANADAS • "+Ganadas(id):"DUELO "+(ruta.victorias+1)+" DE 5";
+            Text(Centrar(info-34,350,30),premio+" • "+barrios[id],18,gold);
+            Text(Centrar(info,350,26),avance,15,paper);
+            Text(Centrar(info+32,350,25),usar?"PAÑO ACTUAL • "+telas[tela]:
+                id==meta?Nombres[jugador]+" • MANOS "+ruta.nuestro+" A "+ruta.rivales:"PREMIO • PAÑO "+telas[id+1],13,paper);
+            Button(IrACopa,usar?tela==id+1?"VOLVER AL VERDE":"USAR PAÑO "+telas[id+1]:"IR A COPA • "+barrios[meta],gold,17);
+            return;
+        }
         string juego=casilla<3?"TEJO":"SAPO";
         if(recuerdos){
             int id=casilla%3;
