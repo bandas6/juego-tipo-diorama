@@ -297,7 +297,7 @@ y comienza con ambos marcadores en cero.
 
 ## El Rey de Siloé
 
-Toca **Siloé** en la ciudad o elige **Ver ruta**. Gana cinco duelos para obtener la copa. La dificultad aumenta con cada rival. Si pierdes o empatas, puedes volver a intentarlo desde ese duelo. El teléfono guarda las rondas completas de cada personaje por separado.
+Toca **Siloé** en la ciudad o elige **Ver ruta**. Gana cinco duelos para obtener la copa. La dificultad aumenta con cada rival. Si pierdes o empatas, puedes volver a intentarlo desde ese duelo. La copa guarda los lanzamientos resueltos de cada personaje por separado. Si sales tras tu tiro, **Seguir el duelo** devuelve el tejo y las mechas a su estado al terminar ese lanzamiento. El rival mantiene su respuesta. Si sales durante el vuelo, se repite el tiro en curso. El último tejo de la quinta ronda confirma el resultado al detenerse. [Volver a tejo](capturas/club/Retomar-Tejo-Unity.jpg) y [volver a sapo](capturas/club/Retomar-Sapo-Unity.jpg) en el reproductor de Windows con perfiles de ensayo.
 
 En **Ver copas** puedes consultar los campeones. La experiencia desbloquea los acabados Pacífico y Guayaba. La primera copa desbloquea Oro. Toca la fila del tejo para cambiar entre los acabados disponibles sin alterar el lanzamiento.
 

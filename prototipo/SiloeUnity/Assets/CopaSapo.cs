@@ -92,6 +92,7 @@ public sealed partial class Tejo {
         Text(Centrar(y+29,350,24),pista,13,paper);
         Rotulo("boton",PlayButton.center.y+2,350);
         Text(PlayButton,RutaSapo.EnCurso?"SEGUIR EL DUELO":paso==4?"JUGAR LA FINAL":"JUGAR DUELO "+(paso+1),21,ink);
+        Card(Centrar(BackButton.center.y,208,37),ink,17);
         Text(BackButton,"VOLVER A CALI",15,paper);
     }
     void ResultadoCopaSapo(){
@@ -108,6 +109,7 @@ public sealed partial class Tejo {
         Text(Centrar(y+33,350,24),detalle,13,gold);
         string accion=copaSapo?(zona==2?"VER CALI":"IR A "+barrios[zona+1]):gana?"SIGUIENTE DUELO":"REVANCHA";
         Button(PlayButton,accion,gold,21);
+        Card(Centrar(BackButton.center.y,208,37),ink,17);
         Text(BackButton,"VOLVER A CALI",15,paper);
     }
 }

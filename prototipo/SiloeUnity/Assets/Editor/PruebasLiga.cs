@@ -51,7 +51,37 @@ public static class PruebasLiga {
             }
         }
     }
+    static void Interrumpir(){
+        var azar=new System.Random(865);
+        var origen=new Vector3(0,.58f,-3.1f);
+        int n=0,papeles=0,fuera=0;
+        for(int i=0;i<300;i++){
+            var ruta=new LigaSiloe.Ruta();
+            var p=Tiro.Apuntar(azar.Next(-140,141),azar.Next(18,101)*.01f);
+            var t=new Tiro(Tiro.Vuelo.Crear(origen,p),15,new Tiro.Disco{fuera=true});
+            t.Avanzar(6);
+            ruta.GuardarSalida(t,p,azar);
+            int siguiente=ruta.AzarRival().Next();
+            ruta=JsonUtility.FromJson<LigaSiloe.Ruta>(JsonUtility.ToJson(ruta));
+            ruta.RevisarSalida();
+            var r=ruta.Reconstruir();
+            Exigir(r!=null && r.mecha==t.mecha && r.actual.fuera==t.actual.fuera &&
+                r.actual.dentro==t.actual.dentro && r.actual.p==t.actual.p && r.Premio==t.Premio &&
+                r.actual.altura==t.actual.altura && r.actual.v==t.actual.v,"reconstrucción del primer tiro");
+            Exigir(ruta.AzarRival().Next()==siguiente,"mismo azar rival");
+            if(t.mecha>=0)papeles++;
+            if(t.actual.fuera)fuera++;
+            ruta.Registrar(0,0,5);
+            Exigir(!ruta.FaltaRival,"se borra al anotar");
+            n++;
+        }
+        var mal=LigaSiloe.Leer("{\"rutas\":[{\"victorias\":3,\"rondas\":1,\"propio\":6,\"historial\":1,\"salida\":[2143289344,0,0,0,0,5,6,-1,0]}]}").Actual(0,0);
+        Exigir(mal.victorias==3 && mal.propio==6 && !mal.FaltaRival,"aislar vuelo inválido");
+        Exigir(papeles>0 && fuera>0,"cobertura");
+        Debug.Log($"Reanudar tejo OK · {n} vuelos, {papeles} mechas y {fuera} fuera de la caja");
+    }
     public static void Ejecutar(){
+        Interrumpir();
         ProbarTerraza();
         // La versión anterior tenía seis rutas por mapa. Conservar las dos partidas.
         var legado=LigaSiloe.Leer("{\"copas\":1,\"rutas\":[{},{},{},{},{},{\"victorias\":2,\"rondas\":1,\"propio\":9}],\"plaza\":[{},{\"victorias\":3,\"rondas\":1,\"propio\":9},{},{},{},{}]}");

@@ -114,11 +114,32 @@ public sealed partial class Tejo : MonoBehaviour {
         elapsed=zoom=0;
         mode=Mode.Ready;
         entregar=Dos;
-        if(!Dos)Ensenar(0);
+        if(!Dos && !(enLiga && Ruta.FaltaRival))Ensenar(0);
         foreach(var f in court.fuses) f.SetActive(true);
         court.discs[0].gameObject.SetActive(true);
         court.discs[1].gameObject.SetActive(false);
         PositionDisc();
+        if(enLiga && Ruta.FaltaRival)RetomarTejo();
+    }
+    void RetomarTejo(){
+        var anterior=Ruta.Reconstruir();
+        if(anterior==null){liga.Guardar();return;}
+        previo=anterior.actual;
+        firstPrize=anterior.Premio;
+        points[0]+=firstPrize;
+        resumen.Anotar(firstPrize,previo.fuera);
+        if(anterior.mecha>=0){
+            activas&=~(1<<anterior.mecha);
+            court.fuses[anterior.mecha].SetActive(false);
+        }
+        var d=court.discs[0];
+        d.gameObject.SetActive(!previo.fuera);
+        if(!previo.fuera){
+            d.SetPositionAndRotation(anterior.Posicion,Quaternion.Euler(-30,0,0));
+            d.localScale=Vector3.one;
+            Shader.SetGlobalVector("_Discos",new Vector4(previo.p.x,previo.p.y,9,9));
+        }
+        CambioTejo();
     }
     void ResetShot(){
         tiro=copiaTiro=null;
@@ -438,6 +459,7 @@ public sealed partial class Tejo : MonoBehaviour {
             resumen.Anotar(prize,tiro.actual.fuera);
             firstPrize=prize;
             previo=tiro.actual;
+            if(enLiga){Ruta.GuardarSalida(tiro,target,dado);liga.Guardar();}
         }else if(ganadorMano>=0){
             int winner=ganadorMano;
             points[winner]++;

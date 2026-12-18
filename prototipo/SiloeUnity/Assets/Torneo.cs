@@ -103,7 +103,7 @@ public sealed partial class Tejo {
         Fill(Copas,jade,13);
         Text(new Rect(280,cara.y-22,87,24),CopasZona+(CopasZona==1?" COPA":" COPAS"),13,gold);
         Text(new Rect(280,cara.y+1,87,22),"VER COPAS",11,paper);
-        Title((Ruta.rondas>0?"RONDA "+(Ruta.rondas+1)+"   •   ":"")+"DUELO "+(actual+1)+" DE 5",.313f*H,16,paper);
+        Title((Ruta.rondas>0 || Ruta.FaltaRival?"RONDA "+(Ruta.rondas+1)+"   •   ":"")+"DUELO "+(actual+1)+" DE 5",.313f*H,16,paper);
         Fill(Centrar(.385f*H,296,5),gold,2);
         for(int i=0;i<5;i++){
             int id=Oponente(i);
@@ -120,7 +120,7 @@ public sealed partial class Tejo {
         Card(ficha,new Color32(57,25,62,255),22);
         Text(Centrar(.485f*H,344,32),Nombres[rival],rival==10?19:22,gold);
         var serie=liga.Historial(jugador,rival,zona);
-        Text(Centrar(.527f*H,344,26),serie.Jugado?serie.Cuenta:Rivales.Perfil(rival),Alameda?13:14,paper);
+        Text(Centrar(.527f*H,344,26),Ruta.FaltaRival?Ruta.Avance:serie.Jugado?serie.Cuenta:Rivales.Perfil(rival),Alameda?13:14,paper);
         Text(Centrar(.572f*H,345,32),Rivales.Pista[rival].ToUpperInvariant(),13,paper);
         for(int i=0;i<5;i++)Fill(new Rect(124+31*i,.607f*H,26,8),i<=actual?gold:ink,4);
         string nota=Mirador?(CopasZona==0?"PREMIO DE COPA • CINCO ESTRELLAS":"ESTRELLAS DEL MIRADOR DESBLOQUEADAS"):Alameda?(CopasZona==0?"PREMIO DE COPA • CANASTAS DE FRUTA":"CANASTAS DE FRUTA DESBLOQUEADAS"):liga.Acabados==1?(100-liga.experiencia)+" XP MÁS PARA EL TEJO PACÍFICO":liga.Acabados==2?(200-liga.experiencia)+" XP MÁS PARA EL TEJO GUAYABA":
@@ -131,7 +131,7 @@ public sealed partial class Tejo {
         Text(Acabado,"TEJO "+LigaSiloe.Esmaltes[liga.acabado],16,paper);
         if(liga.Acabados>1)Dibujo(Arte("cambio"),Cuadro(new Vector2(331,Acabado.center.y),26));
         Rotulo("boton",PlayButton.center.y+2,362);
-        string accion=Ruta.rondas>0?"SEGUIR  "+Ruta.propio+" - "+Ruta.contrario:actual==4?"JUGAR LA FINAL":"JUGAR DUELO "+(actual+1);
+        string accion=Ruta.FaltaRival?"SEGUIR • TURNO RIVAL":Ruta.rondas>0?"SEGUIR  "+Ruta.propio+" - "+Ruta.contrario:actual==4?"JUGAR LA FINAL":"JUGAR DUELO "+(actual+1);
         Text(PlayButton,accion,21,ink);
         Text(BackButton,"VOLVER A CALI",15,paper);
     }
@@ -274,7 +274,10 @@ public sealed partial class Tejo {
 #endif
     }
     void GuardarRonda(){
-        if(enLiga && round<Rounds){
+        if(!enLiga)return;
+        // Cerrar el duelo al asentarse el último tejo, antes de la repetición y la tarima.
+        if(round==Rounds)LiquidarDuelo();
+        else{
             Ruta.Registrar(points[0],points[1],resumen.Ultima);
             liga.Guardar();
         }
@@ -285,13 +288,16 @@ public sealed partial class Tejo {
             sonido.musica.Final(points[0],points[1]);
             Tarima(true);return;
         }
+        if(!enLiga)LiquidarDuelo();
+        sonido.musica.Final(points[0],points[1]);
+        Tarima(true);
+    }
+    void LiquidarDuelo(){
         premio=liga.Finalizar(jugador,enLiga,points[0],points[1],enLiga?zona:0);
         if(EnGira)selloNuevo=Libreta.Registrar(escalaViaje,points[0],points[1]);
         Pagar(0,points[0].CompareTo(points[1]),premio.copa);
         if(enLiga && premio.copa)liga.ultimaZona=Mathf.Min(zona+1,2);
         liga.Guardar();
         Debug.Log($"Siloe cierre torneo={enLiga} zona={zona} paso={paso} XP={liga.experiencia} copas={CopasZona}");
-        sonido.musica.Final(points[0],points[1]);
-        Tarima(true);
     }
 }

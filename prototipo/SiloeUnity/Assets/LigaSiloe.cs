@@ -74,13 +74,45 @@ public sealed class LigaSiloe {
         public int victorias,rondas,propio,contrario;
         // Tres bits por lanzamiento para reconstruir el resumen al reanudar.
         public int historial;
+        // Guardar el vuelo del primer tejo y la semilla de la respuesta.
+        // Una ronda cerrada ya tiene su resultado en el historial.
+        [SerializeField] int[] salida;
+        public bool FaltaRival=>salida!=null && salida.Length==9;
+        public int Parcial=>propio+(FaltaRival?salida[6]:0);
+        public string Avance=>"R"+(rondas+1)+" • TURNO RIVAL • "+Parcial+"-"+contrario;
+        public System.Random AzarRival()=>new System.Random(salida[5]);
+        public void GuardarSalida(Tiro t,Vector2 blanco,System.Random azar){
+            if(!t.Listo || FaltaRival)throw new InvalidOperationException("Primer tiro de ronda pendiente");
+            var p=t.vuelo.inicio;
+            int Bits(float valor)=>BitConverter.SingleToInt32Bits(valor);
+            salida=new[]{Bits(p.x),Bits(p.y),Bits(p.z),Bits(blanco.x),Bits(blanco.y),
+                azar.Next(1,int.MaxValue),t.Premio,t.mecha,t.actual.fuera?1:0};
+        }
+        float Coordenada(int i)=>BitConverter.Int32BitsToSingle(salida[i]);
+        public void RevisarSalida(){
+            if(!FaltaRival || salida[5]<=0 || salida[6]<0 || salida[6]>9 || salida[6]%3!=0 ||
+                salida[7]<-1 || salida[7]>3 || (salida[8]!=0 && salida[8]!=1)){salida=null;return;}
+            for(int i=0;i<5;i++)if(!(Mathf.Abs(Coordenada(i))<=(i<3?12:1))){salida=null;return;}
+        }
+        public Tiro Reconstruir(){
+            if(!FaltaRival)return null;
+            var inicio=new Vector3(Coordenada(0),Coordenada(1),Coordenada(2));
+            var blanco=new Vector2(Coordenada(3),Coordenada(4));
+            var t=new Tiro(Tiro.Vuelo.Crear(inicio,blanco),15,new Tiro.Disco{fuera=true});
+            t.Avanzar(6);
+            if(t.Listo && t.Premio==salida[6] && t.mecha==salida[7] && t.actual.fuera==(salida[8]==1))return t;
+            salida=null;
+            Debug.LogWarning("Tejo · se conserva la última ronda completa por cambio de trayectoria");
+            return null;
+        }
         public void Registrar(int puntos,int rival,int categoria){
             if(rondas>=4 || categoria<0 || categoria>5)throw new InvalidOperationException("Ronda fuera de rango");
+            salida=null;
             historial|=categoria<<(3*rondas++);
             propio=puntos;contrario=rival;
         }
         public int Categoria(int i)=>(historial>>(3*i))&7;
-        public void LimpiarDuelo(){rondas=propio=contrario=historial=0;}
+        public void LimpiarDuelo(){salida=null;rondas=propio=contrario=historial=0;}
         public bool Valida(){
             if(victorias<0 || victorias>=Duelos || rondas<0 || rondas>4 ||
                propio<0 || contrario<0 || propio>9*rondas || contrario>9*rondas ||
@@ -119,6 +151,7 @@ public sealed class LigaSiloe {
         Array.Resize(ref anteriores,Total);
         for(int i=0;i<Total;i++)
             if(anteriores[i]==null || !anteriores[i].Valida())anteriores[i]=new Ruta();
+            else anteriores[i].RevisarSalida();
     }
     public static int Oponente(int jugador,int paso,int z){
         if(z!=2)return Oponente(jugador,paso,z==1);

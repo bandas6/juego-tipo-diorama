@@ -269,7 +269,7 @@ El exportador agrupa 41.233 vértices y 22.568 triángulos en una malla para el 
 
 En la primera versión se accedía al torneo desde el patio. Cada personaje tiene su propia ruta. El juego recuerda tu rival de partida rápida por separado.
 
-Cinco victorias dan la copa. Cada duelo dura cinco rondas. En caso de empate o derrota puedes reintentar el duelo y conservar los anteriores. Cambiar de personaje deja la ruta guardada. Al volver a un torneo sin terminar se recuperan las rondas completas. Si se sale en mitad de un turno se repite esa ronda. Tras la final se puede jugar otra edición.
+Cinco victorias dan la copa. Cada duelo dura cinco rondas. En caso de empate o derrota puedes reintentar el duelo y conservar los anteriores. Cambiar de personaje deja la ruta guardada. Al volver a un torneo sin terminar se recuperan las rondas completas y el primer tejo si ya se había detenido. Se reconstruye su trayectoria con la posición de salida y el blanco originales. La respuesta del rival conserva su semilla. Salir durante un vuelo repite solo ese lanzamiento. Tras la final se puede jugar otra edición.
 
 ## Los rivales
 
