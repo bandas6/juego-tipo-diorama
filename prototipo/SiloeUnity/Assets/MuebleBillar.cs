@@ -9,11 +9,15 @@ public sealed class MuebleBillar {
     readonly GameObject raiz;
     readonly Transform taco;
     readonly Transform[] bolas=new Transform[3],sombras=new Transform[3];
-    readonly Material material;
+    readonly GameObject piso;
     public MuebleBillar(Transform padre){
-        material=new Material(Resources.Load<Shader>("Barrio"));
-        material.SetVector("_HoraPatio",new Vector4(1,1,1,0));
-        Transform Crear(string nombre,Mesh mesh,Transform padrePieza){
+        var shader=Resources.Load<Shader>("SalonBillar");
+        Material Acabado(int pieza){
+            var m=new Material(shader);
+            m.SetFloat("_Pieza",pieza);
+            return m;
+        }
+        Transform Crear(string nombre,Mesh mesh,Transform padrePieza,Material material){
             var go=new GameObject(nombre){layer=Capa};
             go.transform.SetParent(padrePieza,false);
             go.AddComponent<MeshFilter>().sharedMesh=mesh;
@@ -23,18 +27,27 @@ public sealed class MuebleBillar {
             r.receiveShadows=false;
             return go.transform;
         }
-        raiz=Crear("Tres bandas",PiezasPatio.Pieza("Billar"),padre).gameObject;
+        raiz=Crear("Tres bandas",PiezasPatio.Pieza("Billar"),padre,Acabado(0)).gameObject;
+        var suelo=new Mesh{
+            vertices=new[]{new Vector3(-4,0,-3),new Vector3(-4,0,3),new Vector3(4,0,3),new Vector3(4,0,-3)},
+            triangles=new[]{0,1,2,0,2,3}
+        };
+        piso=Crear("Piso del salón",suelo,raiz.transform,Acabado(5)).gameObject;
+        piso.SetActive(false);
+        var sombraComun=Acabado(6);
         raiz.transform.localPosition=EstacionesPatio.Tablero-Vector3.up*.916f;
         var sombra=PiezasPatio.Pieza("SombraBillar");
         string[] nombres={"BolaMarfil","BolaOro","BolaRoja"};
         for(int i=0;i<3;i++){
-            bolas[i]=Crear(nombres[i],PiezasPatio.Pieza(nombres[i]),raiz.transform);
-            sombras[i]=Crear("Sombra",sombra,raiz.transform);
+            bolas[i]=Crear(nombres[i],PiezasPatio.Pieza(nombres[i]),raiz.transform,Acabado(i+1));
+            sombras[i]=Crear("Sombra",sombra,raiz.transform,sombraComun);
         }
-        taco=Crear("Taco",PiezasPatio.Pieza("Taco"),raiz.transform);
+        taco=Crear("Taco",PiezasPatio.Pieza("Taco"),raiz.transform,Acabado(4));
+        taco.localScale=new Vector3(1.55f,1.55f,1);
         Colocar(new TresBandas(),0,Vector2.up,-1);
     }
     public void Mostrar(Camera cam){
+        piso.SetActive(false);
         cam.cullingMask|=1<<Capa;
         raiz.SetActive(true);
     }
@@ -65,6 +78,7 @@ public sealed class MuebleBillar {
     }
     public void Ocultar(){raiz.SetActive(false);}
     public void Encuadrar(Camera cam,float alto,float longitud,float centro){
+        piso.SetActive(true);
         cam.orthographic=true;
         cam.orthographicSize=Largo*alto/(2*longitud);
         cam.cullingMask=1<<Capa;

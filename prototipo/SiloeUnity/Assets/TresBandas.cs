@@ -120,10 +120,15 @@ public sealed class TresBandas {
         if(!Rodando && Tocadas<2)Trazo?.Agregar(p[Tiradora]);
         if(Tocadas==1 && Bandas>=3)DistanciaFinal=Mathf.Min(DistanciaFinal,(p[Tiradora]-p[3-Tiradora-primera]).magnitude);
     }
+    // La guía puede reiniciar un ensayo en pleno movimiento al cambiar de rumbo.
+    internal void CopiarReposo(TresBandas original){
+        Rodando=false;
+        for(int i=0;i<3;i++){p[i]=original.p[i];v[i]=Vector2.zero;}
+    }
     // Evalúa un candidato sin cambiar la mesa de juego. El rival distribuye
     // las pruebas entre fotogramas y golpea con las mismas reglas que la persona.
     public float Ensayar(TresBandas original,int bola,int candidato,out Vector2 dir,out float fuerza){
-        for(int i=0;i<3;i++){p[i]=original.p[i];v[i]=Vector2.zero;}
+        CopiarReposo(original);
         int k=candidato/2;
         int otra=candidato%2==0?2:1-bola;
         var delta=p[otra]-p[bola];

@@ -340,8 +340,7 @@ public sealed partial class Tejo : MonoBehaviour {
     void InterrumpirGesto(){
         girandoRecuerdo=rotandoAro=tocandoSolar=arrastre=girando=false;
         moviendo=-1;
-        indicando=potenciaBillar=false;
-        ajusteBillar=0;
+        CancelarTaco();
         if(tensando){
             tensando=false;
             ReiniciarEjemplo();

@@ -138,7 +138,15 @@ Tras el golpe, toca **Ver recorrido** para detener el cambio de turno y leer la 
 
 En **Mi Patio → Billar**, la mesa de carambola ocupa el espacio de la mesa de dominó. Entra en **Ensayar un tiro**, toca el aro del paño, desliza la fuerza al 91 % y pulsa **Golpear**. El ensayo facilita ajustar la dirección y la fuerza cerca de esas marcas. Puedes repetirlo sin afectar tu perfil.
 
-Para el duelo libre elige **CPU** o **2 personas**. J1 juega con la blanca y J2 con la amarilla. Toca o arrastra sobre el paño para apuntar. Los botones laterales corrigen 0,2 grados por toque. Mantenlos pulsados para seguir girando. La línea indica el tramo inicial hasta una banda, una bola o el alcance estimado del tiro.
+Para el duelo libre elige **CPU** o **2 personas**. J1 juega con la blanca y J2 con la amarilla. Toca o arrastra sobre el paño para apuntar. Desliza el dedo en **Afinar** para girar despacio. Los botones de menos y más corrigen 0,2 grados por toque y siguen girando si los mantienes pulsados.
+
+La línea blanca llega al primer contacto o hasta donde alcanza la bola. La flecha dorada muestra la salida de tu bola. Si golpeas otra, una segunda flecha de su color indica hacia dónde se mueve. Solo se anticipan los primeros centímetros. Durante el tiro se iluminan las tres bandas y las bolas tocadas.
+
+Ajusta la barra y toca **Golpear** o arrastra desde **Golpear** hacia la izquierda y suelta para tirar. Para cancelar la carga, desliza hacia arriba hasta el paño antes de soltar. Así recuperas la fuerza anterior.
+
+La carga por arrastre toma como referencia la descripción de [Carom Billiards 3 Cushion](https://play.google.com/store/apps/details?id=com.goodappsoftware.transeng) y la rueda de precisión sigue la idea de [3 Cushion Billiards: Systems](https://play.google.com/store/apps/details?id=com.fntuna.ucbant). La mesa conserva el modelo original de Blender. Unity añade el tejido y la iluminación del paño, la veta de los bordes, los reflejos de las bolas y el piso de madera.
+
+[Antes y después en la práctica de Unity para Windows](capturas/club/BillarAntesDespues-Unity.png). Para repetir la verificación local, ejecuta `.\Verificar.ps1 -Prueba Billar` desde esta carpeta. Prueba los gestos, la coincidencia del primer rebote, el cambio de turno, la revancha y la CPU en 480 × 720 y 480 × 1025.
 
 Se alternan cinco tiros por persona y se conservan las posiciones entre tiros. La bola que golpeas debe tocar las otras dos. Consigues un punto si tu bola ya había rebotado tres veces o más en las bandas cuando toca la segunda bola distinta. Los rebotes posteriores no cambian el resultado. La modalidad es una adaptación corta, con movimiento plano y sin efecto lateral. La CPU evalúa direcciones con la misma simulación. El duelo individual da monedas, fama y experiencia. Las partidas compartidas dejan intactas las ligas.
 

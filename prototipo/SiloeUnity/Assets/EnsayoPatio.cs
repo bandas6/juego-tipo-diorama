@@ -26,6 +26,15 @@ public sealed partial class Tejo {
             Application.Quit();
             yield break;
         }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloBillar")>=0){
+            juego.bienvenida=0;
+            juego.ciudad.Ocultar();
+            juego.Patio();
+            yield return juego.EnsayoBillar();
+            Debug.Log("Ensayo de billar completo");
+            Application.Quit();
+            yield break;
+        }
         yield return juego.Ensayo();
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-recorridoLargo")>=0){
             yield return juego.EnsayoFluidez();
@@ -549,13 +558,48 @@ public sealed partial class Tejo {
         AccionPatio(EntrenarBillar.center,true,true,false);
         Ver(leccionBillar && !entregar,"Entrar en práctica de billar");
         yield return Captura("LeccionBillar");
+        var original=dirBillar;
+        float potencia=fuerzaBillar;
+        var rueda=RuedaBillar.center;
+        AccionBillar(rueda,true,true,false);
+        AccionBillar(rueda+Vector2.right*10,false,true,false);
+        Ver(Mathf.Abs(Vector2.Angle(original,dirBillar)-.18f)<.008f,"Precisión de rueda");
+        AccionBillar(rueda,false,false,true);
+        Ver(Vector2.Angle(original,dirBillar)<.03f,"Afinar en ambos sentidos");
+        CalcularGuia();
+        Ver(previa.Trazo[1].bola==2 && !carambola.Rodando && carambola.Golpes==0,"Guía de la roja sin lanzar");
+        var boton=BotonBillar.center;
+        var carga=boton-Vector2.right*112;
+        for(int k=0;k<3;k++){
+            AccionBillar(boton,true,true,false);
+            Ver(faseBillar==FaseBillar.Apuntar,"Esperar a soltar el taco");
+            AccionBillar(carga,false,true,false);
+            Ver(Mathf.Abs(fuerzaBillar-112f/180)<.001f && jalandoTaco,"Jalar el taco");
+            if(k==0)AccionBillar(boton,false,false,true);
+            if(k==1)AccionBillar(carga-Vector2.up*120,false,true,false);
+            if(k==2)InterrumpirGesto();
+            AccionBillar(carga,false,false,true);
+            Ver(fuerzaBillar==potencia && !pulsandoTaco && faseBillar==FaseBillar.Apuntar,"Cancelar taco sin lanzamiento");
+        }
         Tocar(BlancoLeccion+Vector2.right*6);
         Tocar(new Vector2(32+336*.89f,BarraBillar.center.y));
-        Tocar(BotonBillar.center);
+        CalcularGuia();
+        Ver(previa.Trazo[1].banda==1,"Primera banda de la lección");
+        var contacto=previa.Trazo[1].centro;
+        AccionBillar(boton,true,true,false);
+        var soltar=boton-Vector2.right*164;
+        AccionBillar(soltar,false,true,false);
+        // El reproductor no tiene un dedo físico durante los dos frames de captura.
+        enabled=false;
+        yield return Captura("CargarBillar");
+        enabled=true;
+        AccionBillar(soltar,false,false,true);
         for(int j=0;j<310 && faseBillar!=FaseBillar.Final;j++)ResolverBillar(.05f);
         Ver(faseBillar==FaseBillar.Final && points[0]==1 && perfil==JsonUtility.ToJson(liga),"Práctica de carambola sin premio");
+        Ver(trazo[1].centro==contacto && trazo[1].banda==1,"Coincide el rebote real");
+        Debug.Log("Taco OK · rueda, carga, cancelación y primer rebote");
         yield return Captura("PracticaBillar");
-        Tocar(BackButton.center);
+        Tocar(RegresarPracticaMesa.center);
         AccionPatio(AccesoJuego(3).center,true,true,false);
         while(EnMovimiento)yield return null;
         AccionPatio(ElegirDos.center,true,true,false);
@@ -744,6 +788,7 @@ public sealed partial class Tejo {
                     for(int i=0;i<5;i++){
                         Ver(round==i+1 && turn==0 && faseBillar==FaseBillar.Apuntar,"Solo juega la blanca");
                         AccionBillar(BotonBillar.center,true,true,false);
+                        AccionBillar(BotonBillar.center,false,false,true);
                         for(int t=0;t<360 && faseBillar!=FaseBillar.Resultado;t++)ResolverBillar(.05f);
                         Ver(faseBillar==FaseBillar.Resultado,"Descanso de las bolas");
                         ResolverBillar(2);

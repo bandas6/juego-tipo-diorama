@@ -1,6 +1,6 @@
 # Ejecución local en Windows. No instala ni cambia datos del dispositivo.
 param(
-    [ValidateSet('Todo','Interfaz','Android','Perfiles','Compacta')][string]$Prueba='Todo',
+    [ValidateSet('Todo','Interfaz','Android','Perfiles','Compacta','Billar')][string]$Prueba='Todo',
     [switch]$RecorridoLargo,
     [switch]$PantallasExtra,
     [string]$Unity='C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe'
@@ -26,11 +26,13 @@ function Invoke-PruebaUnity {
     if(!(Test-Path -LiteralPath $rutaLog)){ throw "Falta el registro de $Registro" }
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
-    $marcas=if($Registro -eq 'perfiles'){
+    $marcas=if($Registro -like 'billar*'){
+        'Billar jugable OK','Pausa de billar OK','Taco OK','Ensayo de billar completo'
+    }elseif($Registro -eq 'perfiles'){
         'Perfiles en memoria OK','144 duelos','Guardado aislado OK'
     }elseif($Registro -like 'prueba*'){
         'Guardado aislado OK','Perfiles en memoria OK','Ensayo completo','Seguir jugando OK','Tejo en curso OK','Sapo en curso OK','Reglas en pausa OK','Recuerdo 3D OK','Escuela OK'
-        'Serie local OK','Balances OK','Lectura OK','Pausa de billar OK'
+        'Serie local OK','Balances OK','Lectura OK','Pausa de billar OK','Taco OK'
         'Foco OK','Revancha postal OK','Teclado OK','Relevo OK','Sapo en visita OK','Peones OK','Peones de muestra OK','Metas del patio OK','Abonos OK','Plano OK','Blancos OK',('Fichas de pr'+[char]0xE1+'ctica OK')
         ('Domin'+[char]0xF3+' en curso OK')
         if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos','Ritmo local OK' }
@@ -80,7 +82,9 @@ try {
             return
         }
         $formatos=@(@{Ancho=480;Alto=768},@{Ancho=480;Alto=1025})
-        if($Prueba -eq 'Compacta'){
+        if($Prueba -eq 'Billar'){
+            $formatos=@(@{Ancho=480;Alto=720},@{Ancho=480;Alto=1025})
+        }elseif($Prueba -eq 'Compacta'){
             $formatos=@(@{Ancho=480;Alto=720})
         }elseif($PantallasExtra){
             $formatos=@(@{Ancho=480;Alto=720})+$formatos
@@ -94,10 +98,11 @@ try {
             $id=[Math]::Round($alto*400/$ancho)
             $registro="prueba$id"
             $extra=if($RecorridoLargo -and $alto -eq 1025){'-recorridoLargo'}else{''}
+            if($Prueba -eq 'Billar'){$registro="billar$id";$extra='-soloBillar'}
             Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "$extra -screen-fullscreen 0 -screen-width $ancho -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
         }
     }
-    if($Prueba -notin @('Interfaz','Compacta')){
+    if($Prueba -notin @('Interfaz','Compacta','Billar')){
         Invoke-PruebaUnity $Unity ($comun+' -buildTarget Android -executeMethod BuildSiloe.Android') 'compilar'
         Get-Item -LiteralPath (Join-Path $raiz 'Build/Tejo-Siloe.apk') | Select-Object FullName,Length,LastWriteTime
     }
