@@ -134,6 +134,8 @@ En dominó el rival puede preferir dobles, soltar puntos altos, cerrar las punta
 
 ### Billar en los tres barrios
 
+[Tiro de práctica en el 2201117TL](capturas/club/BillarHorizontal-Android.png) · Beta `E73A9D4E`. Las dos capturas del mismo tiro muestran la puntería y las bolas en movimiento. La cámara se aleja en 3D para incluir la mesa completa. En el teléfono también se comprobó el regreso a Mi Patio en vertical y la entrada a bola 8 en horizontal. El registro de Unity pasó de 720 × 1538 en el patio a 1538 × 720 en la mesa.
+
 [Capturas horizontales en San Antonio](capturas/club/BillarHorizontal-Unity.png) · [Saque de bola 8 en perspectiva](capturas/club/TiroHorizontal-Unity.mp4). Son pruebas en Unity para Windows. La imagen inferior derecha muestra la vista superior seleccionada por el jugador en otro momento.
 
 En **Mi Patio → Billar** elige salón, modalidad y rival en vertical. En Android el juego gira a horizontal cuando empieza la partida. El marcador, el efecto, la pausa, las reglas, el relevo y los resultados siguen en horizontal. Al salir vuelve a vertical. Puedes jugar contra la CPU o con otra persona en el mismo teléfono. El taco, la cámara y la sensibilidad se conservan al cambiar de modalidad. El botón **Ensayar** está en tres bandas. La escuela y las postales mantienen esa variante.
