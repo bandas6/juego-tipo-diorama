@@ -13,7 +13,7 @@ public sealed partial class Tejo {
             EsSala?"J"+(domino.Turno+1)+" SE QUEDÓ SIN FICHAS":
             domino.Turno==0?"TE QUEDASTE SIN FICHAS":Nombres[sillas[domino.Turno]]+" SALIÓ";
         Title(cierre?"CIERRE":"SALIDA",38,24,gold);
-        Title(frase,76,16,paper);
+        Title(domino.Cincos?"PUNTAS DE 5  •  GANA EL MAYOR TOTAL":frase,76,domino.Cincos?14:16,paper);
         float espacio=(H-232)/domino.Jugadores;
         for(int k=0;k<domino.Jugadores;k++){
             int asiento=domino.Jugadores==4?(k==1?2:k==2?1:k):k;
@@ -30,14 +30,16 @@ public sealed partial class Tejo {
             int puntos=domino.Puntos(asiento);
             Text(new Rect(264,y,110,34),puntos+(puntos==1?" PUNTO":" PUNTOS"),14,c);
             int cantidad=domino.Cantidad(asiento);
-            float centro=y+(espacio+26)/2;
+            float espacioMano=espacio-(domino.Cincos?32:0);
+            float centro=y+(espacioMano+26)/2;
+            if(domino.Cincos)Title("ANOTÓ "+domino.Anotados(asiento)+"   −   MANO "+domino.Descuento(asiento)+"   =   "+domino.Total(asiento),y+espacio-28,14,gold);
             if(cantidad==0 || EsSala){
                 Text(Centrar(centro,330,34),cantidad==0?"SIN FICHAS":cantidad+(cantidad==1?" FICHA":" FICHAS")+" • MANO PRIVADA",14,paper);
                 continue;
             }
             var mano=domino.VerMano(asiento);
             int filas=(cantidad+6)/7;
-            float paso=Mathf.Min(69,(espacio-48)/filas);
+            float paso=Mathf.Min(69,(espacioMano-48)/filas);
             for(int i=0;i<cantidad;i++){
                 int col=i%7,fila=i/7;
                 int columnas=Mathf.Min(7,cantidad-7*fila);
@@ -48,7 +50,8 @@ public sealed partial class Tejo {
         string suma=domino.Jugadores==4?"TU PAREJA":"J1";
         string otra=domino.Jugadores==4?"RIVALES":"J2";
         if(!EsSala && domino.Jugadores==2){suma="TÚ";otra="RIVAL";}
-        Title(suma+"  "+domino.PuntosEquipo(0)+"    •    "+otra+"  "+domino.PuntosEquipo(1),H-104,16,gold);
+        if(domino.Cincos)Title("MANO REDONDEADA AL 5 MÁS CERCANO",H-104,14,gold);
+        else Title(suma+"  "+domino.PuntosEquipo(0)+"    •    "+otra+"  "+domino.PuntosEquipo(1),H-104,16,gold);
         Button(CerrarCuenta,"VOLVER AL RESULTADO",gold,16);
     }
 }

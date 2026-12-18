@@ -222,7 +222,7 @@ public sealed partial class Tejo {
             // Reservar una franja limpia para las reglas y la modalidad.
             float avance=Mathf.SmoothStep(0,1,acercamiento);
             float alto=H*.306f;
-            if(lugar==Lugar.Domino && EnCopaMesa)alto=Mathf.Max(alto,BarrioMesa(0).yMax+53);
+            if(lugar==Lugar.Domino && (EnCopaMesa || IndividualMesa))alto=Mathf.Max(alto,BarrioMesa(0).yMax+53);
             Color fondo=new Color32(53,28,60,255);
             fondo.a=avance;
             Fill(new Rect(0,0,400,alto),fondo);

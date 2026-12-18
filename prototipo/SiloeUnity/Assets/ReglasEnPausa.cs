@@ -68,12 +68,20 @@ public sealed partial class Tejo {
             PasoRegla(1,"DESDE LA RAYA","Jala hacia abajo para dar fuerza.","Suelta con la aguja en el centro.");
             PasoRegla(2,"APUNTA A LA BOCA",tipoMesa==MesaSapo.Doble?"La boca alta da 80 puntos.":tipoMesa==MesaSapo.Alameda?"Las bocas laterales dan 80 puntos.":"La boca del centro da 50 puntos.","Los dos huecos de la pared dan 40.");
             PasoRegla(3,"APROVECHA LOS REBOTES","Puedes empujar otra argolla al hueco.","En Puntajes ves cuánto vale cada una.");
+        }else if(j==2 && domino.Cincos){
+            DibujarFicha(new Domino.Ficha(3,5),new Vector2(151,y-8),47,false,paper);
+            DibujarFicha(new Domino.Ficha(5,2),new Vector2(249,y-8),47,false,gold);
+            Title("PUNTAS  3 + 2 = 5  •  GANAS 5",y+38,16,gold);
+            PasoRegla(1,"DOS EXTREMOS","Pega números iguales. Un doble en","una punta suma sus dos mitades.");
+            PasoRegla(2,"SUMA 5, 10, 15 O 20","Si no puedes, roba. Sin pozo, pasa.","Salir o dos pases terminan la mano.");
+            PasoRegla(3,"GANA EL MAYOR TOTAL","Resta tu mano al múltiplo de 5","más cercano. Con 8, restas 10.");
         }else if(j==2){
             DibujarFicha(new Domino.Ficha(3,5),new Vector2(151,y-8),47,false,paper);
             DibujarFicha(new Domino.Ficha(5,1),new Vector2(249,y-8),47,false,gold);
             Title("5 CON 5",y+38,16,gold);
             PasoRegla(1,"UNE NÚMEROS IGUALES","Elige una ficha y luego un extremo.","Si abres, toca el centro de la mesa.");
             if(PorParejas)PasoRegla(2,EnCopaMesa?"GANA DOS MANOS":"JUEGAS EN PAREJA","Si no tienes jugada, pasa.","Cuatro pases seguidos cierran la mano.");
+            else if(domino.Modo==Domino.Regla.Cerrado)PasoRegla(2,"CERRADO • SIN POZO","Si no puedes jugar, pasa.","Dos pases seguidos cierran la mano.");
             else PasoRegla(2,"SI NO ENCAJA NINGUNA","Roba hasta que puedas jugar.","Si se acaba el pozo, pasa.");
             PasoRegla(3,"QUÉDATE SIN FICHAS","Si la mesa se cierra, gana quien",PorParejas?"sume menos puntos en pareja.":"tenga menos puntos en la mano.");
         }else if(j==3 && pool!=null){

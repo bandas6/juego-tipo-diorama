@@ -319,7 +319,7 @@ public sealed partial class Tejo {
             FlechaClase(actual);
         }
         Title(consejo,H*(tensando?.817f:.775f),16,gold);
-        string ayuda=leccion==2?(DosPuntas?"El cero es la mitad sin puntos.":EsDoble?"Un doble tiene dos mitades iguales.":acierto?"Gana quien se quede sin fichas.":"Primero la ficha y luego el extremo."):
+        string ayuda=leccion==2?(DosPuntas?"El cero es la mitad sin puntos.":EsDoble?"Un doble tiene dos mitades iguales.":acierto?(mode==Mode.Domino && domino.Cincos?"Puntas de 5 gana por puntaje.":"Gana quien se quede sin fichas."):"Primero la ficha y luego el extremo."):
             resultadoClase!=null?"Práctica sin premios ni gasto de turnos.":
             RitmoClase.Guiado?"La aguja aparece en la tercera ronda.":"Suelta cuando la aguja cruce el centro.";
         if(!tensando)Text(Centrar(H*.826f,385,26),ayuda,13,paper);

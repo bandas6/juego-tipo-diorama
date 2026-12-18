@@ -61,7 +61,7 @@ public sealed partial class Tejo {
         pagina=Mathf.Max(0,Mathf.Min(pagina,Paginas-1));
         if(d.Estado!=Domino.Fin.EnJuego){
             CerrarMano();
-            if(d.Ganador>=0)sonido.CelebrarDomino(sillas[d.Estado==Domino.Fin.Salida?d.Turno:d.Ganador]);
+            if(d.Ganador>=0)sonido.CelebrarDomino(sillas[d.Estado==Domino.Fin.Salida && !d.Cincos?d.Turno:d.Ganador]);
             sonido.musica.Final(d.Ganador==0?1:0,d.Ganador==1?1:0);
             Debug.Log($"Siloe dominó {d.Estado} · {d.Mesa.Count} fichas · {d.PuntosEquipo(0)} - {d.PuntosEquipo(1)}");
         }else if(EsSala){
@@ -132,8 +132,21 @@ public sealed partial class Tejo {
         if(elegida<0)return;
         if(domino.Mesa.Count==0){
             if(CentroMesa.Contains(p))JugarFicha(elegida,false);
-        }else if(Extremo(true).Contains(p))JugarFicha(elegida,true);
-        else if(Extremo(false).Contains(p))JugarFicha(elegida,false);
+        }else for(int k=0;k<2;k++){
+            bool izq=k==0;
+            if(!domino.Cabe(elegida,izq))continue;
+            if(Extremo(izq).Contains(p) || PuntaMesa(izq).Contains(p) || TocaFichaExtrema(p,izq)){
+                JugarFicha(elegida,izq);
+                return;
+            }
+        }
+    }
+    bool TocaFichaExtrema(Vector2 p,bool izq){
+        int n=domino.Mesa.Count;
+        var centro=PosicionMesa(izq?0:n-1,out float l,out bool vertical,out _);
+        var distancia=p-centro;
+        if(n==1 && (distancia.x<0)!=izq)return false;
+        return Mathf.Abs(distancia.x)<=l*(vertical?.5f:1) && Mathf.Abs(distancia.y)<=l*(vertical?1:.5f);
     }
     void PintarDomino(){
         var d=domino;
@@ -141,8 +154,7 @@ public sealed partial class Tejo {
         if(fin && contandoMesa){CuentaMesa();return;}
         bool yo=(EsSala || d.Turno==0) && !fin;
         int otro=EsSala?sillas[1-PuestoVisible]:Rival;
-        if(!viajeMesa && tela>0)Fill(new Rect(0,0,400,H),tela==1?new Color32(121,35,54,255):tela==2?new Color32(25,78,124,255):new Color32(80,42,114,255));
-        MarcoDomino();
+        MesaDeMadera(fin);
         Card(PausaMesa,ink);
         if(fin){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}
         else for(int i=0;i<2;i++)Fill(new Rect(30+i*12,30,6,22),paper,1);
@@ -153,11 +165,17 @@ public sealed partial class Tejo {
         Text(new Rect(129,17,163,26),Nombres[otro],otro==10?13:15,paper);
         Text(new Rect(130,41,162,22),d.Cantidad(1-PuestoVisible)+(d.Cantidad(1-PuestoVisible)==1?" FICHA":" FICHAS"),13,gold);
         Card(new Rect(307,14,78,55),uva,12);
-        Text(new Rect(308,15,76,23),"POZO",12,paper);
-        Text(new Rect(308,34,76,31),d.Reservas.ToString(),21,gold);
+        bool cerrado=d.Modo==Domino.Regla.Cerrado;
+        Text(new Rect(308,15,76,23),cerrado?"CERRADO":"POZO",12,paper);
+        Text(new Rect(308,34,76,31),cerrado?"SIN ROBO":d.Reservas.ToString(),cerrado?11:21,gold);
         }
         bool sigue=EnCopaMesa && pasoMesa==LigaDomino.Ruta.Resultado.Sigue;
-        Title(fin?(EsSala?"SALA LOCAL • MANO "+sala.Ronda:retoMesa?Comparacion:sigue?"GANA DOS MANOS PARA AVANZAR":Recibo):mensajeMesa,97,16,fin?gold:paper);
+        if(d.Cincos && !fin){
+            Card(Centrar(96,350,31),ink,12);
+            Text(new Rect(29,80,89,32),"TÚ  "+d.Anotados(0),14,gold);
+            Text(Centrar(96,150,32),d.UltimaSuma>0?(d.Turno==0?"CPU":"TÚ")+"  +"+d.UltimaSuma:"PUNTAS DE 5",13,d.UltimaSuma>0?gold:paper);
+            Text(new Rect(282,80,89,32),"CPU  "+d.Anotados(1),14,paper);
+        }else Title(fin?(EsSala?"SALA LOCAL • MANO "+sala.Ronda:retoMesa?Comparacion:sigue?"GANA DOS MANOS PARA AVANZAR":Recibo):mensajeMesa,97,16,fin?gold:paper);
         CadenaDomino();
         if(fin){Button(VerCuenta,"VER CONTEO",uva,14);ResultadoMesa();return;}
         bool puede=yo && d.PuedeJugar;
@@ -166,39 +184,61 @@ public sealed partial class Tejo {
         string pista=!yo?"TURNO DE "+Nombres[sillas[d.Turno]]:!puede?"NO TIENES CÓMO PEGAR":
             !visible?"HAY JUGADA EN LA PÁGINA "+(1+d.Elegir(out _)/7):elegida<0?"TOCA UNA FICHA CLARA":
             d.Mesa.Count==0?"CONFIRMA TU SALIDA":"TOCA UN EXTREMO DORADO";
-        Title(pista,H-243,15,paper);
+        if(d.Cincos && yo && elegida<0 && puede && visible)pista="ELIGE UNA FICHA  •  BUSCA MÚLTIPLOS DE 5";
+        if(d.Cincos && !puede && yo)pista=d.Reservas>0?"ROBA HASTA QUE PUEDAS PEGAR":"SIN POZO  •  PASA EL TURNO";
+        Title(pista,H-243,d.Cincos?13:15,paper);
         if(!yo)Button(CentroMesa,retoMesa?"PENSANDO...":TalentoMesa.Pista(sillas[d.Turno],2)+" • PENSANDO",ink,14);
         else if(!puede)Button(CentroMesa,d.Reservas>0?"ROBAR UNA":"PASAR",gold);
-        else if(d.Mesa.Count==0)Button(CentroMesa,"ABRIR MESA",elegida<0?ink:gold,18);
+        else if(d.Mesa.Count==0)Button(CentroMesa,"ABRIR MESA"+VistaPuntos(false),elegida<0?ink:gold,18);
         else for(int k=0;k<2;k++){
             bool izq=k==0;
             string texto=izq?"IZQUIERDA  "+d.Izq:"DERECHA  "+d.Der;
-            Button(Extremo(izq),texto,d.Cabe(elegida,izq)?gold:ink,16);
+            Button(Extremo(izq),texto+VistaPuntos(izq),d.Cabe(elegida,izq)?gold:ink,d.Cincos?14:16);
         }
         for(int i=pagina*7;i<Mathf.Min(pagina*7+7,ManoVisible.Count);i++){
             bool legal=!yo || d.Cabe(i,true) || d.Cabe(i,false);
             var pos=LugarFicha(i).center;
+            if(i==elegida)pos.y-=5;
             DibujarFicha(ManoVisible[i],pos,43,true,i==elegida?gold:legal?paper:apagada);
             if(i==elegida)Fill(new Rect(pos.x-16,pos.y+46,32,4),gold,2);
         }
         if(pagina>0){Button(Pagina(-1),"ATRÁS",gold,13);}
         if(pagina+1<Paginas){Button(Pagina(1),"MÁS",gold,14);}
         RetratoMesa(sillas[PuestoVisible],new Rect(86,H-54,40,40));
-        Text(new Rect(128,H-54,184,40),Paginas>1?"MANO "+(pagina+1)+" / "+Paginas:(EsSala?"J"+(PuestoVisible+1):"TÚ")+" • "+d.Puntos(PuestoVisible)+" PUNTOS",15,paper,true);
+        Text(new Rect(128,H-54,184,40),Paginas>1?"MANO "+(pagina+1)+" / "+Paginas:(EsSala?"J"+(PuestoVisible+1):d.Cincos?"EN MANO":"TÚ")+" • "+d.Puntos(PuestoVisible)+" PUNTOS",d.Cincos?13:15,paper,true);
+    }
+    string VistaPuntos(bool izq){
+        int puntos=domino.Premiar(elegida,izq);
+        return puntos>0?"   +"+puntos:"";
     }
     static readonly Color apagada=new Color32(114,166,154,255);
-    static readonly Color maderaMesa=new Color32(119,53,37,255),fileteMesa=new Color32(225,153,65,255);
-    void MarcoDomino(){
-        // Listones y taches del mueble prolongados hasta los bordes del paño.
-        for(int k=0;k<2;k++){
-            float x=k==0?0:393;
-            Fill(new Rect(x,0,7,H),maderaMesa);
-            Fill(new Rect(k==0?6:392,0,2,H),fileteMesa);
-            float y=k==0?0:H-6;
-            Fill(new Rect(0,y,400,6),maderaMesa);
-            Fill(new Rect(7,k==0?5:H-7,386,2),fileteMesa);
-            for(int i=0;i<=6;i++)Dot(new Vector2(x+3.5f,9+(H-18)*i/6),2,fileteMesa);
-        }
+    static readonly Color fileteMesa=new Color32(225,153,65,255);
+    // En mesas amplias una ficha completa une cada par de filas. En
+    // pantallas cortas se compactan los codos antes de reducir los puntos.
+    Vector2 PosicionMesa(int i,out float lado,out bool vertical,out bool vuelta){
+        int n=domino.Mesa.Count;
+        bool fin=domino.Estado!=Domino.Fin.EnJuego;
+        float alto=(fin?VerCuenta.yMin-6:H-267)-117;
+        float libre=alto-(fin?5:70);
+        int niveles=((n-1)/6)*3+(n%6==0?3:1);
+        bool compacto=libre/niveles<21;
+        int largo=compacto?5:6;
+        int fila=i/largo,col=i%largo;
+        vertical=col==5;
+        vuelta=fila%2==1 && !vertical;
+        int filas=(n+4)/5;
+        float paso=compacto?Mathf.Min(36,libre/filas):Mathf.Min(n<5?42:35,libre/niveles);
+        lado=compacto?paso*.77f:paso*.945f;
+        float x=vertical?(fila%2==0?4.5f:-4.5f):(2*col-Mathf.Min(n,5)+1)*(vuelta?-1:1);
+        float y=compacto?fila-(filas-1)*.5f:fila*3+(vertical?1.5f:0)-(niveles-1)*.5f;
+        return new Vector2(200+x*(compacto?lado+1:paso),117+alto*.5f+y*paso);
+    }
+    Rect PuntaMesa(bool izq){
+        int n=domino.Mesa.Count;
+        var pos=PosicionMesa(izq?0:n-1,out float l,out bool vertical,out _);
+        float y=pos.y+(izq?-1:1)*(l*(vertical?1:.5f)+19);
+        float x=n==1?200+(izq?-55:55):Mathf.Clamp(pos.x,51,349);
+        return new Rect(x-36,y-22,72,44);
     }
     void CadenaDomino(){
         var d=domino;
@@ -208,54 +248,31 @@ public sealed partial class Tejo {
         float centro=117+alto/2;
         if(n==0){
             IconoCiudad("casa",new Vector2(200,centro-25),72,paper);
-            Title("DOMINÓ",centro+34,28,gold);
-            Title(EsSala?"SALA LOCAL • "+TablaSala:retoMesa?(aceptado?"RETO • SUPERA "+Puntaje(visita.marca):"RETO • MARCA TU PUNTAJE"):EnCopaMesa?barrios[zonaMesa]+" • "+RutaMesa.nuestro+" A "+RutaMesa.rivales:viajeMesa?Pasaporte.Nombres[escalaViaje]+" • "+TalentoMesa.Nombre(escalaViaje):PorParejas?"POR PAREJAS":"DOBLE SEIS",centro+64,15,paper);
+            Title(d.Cincos?"PUNTAS DE 5":d.Modo==Domino.Regla.Cerrado?"CERRADO":"DOMINÓ",centro+34,28,gold);
+            Title(EsSala?"SALA LOCAL • "+TablaSala:retoMesa?(aceptado?"RETO • SUPERA "+Puntaje(visita.marca):"RETO • MARCA TU PUNTAJE"):EnCopaMesa?barrios[zonaMesa]+" • "+RutaMesa.nuestro+" A "+RutaMesa.rivales:viajeMesa?Pasaporte.Nombres[escalaViaje]+" • "+TalentoMesa.Nombre(escalaViaje):PorParejas?"POR PAREJAS":d.Cincos?"GANA EL MAYOR TOTAL":d.Modo==Domino.Regla.Cerrado?"DOS PASES CIERRAN":"CLÁSICO • DOBLE SEIS",centro+64,15,paper);
             return;
         }
-        int filas=(n+4)/5;
-        float paso=Mathf.Min(54,(alto-(fin?0:63))/filas);
-        float lado=Mathf.Min(paso*.8f,32);
         for(int i=0;i<n;i++){
-            int fila=i/5;
-            bool vuelta=fila%2==1;
-            int columna=vuelta?4-i%5:i%5;
-            var pos=new Vector2(200+(columna-(Mathf.Min(5,n)-1)*.5f)*(lado*2+3),centro+(fila-(filas-1)*.5f)*paso);
-            if(fila>0 && i%5==0)Fill(new Rect(pos.x+(vuelta?.5f:-.5f)*lado-3,pos.y-paso+lado*.5f,6,paso-lado+1),gold,3);
+            var pos=PosicionMesa(i,out float lado,out bool vertical,out bool vuelta);
+            if(i>0 && i%5==0 && !vertical){
+                var otra=PosicionMesa(i-1,out _,out bool antes,out _);
+                if(!antes && otra.y<pos.y-1)
+                    Fill(new Rect(pos.x+(vuelta?.5f:-.5f)*lado-2,otra.y,4,pos.y-otra.y),fileteMesa,2);
+            }
             bool reciente=i==(ultimoIzq?0:n-1) && Time.time-golpeFicha<.85f;
-            var ficha=d.Mesa[i];
             float entrada=reciente?1-Mathf.SmoothStep(0,1,(Time.time-golpeFicha)/.21f):0;
-            var ahora=pos+Vector2.up*(i==0?1:-1)*entrada*lado*.23f;
-            DibujarFicha(vuelta?ficha.Voltear():ficha,ahora,lado*(1+.07f*entrada),false,reciente?gold:paper);
-            if(!fin && (i==0 || i==n-1)){
-                float y=pos.y+(i==0?-1:1)*(lado*.5f+18);
-                string s=n==1?"IZQ  "+d.Izq+"   •   "+d.Der+"  DER":i==0?"IZQ "+d.Izq:"DER "+d.Der;
-                var r=new Rect(pos.x-(n==1?80:26),y-13,n==1?160:52,26);
-                Fill(r,ink,9);Text(r,s,14,gold);
-            }
+            var ahora=pos+Vector2.up*(i==0?1:-1)*entrada*lado*.32f;
+            var ficha=d.Mesa[i];
+            DibujarFicha(vuelta?ficha.Voltear():ficha,ahora,lado*(1+.07f*entrada),vertical,reciente?gold:paper);
         }
-    }
-    void DibujarFicha(Domino.Ficha ficha,Vector2 p,float l,bool vertical,Color c){
-        Vector2 eje=vertical?Vector2.up:Vector2.right;
-        var tam=(Vector2.one+eje)*l;
-        var r=new Rect(p-tam*.5f,tam);
-        Fill(new Rect(r.position+new Vector2(0,3),r.size),ink,5);
-        Fill(r,c,5);
-        var linea=vertical?new Vector2(l*.8f,1.5f):new Vector2(1.5f,l*.8f);
-        Fill(new Rect(p-linea*.5f,linea),ink);
-        Dot(p,2,jade);
-        for(int k=0;k<2;k++){
-            int n=k==0?ficha.a:ficha.b;
-            var o=p+eje*((k-.5f)*l);
-            float paso=l*.272f,radio=l*.091f;
-            Color tinta=n==1 || n==5?red:ink;
-            if(n%2==1)Dot(o,radio,tinta);
-            if(n<2)continue;
-            for(int signo=-1;signo<=1;signo+=2){
-                float a=signo*paso;
-                Dot(o+new Vector2(a,a),radio,tinta);
-                if(n>=4)Dot(o+new Vector2(a,-a),radio,tinta);
-                if(n==6)Dot(o+new Vector2(a,0),radio,tinta);
-            }
+        if(fin)return;
+        for(int i=0;i<2;i++){
+            bool izq=i==0;
+            bool activa=d.Cabe(elegida,izq);
+            var r=PuntaMesa(izq);
+            r.y+=8;r.height=28;
+            Fill(r,activa?gold:ink,11);
+            Text(r,izq?"IZQ  "+d.Izq:"DER  "+d.Der,14,activa?ink:gold);
         }
     }
 }

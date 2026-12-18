@@ -279,11 +279,35 @@ En el duelo libre de tejo o sapo pulsa **VS. CPU** para cambiar a **2 personas**
 
 ### Dominó libre
 
-Desde **Mi Patio → Dominó** puedes cambiar el rival y empezar una mano. Usamos reglas de casa. Hay 28 fichas del doble seis, siete para cada participante y catorce en el pozo. Abres tú y la salida se alterna en las revanchas. Toca una ficha clara y luego el extremo dorado donde quieres pegarla. Si tienes más de siete fichas, usa las flechas de abajo para recorrer tu mano.
+En la beta `D833FC10` se comprobó el [selector de reglas en el 2201117TL](capturas/club/DominoReglas-Android.png). El [ensayo de parqués en el mismo teléfono](capturas/club/ParquesRecorte-Android.png) muestra el ajuste de posición de los peones en una pantalla con recorte superior.
 
-Cuando no hay jugada, roba una ficha y sigue robando mientras haga falta. Si el pozo está vacío, pasa. Sale quien se queda sin fichas. Dos pases seguidos cierran la partida y gana quien tenga menos puntos en la mano. Un empate en puntos al cierre da empate. El rival decide con su mano y los extremos visibles. En el modo individual se descarta la mano en curso al salir al patio.
+En **Mi Patio → Dominó → 1 vs. CPU** puedes elegir el rival y una de tres reglas de casa. Se reparten siete fichas a cada participante. Abres tú y se alterna la salida en las revanchas. Toca una ficha clara y confirma con el botón inferior, la etiqueta dorada o la ficha del extremo. Cuando solo hay una ficha en el paño, toca la mitad correspondiente. Las flechas de abajo recorren la mano de siete en siete.
 
-Al terminar, toca **Ver conteo**. En una salida aparece quién se quedó sin fichas. En un cierre se comparan los puntos restantes y gana la suma menor. En parejas puedes ver cuánto aportó cada integrante al total. Al compartir el teléfono se ven los totales y las cantidades, con las fichas de cada persona ocultas. [Ejemplos del conteo en Unity para Windows](capturas/club/Conteo-Unity.jpg).
+| Regla | Si no puedes jugar | Cómo se gana |
+| --- | --- | --- |
+| Clásico | Roba del pozo de 14 hasta poder jugar. Si se agota, pasa. | Sal primero. Si ambos pasan, gana la menor suma en mano. |
+| Cerrado | Las otras 14 fichas quedan fuera. Pasa sin robar. | Sal primero o conserva menos puntos al cierre. |
+| Puntas de 5 | Roba como en Clásico. | Gana el mayor total tras descontar la mano. |
+
+**Puntas de 5** usa una sola mano y dos extremos, sin ramales. Al abrir se suma la ficha una vez. Después se suman las puntas abiertas y cada doble expuesto aporta sus dos mitades. Los múltiplos positivos de cinco se anotan completos. Si quedan un 3 y un 2 sumas 5. Un doble cuatro y un 2 dan 10. Al seleccionar una ficha, cada botón muestra los puntos que ganarías por ese lado. La CPU evalúa los mismos puntos con su propia mano y las jugadas públicas.
+
+Salir o pasar ambos termina la mano. Cada participante resta sus puntos restantes redondeados al múltiplo de cinco más cercano. Con 8 se descuentan 10 y con 7 se descuentan 5. Puedes terminar en negativo. Si sumaste 20 y te quedaron 8 en mano, tu total es 10. Un empate en la cuenta final es empate. La revancha conserva la regla y reinicia el marcador. Salir al patio descarta el duelo individual. La sala local, los retos, las parejas y las copas conservan sus reglas.
+
+[Selector, jugada con premio y conteo en Unity para Windows](capturas/club/Puntas-Unity.png). La mesa mantiene la cámara cenital y simula el relieve del marfil con luces, bordes y sombras. Para probar las tres reglas en pantallas cortas y largas ejecuta `.\Verificar.ps1 -Prueba Domino`. Las simulaciones de reglas también se ejecutan al compilar Android.
+
+Referencias de Google Play para las tres modalidades tradicionales y el formato por parejas. [Loop Games](https://play.google.com/store/apps/details?id=com.LoopGames.Domino), [Jogatina](https://play.google.com/store/apps/details?id=air.com.jogatina.domino.android) y [NewPubCo](https://play.google.com/store/apps/details?id=loppipoppi.dominoes). Para puntuar una cadena de dos extremos se tomó como base [Muggins en Pagat](https://www.pagat.com/domino/line/muggins.html).
+
+#### Orientación de los minijuegos
+
+| Juego | Decisión propuesta | Prueba que vale la pena hacer |
+| --- | --- | --- |
+| Dominó | Probar el giro después del billar. | En horizontal, aprovechar el ancho para ver más de siete fichas, mantener las puntas accesibles y proteger la mano durante el relevo. Probar con cadenas de 24 fichas y manos de 19. |
+| Parqués | Opcional, con menor prioridad. | El tablero cuadrado ya ocupa el ancho. En horizontal, mover dados y acciones a los lados y comprobar si mejora el toque entre dos peones juntos. |
+| Tejo y sapo | Mantener vertical. | Los dos usan hasta el 24 % de la altura para cargar el tiro. Una vista apaisada acorta el recorrido físico y reduce el espacio entre el gesto y el blanco. |
+
+#### Conteo de dominó
+
+Al terminar, toca **Ver conteo**. En Puntas de 5 se muestran los puntos anotados, el descuento y el resultado. En las demás reglas, una salida muestra quién se quedó sin fichas y en un cierre se comparan los puntos restantes. En parejas puedes ver cuánto aportó cada integrante al total. Al compartir el teléfono se ven los totales y las cantidades, con las fichas de cada persona ocultas. [Ejemplos del conteo en una versión anterior de Unity para Windows](capturas/club/Conteo-Unity.jpg).
 
 ### Parejas y copa de dominó
 

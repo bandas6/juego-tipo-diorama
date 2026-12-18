@@ -88,7 +88,53 @@ public static class PruebasDomino {
         }
         UnityEngine.Debug.Log($"Dominó parejas · 4000 manos · {cierres} cierres · {pases} pases · 15 duelos y tres copas");
     }
+    static void Individuales(){
+        int cierres=0,aperturas=0,dobles=0,distintos=0;
+        for(int s=0;s<1200;s++){
+            var cerrado=new Domino(s,2,s%2,Domino.Regla.Cerrado);
+            var cinco=new Domino(s,2,s%2,Domino.Regla.Puntas);
+            var clasico=new Domino(s,2,s%2);
+            for(int j=0;j<7;j++)Exigir(cerrado.Mano[j].Equals(clasico.Mano[j]) && cinco.Mano[j].Equals(clasico.Mano[j]),s);
+            foreach(var d in new[]{cerrado,cinco}){
+                int[] puntos={0,0};
+                int pasos=0,pases=0;
+                while(d.Estado==Domino.Fin.EnJuego){
+                    int actor=d.Turno;
+                    int i=d.Elegir(out bool izq,s%3,s%16);
+                    int premio=d.Premiar(i,izq);
+                    if(i<0){
+                        int quedan=d.Reservas;
+                        Exigir(d.RobarOPasar() && d.UltimaSuma==0,s);
+                        if(quedan==0)pases++;
+                        if(!d.Cincos)Exigir(d.Reservas==0 && (d.Turno!=actor || d.Estado==Domino.Fin.Cierre),s);
+                    }else{
+                        pases=0;
+                        Exigir(!d.RobarOPasar() && d.Poner(i,izq),s);
+                        var a=d.Mesa[0];var b=d.Mesa[d.Mesa.Count-1];
+                        int suma=d.Mesa.Count==1?a.a+a.b:a.a+b.b+(a.a==a.b?a.a:0)+(b.a==b.b?b.b:0);
+                        int real=d.Cincos && suma%5==0?suma:0;
+                        if(real>0 && d.Mesa.Count==1)aperturas++;
+                        if(real>0 && d.Mesa.Count>1 && (a.a==a.b || b.a==b.b))dobles++;
+                        Exigir(premio==real && d.UltimaSuma==real,s);
+                        puntos[actor]+=real;
+                    }
+                    Exigir(d.Cantidad(0)+d.Cantidad(1)+d.Mesa.Count+d.Reservas+d.Apartadas==28 && ++pasos<=80,s);
+                    Exigir(d.Anotados(0)==puntos[0] && d.Anotados(1)==puntos[1],s);
+                }
+                if(d.Estado==Domino.Fin.Cierre){Exigir(pases==2,s);cierres++;}
+                if(d.Cincos){
+                    for(int j=0;j<2;j++)Exigir(d.Total(j)==puntos[j]-5*(int)Math.Round(d.Puntos(j)/5.0),s);
+                    int gana=d.Total(0)==d.Total(1)?-1:d.Total(0)>d.Total(1)?0:1;
+                    Exigir(gana==d.Ganador,s);
+                    if(d.Estado==Domino.Fin.Salida && gana>=0 && gana!=d.Turno)distintos++;
+                }
+            }
+        }
+        Exigir(cierres>0 && aperturas>0 && dobles>0 && distintos>0,-7);
+        UnityEngine.Debug.Log($"Reglas individuales OK · 2400 manos · {cierres} cierres, {aperturas} aperturas y {dobles} sumas con doble");
+    }
     public static void Ejecutar(){
+        Individuales();
         Parejas();
         int cierres=0,empates=0,robos=0,pases=0,maximo=0;
         var vistos=new HashSet<int>();

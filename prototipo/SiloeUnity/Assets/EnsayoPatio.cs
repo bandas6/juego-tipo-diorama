@@ -20,6 +20,13 @@ public sealed partial class Tejo {
         yield return null;
         yield return null;
         var juego=FindFirstObjectByType<Tejo>();
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloDomino")>=0){
+            juego.bienvenida=0;
+            juego.ciudad.Ocultar();
+            yield return juego.EnsayoReglasIndividuales();
+            Application.Quit();
+            yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloPerfiles")>=0){
             MedirPerfiles();
             ProbarRecuperacion();
@@ -555,6 +562,54 @@ public sealed partial class Tejo {
         Rival=anterior;rondasSapo=previas;tipoMesa=mueble;piezas.ElegirMesa(mueble);
         Patio();
         Debug.Log("Balances OK · 60 argollas, carambolas, pares y capturas en duelo libre");
+    }
+    IEnumerator EnsayoReglasIndividuales(){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Mesa individual · "+caso);}
+        Patio();
+        AccionPatio(AccesoJuego(2).center,true,true,false);
+        while(EnMovimiento)yield return null;
+        for(int r=0;r<3;r++){
+            AccionPatio(BarrioMesa(r).center,true,true,false);
+            Ver((int)reglaMesa==r,"selector");
+            yield return Captura("ReglaDomino"+r);
+            AccionPatio(PlayButton.center,true,true,false);
+            Ver(mode==Mode.Domino && (int)domino.Modo==r,"abrir");
+            AccionDomino(PausaMesa.center,true);
+            AccionPausa(BotonReglas.center,true,false);
+            yield return Captura("AyudaDomino"+r);
+            AccionPausa(FinPractica.center,true,false);
+            var regla=domino.Modo;
+            domino=new Domino(4,2,0,regla);
+            yield return Captura("SalidaDomino"+r);
+            int paso=0;
+            bool foto=false,bono=false;
+            while(domino.Estado==Domino.Fin.EnJuego){
+                Ver(++paso<85,"partida atascada");
+                if(domino.Turno==1){esperaCPU=0;AccionDomino(default,false);continue;}
+                int i=domino.Elegir(out bool izq);
+                if(i<0){AccionDomino(CentroMesa.center,true);continue;}
+                while(i/7!=pagina)AccionDomino(Pagina(i/7>pagina?1:-1).center,true);
+                AccionDomino(LugarFicha(i).center,true);
+                int n=domino.Mesa.Count;
+                if(!foto && n>=7){foto=true;yield return Captura("PartidaDomino"+r);}
+                if(!bono && n>0 && domino.Premiar(i,izq)>0){bono=true;yield return Captura("BonoDomino");}
+                var destino=n==0?CentroMesa.center:PuntaMesa(izq).center;
+                if(n>1 && n%2==0)destino=PosicionMesa(izq?0:n-1,out _,out _,out _);
+                AccionDomino(destino,true);
+                Ver(domino.Mesa.Count==n+1,"pegar en la mesa");
+            }
+            yield return Captura("FinalDomino"+r);
+            yield return EnsayoConteo("CuentaDomino"+r);
+            AccionDomino(PlayButton.center,true);
+            Ver(domino.Modo==regla && domino.Anotados(0)==0 && domino.Anotados(1)==0,"revancha");
+            Patio();
+            AccionPatio(AccesoJuego(2).center,true,true,false);
+            while(EnMovimiento)yield return null;
+        }
+        AccionPatio(ModalidadMesa(1).center,true,true,false);
+        AccionPatio(PlayButton.center,true,true,false);
+        Ver(!domino.Cincos && domino.Jugadores==4,"parejas");
+        Debug.Log("Selector de dominó OK · tres reglas, puntas, pausa, conteo y revancha");
     }
     IEnumerator EnsayoBillar(){
         void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}

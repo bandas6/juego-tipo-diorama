@@ -15,6 +15,15 @@ public sealed class Domino {
         public override string ToString()=>a+" · "+b;
     }
     public enum Fin { EnJuego, Salida, Cierre }
+    public enum Regla { Clasico, Cerrado, Puntas }
+    public Regla Modo{get;}
+    public bool Cincos=>Modo==Regla.Puntas;
+    readonly int[] tantos=new int[2];
+    public int Anotados(int puesto)=>tantos[puesto];
+    public int Descuento(int puesto)=>Cincos && Estado!=Fin.EnJuego?(Puntos(puesto)+2)/5*5:0;
+    public int Total(int puesto)=>tantos[puesto]-Descuento(puesto);
+    public int UltimaSuma{get;private set;}
+    public int Apartadas=>Modo==Regla.Cerrado?14:0;
     readonly List<Ficha>[] manos;
     public int Jugadores=>manos.Length;
     public int Cantidad(int puesto)=>manos[puesto].Count;
@@ -35,8 +44,10 @@ public sealed class Domino {
     public int Izq=>cadena.Count==0?-1:cadena[0].a;
     public int Der=>cadena.Count==0?-1:cadena[cadena.Count-1].b;
     public Domino(int semilla,bool empiezaCPU=false):this(semilla,2,empiezaCPU?1:0){}
-    public Domino(int semilla,int jugadores,int salida){
+    public Domino(int semilla,int jugadores,int salida,Regla regla=Regla.Clasico){
         if((jugadores!=2 && jugadores!=4) || salida<0 || salida>=jugadores)throw new ArgumentOutOfRangeException();
+        if(regla!=Regla.Clasico && jugadores!=2)throw new ArgumentException("Regla solo para dos");
+        Modo=regla;
         manos=new List<Ficha>[jugadores];
         for(int i=0;i<jugadores;i++)manos[i]=new List<Ficha>(7);
         var azar=new Random(semilla);
@@ -48,7 +59,7 @@ public sealed class Domino {
             bolsa[k]=new Ficha(a,b);
         }
         for(int i=0;i<7*jugadores;i++)manos[i%jugadores].Add(bolsa[i]);
-        for(int i=7*jugadores;i<28;i++)pozo.Push(bolsa[i]);
+        for(int i=7*jugadores;i<28-Apartadas;i++)pozo.Push(bolsa[i]);
         Turno=salida;
     }
     public int Puntos(int lado){
@@ -67,27 +78,46 @@ public sealed class Domino {
             return false;
         }
     }
+    // Dos puntas, sin ramales. Un doble expuesto vale sus dos mitades.
+    static int Punta(Ficha f,bool izq)=>f.a==f.b?f.Puntos:izq?f.a:f.b;
+    public int Premiar(int i,bool izquierda){
+        if(!Cincos || !Cabe(i,izquierda))return 0;
+        var ficha=manos[Turno][i];
+        int suma=ficha.Puntos;
+        if(cadena.Count>0){
+            var puesta=ficha.Orientar(izquierda,izquierda?Izq:Der);
+            suma=Punta(puesta,izquierda)+Punta(cadena[izquierda?cadena.Count-1:0],!izquierda);
+        }
+        return suma%5==0?suma:0;
+    }
+    void Terminar(Fin fin,int ganador){
+        Estado=fin;
+        if(Cincos)ganador=Total(0)==Total(1)?-1:Total(0)>Total(1)?0:1;
+        Ganador=ganador;
+    }
     public bool Poner(int i,bool izquierda){
         if(!Cabe(i,izquierda))return false;
+        UltimaSuma=Premiar(i,izquierda);
+        if(Cincos)tantos[Turno]+=UltimaSuma;
         var mano=manos[Turno];
         var f=mano[i];
         mano.RemoveAt(i);
         if(izquierda)cadena.Insert(0,f.Orientar(true,Izq));
         else cadena.Add(f.Orientar(false,Der));
         pases=0;
-        if(mano.Count==0){Estado=Fin.Salida;Ganador=Turno%2;}
+        if(mano.Count==0)Terminar(Fin.Salida,Turno%2);
         else Turno=(Turno+1)%Jugadores;
         return true;
     }
     public bool RobarOPasar(){
         if(Estado!=Fin.EnJuego || PuedeJugar)return false;
+        UltimaSuma=0;
         if(Reservas>0)manos[Turno].Add(pozo.Pop());
         else {
             faltan[Turno]|=(1<<Izq)|(1<<Der);
             if(++pases==Jugadores){
-                Estado=Fin.Cierre;
                 int a=PuntosEquipo(0),b=PuntosEquipo(1);
-                Ganador=a==b?-1:a<b?0:1;
+                Terminar(Fin.Cierre,a==b?-1:a<b?0:1);
             }else Turno=(Turno+1)%Jugadores;
         }
         return true;
@@ -128,6 +158,7 @@ public sealed class Domino {
             if(!Cabe(i,d==0))continue;
             int v=personaje<0?Valor(manos[Turno],i,d==0?Izq:Der,nivel):
                 Plan(i,d==0,nivel,TalentoMesa.Tipo(personaje));
+            if(Cincos)v+=Premiar(i,d==0)*(nivel+1);
             if(v<=valor)continue;
             mejor=i;valor=v;izquierda=d==0;
         }
