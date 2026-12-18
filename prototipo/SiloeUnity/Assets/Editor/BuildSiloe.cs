@@ -14,6 +14,7 @@ public static class BuildSiloe {
         PruebasRetos.Ejecutar();
         PruebasSala.Ejecutar();
         PruebasBillar.Ejecutar();
+        PruebasParques.Ejecutar();
         PruebasLiga.Ejecutar();
         BalanceSiloe.Medir();
         PruebasVerbena.Ejecutar();

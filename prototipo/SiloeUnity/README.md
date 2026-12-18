@@ -66,6 +66,18 @@ En **Cali → Sapo → Ver ruta** puedes reconocer la mesa y los cinco rivales. 
 
 Cada duelo tiene dos rondas y cada final tiene tres. Cada ronda incluye seis argollas tuyas y seis del rival. Puedes salir por **Pausa → Volver a Cali**. La última ronda completa queda guardada. Si pierdes o empatas, puedes repetir el duelo. Los resultados de sapo se guardan aparte de los torneos y la experiencia de tejo. En **Mi Patio** siguen disponibles los tres muebles para practicar.
 
+### Parqués rápido para dos
+
+En **Mi Patio → Parqués**, puedes enfrentarte a la CPU o compartir un celular. Esta variante de la casa usa dos fichas por persona. Empiezas con una en la salida y otra en casa. Gana quien lleve las dos al centro con el número exacto.
+
+1. Tira ambos dados. Si sacas pares, las fichas en casa salen al tablero. Usa los dados y repite el turno. Si todas tus fichas pendientes están en casa, tienes hasta tres intentos para sacar pares.
+2. Toca un dado. Los círculos indican los destinos posibles. Pulsa el botón de una ficha o tócala sobre el tablero. Puedes mover la misma dos veces o repartir los dados entre las dos. Los dados que ya no caben se descartan.
+3. Si caes sobre un rival lo devuelves a casa, salvo en las estrellas. Dos fichas pueden compartir una casilla. El recorrido tiene 44 casillas comunes y un pasillo de cinco pasos hasta el centro.
+
+El duelo libre contra la CPU cuenta para la meta diaria. Los duelos compartidos dejan intacto el progreso. Salir abandona la partida libre.
+
+[Parqués en el reproductor de Windows](capturas/club/Parques-Unity.jpg) · [Tablero original y peones de Blender](../../arte/blender/mi-patio/README.md#tablero-de-parqués)
+
 ### Billar de tres bandas
 
 En **Mi Patio → Billar**, la mesa de carambola ocupa el espacio de la mesa de dominó. Entra en **Ensayar un tiro**, toca el aro del paño, desliza la fuerza al 91 % y pulsa **Golpear**. El ensayo facilita ajustar la dirección y la fuerza cerca de esas marcas. Puedes repetirlo sin afectar tu perfil.
@@ -80,7 +92,7 @@ Se alternan cinco tiros por persona y se conservan las posiciones entre tiros. L
 
 [Recorrido en el 2201117TL](capturas/patio-d/Recorrido.mp4) · [Capturas de las tres vistas](capturas/patio-d/Patio-D.jpg) · [Escena de Blender y exportador](../../arte/blender/mi-patio/README.md)
 
-En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa de dominó para acercarte. Los botones debajo del diorama abren los juegos disponibles, incluido el billar. Deslizar gira la cámara. La flecha y el botón Atrás de Android recuperan el ángulo general.
+En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa de dominó para acercarte. Los cinco botones debajo del diorama abren tejo, sapo, dominó, billar y parqués. Deslizar gira la cámara. La flecha y el botón Atrás de Android recuperan el ángulo general.
 
 [Mi Patio en Unity](capturas/club/Mi-Patio-Unity.jpg) · [Dominó en una pantalla corta](capturas/club/Domino-Unity.jpg)
 

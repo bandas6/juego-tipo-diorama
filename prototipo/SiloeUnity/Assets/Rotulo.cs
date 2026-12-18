@@ -185,6 +185,7 @@ public sealed partial class Tejo {
         if(mode==Mode.Retos){PintarRetos();return;}
         if(mode==Mode.NegocioPatio){PintarNegocio();return;}
         if(mode==Mode.Ciudad){PintarCiudad();return;}
+        if(mode==Mode.Parques){if(paused)PanelSonido();else PintarParques();return;}
         if(mode==Mode.Billar){if(paused)PanelSonido();else PintarBillar();return;}
         if(mode==Mode.Domino){if(paused)PanelSonido();else PintarDomino();return;}
         if(mode==Mode.Decorar){PintarTaller();return;}

@@ -11,7 +11,7 @@ public sealed partial class Tejo {
     int EtapaVisible=>EnVisita?visita.etapa:EnCopaSapo?0:mode==Mode.NegocioPatio?vistaLocal:Local.etapa;
     int HoraVisible=>EnVisita?visita.ambiente:mode==Mode.NegocioPatio?horaLocal:Local.ambiente;
     Rect EntradaNegocio=>new Rect(17,H*.155f-23,241,46);
-    float InicioLocal=>H-Mathf.Clamp(H*.38f,258,338);
+    float InicioLocal=>H-Mathf.Clamp(H*.38f,fichaLocal==1?293:258,338);
     float PasoLocal=>(H-InicioLocal-149)/Negocio.Juegos.Length;
     Rect PestanaLocal(int i)=>new Rect(15+i*125,InicioLocal+11,119,46);
     Rect FilaLocal(int i)=>Centrar(InicioLocal+65+(i+.5f)*PasoLocal,365,PasoLocal);

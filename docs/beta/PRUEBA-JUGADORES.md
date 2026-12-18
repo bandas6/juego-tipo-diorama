@@ -17,10 +17,22 @@ Busca quince personas familiarizadas con alguno de los juegos tradicionales y qu
 5. En parejas, juega una ronda compartida y observa si el cambio de turno se entiende al pasar el teléfono. Vuelve al mapa y abre el mismo barrio. Comprueba que el marcador de copa previo se conserve.
 6. Pregunta «¿Qué fue lo más divertido?», «¿Qué te confundió?» y «¿Qué harías la próxima vez?». Anota problemas concretos y su frecuencia.
 
+## Segunda visita opcional
+
+Reserva una segunda sesión de hasta diez minutos para los juegos y retos nuevos. Usa la misma clave anónima y [mesas.csv](mesas.csv). Hay diez plazas por tarea. Conserva la primera sesión de quince minutos para poder comparar los resultados iniciales.
+
+- **B · Billar.** Pide completar el ensayo y explicar cuándo cuenta el tercer rebote. Después de un tiro libre observa si ajusta la fuerza y las décimas de grado sin ayuda.
+- **P · Parqués.** Pide completar un turno usando dos dados, señalar una casilla segura y explicar cómo sacar una ficha de casa. Observa si distingue la selección del dado y la de la ficha.
+- **R · Retos.** Proporciona un código de prueba creado en el otro equipo, escrito en papel. Pide visitar el patio, repetir el reparto y comparar las marcas. Comprueba que al volver se conservan la decoración y el saldo propios. En una sala local comprueba que nadie ve la mano ajena al pasar el teléfono.
+
+Marca la tarea como terminada cuando la persona complete la acción pedida sin que el observador explique los controles. El indicador de progreso exige comprobar antes y después los datos del perfil. Registra una repetición solo si la elige sin sugerencia. Evita pedir que comparta códigos reales. Si falta una segunda visita deja esa fila sin rellenar.
+
 ## Registro y decisión
 
 Usa [sesiones.csv](sesiones.csv). Los órdenes usan T para tejo, S para sapo y D para dominó. En cada indicador escribe 1 si ocurrió, 0 si falló y deja vacío si no fue posible observarlo. Una celda vacía nunca cuenta como un fallo. Registra la vuelta al día siguiente y al séptimo día solo para quienes pudieron quedarse con el juego. Si un comentario empieza con un símbolo que una hoja de cálculo pueda interpretar como fórmula, antepón una comilla simple.
 
 Calcula por indicador los éxitos divididos por las observaciones válidas. Con treinta sesiones observables se espera que al menos veinticuatro logren lanzar sin ayuda externa y dieciocho repitan voluntariamente. Separar por dispositivo y experiencia antes de interpretar diferencias. Si hay un bloqueo, se pierden datos o una compra se descuenta dos veces, detener esa prueba y guardar la secuencia reproducible.
+
+Desde la raíz del proyecto, ejecuta `./docs/beta/Analizar.ps1` para resumir los indicadores. El script lee ambos archivos, separa las tres tareas opcionales y deja el porcentaje vacío cuando faltan observaciones. Acepta `-Directorio` para usar copias locales de los registros. Mantén en el repositorio únicamente las plantillas vacías.
 
 En los casos con mala fluidez, registrar escena, movimiento, tiempo desde el arranque, calentamiento apreciable y FPS del registro del juego. No comparar el pico de un PC con una sesión larga de teléfono. No asumir demanda comercial a partir de esta prueba.

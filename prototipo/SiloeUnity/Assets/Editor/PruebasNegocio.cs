@@ -22,8 +22,14 @@ public static class PruebasNegocio {
         var billar=n.Completar(3,1,false,3);
         n.Validar();
         Ver(billar.xp==18 && billar.primera && n.triunfos==15 && n.diarias==15 && !n.Completar(3,1,false,3).hoy,"bono de billar");
+        var carrera=n.Completar(4,1,false,3);
+        n.Validar();
+        Ver(carrera.xp==18 && n.triunfos==31 && n.diarias==31,"bono de parqués");
         n.monedas=250;
+        n.reputacion=Negocio.Requisito(2)-1;
         Ver(!n.Ampliar(2),"fama insuficiente");
+        n.Completar(1,-1,false,3);
+        Ver(n.Disponible(2),"ampliar con fama exacta");
         for(int i=0;i<6;i++)n.Completar(1,1,true,4);
         int antes=n.monedas;
         Ver(n.Ampliar(2) && n.monedas==antes-220 && !n.Ampliar(3),"último local");

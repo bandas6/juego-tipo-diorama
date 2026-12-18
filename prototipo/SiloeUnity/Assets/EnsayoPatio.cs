@@ -38,15 +38,15 @@ public sealed partial class Tejo {
             Local.letrero=i%Negocio.Nombres.Length;
             VistaPatio();
             yield return new WaitForSeconds(.36f);
-            var destino=i%4==0?EstacionesPatio.Lugar.Sapo:i%4==1?EstacionesPatio.Lugar.Domino:i%4==2?EstacionesPatio.Lugar.Tejo:EstacionesPatio.Lugar.Billar;
+            var destino=i%5==0?EstacionesPatio.Lugar.Sapo:i%5==1?EstacionesPatio.Lugar.Domino:i%5==2?EstacionesPatio.Lugar.Tejo:i%5==3?EstacionesPatio.Lugar.Billar:EstacionesPatio.Lugar.Parques;
             Visitar(destino);
             while(EnMovimiento)yield return null;
-            if(i%4==0)AccionPatio(SelectorMesa((i/4)%3).center,true,true,false);
-            if(i%4==1)AccionPatio(ModalidadMesa((i/4)%2).center,true,true,false);
+            if(i%5==0)AccionPatio(SelectorMesa((i/5)%3).center,true,true,false);
+            if(i%5==1)AccionPatio(ModalidadMesa((i/5)%2).center,true,true,false);
             AccionPatio(PlayButton.center,true,true,false);
             if(mode==Mode.Presentacion)SalirTarima();
             yield return new WaitForSeconds(.52f);
-            if(i%5==0)yield return Captura("Ciclo"+i);
+            if(i%4==0)yield return Captura("Ciclo"+i);
             Patio();
             AbrirCiudad();
             while(entrar!=0)yield return null;
@@ -99,6 +99,51 @@ public sealed partial class Tejo {
         File.WriteAllBytes(archivo,bytes);
         Destroy(tex);
         Debug.Log(archivo);
+    }
+    IEnumerator EnsayoParques(){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception(caso);}
+        var original=JsonUtility.ToJson(liga);
+        for(int local=1;local>=0;local--){
+            AccionPatio(AccesoJuego(4).center,true,true,false);
+            while(EnMovimiento)yield return null;
+            Ver(lugar==EstacionesPatio.Lugar.Parques && placaParques.activeInHierarchy && !piezas.muestra.activeInHierarchy,"Mueble de parqués");
+            if(local==1)AccionPatio(ElegirDos.center,true,true,false);
+            if(local==1)yield return Captura("MesaParques");
+            AccionPatio(PlayButton.center,true,true,false);
+            IniciarParques(311+local);
+            Ver(mode==Mode.Parques && entregar==(local==1),"Abrir parqués");
+            int cambios=0,acciones=0;
+            while(!cierreParques && acciones<1200){
+                if(entregar){AccionCambio(RecibirCelular.center,true);cambios++;}
+                if(pausaParques>0){AnimarParques(1);acciones++;continue;}
+                if(local==1 && acciones==0)yield return Captura("TirarParques");
+                if(!Humano)AccionParques(default,false);
+                else if(parques.Estado==Parques.Fase.Tirar)AccionParques(LanzarDados.center,true);
+                else{
+                    int d=parques.Elegir(out int ficha);
+                    AccionParques(DadoParques(d).center,true);
+                    Ver(dadoActivo==d,"Elegir dado");
+                    if(local==1 && acciones==3)yield return Captura("ElegirParques");
+                    if(local==0 && parques.Tiradas>=12 && parques.Tiradas<17 && parques.Usados==0)yield return Captura("MitadParques");
+                    AccionParques(FichaParques(ficha).center,true);
+                }
+                Ver(pausaParques>0,"El control responde");
+                acciones++;
+            }
+            Ver(cierreParques && parques.EnMeta(parques.Ganador)==2,"Fin de parqués");
+            if(local==1){
+                Ver(cambios>1 && original==JsonUtility.ToJson(liga),"Dos jugadores sin premios");
+                yield return Captura("FinLocalParques");
+            }else{
+                Ver((Local.jugados&16)!=0 && pago.monedas>0,"Premio de parqués");
+                yield return Captura("FinParques");
+            }
+            AccionParques(PlayButton.center,true);
+            Ver(parques.Tiradas==0 && !cierreParques && turn==0,"Revancha de parqués");
+            Patio();
+            Ver(!placaParques.activeInHierarchy && piezas.muestra.activeInHierarchy,"Recoger parqués");
+        }
+        Debug.Log("Parqués jugable OK · cambio, decisiones, CPU, fin, pago y revancha");
     }
     IEnumerator EnsayoBillar(){
         void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
@@ -337,6 +382,7 @@ public sealed partial class Tejo {
         yield return EnsayoRetos();
         yield return EnsayoSala();
         yield return EnsayoBillar();
+        yield return EnsayoParques();
         liga.negocio=viejoNegocio;
         Patio();
         int floresIniciales=decorado.flores;

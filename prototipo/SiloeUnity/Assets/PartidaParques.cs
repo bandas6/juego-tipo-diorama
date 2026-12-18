@@ -1,0 +1,292 @@
+using UnityEngine;
+
+// La placa sobre el mueble de dominó y la vista cenital usan la misma malla.
+// Las fichas se dibujan en la proyección de los centros usados en parques.py.
+public sealed partial class Tejo {
+    GameObject placaParques,peonesParques;
+    Parques parques;
+    int dadoActivo,animado,origenPaso,destinoPaso;
+    float pausaParques,tiempoPaso;
+    string avisoParques;
+    bool leyendoDados,cierreParques;
+    float TamParques=>Mathf.Min(H-314,370);
+    float Celda=>TamParques*1.26f/(13*1.36f);
+    float MedioParques=>(H-109)*.5f;
+    Rect LanzarDados=>Centrar(H-85,323,64);
+    Rect DadoParques(int d)=>new Rect(82+d*126,H-175,110,64);
+    Rect FichaParques(int f)=>new Rect(15+190*f,H-97,180,66);
+    static readonly Vector2[] vueltaParques={
+        new Vector2(0,6),new Vector2(0,5),new Vector2(1,5),new Vector2(2,5),new Vector2(3,5),new Vector2(4,5),
+        new Vector2(5,4),new Vector2(5,3),new Vector2(5,2),new Vector2(5,1),new Vector2(5,0)};
+    void MostrarParques(bool visible){
+        if(!visible){
+            if(placaParques)placaParques.SetActive(false);
+            return;
+        }
+        if(!placaParques){
+            GameObject Montar(string pieza,Transform padre){
+                var obj=new GameObject(pieza){layer=25};
+                obj.transform.SetParent(padre,false);
+                obj.AddComponent<MeshFilter>().sharedMesh=PiezasPatio.Pieza(pieza);
+                var r=obj.AddComponent<MeshRenderer>();
+                r.sharedMaterial=piezas.domino.GetComponent<MeshRenderer>().sharedMaterial;
+                r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                return obj;
+            }
+            placaParques=Montar("TableroParques",piezas.domino.transform);
+            peonesParques=Montar("PeonesParques",placaParques.transform);
+        }
+        court.cam.cullingMask|=1<<25;
+        piezas.muestra.SetActive(false);
+        placaParques.SetActive(true);
+        peonesParques.SetActive(true);
+    }
+    void SobreParques(){
+        var cam=court.cam;
+        float metros=1.36f/TamParques;
+        cam.orthographic=true;cam.orthographicSize=H*.5f*metros;
+        cam.cullingMask=1<<25;
+        cam.transform.SetPositionAndRotation(EstacionesPatio.Tablero+Vector3.up*4+Vector3.forward*((MedioParques-H/2)*metros),Quaternion.Euler(90,0,0));
+    }
+    Vector2 SitioParques(int j,int ficha,int avance){
+        Vector2 punto;
+        if(avance<0)punto=new Vector2(1+ficha*2,2);
+        else if(avance>=Parques.Vuelta)punto=new Vector2(avance-Parques.Vuelta+1,6);
+        else{
+            int indice=Parques.Casilla(0,avance);
+            punto=vueltaParques[indice%11];
+            for(int i=0;i<indice/11;i++)punto=new Vector2(12-punto.y,punto.x);
+        }
+        if(j==1)punto=new Vector2(12,12)-punto;
+        return new Vector2(200,MedioParques)+(punto-new Vector2(6,6))*Celda;
+    }
+    void ReglasParques(){
+        var r=Centrar(Mathf.Max(110,H*.171f),346,48);
+        Card(r,ink,15);Text(r,"DOS FICHAS • LLEGA CON NÚMERO EXACTO",13,gold);
+        Card(Centrar(H*.697f,374,88),ink,15);
+        Title("SACA PARES PARA LIBERAR Y REPETIR",H*.697f-24,14,gold);
+        Title("Elige un dado y luego una ficha. Usa los dos.",H*.697f,12,paper);
+        Title("Captura al caer encima. La estrella protege.",H*.697f+23,12,paper);
+    }
+    void JugarParques(){
+        piezas.Ampliar(0,0);
+        IniciarParques(UnityEngine.Random.Range(1,int.MaxValue));
+    }
+    void IniciarParques(int semilla){
+        mode=Mode.Parques;
+        parques=new Parques(semilla);
+        peonesParques.SetActive(false);
+        SobreParques();
+        sonido.Reiniciar(false);
+        Application.targetFrameRate=30;
+        turn=0;entregar=Dos;
+        leyendoDados=cierreParques=false;
+        animado=-1;pausaParques=0;dadoActivo=0;
+        avisoParques="PARES PARA LIBERAR LA OTRA FICHA";
+    }
+    void EmpezarDados(){
+        leyendoDados=true;
+        pausaParques=.38f;
+        avisoParques="¡QUE SALGAN PARES!";
+        sonido.FichaDomino(false);
+    }
+    void ElegirDado(){
+        dadoActivo=parques.Disponible(0)?0:1;
+    }
+    void MoverPeon(int d,int i){
+        int desde=parques.Avance(turn,i);
+        if(!parques.Mover(d,i))return;
+        origenPaso=desde;destinoPaso=parques.Avance(turn,i);
+        animado=i;tiempoPaso=.078f*(destinoPaso-origenPaso);
+        pausaParques=tiempoPaso+.16f;
+        avisoParques=parques.Corono?"¡FICHA EN LA META!":parques.Capturas>0?"¡CAPTURA! DE VUELTA A CASA":
+            Parques.Seguro(Parques.Casilla(turn,destinoPaso))?"¡EN SEGURO!":parques.Estado==Parques.Fase.Mover?
+            "AHORA USA EL OTRO DADO":parques.Pares?"¡PARES! REPITES TURNO":"TURNO COMPLETO";
+        if(parques.Corono || parques.Capturas>0)pausaParques+=.36f;
+        sonido.FichaDomino(true);
+    }
+    void ConfirmarParques(){
+        animado=-1;
+        if(parques.Estado==Parques.Fase.Terminado){
+            cierreParques=true;
+            if(!Dos)Pagar(4,parques.Ganador==0?1:-1,false);
+            sonido.CelebrarDomino(parques.Ganador==0?jugador:Rival);
+            sonido.musica.Final(parques.EnMeta(0),parques.EnMeta(1));
+            return;
+        }
+        if(turn!=parques.Turno){
+            turn=parques.Turno;
+            entregar=Dos;
+            avisoParques="TIRA LOS DADOS";
+        }
+        ElegirDado();
+    }
+    void AnimarParques(float dt){
+        if(pausaParques<=0)return;
+        pausaParques=Mathf.Max(0,pausaParques-dt);
+        if(pausaParques>0)return;
+        if(leyendoDados){
+            leyendoDados=false;
+            parques.Tirar();
+            sonido.FichaDomino(true);
+            ElegirDado();
+            bool libre=parques.Estado==Parques.Fase.Mover;
+            avisoParques=parques.Salieron?"¡PARES! SALISTE DE CASA":libre?(parques.Pares?"¡PARES! JUEGAS DE NUEVO":"ELIGE DADO Y FICHA"):
+                parques.Intentos>0?"BUSCA PARES • QUEDAN "+(3-parques.Intentos):"SIN MOVIMIENTOS";
+            pausaParques=libre?.46f:.85f;
+            return;
+        }
+        ConfirmarParques();
+    }
+    void AccionParques(Vector2 p,bool down){
+        if(Input.GetKeyDown(KeyCode.Escape) || down && PausaMesa.Contains(p)){
+            if(cierreParques){Patio();return;}
+            paused=true;sonido.Pausar(true);return;
+        }
+        if(cierreParques){
+            if(down && PlayButton.Contains(p))JugarParques();
+            else if(down && BackButton.Contains(p))Patio();
+            return;
+        }
+        if(pausaParques>0){AnimarParques(Mathf.Min(Time.deltaTime,.1f));return;}
+        if(!Humano){
+            if(parques.Estado==Parques.Fase.Tirar)EmpezarDados();
+            else{int d=parques.Elegir(out int i);MoverPeon(d,i);}
+            return;
+        }
+        if(!down)return;
+        if(parques.Estado==Parques.Fase.Tirar){
+            if(LanzarDados.Contains(p))EmpezarDados();
+            return;
+        }
+        for(int i=0;i<2;i++){
+            if(DadoParques(i).Contains(p) && parques.Disponible(i)){
+                dadoActivo=i;avisoParques="TOCA LA FICHA QUE QUIERES MOVER";return;
+            }
+            if(FichaParques(i).Contains(p)){MoverPeon(dadoActivo,i);return;}
+        }
+        for(int i=0;i<2;i++){
+            Vector2 centro=SitioParques(turn,i,parques.Avance(turn,i));
+            if((p-centro).sqrMagnitude<19*19 && parques.Legal(dadoActivo,i)){MoverPeon(dadoActivo,i);return;}
+        }
+    }
+    void MarcadorParques(){
+        for(int j=0;j<2;j++){
+            var r=new Rect(75+j*157,16,147,55);
+            Card(r,turn==j?(j==0?gold:red):uva,15);
+            Dibujo(caras[j==0?jugador:Rival],Cuadro(new Vector2(r.x+26,r.center.y),44),22);
+            var c=turn==0 && j==0?ink:paper;
+            Text(new Rect(r.x+48,r.y+2,93,26),"J"+(j+1)+"  •  "+parques.EnMeta(j)+"/2",15,c);
+            Text(new Rect(r.x+48,r.y+27,93,24),j==0?"AMARILLO":"ROJO",11,c);
+        }
+    }
+    string LeyendaPeon(int i){
+        int actual=parques.Avance(turn,i);
+        if(actual<0)return "EN CASA";
+        if(actual==Parques.Meta)return "EN META";
+        if(!parques.Legal(dadoActivo,i))return "FALTAN "+(Parques.Meta-actual);
+        int paso=parques.Dado(dadoActivo);
+        if(actual+paso==Parques.Meta)return "¡LLEGAS A META!";
+        if(parques.CapturaPosible(dadoActivo,i))return "CAPTURA  +"+paso;
+        if(Parques.Seguro(Parques.Casilla(turn,actual+paso)))return "SEGURO  +"+paso;
+        return "AVANZA "+paso;
+    }
+    void Peones(){
+        if(pausaParques<=0 && Humano){
+            for(int i=0;i<2;i++){
+                if(!parques.Legal(dadoActivo,i))continue;
+                var destino=SitioParques(turn,i,parques.Avance(turn,i)+parques.Dado(dadoActivo));
+                for(int k=0;k<10;k++){
+                    float a=k*Mathf.PI/5+Time.time;
+                    var p=destino+new Vector2(Mathf.Sin(a),Mathf.Cos(a))*Celda*.414f;
+                    Dot(p,2,ink);
+                    Dot(p,1.3f,jade);
+                }
+            }
+        }
+        for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+            int a=parques.Avance(j,i);
+            Vector2 p=SitioParques(j,i,a);
+            float r=Celda*.444f;
+            int cuenta=0,n=0;
+            for(int u=0;u<2;u++)for(int f=0;f<2;f++){
+                if(SitioParques(u,f,parques.Avance(u,f))!=p)continue;
+                if(u*2+f<j*2+i)n++;
+                cuenta++;
+            }
+            if(cuenta>1){
+                r=Celda*(cuenta==2?.329f:.283f);
+                p+=new Vector2(n%2==0?-1:1,cuenta==2?0:n<2?-1:1)*(r*.95f);
+            }
+            if(animado==i && j==turn && !leyendoDados){
+                float t=Mathf.Clamp01((tiempoPaso+.16f-pausaParques)/tiempoPaso)*(destinoPaso-origenPaso);
+                if(t<destinoPaso-origenPaso){
+                    int salto=Mathf.FloorToInt(t);
+                    p=Vector2.Lerp(SitioParques(j,i,origenPaso+salto),SitioParques(j,i,origenPaso+salto+1),t-salto);
+                    p.y-=Mathf.Sin((t-salto)*Mathf.PI)*7;
+                }
+            }
+            bool legal=pausaParques<=0 && Humano && j==turn && parques.Legal(dadoActivo,i);
+            if(legal)Dot(p,r+3,jade);
+            Dot(p+Vector2.up*1.7f,r+1.4f,ink);
+            Dot(p,r+1,ink);Dot(p,r-1,j==0?gold:red);
+            Text(new Rect(p.x-r,p.y-r,r*2,r*2),(i+1).ToString(),Mathf.RoundToInt(r*1.32f),j==0?ink:paper);
+        }
+    }
+    void DadoVista(int d,int valor,bool activo,bool usado){
+        var r=DadoParques(d);
+        Card(r,activo?gold:uva,12);
+        var c=r.center;
+        float s=50;
+        Fill(Cuadro(c,s),usado?apagada:paper,9);
+        if(valor%2==1)Dot(c,3.5f,ink);
+        if(valor<2)return;
+        for(int signo=-1;signo<=1;signo+=2){
+            float a=14*signo;
+            Dot(c+new Vector2(a,a),3.5f,ink);
+            if(valor>=4)Dot(c+new Vector2(a,-a),3.5f,ink);
+            if(valor==6)Dot(c+new Vector2(a,0),3.5f,ink);
+        }
+    }
+    void PintarParques(){
+        Card(PausaMesa,ink);
+        if(cierreParques){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}
+        else for(int i=0;i<2;i++)Fill(new Rect(30+i*12,30,6,22),paper,1);
+        MarcadorParques();
+        float tope=MedioParques-TamParques*.5f;
+        if(tope>124){
+            Title("PARQUÉS   •   TIRADA "+Mathf.Max(1,parques.Tiradas),.5f*(tope+74),16,gold);
+            if(!cierreParques && parques.Estado==Parques.Fase.Mover && Humano && pausaParques<=0)
+                Title("LOS CÍRCULOS MARCAN A DÓNDE LLEGAS",MedioParques+TamParques*.5f+26,12,paper);
+        }
+        Peones();
+        if(cierreParques){
+            Card(Centrar(H*.643f,350,128),ink,16);
+            Title("¡GANÓ J"+(parques.Ganador+1)+"!",H*.643f-33,23,gold);
+            Title("PARQUÉS • "+parques.Tiradas+" TIRADAS",H*.643f,16,paper);
+            Title(Dos?"PARTIDA LOCAL • SIN PREMIOS":Recibo,H*.643f+32,14,gold);
+            Button(PlayButton,"REVANCHA",gold);
+            Button(BackButton,"MI PATIO",uva,16);
+            return;
+        }
+        bool mover=parques.Estado==Parques.Fase.Mover;
+        Title(avisoParques,H-192,14,gold);
+        if(leyendoDados || mover || pausaParques>0){
+            for(int i=0;i<2;i++)DadoVista(i,leyendoDados?1+(i*3+(int)(Time.time*18))%6:parques.Dado(i),
+                mover && !leyendoDados && dadoActivo==i,!leyendoDados && (parques.Usados&(1<<i))!=0);
+            if(mover && Humano && animado<0 && !leyendoDados){
+                for(int i=0;i<2;i++){
+                    var r=FichaParques(i);
+                    bool legal=parques.Legal(dadoActivo,i);
+                    Card(r,legal?jade:uva,13);
+                    Text(new Rect(r.x,r.y+4,r.width,29),"FICHA "+(i+1),16,paper);
+                    Text(new Rect(r.x,r.y+31,r.width,29),LeyendaPeon(i),13,legal?gold:paper);
+                }
+            }else Title(Humano?"JUEGA J"+(turn+1):Nombres[Rival]+" JUEGA",H-61,16,paper);
+        }else{
+            Title(Humano?"J"+(turn+1)+" • "+Nombres[turn==0?jugador:Rival]:"TURNO DE "+Nombres[Rival],H-143,17,paper);
+            Button(LanzarDados,Humano?"TIRAR DADOS":"PENSANDO...",Humano?gold:uva,20);
+            Title("LAS ESTRELLAS SON SEGUROS",H-25,12,paper);
+        }
+    }
+}

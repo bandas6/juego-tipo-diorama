@@ -4,7 +4,7 @@ using UnityEngine;
 // comparten el mismo espacio 3D incluso cuando el jugador gira el patio.
 public static class EstacionesPatio {
     public const int Capa=28;
-    public enum Lugar { Patio, Tejo, Sapo, Domino, Vitrina, Billar }
+    public enum Lugar { Patio, Tejo, Sapo, Domino, Vitrina, Billar, Parques }
     static readonly Vector3 caja=new Vector3(-1.23f,.67f,.446f);
     public static readonly Vector3 BaseSapo=new Vector3(2.283f,.046f,.661f);
     public static readonly Quaternion GiroSapo=Quaternion.Euler(0,.128f*Mathf.Rad2Deg,0);
@@ -32,7 +32,7 @@ public static class EstacionesPatio {
         return Lugar.Patio;
     }
     public static void Encuadrar(Camera cam,Lugar sitio,float avance,float giro,float giroDetalle,bool taller=false,int nivel=0){
-        bool vitrina=sitio==Lugar.Vitrina,domino=sitio==Lugar.Domino || sitio==Lugar.Billar;
+        bool vitrina=sitio==Lugar.Vitrina,domino=sitio==Lugar.Domino || sitio==Lugar.Parques || sitio==Lugar.Billar;
         cam.cullingMask=(1<<Exhibicion) | (vitrina && avance>=1?0:1<<Capa);
         cam.orthographic=true;
         bool esTejo=sitio==Lugar.Tejo;
@@ -48,7 +48,7 @@ public static class EstacionesPatio {
         if(nivel>0){
             ancho=Mathf.Max(ancho,(nivel==1?14.38f:16.91f)+.037f*Mathf.Abs(giro));
         }
-        float cerca=vitrina?3.59f:sitio==Lugar.Billar?4.14f:domino?3.78f:esTejo?5.25f:2.73f;
+        float cerca=vitrina?3.59f:sitio==Lugar.Billar?4.14f:sitio==Lugar.Parques?2.62f:domino?3.78f:esTejo?5.25f:2.73f;
         float escala=ancho*Mathf.Pow(cerca/ancho,f);
         cam.orthographicSize=escala/(2*cam.aspect);
         float centro=taller?(espacio*.5f+76)/alto:Mathf.Lerp(.422f,vitrina?.387f:esTejo?.396f:.446f,f);

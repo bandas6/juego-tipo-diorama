@@ -70,6 +70,16 @@ Para regenerar las maquetas desde la raíz del repositorio, ejecutar con Blender
 
 La opción `--boceto` guarda pruebas de menor resolución en `prototipo/SiloeUnity/Logs/Patios`. La opción `--guardar` omite el render.
 
+## Tablero de parqués
+
+`Parques.blend` contiene el tablero pintado y los cuatro peones de muestra. La placa se monta sobre la mesa de Club. En la vista cenital se conserva esa placa de Blender y se proyectan los indicadores y las fichas numeradas desde el motor. La cuadrícula de 13 × 13 ocupa 1,26 m. El primer cuadrante se prolonga por rotación hasta formar el circuito de 44 casillas. Las entradas de cada persona están separadas por 22 posiciones.
+
+Para volver a exportar desde la raíz del proyecto, guarda antes los retoques manuales.
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/parques.py
+```
+
 ## Mesa de tres bandas
 
 `Billar.blend` contiene el mueble sin troneras, el taco, las tres bolas y la sombra reutilizable. El paño mide 2,84 × 1,42 m y está a 0,80 m del suelo. La malla se exporta por piezas. El origen queda centrado en el piso y el eje largo es X. La cámara superior de Unity presenta ese eje en vertical. La misma geometría aparece en la vista del patio y durante la partida.
