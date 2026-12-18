@@ -7,10 +7,45 @@ public sealed class Cali {
     const int Capa=30;
     public const float Alto=580;
     const float Pendiente=.62f,Vista=530,Centro=240;
+    // El encuadre se prolonga hacia el norte. Mantener el borde sur para que
+    // las etiquetas y los personajes conserven su posición sobre la maqueta.
+    static float AltoCali(float alto)=>Mathf.Clamp(alto,512,680);
+    static float Altura(float proporcion)=>proporcion*400*Screen.height/Screen.width;
+    public static float Pantalla(float y,float alto)=>alto*(1-(1-y/Alto)*Vista/AltoCali(alto));
+    public static float Plano(float y,float alto)=>Alto*(1-(1-y/alto)*AltoCali(alto)/Vista);
     static readonly Quaternion giro=Quaternion.LookRotation(new Vector3(0,-Pendiente,Mathf.Sqrt(1-Pendiente*Pendiente)));
     readonly GameObject ciudad;
     readonly Camera cam;
     public Transform Maqueta=>ciudad.transform;
+    public static Vector3 Parada(float x,float s)=>new Vector3(x,0,s/Pendiente)-giro*Vector3.forward*180;
+    public void Apoyos(Vector3[] pies){
+        const int lados=16;
+        var vertices=new Vector3[(lados+1)*pies.Length];
+        var color=new Color32[vertices.Length];
+        var caras=new int[3*lados*pies.Length];
+        for(int i=0;i<pies.Length;i++){
+            int k=i*(lados+1);
+            vertices[k]=pies[i]+giro*Vector3.forward*12;
+            color[k]=new Color32(35,17,45,0);
+            for(int j=0;j<lados;j++){
+                float a=2*Mathf.PI*j/lados;
+                vertices[k+j+1]=vertices[k]+giro*new Vector3(18*Mathf.Cos(a),4*Mathf.Sin(a),0);
+                color[k+j+1]=new Color32(65,36,59,0);
+                int t=(i*lados+j)*3;
+                caras[t]=k;caras[t+1]=k+1+j;caras[t+2]=k+1+(j+1)%lados;
+            }
+        }
+        var m=new Mesh{name="Sombras de parada",vertices=vertices,colors32=color,triangles=caras};
+        m.UploadMeshData(true);
+        var go=new GameObject(m.name);
+        go.transform.SetParent(Maqueta,false);
+        go.layer=Capa;
+        go.AddComponent<MeshFilter>().sharedMesh=m;
+        var r=go.AddComponent<MeshRenderer>();
+        r.shadowCastingMode=ShadowCastingMode.Off;
+        r.receiveShadows=false;
+        r.sharedMaterial=tinta;
+    }
     public static Mesh Leer(byte[] datos){
         using(var r=new BinaryReader(new MemoryStream(datos))){
             if(r.ReadUInt32()!=0x314c4143)throw new InvalidDataException("Versión de Cali");
@@ -87,15 +122,23 @@ public sealed class Cali {
         Conducir(t);
     }
     public void Mostrar(float proporcion,float acercamiento=0){
-        Encuadrar(proporcion,400*(1-acercamiento),Vista*(1-acercamiento),0,Centro,0);
+        float h=AltoCali(Altura(proporcion));
+        Encuadrar(proporcion,400*(1-acercamiento),h*(1-acercamiento),0,Centro+(h-Vista)*.5f,0);
     }
-    public void Recorrer(float proporcion,float t,float puerta=0){
+    public void Recorrer(float proporcion,float t,float puerta=0,float despeje=0){
         float arco=Mathf.Sin(t*Mathf.PI);
         float zoom=1-.53f*puerta;
-        float compacto=1-Mathf.InverseLerp(325,520,proporcion*400*Screen.height/Screen.width);
-        float llegada=Mathf.Lerp(735+16*compacto,719,puerta);
-        Encuadrar(proporcion,(400-32*t+32*arco)*zoom,(Vista-(34+110*compacto)*t+100*arco)*zoom,
-            -18*arco,Mathf.Lerp(Centro,llegada,t),t);
+        float alto=Altura(proporcion)-despeje;
+        float h=AltoCali(alto);
+        float pueblo=Mathf.Clamp(alto*.92f,412,638);
+        float llegada=Mathf.Lerp(735+16*(1-Mathf.InverseLerp(325,520,alto)),719,puerta);
+        // El deslizamiento se mide desde el borde superior, para que al retirar el
+        // panel la cámara no invierta la marcha. Dejar las últimas casas de Cali en cuadro.
+        float altura=Mathf.Lerp(h,pueblo,t)+despeje;
+        float norte=Mathf.Lerp(Centro-Vista*.5f+h,llegada+pueblo*.5f,t);
+        float centro=norte-(altura-despeje*(1-t)*(1-t))*.5f;
+        Encuadrar(proporcion,(400-32*t+32*arco)*zoom,altura*zoom,
+            -18*arco,Mathf.Max(centro,altura*.5f-142),t);
     }
     static readonly Vector2[] destinos={
         new Vector2(-107,126),new Vector2(116,225),new Vector2(-104,348),new Vector2(130,95)
@@ -104,8 +147,9 @@ public sealed class Cali {
         float t=Mathf.SmoothStep(0,1,avance);
         float abrir=Mathf.SmoothStep(0,1,avance/.76f);
         float factor=1-.70f*t;
-        var punto=Vector2.Lerp(new Vector2(0,Centro),destinos[destino],t);
-        Encuadrar(Mathf.Lerp(proporcion,1,abrir),400*factor,Mathf.Lerp(Vista,alto,abrir)*factor,
+        float h=AltoCali(Altura(proporcion));
+        var punto=Vector2.Lerp(new Vector2(0,Centro+(h-Vista)*.5f),destinos[destino],t);
+        Encuadrar(Mathf.Lerp(proporcion,1,abrir),400*factor,Mathf.Lerp(h,alto,abrir)*factor,
             punto.x,punto.y+15*Mathf.Sin(Mathf.PI*t),0);
     }
     public void Ocultar(){

@@ -35,15 +35,13 @@ public sealed partial class Tejo {
         LigaDomino.Sentar(parejaCali,jugador,Rival,zona,actual);
         float lado=tam*.72f;
         for(int i=0;i<2;i++){
-            var centro=new Vector2(37+i*35,y-10+i*19);
+            var centro=new Vector2(28+i*28,y-6+i*12);
             Dot(centro,lado*.49f,ink);
             Dibujo(medallas[parejaCali[1+2*i]],Cuadro(centro,lado));
         }
-        Text(new Rect(103,y-41,189,24),"COPA "+barrios[zona]+"  •  "+(actual+1)+"/5",12,gold);
         string pareja=Nombres[parejaCali[1]]+" Y "+Nombres[parejaCali[3]];
-        Text(new Rect(100,y-19,192,34),pareja,pareja.Length>23?10:pareja.Length>17?11:14,paper);
-        string cuenta=RutaEnMapa.Continuar?RutaEnMapa.Avance:SeguirMesa?RutaEnMapa.nuestro+" A "+RutaEnMapa.rivales:"GANA 2 MANOS";
-        Text(new Rect(96,y+16,292,23),"CON "+Nombres[parejaCali[2]]+"  •  "+cuenta,RutaEnMapa.Continuar?11:12,gold);
+        string cuenta=RutaEnMapa.Continuar?RutaEnMapa.Avance:SeguirMesa?RutaEnMapa.nuestro+" A "+RutaEnMapa.rivales:"CON "+Nombres[parejaCali[2]];
+        DatosParada(y,pareja,cuenta,actual);
     }
     void RutaDeDomino(){
         Dibujo(Arte("fondo"),new Rect(0,0,400,H));

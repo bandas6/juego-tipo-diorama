@@ -13,10 +13,10 @@ public sealed partial class Tejo {
     Pasaporte Libreta=>juegoGira==2?liga.pasaporteDomino:juegoGira==0?liga.pasaporteTejo:liga.pasaporte;
     bool EnGira=>escalaViaje>=0;
     bool EstadioSapo=>EnGira || EnCopaSapo || (retoIndividual && juegoPostal==1);
-    float PieViaje=>Mathf.Clamp(H*.335f,232,292)+42;
+    float PieViaje=>EnSalento?PanelCali+SelectorH:Mathf.Clamp(H*.335f,232,292)+42;
     float AlturaViaje=>H-PieViaje;
     Rect EscalaViaje(int i)=>new Rect(13+i*126,AlturaViaje+10,120,52);
-    Rect SalidaViaje=>Centrar(H-(viendoRecuerdo?61:103),348,62);
+    Rect SalidaViaje=>EnSalento && !viendoRecuerdo?JugarZona:Centrar(H-(viendoRecuerdo?61:103),348,62);
     Rect RegresarCali=>new Rect(10,17,64,48);
     Rect SiguienteEscala=>Centrar(H*.819f,327,57);
     Rect RepetirCiudad=>new Rect(17,H*.935f-24,171,48);

@@ -23,14 +23,14 @@ const logs=path.resolve(__dirname,'../../../prototipo/SiloeUnity/Logs/RutaVertic
    await p.click('#go')
    const r=await p.locator('main').boundingBox()
    if(width>600){
-    await p.mouse.move(width/2,r.y+r.height*.8)
+    await p.mouse.move(width/2,r.y+r.height*.2)
     await p.mouse.down()
-    await p.mouse.move(width/2,r.y+r.height*.36,{steps:7})
+    await p.mouse.move(width/2,r.y+r.height*.64,{steps:7})
     await p.mouse.up()
    }else{
     const c=await p.context().newCDPSession(p)
-    await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:width*.5,y:r.y+r.height*.8}]})
-    await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:width*.5,y:r.y+r.height*.36}]})
+    await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:width*.5,y:r.y+r.height*.2}]})
+    await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:width*.5,y:r.y+r.height*.64}]})
     await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
     await p.locator('nav button').last().click()
    }

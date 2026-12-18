@@ -20,9 +20,39 @@ public sealed partial class Tejo {
         ElegirCopa(0);
         yield return Captura("RutaInicio");
         Ver(cantidadDuelos==0 && modoMapa(),"perfil nuevo");
+        Ver(MapaH>=H*.62f && JugarZona.height>=48 && JuegoCali(0).height>=44,"panel compacto");
+        for(int i=0;i<4;i++){
+            var v=court.cam.WorldToViewportPoint(Grada.Vecinos.Centro(i,court.cam));
+            var p=new Vector2(v.x*400,(1-v.y)*MapaH);
+            Ver(ParadaEn(p)==i && p.y>73 && p.y<MapaH-6,"personaje de parada "+i);
+            if(i==3)continue;
+            AccionCiudad(p,true);AccionCiudad(p,false,true);
+            Ver(zona==i && !recorriendo,"tocar personaje "+i);
+        }
+        yield return Captura("RutaBloqueada");
+        zona=0;
+        int miId=jugador;
+        for(int j=0;j<3;j++){
+            juegoCali=j;
+            for(int id=0;id<LigaSiloe.Total;id++){
+                jugador=id;
+                zona=id%3;
+                AnimarParadas();
+                Ver(vecinos.Identidad(3)==jugador && vecinos.Identidad(zona)==RivalParada(zona,DuelosCali),"jugador y rival de la parada");
+                int vistos=0;
+                for(int k=0;k<6;k++){
+                    int bit=1<<vecinos.Identidad(k);
+                    Ver((vistos&bit)==0,"identidades diferentes");
+                    vistos|=bit;
+                }
+            }
+        }
+        jugador=miId;zona=0;juegoCali=0;
+        AnimarParadas();
+        Debug.Log("Paradas OK · seis identidades y tres copas");
         bool modoMapa()=>mode==Mode.Ciudad && entrar==0 && panelRuta==PanelRuta.Mapa;
         Ver(TodasCopas.yMax<=H && FilaMenu(4).height>=48 && VerRivales.yMax<JugarZona.y,"controles separados");
-        var barrio=rotulos[1];barrio.y*=MapaH/Cali.Alto;
+        var barrio=rotulos[1];barrio.y=Cali.Pantalla(barrio.y,MapaH);
         AccionCiudad(barrio,true);
         Ver(zona==0,"esperar a soltar");
         AccionCiudad(barrio+new Vector2(0,22),false);
@@ -31,16 +61,20 @@ public sealed partial class Tejo {
         AccionCiudad(barrio,true);AccionCiudad(barrio,false,true);
         Ver(zona==1 && !Disponible,"tocar Alameda");
         Tocar(JugarZona);
-        var inicio=new Vector2(185,MapaH*.85f);
+        float AlturaEnPantalla(int i)=>(1-court.cam.WorldToViewportPoint(Grada.Vecinos.Centro(i,court.cam)).y)*court.cam.rect.height*AltoPantalla;
+        var inicio=new Vector2(185,MapaH*.4f);
+        float iglesia=AlturaEnPantalla(2);
         AccionCiudad(inicio,true);
-        AccionCiudad(inicio-Vector2.up*(MapaH*.2f),false);
+        AccionCiudad(inicio+Vector2.up*(MapaH*.2f),false);
+        Ver(AlturaEnPantalla(2)>iglesia+35,"el barrio sigue al dedo hacia abajo");
         Ver(recorriendo && tramo>.2f && tramo<.4f && modoMapa(),"seguimiento sobre el puente");
+        Ver(court.cam.rect.height>.99f,"viaje a pantalla completa");
         yield return Captura("RutaPuente");
         AccionCiudad(inicio,false,true);
         while(ajustando)yield return null;
         Ver(!recorriendo && modoMapa() && zona==0,"invertir el arrastre");
         AccionCiudad(inicio,true);
-        AccionCiudad(inicio-Vector2.up*90,false);
+        AccionCiudad(inicio+Vector2.up*90,false);
         InterrumpirGesto();
         Ver(!gestoRuta && !recorriendo && modoMapa(),"cancelar por foco");
         var flecha=PistaSiguiente.center;
@@ -48,15 +82,33 @@ public sealed partial class Tejo {
         Ver(ajustando,"salir por la señal");
         while(ajustando)yield return null;
         Ver(CalleSalento,"llegada por la señal");
+        var cielo=new Vector2(104,AlturaViaje*.83f);
+        float plaza=AlturaEnPantalla(4);
+        AccionViaje(cielo,true);
+        AccionViaje(cielo-Vector2.up*80,false);
+        Ver(AlturaEnPantalla(4)<plaza-30,"el pueblo sigue al dedo hacia arriba");
+        AccionViaje(cielo-Vector2.up*AlturaViaje*.75f,false);
+        Ver(recorriendo && tramo==0 && court.cam.rect.height>.99f,"sostener el regreso a pantalla completa");
+        yield return Captura("RutaRegreso");
+        InterrumpirGesto();
+        Ver(CalleSalento && !recorriendo,"retomar la parada de Salento");
         AccionViaje(RegresarCali.center,true);
         Ver(ajustando,"volver por la señal");
         while(ajustando)yield return null;
         Ver(modoMapa(),"retorno por la señal");
-        Deslizar(-95);
+        Deslizar(95);
         while(ajustando)yield return null;
         Ver(EnSalento && !dentroZaguan,"llegar al pueblo");
         while(llegadaViaje>0)yield return null;
         yield return Captura("SalentoPueblo");
+        Ver(vecinos.Identidad(4)==Grada.Ines && vecinos.Identidad(5)==Grada.Nico,"bienvenida de Inés y Nico");
+        // Adelantar el reloj local a 30 Hz hasta cubrir varios relevos de ambos anfitriones.
+        for(int f=0;f<450;f++)vecinos.Mostrar(paradas,court.cam,1f/30,zona,1,false);
+        Debug.Log("Saludos de Salento OK · 15 segundos de Inés y Nico");
+        for(int i=4;i<=5;i++){
+            var v=court.cam.WorldToViewportPoint(Grada.Vecinos.Centro(i,court.cam));
+            Ver(PuertaSalento.Contains(new Vector2(v.x*400,(1-v.y)*AlturaViaje)),"acceso desde el anfitrión "+i);
+        }
         Ver(court.cam.orthographic && court.cam.cullingMask==1<<30,"diorama de Salento");
         AccionViaje(PuertaSalento.center,true);AccionViaje(PuertaSalento.center,false,true);
         Ver(dentroZaguan && mode==Mode.Viaje,"entrar bajo el balcón");
@@ -64,34 +116,34 @@ public sealed partial class Tejo {
         yield return Captura("SalentoPatio");
         Ver(!court.cam.orthographic && court.cam.cullingMask!=1<<30,"cámara de la cancha");
         yield return EnsayarSalento();
-        Deslizar(-95);
+        Deslizar(95);
         Ver(escalaViaje==0 && mode==Mode.Viaje,"ir a Medellín");
         yield return Captura("RutaEscala");
         AccionViaje(PieCali(0).center,true);
         Ver(panelRuta==PanelRuta.Juegos,"catálogo en visita");
         AccionViaje(Volver.center,true);
         Ver(escalaViaje==0 && panelRuta==PanelRuta.Mapa,"volver a la visita");
-        Deslizar(-170);
+        Deslizar(170);
         Ver(escalaViaje==1,"una parada");
-        Deslizar(-130);Deslizar(-150);
+        Deslizar(130);Deslizar(150);
         Ver(escalaViaje==2 && mode==Mode.Viaje,"fin de ruta");
-        Deslizar(130);Deslizar(130);Deslizar(130);Deslizar(130);
+        Deslizar(-130);Deslizar(-130);Deslizar(-130);Deslizar(-130);
         while(ajustando)yield return null;
         Ver(modoMapa() && zona==0,"volver por gesto");
         int antes=preferenciasVista;
         preferenciasVista|=1;
-        Deslizar(-90);
-        Ver(CalleSalento && !recorriendo,"llegar con cámara estable");
         Deslizar(90);
+        Ver(CalleSalento && !recorriendo,"llegar con cámara estable");
+        Deslizar(-90);
         Ver(modoMapa() && !recorriendo,"regresar con cámara estable");
         preferenciasVista=antes;
         revelar=0;
         for(int juego=1;juego<=2;juego++){
             ElegirCopa(juego);
-            Deslizar(-140);
+            Deslizar(140);
             while(ajustando)yield return null;
             Ver(CalleSalento && juegoGira==juego && viajeTejo,"parada en Salento");
-            Deslizar(100);
+            Deslizar(-100);
             while(ajustando)yield return null;
             Ver(modoMapa() && juegoCali==juego,"conservar la copa al volver");
         }
@@ -109,7 +161,7 @@ public sealed partial class Tejo {
         liga.Actual(jugador,0).Registrar(6,3,1);
         BuscarDuelos();
         yield return Captura("RutaContinuar");
-        Deslizar(-90);
+        Deslizar(90);
         while(ajustando)yield return null;
         AccionViaje(BotonDuelos.center,true);
         Ver(verDuelos && mode==Mode.Viaje,"continuar en una visita");

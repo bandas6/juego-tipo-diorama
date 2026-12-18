@@ -18,7 +18,7 @@ Para regenerar la variante jugable desde la raíz del repositorio, ejecuta el co
 
 Estas cuatro maquetas de Blender exploran cómo elegir dónde jugar mientras se viaja por Colombia. Reutilizan la ciudad de Cali y la plaza de Salento del proyecto. Las distancias son ilustrativas. El comparador reproduce fotogramas renderizados. Las estrellas y los números ensayan posibles accesos y no representan partidas, premios ni desbloqueos de la beta.
 
-En el navegador, arrastra hacia arriba para salir de Cali y hacia abajo para volver. También puedes usar la barra o reproducir el recorrido. En pantallas pequeñas, cambia de letra durante el viaje para comparar el mismo punto de la animación. En escritorio se ven las cuatro a la vez.
+En el navegador, arrastra hacia abajo para salir de Cali y hacia arriba para volver. También puedes usar la barra o reproducir el recorrido. En pantallas pequeñas, cambia de letra durante el viaje para comparar el mismo punto de la animación. En escritorio se ven las cuatro a la vez.
 
 | Propuesta | Qué observar | Archivos |
 | --- | --- | --- |

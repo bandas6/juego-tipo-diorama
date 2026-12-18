@@ -3,7 +3,7 @@ using UnityEngine;
 public sealed partial class Tejo {
     bool EnSalento=>escalaViaje==Pasaporte.Salento;
     bool dentroZaguan;
-    Rect PuertaSalento=>new Rect(68,Mathf.Max(123,AlturaViaje*.5f-100),264,158);
+    Rect PuertaSalento=>new Rect(60,Mathf.Max(123,AlturaViaje*.5f-93),280,178);
     Rect VolverCalle=>new Rect(291,17,93,48);
     void EntrarZaguan(){
         dentroZaguan=true;
@@ -34,18 +34,20 @@ public sealed partial class Tejo {
             if(opacidad>0)Fill(new Rect(0,-margenUI.y,400,AlturaViaje+margenUI.y),new Color(ink.r,ink.g,ink.b,opacidad));
         }
         if(dentroZaguan)Button(VolverCalle,"CALLE",ink,14);
+        var matriz=GUI.matrix;
+        GUI.matrix=matriz*Matrix4x4.Translate(Vector3.up*Despeje);
         Fill(new Rect(0,AlturaViaje-4,400,PieViaje+28),gold,23);
         Fill(new Rect(0,AlturaViaje,400,PieViaje+25),ink,22);
-        float y=AlturaViaje+(PieViaje-191)*.5f;
-        Dibujo(medallas[Grada.Ines],Cuadro(new Vector2(61,y),Mathf.Min(88,PieViaje-200)));
-        Text(new Rect(109,y-37,273,22),"TEJO  •  VISITA DE 5 RONDAS",14,gold);
-        Text(new Rect(109,y-17,273,33),"EL ZAGUÁN DE INÉS",21,paper);
-        Text(new Rect(103,y+15,287,22),dentroZaguan?"INÉS DEFIENDE LA MANO":"CON INÉS Y NICO",13,paper);
-        var info=Centrar(H-169,364,44);
+        float y=AlturaViaje+35;
+        Dibujo(medallas[Grada.Ines],Cuadro(new Vector2(51,y),62));
+        Text(new Rect(84,y-24,299,20),"TEJO  •  5 RONDAS",13,gold);
+        Text(new Rect(84,y-4,299,28),"EL ZAGUÁN DE INÉS",19,paper);
+        var info=Centrar(H-141,362,32);
         Fill(info,uva,13);
         Text(info,Local.victoriasSalento==0?"GANA EL LETRERO «EL ZAGUÁN»":"RÉCORD  "+Local.marcaSalento+"   •   VICTORIAS  "+Local.victoriasSalento,14,gold);
         Button(SalidaViaje,!dentroZaguan?"ENTRAR AL PATIO":llegadaViaje>0?"AL PATIO...":"JUGAR TEJO CON INÉS",gold,19);
         PintarPieRuta();
+        GUI.matrix=matriz;
     }
     void ResultadoSalento(){
         float y=H*.653f;

@@ -63,7 +63,7 @@ public sealed partial class Tejo {
         Ver(mapaDomino && zona==0 && Disponible && DatosLocales.GetInt(ClaveJuego)==2,"tercera modalidad");
         yield return Captura("MapaDomino");
         for(int i=1;i<=2;i++){
-            var p=rotulos[i];p.y*=MapaH/Cali.Alto;
+            var p=rotulos[i];p.y=Cali.Pantalla(p.y,MapaH);
             AccionCiudad(p,true);AccionCiudad(p,false,true);
             Ver(zona==i && !Disponible && !Abierto(3),"zona bloqueada");
             if(i==1)yield return Captura("DominoCerrado");
@@ -100,7 +100,7 @@ public sealed partial class Tejo {
             LigaMesa.Actual(jugador,i-1).copas=1;
             var r=LigaMesa.Actual(jugador,i);
             r.victorias=i==1?2:4;r.nuestro=1;
-            var p=rotulos[i];p.y*=MapaH/Cali.Alto;
+            var p=rotulos[i];p.y=Cali.Pantalla(p.y,MapaH);
             AccionCiudad(p,true);AccionCiudad(p,false,true);
             Ver(Disponible && zona==i && SeguirMesa && DuelosCali==r.victorias,"avance por barrio");
             yield return Captura("CaliMesa"+i);

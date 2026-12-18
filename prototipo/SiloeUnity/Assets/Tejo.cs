@@ -57,6 +57,7 @@ public sealed partial class Tejo : MonoBehaviour {
         PresentarJuego();
         sonido=new Sonidos(court.cam.gameObject);
         ciudad=new Cali(transform,court.cam);
+        vecinos=new Grada.Vecinos(court.grada,ciudad);
         piezas=new PiezasPatio(transform,ciudad.Maqueta);
         decorado=Decoracion.Cargar(liga.copas,liga.copasPlaza,liga.copasTerraza);
         AbrirCiudad();
@@ -383,6 +384,10 @@ public sealed partial class Tejo : MonoBehaviour {
         if(viendoArgollas){EncuadrarArgollas();return;}
         relojBarrio+=Time.deltaTime;
         Shader.SetGlobalFloat(TiempoBarrio,relojBarrio);
+        if(ciudad.Maqueta.gameObject.activeSelf && (mode==Mode.Ciudad || CalleSalento || (mode==Mode.Viaje && EnSalento))){
+            AnimarParadas();
+            return;
+        }
         if(mode==Mode.Ciudad || mode==Mode.Liga || mode==Mode.Vitrina)return;
         if(mode==Mode.Viaje){
             court.grada.Espera(Time.deltaTime,false);

@@ -1,10 +1,28 @@
 # Una ruta vertical entre ciudades, pueblos y corregimientos
 
+## Paradas con personajes
+
+**Beta 9FC3D293 en el 2201117TL** · [Vídeo de 17 segundos sin audio](../prototipo/SiloeUnity/capturas/club/Paradas-Android.mp4) · [Fotogramas de Cali, el puente y Salento](../prototipo/SiloeUnity/capturas/club/Paradas-Android.png)
+
+En el teléfono de 1080 × 2400, el borde superior del panel de Cali pasó del píxel 1484 al 1772. El mapa ganó 288 píxeles de altura, un 19,4 %. En diez trayectos consecutivos entre ambas paradas, Unity registró 323 cuadros en 10,792 segundos de movimiento, unos 29,9 FPS. Hubo gestos adicionales a los enviados por ADB. La muestra describe el movimiento del mapa y no permite comparar tiempos de gestos idénticos. La grabación tiene su propia frecuencia de captura.
+
+En una prueba anterior, al alternar saludos faltaba el gesto de Nico. La tabla exige ahora una entrada por personaje, incluido Nico. La prueba de navegación simula 450 cuadros de estancia en Salento. Los registros de la nueva beta no mostraron excepciones durante los diez trayectos. Los tres duelos pendientes y el récord de Salento siguieron visibles.
+
+En Cali, toca el personaje o el rótulo de un barrio para seleccionarlo. El anfitrión del barrio elegido corresponde al próximo duelo de tejo o sapo, o al primer rival de la pareja de dominó. Si dos barrios coinciden en el mismo rival, la parada secundaria muestra otro personaje de esa copa. El personaje del jugador espera en Mi Patio. En Salento, la fachada azul, Inés y Nico dan acceso al patio.
+
+El mapa presenta una señal de progreso durante el viaje. El panel se aparta mientras el campero cruza el puente y vuelve a su sitio al llegar o al deshacer el gesto. En las dos paradas ocupa 226 puntos en la escala de 400 de ancho. El botón principal conserva 50 de alto. El encuadre deja ver más terreno en las pantallas altas y la detección de toques sigue la proyección de la cámara.
+
+[VecinosRuta.cs](../prototipo/SiloeUnity/Assets/VecinosRuta.cs) coordina la selección de personajes y sus reacciones. La malla, las texturas y los clips proceden de la grada de cada partida. Los huesos y expresiones de las figuras del mapa se animan por separado. Con Cámara estable se omiten los saludos y el viaje animado.
+
+Las pruebas de Unity a 480 × 720 y 480 × 1025 verificaron las tres copas con 16 protagonistas, el desplazamiento del paisaje en el sentido del dedo, los saludos alternos de Inés y Nico durante 15 segundos simulados, el acceso a cada parada, la ausencia de personajes repetidos, el movimiento del panel y el regreso desde el patio de Inés. Para repetirlas, ejecuta `./Verificar.ps1 -Prueba Navegacion` en `prototipo/SiloeUnity`.
+
+## Primera integración del recorrido
+
 **Beta FEE27E6D · De patio en patio.** El tramo de Cali a Salento usa la [propuesta D con el puente de la C](../arte/blender/ruta-vertical/README.md). El campero sigue el dedo por la misma curva con que Blender construye la carretera. El mapa y el vehículo se dibujan en 3D en Unity. Los rótulos de los barrios y las acciones corresponden a la partida local.
 
 ![Cali, puente, Salento y patio de Inés en el 2201117TL](../prototipo/SiloeUnity/capturas/club/RutaD-Android.png)
 
-Desliza hacia arriba en Cali o hacia abajo en la calle de Salento. Mantén el dedo quieto para observar el paisaje. Si vuelves al punto de partida antes de soltar, la cámara regresa al origen. Tocar la señal **Salento** o el botón **Cali** completa el recorrido. En Salento, toca la fachada azul para pasar al patio de Inés. **Cámara estable** omite los desplazamientos. **Viajar** conserva los saltos directos.
+Arrastra hacia abajo en Cali para descubrir Salento. En la calle de Salento, arrastra hacia arriba para volver a Cali. El paisaje sigue al dedo y la cámara recorre la ruta en sentido contrario. Mantén el dedo quieto para observar el paisaje. Si vuelves al punto de partida antes de soltar, la cámara regresa al origen. Tocar la señal **Salento** o el botón **Cali** completa el recorrido. En Salento, toca la fachada azul para pasar al patio de Inés. **Cámara estable** omite los desplazamientos. **Viajar** conserva los saltos directos.
 
 El recorrido continuo cubre el primer tramo. Medellín, Bogotá y Cartagena conservan las transiciones por parada. Las estrellas de la maqueta no añaden niveles ni bloqueos.
 
@@ -25,7 +43,7 @@ La ruta actual es Cali → Salento → Medellín → Bogotá → Cartagena. Pued
 
 ## Ampliación propuesta
 
-Desde Cali se ve el letrero del próximo destino. Después de Salento se propone añadir Altagracia y Caldas antes de Medellín. Al deslizar hacia arriba y soltar, la cámara avanza una parada o vuelve al punto de partida. El movimiento se limita al diorama. El panel inferior mantiene el juego, el rival y la acción principal al alcance del pulgar.
+Desde Cali se ve el letrero del próximo destino. Después de Salento se propone añadir Altagracia y Caldas antes de Medellín. Al arrastrar hacia abajo y soltar, la cámara avanza una parada o vuelve al punto de partida. El movimiento se limita al diorama. El panel inferior mantiene el juego, el rival y la acción principal al alcance del pulgar.
 
 En Medellín, el cable lleva la vista hasta Javier el Paisa y el Mirador de Flores. El anfitrión invita al reto local. Quien prefiera tejo o dominó puede cambiar de juego antes de entrar. De vuelta de la partida se conserva el destino, con el sello ganado y la próxima parada a la vista. Mi Patio y los duelos pendientes siguen accesibles desde cualquier parada.
 

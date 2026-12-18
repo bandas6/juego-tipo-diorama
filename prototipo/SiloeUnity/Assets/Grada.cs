@@ -3,7 +3,7 @@ using System.IO;
 using System.Collections.Generic;
 
 // Los clips ya contienen las transformaciones finales de cada hueso en el espacio del patio.
-public sealed class Grada {
+public sealed partial class Grada {
     public enum Gesto { Respirar, Seguir, Festejar, Asombro, Lamento, Asentir }
     struct Pose {
         public Vector3 p;
@@ -96,6 +96,23 @@ public sealed class Grada {
         public Gesto gesto;
         public float fase;
         public Transform cabeza;
+        // El diorama comparte la malla, texturas y clips con la cancha. Solo la pose
+        // y la expresión son independientes, para poder entrar al patio sin cambiar su grada.
+        public Actor(Actor modelo,Transform padre){
+            id=modelo.id;fps=modelo.fps;ritmo=modelo.ritmo;
+            laminas=modelo.laminas;clips=modelo.clips;
+            pies=modelo.pies;frente=modelo.frente;alto=modelo.alto;
+            raiz=Object.Instantiate(modelo.raiz,padre,false);
+            var skin=raiz.GetComponent<SkinnedMeshRenderer>();
+            huesos=skin.bones;
+            cabeza=raiz.Find("Cabeza");
+            material=new Material(modelo.material);
+            material.EnableKeyword("VECINO_RUTA");
+            if(id>=6)ConfigurarOjos(material,id);
+            skin.sharedMaterial=material;
+            parpadeo=1.1f+id*.28f;
+            Normal();
+        }
         public Actor(BinaryReader r,Transform padre,Material baseMaterial,int indice,int frecuencia,Laminas dibujos){
             laminas=dibujos;
             id=indice;
@@ -459,9 +476,10 @@ public sealed class Grada {
     }
     public const int Capa=29;
     readonly Actor[] pareja=new Actor[2];
-    static readonly Gesto[] saludos={Gesto.Asentir,Gesto.Festejar,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir,Gesto.Asombro,
+    static readonly Gesto[] saludos=new Gesto[Nico+1]{Gesto.Asentir,Gesto.Festejar,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir,Gesto.Asombro,
         Gesto.Festejar,Gesto.Asentir,Gesto.Festejar,Gesto.Asombro,Gesto.Asentir,
-          Gesto.Festejar,Gesto.Asentir,Gesto.Asombro,Gesto.Asentir,Gesto.Festejar,Gesto.Asentir};
+        Gesto.Festejar,Gesto.Asentir,Gesto.Asombro,Gesto.Asentir,Gesto.Festejar,
+        Gesto.Asentir,Gesto.Festejar};
     int ganador=-1,ladoGanador;
     public void Presentar(int jugador,int rival,int estado){
         ladoGanador=estado==1?0:1;

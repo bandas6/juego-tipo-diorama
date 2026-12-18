@@ -9,6 +9,8 @@ public sealed partial class Tejo {
 #endif
     bool CalleSalento=>mode==Mode.Viaje && EnSalento && !dentroZaguan;
     bool SobreRuta=>mode==Mode.Ciudad || CalleSalento;
+    // El panel de origen se retira y no reaparece sobre el destino al sostener el dedo.
+    float Despeje=>recorriendo?Mathf.SmoothStep(0,1,(CalleSalento?1-tramo:tramo)*3.25f)*(H-MapaH+14):0;
 
     void MostrarTramo(float t){
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -17,12 +19,15 @@ public sealed partial class Tejo {
         tramo=Mathf.Clamp01(t);
         recorriendo=true;
         Application.targetFrameRate=30;
-        // El pie conserva sus controles hasta confirmar el cambio de destino.
-        float vista=mode==Mode.Ciudad?ProporcionMapa:1-PieViaje/AltoPantalla;
-        ciudad.Recorrer(vista,tramo);
+        float extra=Mathf.Min(Despeje,H-MapaH);
+        ciudad.Recorrer(ProporcionMapa+extra/AltoPantalla,tramo,0,extra);
     }
     void AjustarTramo(float destino){
         partidaTramo=recorriendo?tramo:CalleSalento?1:0;
+        if(destino==(CalleSalento?1:0) && Mathf.Approximately(partidaTramo,destino)){
+            CancelarRuta();
+            return;
+        }
         MostrarTramo(partidaTramo);
         finTramo=destino;
         tiempoTramo=0;
@@ -61,12 +66,12 @@ public sealed partial class Tejo {
         else MoverRuta(destino);
     }
     void IndicadorTramo(){
-        var r=Centrar(42,266,46);
-        Card(r,ink,15);
-        Text(new Rect(r.x+6,20,53,44),"CALI",14,tramo<.5f?gold:paper);
-        Text(new Rect(r.xMax-90,20,86,44),"SALENTO",14,tramo>=.5f?gold:paper);
-        Fill(new Rect(131,40,108,4),uva,2);
-        Fill(new Rect(131,40,108*tramo,4),gold,2);
-        Dot(new Vector2(131+108*tramo,42),7,gold);
+        var r=Centrar(32,142,40);
+        Card(r,ink,13);
+        Text(new Rect(137,13,45,23),"CALI",12,tramo<.5f?gold:paper);
+        Text(new Rect(186,13,80,23),"SALENTO",12,tramo>=.5f?gold:paper);
+        Fill(new Rect(145,39,110,4),uva,2);
+        Fill(new Rect(145,39,110*tramo,4),gold,2);
+        Dot(new Vector2(145+110*tramo,41),5,gold);
     }
 }

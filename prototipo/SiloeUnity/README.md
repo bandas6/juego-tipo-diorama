@@ -2,7 +2,7 @@
 
 La prueba de Unity 6000.3.28f1 reúne tejo, sapo, dominó, billar y parqués. Incluye tres barrios de Cali, una gira por Salento, Medellín, Bogotá y Cartagena, dieciséis personajes seleccionables, dos personajes locales de Salento y un patio que se puede ampliar.
 
-**Mapa vertical 3D** · Desliza hacia arriba sobre el paisaje de Cali para mover el campero por el puente y llegar a Salento. Puedes detener el dedo, retroceder antes de soltar o tocar la señal de Salento para hacer el recorrido completo. En el pueblo toca la casa azul. Para volver, toca **Calle** desde el patio y desliza hacia abajo. **Viajar** y **Cámara estable** permiten saltar el recorrido. [Mapa en Blender y recursos](../../arte/blender/ruta-vertical/README.md).
+**Mapa vertical 3D** · En Cali, toca un anfitrión o el nombre de su barrio para elegir la parada. Tu personaje espera en Mi Patio. Arrastra hacia abajo para traer Salento a la vista y el panel se apartará para mostrar el viaje del campero. Puedes detener el dedo, retroceder antes de soltar o tocar la señal de Salento para hacer el recorrido completo. En el pueblo toca a Inés, a Nico o la casa azul. Para volver, toca **Calle** desde el patio y arrastra el mapa hacia arriba. **Viajar** y **Cámara estable** permiten saltar el recorrido. [Mapa en Blender](../../arte/blender/ruta-vertical/README.md) · [Paradas y pruebas en Unity](../../docs/RUTA-VERTICAL.md).
 
 ![El patio ampliado y los cinco juegos en el reproductor de Unity para Windows](capturas/club/Cinco-Unity.jpg)
 
@@ -13,7 +13,7 @@ Las seis capturas muestran partidas distintas en el reproductor de pruebas de Wi
 La aplicación abre **Cali**. Para jugar una copa, elige **Tejo**, **Sapo** o **Dominó** debajo del mapa. Toca un barrio y suelta para seleccionarlo. **Ver rivales** muestra los cinco duelos. El botón amarillo empieza o reanuda el duelo elegido. El retrato superior permite cambiar de personaje y la nota abre la rocola.
 
 - **Juegos** abre el catálogo. Toca tejo, sapo, dominó, billar o parqués para ver sus opciones. La flecha de la mesa te devuelve al catálogo. **Copas de Cali** vuelve al mapa con el juego elegido.
-- **Viajar** permite elegir una parada. También puedes deslizar el dedo hacia arriba sobre el escenario para avanzar una parada, hacia abajo para volver o tocar los letreros con flecha. El recorrido actual es Cali → Salento → Medellín → Bogotá → Cartagena.
+- **Viajar** permite elegir una parada. También puedes deslizar el dedo hacia abajo sobre el escenario para avanzar una parada, hacia arriba para volver o tocar los letreros con flecha. El recorrido actual es Cali → Salento → Medellín → Bogotá → Cartagena.
 - **Mi Patio** abre tu diorama con juegos, retos, mejoras y recuerdos. Toca **Cali** para regresar a la ciudad.
 
 Desde esta carpeta, `.\Verificar.ps1 -Prueba Navegacion` compila el reproductor de Windows y comprueba los recorridos en 480 × 720 y 480 × 1025. Las capturas de prueba quedan en `Logs/Club/Ruta*.png`.
@@ -32,7 +32,7 @@ Este acceso reúne tejo, sapo y dominó de las copas de Cali en el mismo disposi
 
 ### Salento · El zaguán de Inés
 
-Desliza hacia arriba desde Cali o elige **Viajar → Salento**. Toca la casa azul o **Entrar al patio** y después **Jugar tejo con Inés**. El botón **Calle** vuelve a la fachada. Si tienes Cámara estable activada, el paso por el balcón es inmediato.
+Arrastra el mapa hacia abajo desde Cali o elige **Viajar → Salento**. Toca la casa azul o **Entrar al patio** y después **Jugar tejo con Inés**. El botón **Calle** vuelve a la fachada. Si tienes Cámara estable activada, el paso por el balcón es inmediato.
 
 El duelo dura cinco rondas. Inés es la rival y Nico anima en la grada. El primer triunfo desbloquea el letrero **El Zaguán** en **Mi Patio → Mi local → Estilo**. Cada duelo terminado guarda el récord y el número de victorias del perfil. Puedes viajar a Medellín aunque pierdas. La visita tiene su propio registro y conserva los nueve sellos de las tres ciudades. Los códigos de reto anteriores admiten nueve nombres y muestran **Mi Patio** si usas el nuevo letrero.
 

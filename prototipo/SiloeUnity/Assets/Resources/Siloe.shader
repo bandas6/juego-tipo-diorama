@@ -12,6 +12,7 @@ Shader "Tejo/Siloe" {
    CGPROGRAM
    #pragma vertex vert
    #pragma fragment frag
+   #pragma multi_compile_local_fragment _ VECINO_RUTA
    #pragma target 3.0
    #include "UnityCG.cginc"
    sampler2D _MainTex;
@@ -51,9 +52,25 @@ Shader "Tejo/Siloe" {
    float noise(float2 p){
     return tex2D(_GranoSiloe,p/128.).r;
    }
+   // Solo las figuras del mapa se ven a esta escala. Muestrear dentro del píxel
+   // para conservar los trazos finos al mover la cámara, sin alterar el atlas.
+   half4 figura(float2 uv){
+     #if defined(VECINO_RUTA)
+     float2 x=ddx(uv),y=ddy(uv);
+     float2 a=.33*x+.16*y,b=.16*x-.33*y;
+     half4 c=.25*(tex2D(_MainTex,uv+a)+tex2D(_MainTex,uv-a)+tex2D(_MainTex,uv+b)+tex2D(_MainTex,uv-b));
+     float borde=clamp(_ScreenParams.x/450.,1.,3.);
+     x*=borde;y*=borde;
+     half vecino=max(max(tex2D(_MainTex,uv+x).a,tex2D(_MainTex,uv-x).a),
+                      max(tex2D(_MainTex,uv+y).a,tex2D(_MainTex,uv-y).a));
+     return c.a<.45 && vecino>.55 ? half4(1.,.85,.55,1.) : c;
+     #else
+     return tex2D(_MainTex,uv);
+     #endif
+   }
    half4 frag(vary i):SV_Target {
     if(_Mode>3.5){
-     half4 tex=tex2D(_MainTex,i.uv);
+     half4 tex=figura(i.uv);
      clip(tex.a-.45);
      // Esta lámina ya tiene pupilas. Solo cerrar el párpado, sin dibujar otro ojo.
      if(_Cara.z>.5){
@@ -83,7 +100,7 @@ Shader "Tejo/Siloe" {
      return half4(tex.rgb,1);
     }
     if(_Mode>0.5 && _Mode<2.5) {
-     half4 tex=tex2D(_MainTex,i.uv);
+     half4 tex=figura(i.uv);
      if(_Mode<1.5) return half4(tex.rgb,1);
      clip(tex.a-.45);
      float2 q=float2(i.uv.x,1.-i.uv.y)*float2(1536,1024);
