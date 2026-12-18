@@ -20,6 +20,30 @@ public static class PruebasGrada {
             var grada=new Grada(root.transform,mat);
             var actores=root.GetComponentsInChildren<SkinnedMeshRenderer>();
             Verificar(actores.Length==4,"cantidad de personajes");
+            var camara=Quaternion.Euler(46,12,0);
+            for(int fama=0;fama<=2;fama++){
+                for(int nivel=0;nivel<=2;nivel++){
+                    grada.EnCancha(0,1);
+                    grada.EnPatio(camara,0,false);
+                    grada.Recibir(0,1,fama,nivel);
+                    for(int j=0;j<80;j++){
+                        grada.Actualizar(.05f,0,0);
+                        grada.AnimarClientes(camara,.05f);
+                    }
+                    var gente=root.GetComponentsInChildren<SkinnedMeshRenderer>();
+                    int extra=fama<2?0:2+nivel;
+                    Verificar(gente.Length==4+extra,"clientes por fama en la vista previa");
+                    foreach(var piel in gente){
+                        Verificar(piel.name!=Tejo.Nombres[0] && piel.name!=Tejo.Nombres[1],"jugadores repetidos");
+                        foreach(var b in piel.bones)
+                            Verificar(Mathf.Abs(Quaternion.Dot(b.rotation,b.rotation)-1)<.001f,"giro de clientes");
+                    }
+                    grada.RetirarClientes();
+                    Verificar(root.GetComponentsInChildren<SkinnedMeshRenderer>().Length==4,"retirar clientes");
+                }
+            }
+            grada.EnCancha(0,1);
+            Debug.Log("Clientes OK · nueve combinaciones de fama y ampliaciones, retirada y poses");
             var todos=root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             Verificar(todos.Length==LigaSiloe.Total,"elenco");
             for(int a=0;a<LigaSiloe.Total;a++)for(int b=0;b<LigaSiloe.Total;b++){

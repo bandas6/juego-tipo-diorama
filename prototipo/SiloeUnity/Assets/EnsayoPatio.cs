@@ -23,9 +23,43 @@ public sealed partial class Tejo {
         yield return juego.Ensayo();
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-recorridoLargo")>=0)
             yield return juego.RecorridoLargo();
+        juego.MedirGrada();
         ProbarRecuperacion();
         Debug.Log("Ensayo completo");
         Application.Quit();
+    }
+    // Compara trabajo de CPU del mismo reproductor de Windows. No mide la GPU ni el teléfono.
+    void MedirGrada(){
+        var g=court.grada;
+        var camara=Quaternion.Euler(42,-12,0);
+        var cronometro=new System.Diagnostics.Stopwatch();
+        double[] muestras=new double[7];
+        const int cuadros=720;
+        foreach(bool visitas in new[]{false,true}){
+            g.EnCancha(0,1);
+            if(visitas){
+                g.EnPatio(camara,0,false);
+                g.Recibir(0,1,31,2);
+            }
+            long asignados=0;
+            for(int ronda=-1;ronda<muestras.Length;ronda++){
+                long inicial=System.GC.GetAllocatedBytesForCurrentThread();
+                cronometro.Restart();
+                for(int j=0;j<cuadros;j++){
+                    float dt=visitas?.05f:1f/30;
+                    if(j%60==0)g.Mano((j/60)%2);
+                    g.Actualizar(dt,j%60>38?.63f:0,.14f);
+                    if(visitas)g.AnimarClientes(camara,dt);
+                }
+                cronometro.Stop();
+                if(ronda<0)continue;
+                asignados+=System.GC.GetAllocatedBytesForCurrentThread()-inicial;
+                muestras[ronda]=cronometro.Elapsed.TotalMilliseconds*1000/cuadros;
+            }
+            System.Array.Sort(muestras);
+            Debug.Log($"CPU grada {(visitas?8:4)} actores · mediana {muestras[3]:F2} us/cuadro · asignación {asignados} bytes en {cuadros*muestras.Length} cuadros");
+        }
+        g.RetirarClientes();
     }
     static void ProbarRecuperacion(){
         // Solo existe en el reproductor con almacén de prueba en memoria.
@@ -839,6 +873,23 @@ public sealed partial class Tejo {
         ciudad.Ocultar();
         Patio();
         yield return Captura("Local");
+        var previoVista=liga.negocio;
+        liga.negocio=new Negocio();
+        AbrirNegocio();
+        for(int ampliacion=1;ampliacion<=2;ampliacion++){
+            AccionNegocio(ElegirObra(ampliacion).center,true);
+            yield return Captura("SinFama"+ampliacion);
+            Exigir(mode==Mode.NegocioPatio && Local.etapa==0 && !confirmarObra,"Local nuevo sin visitantes");
+        }
+        AccionNegocio(AccionLocal.center,true);
+        Exigir(vistaLocal==1 && fichaLocal==0,"Nivel anterior");
+        AccionNegocio(AccionLocal.center,true);
+        Exigir(fichaLocal==1 && Local.monedas==0,"Acceso a las metas sin recursos");
+        AccionNegocio(Volver.center,true);
+        Exigir(mode==Mode.Patio && Local.reputacion==0 && Local.etapa==0,"Cancelar primera vista previa");
+        liga.negocio=previoVista;
+        VistaPatio();
+        Debug.Log("Visita inicial OK · dos vistas previas con fama cero y retorno sin gasto");
         ajustes=true;
         yield return Captura("Preferencias");
         for(int i=0;i<3;i++){

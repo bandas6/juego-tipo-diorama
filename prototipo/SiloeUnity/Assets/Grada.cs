@@ -70,7 +70,9 @@ public sealed class Grada {
         }
         public bool Nuevo=>id>=4;
         static readonly float[] tempos={1.06f,1.13f,.87f,.96f,.83f,1.09f,1.14f,.78f,1.04f,.92f,.98f,1.10f,1.05f,.86f,.80f,.99f};
-        public void Visible(bool value)=>raiz.gameObject.SetActive(value);
+        public void Visible(bool value){
+            if(raiz.gameObject.activeSelf!=value)raiz.gameObject.SetActive(value);
+        }
         public void Situar(int puesto){
             bool izquierda=puesto<2;
             bool cerca=puesto==0 || puesto==3;
@@ -162,20 +164,26 @@ public sealed class Grada {
             if(!cabeza || clips.Count!=6)throw new InvalidDataException(go.name);
             parpadeo=1.4f+id*.71f;
         }
-        Pose Muestra(Gesto g,float frame,int b){
-            var poses=clips[g];
-            int fin=poses.GetLength(0)-1;
-            frame=Mathf.Clamp(frame,0,fin);
-            int a=(int)frame;
-            return Pose.Mezcla(poses[a,b],poses[Mathf.Min(a+1,fin),b],frame-a);
+        // Los trece huesos leen los mismos dos fotogramas de cada clip.
+        readonly struct Lectura {
+            readonly Pose[,] poses;
+            readonly int a,b;
+            readonly float mezcla;
+            public Lectura(Pose[,] poses,float frame){
+                this.poses=poses;
+                int fin=poses.GetLength(0)-1;
+                frame=Mathf.Clamp(frame,0,fin);
+                a=(int)frame;
+                b=Mathf.Min(a+1,fin);
+                mezcla=frame-a;
+            }
+            public Pose Hueso(int indice)=>Pose.Mezcla(poses[a,indice],poses[b,indice],mezcla);
         }
         // Pequeños remates sobre los huesos de Blender, en el espacio local del personaje.
-        Pose Remate(Pose pose,int hueso,float t){
+        Pose Remate(Pose pose,int hueso,float pulso,float vaiven){
             // Las poses de los visitantes ya incluyen sus remates individuales.
             if(id>=6)return pose;
             float signo=(id==2 || id==3 || id==5)?-1:1;
-            float pulso=Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/20));
-            float vaiven=Vaiven(t);
             bool pena=gesto==Gesto.Lamento;
             if(huesos[hueso]==cabeza){
                 float giro;
@@ -199,7 +207,6 @@ public sealed class Grada {
             }
             return pose;
         }
-        static float Vaiven(float t)=>Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/20))*Mathf.Sin(t*.62f);
         public void Caminar(float fasePaso,float intensidad){
             // Los clips están horneados en espacio del actor. Mezclar un paso de apoyo
             // y otro de avance con la respiración, sin acumular offsets de un cuadro a otro.
@@ -215,23 +222,32 @@ public sealed class Grada {
                 reaccion=false;
                 gesto=Gesto.Respirar;
             }
+            var basePose=new Lectura(clips[reaccion?gesto:Gesto.Respirar],reaccion?frame:quieto);
+            bool seguir=!reaccion && atencion>0;
+            var seguimiento=seguir?new Lectura(clips[Gesto.Seguir],atencion*17):default;
+            float pulso=reaccion && id<6?Mathf.Sin(Mathf.PI*Mathf.Clamp01(frame/20)):0;
+            float vaiven=pulso!=0?pulso*Mathf.Sin(frame*.62f):0;
+            float peso=1-Mathf.Exp(-dt*34);
+            float pasoX=marcha>0?Mathf.Cos(paso):0;
+            float pasoY=marcha>0?Mathf.Sin(paso):0;
+            var inversa=marcha>0?Quaternion.Inverse(frente):Quaternion.identity;
             for(int b=0;b<huesos.Length;b++){
-                var pose=Muestra(Gesto.Respirar,quieto,b);
-                if(reaccion)pose=Remate(Muestra(gesto,frame,b),b,frame);
-                else if(atencion>0)pose=Pose.Mezcla(pose,Muestra(Gesto.Seguir,atencion*17,b),atencion);
+                var pose=basePose.Hueso(b);
+                if(reaccion)pose=Remate(pose,b,pulso,vaiven);
+                else if(seguir)pose=Pose.Mezcla(pose,seguimiento.Hueso(b),atencion);
                 // Transición de la anticipación al impacto, también al cancelar un tiro.
                 var bone=huesos[b];
                 if(marcha>0 && b>=7 && b<=12){
                     float signo=b<10?1:-1;
-                    float apoyo=Mathf.Cos(paso)*signo;
-                    float levanta=Mathf.Max(0,Mathf.Sin(paso)*signo);
+                    float apoyo=pasoX*signo;
+                    float levanta=Mathf.Max(0,pasoY*signo);
                     float tramo=(b-7)%3;
                     float avance=apoyo*marcha*alto*.063f*(.18f+tramo*.41f);
                     float sube=levanta*marcha*alto*.031f*tramo;
-                    pose.p+=Quaternion.Inverse(frente)*(Vector3.right*avance+Vector3.up*sube);
+                    pose.p+=inversa*(Vector3.right*avance+Vector3.up*sube);
                 }
-                var prev=new Pose(bone.localPosition,bone.localRotation);
-                var final=Pose.Mezcla(prev,pose,1-Mathf.Exp(-dt*34));
+                bone.GetLocalPositionAndRotation(out var p,out var q);
+                var final=Pose.Mezcla(new Pose(p,q),pose,peso);
                 bone.SetLocalPositionAndRotation(final.p,final.q);
             }
             parpadeo-=dt;
@@ -371,11 +387,13 @@ public sealed class Grada {
     int nClientes;
     int ultimoSaludo=-1;
     public void RetirarClientes(){
-        for(int i=0;i<nClientes;i++)clientes[i].Normal();
+        for(int i=0;i<nClientes;i++){clientes[i].Normal();clientes[i]=null;}
         nClientes=0;ultimoSaludo=-1;
     }
     public void Recibir(int jugador,int rival,int fama,int etapa){
-        int cantidad=(fama>=2?2:0)+(etapa>=1?1:0)+(etapa>=2?1:0);
+        // Las vistas previas de obras se pueden abrir con cero de fama.
+        // La pareja de la mesa siempre entra junta antes que los demás visitantes.
+        int cantidad=fama<2?0:2+Mathf.Clamp(etapa,0,2);
         if(cantidad==nClientes)return;
         RetirarClientes();
         int usados=(1<<jugador)|(1<<rival);
