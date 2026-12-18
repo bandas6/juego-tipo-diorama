@@ -3,6 +3,8 @@
 param(
     [string]$Bundle=(Join-Path $PSScriptRoot '../../prototipo/SiloeUnity/Build/Ensayo-local.aab'),
     [string]$Paquete='co.juegosdecasa.siloe.prueba',
+    [ValidateRange(1,2100000000)][int]$CodigoPlay,
+    [ValidatePattern('^[a-fA-F0-9]{64}$')][string]$CertificadoSHA256,
     [string]$AndroidPlayer='C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Data\PlaybackEngines\AndroidPlayer'
 )
 $ErrorActionPreference='Stop'
@@ -24,11 +26,29 @@ $ns='http://schemas.android.com/apk/res/android'
 $m=$xml.manifest
 $api=[int]$m.'uses-sdk'.GetAttribute('targetSdkVersion',$ns)
 if($m.package -ne $Paquete -or $api -lt 36){throw 'Revisar paquete o API'}
+if($CodigoPlay -and ($Paquete -cne 'com.bandsoft.depatioenpatio' -or [int]$m.GetAttribute('versionCode',$ns) -ne $CodigoPlay)){
+    throw 'Identificador o codigo de Play incorrecto'
+}
+if($Paquete -eq 'com.bandsoft.depatioenpatio' -and !$CodigoPlay){throw 'Indica el codigo esperado con -CodigoPlay'}
+if($CertificadoSHA256 -and !$CodigoPlay){throw 'El certificado se verifica con -CodigoPlay'}
 if($manifiesto -match 'android.permission.INTERNET'){throw 'La version local declara acceso a Internet'}
 if($m.application.GetAttribute('debuggable',$ns) -eq 'true'){throw 'Build depurable'}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip=[IO.Compression.ZipFile]::OpenRead($ruta)
 try{
+    if($CodigoPlay){
+        if($manifiesto -notmatch 'android:theme="@style/InicioPatio"'){throw 'Falta el tema de inicio'}
+        foreach($arte in 'tienda_patio','sapo_patio'){
+            if(!($zip.Entries.FullName -match "^base/res/drawable-nodpi[^/]*/$arte[.]png$")){throw "Falta $arte"}
+        }
+        $firmas=@($zip.Entries | Where-Object {$_.FullName -match '^META-INF/[^/]+\.(RSA|DSA|EC|SF)$'})
+        if(!$CertificadoSHA256 -and $firmas.Count){throw 'El candidato debe salir de Unity sin firma.'}
+        if($CertificadoSHA256){
+            if(!$firmas.Count){throw 'Falta la firma de carga'}
+            & $java (Join-Path $PSScriptRoot 'ValidarFirma.java') $ruta $CertificadoSHA256
+            if($LASTEXITCODE -ne 0){throw 'Firma de carga no verificada'}
+        }
+    }
     $libs=@($zip.Entries | Where-Object {$_.FullName -match '/lib/arm64-v8a/[^/]+\.so$'})
     if(!$libs.Count){throw 'Faltan bibliotecas arm64'}
     if($zip.Entries.FullName -match '/lib/(?!arm64-v8a/)[^/]+/[^/]+\.so$'){throw 'Arquitectura adicional sin validar'}
@@ -58,5 +78,6 @@ try{
     BibliotecasArm64ConELF16K=$libs.Count
     AlineacionZip16KDeclarada=($config -match 'PAGE_ALIGNMENT_16K')
     SHA256=(Get-FileHash -LiteralPath $ruta).Hash
-    Uso=if($m.package.EndsWith('.prueba')){'Solo ensayo local'}else{'Comprobar firma e identidad en Play Console'}
+    Firma=if($CertificadoSHA256){'Certificado de carga verificado'}elseif($CodigoPlay){'Sin firmar'}else{'Sin validar'}
+    Uso=if($CertificadoSHA256){'Revisar en Play Console antes de distribuir'}elseif($CodigoPlay){'Candidato local pendiente de firma. No subir'}else{'Solo ensayo local'}
 }

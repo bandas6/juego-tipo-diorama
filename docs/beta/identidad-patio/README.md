@@ -2,7 +2,15 @@
 
 [Comparar las propuestas](index.html) · [Portadas](comparativa.png) · [Iconos](iconos.png) · [Borrador de ficha A](ficha-A.png)
 
-Se eligió **A · La tienda** para el rótulo y el icono de Android. El sapo de **C** saluda desde la franja inferior de la portada y acompaña las siete guías. Con Cámara fija permanece quieto. El primer toque omite la bienvenida y, si se espera, esta termina en 2,15 segundos.
+Se eligió **A · La tienda** para el rótulo y el icono de Android. El sapo de **C** saluda desde la franja inferior de la portada y acompaña las siete guías. Con Cámara fija permanece quieto. Al terminar la carga en Android se puede omitir la transición de 1,05 segundos con un toque.
+
+## Arranque en frío de la beta 0322B02C
+
+[Secuencia real en el 2201117TL](../../../prototipo/SiloeUnity/capturas/club/Arranque-Android.png) · El rótulo de la tienda y el sapo aparecen en una vista Android por encima de la superficie de Unity. Al llegar el primer cuadro de Cali, Unity pide retirar esa vista. Los puntos indican actividad. La señal de fin de carga controla la transición. Si no se recibe, el sistema retira la vista a los 30 segundos para evitar que quede bloqueada encima de Unity.
+
+En una apertura en frío con Android 13, la primera llamada de dibujo de la vista ocurrió a los 547 ms y la señal de mapa listo a los 4.120 ms desde la creación de la vista. Son mediciones internas de una ejecución con capturas USB. El tiempo anterior que emplea el sistema en lanzar la actividad queda fuera de ese intervalo. La prueba confirma una espera visible con el sapo en dos posiciones distintas. No permite afirmar que el escenario cargue más rápido.
+
+El APK se actualizó sobre la versión anterior y se comprobó su SHA-256. El mapa seguía en nivel 19 con tres partidas para continuar. Sin errores de Unity ni AndroidRuntime registrados en la prueba. Queda medir otros modelos, el primer inicio tras una instalación limpia y condiciones de poca memoria.
 
 ## Prueba de la beta 42EEC70E
 

@@ -47,6 +47,7 @@ public sealed partial class Tejo {
             if(!AyudaJuego(i).Contains(p))continue;
             preferenciasVista^=1<<i;
             DatosLocales.SetInt(ClaveAyudas,preferenciasVista);
+            if(i==0)GuardarMovimientoInicio();
             DatosLocales.Save();
             return;
         }

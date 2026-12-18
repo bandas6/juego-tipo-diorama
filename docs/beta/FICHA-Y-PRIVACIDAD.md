@@ -2,7 +2,15 @@
 
 ## Ficha de Google Play
 
-**Nombre propuesto** · De Patio en Patio
+**Nombre** · De Patio en Patio
+
+**Desarrollador público** · bandas6
+
+**Soporte** · admin@bandsoft.dev
+
+**Paquete** · `com.bandsoft.depatioenpatio`
+
+[Icono PNG de 512 × 512](identidad-patio/icono-play-512.png) · [Gráfico de funciones de 1024 × 500](identidad-patio/ficha-A.png) · [Especificaciones de Google Play](https://support.google.com/googleplay/android-developer/answer/9866151?hl=es-419)
 
 **Descripción breve**
 
@@ -20,17 +28,21 @@ Gana recuerdos en el camino y ponlos en Mi Patio. Juega sin conexión y conserva
 
 **Selección de imágenes para la candidata** · Abrir con la cancha durante un tiro. Después incluir el mapa, el sapo con argollas, una mano de dominó, el billar en horizontal, una partida de parqués, la finca y Mi Patio con un premio conseguido. Capturar el juego real con el idioma, identificador y versión finales. [Referencia de la beta USB](../../prototipo/SiloeUnity/capturas/club/Sabana-Android.png).
 
+## Notas de la versión 1.0 para testers
+
+Prueba siete juegos en tu recorrido por Colombia. Al arrancar, el sapo te acompaña mientras carga el mapa. Puedes consultar las reglas con el signo de interrogación en Juegos. Prueba también cerrar y volver a abrir el juego. Si algo falla, cuéntanos en qué pantalla ocurrió y qué modelo de teléfono usaste.
+
 ## Invitación a la prueba cerrada
 
 Te invito a probar De Patio en Patio en Android. Son siete juegos de barrio en una ruta por Colombia. Si quieres participar, abre [enlace de participación] con la cuenta invitada, acepta la prueba y descarga el juego desde Google Play. Por favor, mantén la inscripción al menos 14 días y vuelve a jugar en distintos momentos.
 
-La primera vez elige un juego sin pedir pistas. Después cuéntanos qué te costó encontrar, qué repetirías y en qué momento te dieron ganas de salir. Si algo falla, envíanos el modelo de teléfono, la versión de Android, el juego y los pasos para repetirlo a [canal privado]. Evita enviar datos personales o imágenes de otras aplicaciones.
+La primera vez elige un juego sin pedir pistas. Después cuéntanos qué te costó encontrar, qué repetirías y en qué momento te dieron ganas de salir. Si algo falla, envíanos el modelo de teléfono, la versión de Android, el juego y los pasos para repetirlo a admin@bandsoft.dev. Evita enviar datos personales o imágenes de otras aplicaciones.
 
 ## Política de privacidad de De Patio en Patio
 
 **Borrador interno.** Antes de utilizarlo, sustituir los campos entre corchetes, comprobar el paquete de distribución y el tratamiento de datos de soporte, revisar la audiencia y publicar la versión aprobada en una URL pública. Incluir el acceso desde el juego. [Política de Datos de Usuario de Google Play](https://support.google.com/googleplay/android-developer/answer/10144311?hl=es-es).
 
-**Vigencia** · [fecha]. **Responsable** · [titular de la ficha]. **Contacto para consultas y solicitudes** · [correo].
+**Vigencia** · [fecha]. **Desarrollador en Google Play** · bandas6. **Contacto para consultas y solicitudes** · admin@bandsoft.dev.
 
 De Patio en Patio permite jugar sin crear una cuenta. Guarda en el dispositivo tus preferencias, resultados, progreso, retos, partidas compatibles y recompensas para que puedas continuar. El juego funciona sin conexión. La compilación revisada no solicita acceso a Internet ni envía estos datos a un servidor del desarrollador.
 

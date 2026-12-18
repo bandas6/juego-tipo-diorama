@@ -26,7 +26,12 @@ public sealed partial class Tejo {
         rotuloPatio=Resources.Load<Texture2D>("RotuloPatio");
         sapoPatio=Resources.Load<Texture2D>("SapoPatio");
 #if !PRUEBA_PATIO
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // La tienda ya se mostró durante la carga. Dejar solo la transición a Cali.
+        bienvenida=1.05f;
+#else
         bienvenida=DuracionPortada;
+#endif
 #endif
     }
     void AvanzarPortada(bool saltar,float delta){

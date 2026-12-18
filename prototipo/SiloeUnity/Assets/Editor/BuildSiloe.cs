@@ -7,6 +7,8 @@ using UnityEngine.Rendering;
 using System.IO;
 
 public static class BuildSiloe {
+    public const string PaqueteUSB="co.juegosdecasa.siloe.prueba";
+    public const string PaquetePlay="com.bandsoft.depatioenpatio";
     public static void Android() {
         IconoPatio.Configurar();
         PruebasNegocio.Ejecutar();
@@ -34,7 +36,7 @@ public static class BuildSiloe {
         EditorBuildSettings.scenes = new[]{new EditorBuildSettingsScene(path,true)};
         PlayerSettings.companyName = "Juegos de casa";
         PlayerSettings.productName = "De Patio en Patio";
-        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"co.juegosdecasa.siloe.prueba");
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,PaqueteUSB);
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
@@ -49,15 +51,37 @@ public static class BuildSiloe {
         PlayerSettings.Android.fullscreenMode=FullScreenMode.FullScreenWindow;
         PlayerSettings.Android.renderOutsideSafeArea=true;
         PlayerSettings.SplashScreen.show=false;
-        bool ensayo=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-ensayoBundle")>=0;
-        EditorUserBuildSettings.buildAppBundle=ensayo;
-        Directory.CreateDirectory("Build");
-        AssetDatabase.SaveAssets();
-        var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-            scenes=new[]{path},locationPathName=ensayo?"Build/Ensayo-local.aab":"Build/Tejo-Siloe.apk",
-            target=BuildTarget.Android, options=BuildOptions.None
-        });
-        EditorUserBuildSettings.buildAppBundle=false;
-        if(report.summary.result!=BuildResult.Succeeded)throw new BuildFailedException(report.summary.result.ToString());
+        var args=System.Environment.GetCommandLineArgs();
+        bool ensayo=System.Array.IndexOf(args,"-ensayoBundle")>=0;
+        int indice=System.Array.IndexOf(args,"-codigoPlay");
+        bool play=indice>=0;
+        int codigo=0;
+        if(play && (ensayo || indice+1>=args.Length || !int.TryParse(args[indice+1],out codigo) || codigo<1 || codigo>2100000000))
+            throw new BuildFailedException("Indica un código de versión válido para Google Play");
+        int previo=PlayerSettings.Android.bundleVersionCode;
+        bool paqueteAnterior=EditorUserBuildSettings.buildAppBundle;
+        string archivo=play?"Build/Play/DePatioEnPatio-"+codigo+"-sin-firma.aab":
+            ensayo?"Build/Ensayo-local.aab":"Build/Tejo-Siloe.apk";
+        Directory.CreateDirectory(Path.GetDirectoryName(archivo));
+        try{
+            if(play){
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,PaquetePlay);
+                PlayerSettings.Android.bundleVersionCode=codigo;
+            }
+            EditorUserBuildSettings.buildAppBundle=ensayo || play;
+            AssetDatabase.SaveAssets();
+            var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+                scenes=new[]{path},locationPathName=archivo,
+                target=BuildTarget.Android, options=BuildOptions.None
+            });
+            if(report.summary.result!=BuildResult.Succeeded)throw new BuildFailedException(report.summary.result.ToString());
+        }finally{
+            EditorUserBuildSettings.buildAppBundle=paqueteAnterior;
+            if(play){
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,PaqueteUSB);
+                PlayerSettings.Android.bundleVersionCode=previo;
+                AssetDatabase.SaveAssets();
+            }
+        }
     }
 }

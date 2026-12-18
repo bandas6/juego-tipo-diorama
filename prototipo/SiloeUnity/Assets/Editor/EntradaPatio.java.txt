@@ -1,0 +1,133 @@
+package com.unity3d.player;
+
+import android.animation.ValueAnimator;
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.*;
+import android.os.SystemClock;
+import android.util.Log;
+import android.view.*;
+import android.widget.FrameLayout;
+
+// Va encima del SurfaceView de Unity. La señal de salida llega tras presentar
+// la ciudad, incluso si la primera carga tarda más de lo normal.
+public final class EntradaPatio extends View {
+    private static final String TAG = "EntradaPatio";
+    private final Paint tinta = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final RectF caja = new RectF();
+    private final Path forma = new Path();
+    private final Bitmap tienda, sapo;
+    private final long inicio = SystemClock.uptimeMillis();
+    private boolean quieto, primero = true, saliendo;
+    private final Runnable respaldo = this::quitar;
+
+    private Bitmap leer(int id, int escala){
+        BitmapFactory.Options opciones = new BitmapFactory.Options();
+        opciones.inSampleSize = escala;
+        opciones.inScaled = false;
+        return BitmapFactory.decodeResource(getResources(),id,opciones);
+    }
+    private EntradaPatio(Activity activity){
+        super(activity);
+        setTag(TAG);
+        setClickable(true);
+        setContentDescription("De Patio en Patio. Preparando la ruta");
+        setBackgroundColor(0xff27142d);
+        tienda = leer(R.drawable.tienda_patio,2);
+        sapo = leer(R.drawable.sapo_patio,4);
+        quieto = activity.getSharedPreferences(TAG,Context.MODE_PRIVATE).getBoolean("fija",false)
+                 || !ValueAnimator.areAnimatorsEnabled();
+    }
+    public static void mostrar(Activity a){
+        EntradaPatio vista = new EntradaPatio(a);
+        a.addContentView(vista,new FrameLayout.LayoutParams(-1,-1));
+        vista.postDelayed(vista.respaldo,30000);
+    }
+    public static void preferencia(Activity a,boolean fija){
+        a.getSharedPreferences(TAG,Context.MODE_PRIVATE).edit().putBoolean("fija",fija).apply();
+    }
+    public static void listo(Activity a,boolean fija){
+        a.runOnUiThread(()->{
+            EntradaPatio vista = a.getWindow().getDecorView().findViewWithTag(TAG);
+            if(vista==null || vista.saliendo)return;
+            vista.saliendo=true;
+            Log.i(TAG,"Mapa listo a los "+(SystemClock.uptimeMillis()-vista.inicio)+" ms");
+            if(fija || vista.quieto)vista.quitar();
+            else vista.animate().alpha(0).setDuration(160).withEndAction(vista::quitar).start();
+        });
+    }
+    private void quitar(){
+        if(getParent() instanceof ViewGroup)((ViewGroup)getParent()).removeView(this);
+    }
+    @Override protected void onDetachedFromWindow(){
+        removeCallbacks(respaldo);
+        super.onDetachedFromWindow();
+    }
+    @Override protected void onSizeChanged(int w,int h,int anteriorW,int anteriorH){
+        if(w<1 || h<1)return;
+        brillo = new RadialGradient(w*.5f,h*.42f,w*.68f,0xff803455,0xff27142d,Shader.TileMode.CLAMP);
+    }
+    private Shader brillo;
+    private static final int[] colores={0xfff24848,0xffffcc34,0xff18c6a9,0xffffedb3};
+    private void guirnalda(Canvas c,float y){
+        for(int i=-1;i<11;i++){
+            float x=40*i;
+            float a=y+34-(x-200)*(x-200)*.0011f;
+            float b=y+34-(x-160)*(x-160)*.0011f;
+            tinta.setStrokeWidth(3);
+            tinta.setColor(0xff180f25);
+            c.drawLine(x,a,x+40,b,tinta);
+            forma.rewind();
+            forma.moveTo(x+3,a);forma.lineTo(x+37,b);
+            forma.lineTo(x+20+(a-b)*.55f,(a+b)/2+29);forma.close();
+            tinta.setColor(colores[(i+1)%4]);
+            c.drawPath(forma,tinta);
+            tinta.setColor(0xffffeaaa);
+            c.drawCircle(x,a+8,3.5f,tinta);
+        }
+    }
+    @Override protected void onDraw(Canvas c){
+        if(primero){
+            Log.i(TAG,"Primer dibujo a los "+(SystemClock.uptimeMillis()-inicio)+" ms");
+            primero=false;
+        }
+        tinta.setShader(brillo);
+        c.drawRect(0,0,getWidth(),getHeight(),tinta);
+        tinta.setShader(null);
+        float escala = Math.min(getWidth()/400f,getHeight()/550f);
+        float h=getHeight()/escala;
+        c.save();
+        c.translate((getWidth()-400*escala)/2,0);
+        c.scale(escala,escala);
+        guirnalda(c,h*.073f);
+        float y=h*.408f;
+        float ancho=Math.min(375,h*.55f);
+        caja.set(200-ancho/2,y-ancho/3,200+ancho/2,y+ancho/3);
+        c.drawBitmap(tienda,null,caja,tinta);
+        float base=h*.774f;
+        float fase=quieto?0:((SystemClock.uptimeMillis()-inicio)%1280)/1280f;
+        float salto=(float)Math.sin(Math.PI*Math.min(1,fase*2));
+        tinta.setColor(0x9a100c1b);
+        float radio=47-salto*13;
+        c.drawOval(200-radio,base+43,200+radio,base+56,tinta);
+        c.save();
+        c.translate(200,base-salto*24);
+        tinta.setColor(0xffffca2e);
+        c.drawCircle(0,0,47,tinta);
+        forma.rewind();
+        forma.addCircle(0,0,43,Path.Direction.CW);
+        c.clipPath(forma);
+        caja.set(-43,-43,43,43);c.drawBitmap(sapo,null,caja,tinta);
+        c.restore();
+        for(int i=0;i<3;i++){
+            tinta.setColor(colores[i]);
+            c.drawCircle(178+i*22,base+83,(!quieto && (int)(fase*3)==i)?6:4,tinta);
+        }
+        c.restore();
+        if(!quieto && !saliendo && isShown() && hasWindowFocus())postInvalidateDelayed(33);
+    }
+    @Override public void onWindowFocusChanged(boolean focus){
+        super.onWindowFocusChanged(focus);
+        if(focus)invalidate();
+    }
+}

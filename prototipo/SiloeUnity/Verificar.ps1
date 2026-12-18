@@ -4,11 +4,13 @@ param(
     [switch]$RecorridoLargo,
     [switch]$PantallasExtra,
     [switch]$EnsayoBundle,
+    [ValidateRange(1,2100000000)][int]$CodigoPlay,
     [switch]$VideoFichas,
     [string]$Unity='C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe'
 )
 $ErrorActionPreference='Stop'
 if($EnsayoBundle -and $Prueba -notin @('Android','Todo')){throw 'El ensayo de AAB requiere -Prueba Android o Todo.'}
+if($CodigoPlay -and ($EnsayoBundle -or $Prueba -ne 'Android')){throw 'CodigoPlay requiere -Prueba Android sin EnsayoBundle.'}
 $raiz=$PSScriptRoot
 $logs=Join-Path $raiz 'Logs'
 New-Item -ItemType Directory -Force -Path (Join-Path $logs 'Club') | Out-Null
@@ -56,7 +58,7 @@ function Invoke-PruebaUnity {
             'Sala TCP OK'
             ('Reanudar domin'+[char]0xF3+' OK')
         }else{
-            'Reanudar tejo OK','Reanudar sapo OK',('Cucunub'+[char]0xE1+' OK')
+            'Inicio Android OK','Reanudar tejo OK','Reanudar sapo OK',('Cucunub'+[char]0xE1+' OK')
         }
     }
     if($Registro -like 'prueba*'){
@@ -130,7 +132,11 @@ try {
     }
     if($Prueba -notin @('Interfaz','Compacta','Billar','Domino','Parques','Navegacion','Portadas')){
         $orden=$comun+' -buildTarget Android -executeMethod BuildSiloe.Android'
-        if($EnsayoBundle){
+        if($CodigoPlay){
+            Invoke-PruebaUnity $Unity ($orden+" -codigoPlay $CodigoPlay") 'candidato'
+            $archivo=Join-Path $raiz "Build/Play/DePatioEnPatio-$CodigoPlay-sin-firma.aab"
+            & (Join-Path $raiz '../../docs/beta/ComprobarBundle.ps1') -Bundle $archivo -Paquete 'com.bandsoft.depatioenpatio' -CodigoPlay $CodigoPlay
+        }elseif($EnsayoBundle){
             Invoke-PruebaUnity $Unity ($orden+' -ensayoBundle') 'bundle'
             Get-Item -LiteralPath (Join-Path $raiz 'Build/Ensayo-local.aab') | Select-Object FullName,Length,LastWriteTime
         }else{

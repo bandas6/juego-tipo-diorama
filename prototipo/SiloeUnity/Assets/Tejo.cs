@@ -61,6 +61,9 @@ public sealed partial class Tejo : MonoBehaviour {
         piezas=new PiezasPatio(transform,ciudad.Maqueta);
         decorado=Decoracion.Cargar(liga.copas,liga.copasPlaza,liga.copasTerraza);
         AbrirCiudad();
+#if UNITY_ANDROID && !UNITY_EDITOR
+        StartCoroutine(RetirarCarga());
+#endif
     }
     void Patio(){
         if(mode==Mode.Parques)turn=0;
