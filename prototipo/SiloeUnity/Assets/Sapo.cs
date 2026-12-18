@@ -3,6 +3,14 @@ using UnityEngine;
 public sealed partial class Tejo {
     enum FaseSapo { Listo, Apunte, Rival, Vuelo, Resultado, Final }
     FaseSapo faseSapo;
+    Argolla.Plan planSapo;
+    string IntencionSapo=>planSapo switch {
+        Argolla.Plan.Centro=>"BUSCA EL SAPO DE 50",
+        Argolla.Plan.Alta=>"VA POR EL SAPO DE ARRIBA",
+        Argolla.Plan.Lateral=>"APUNTA A UN SAPO LATERAL",
+        Argolla.Plan.Pared=>"APUNTA AL ESPALDAR",
+        _=>"BUSCA UN HUECO EN LA TABLA"
+    };
     Argolla argolla;
     readonly TandaSapo tanda=new TandaSapo();
     Transform mesaSapo,fichaSapo,sombraSapo;
@@ -42,7 +50,7 @@ public sealed partial class Tejo {
     }
 
     void JugarSapo(){
-        AbrirPartidaLocal();
+        PrepararMarcador();
         if(mesaSapo==null){
             mesaSapo=new GameObject("Sapo · juego").transform;
             mesaSapo.SetParent(piezas.solar.transform,false);
@@ -92,7 +100,7 @@ public sealed partial class Tejo {
         punteria=new Punteria(EstadioSapo?dificultad/3:0,1+tanda.Cantidad+(round-1)*TandaSapo.Capacidad,false,false,retoIndividual?semillaReto+1:0);
         if(!Humano){
             int tramo=round==rondasSapo && tanda.Cantidad>=3?5:Mathf.Min(round,3);
-            target=Argolla.Rival(EnCopaSapo?RutaSapo.AzarRival():azarSapo,Rival,points[0]-points[1],tramo,tipoMesa,dificultad);
+            target=Argolla.Rival(EnCopaSapo?RutaSapo.AzarRival():azarSapo,Rival,points[0]-points[1],tramo,tipoMesa,dificultad,out planSapo);
             if(tanda.Cantidad==0)sonido.Turno(Rival,round);
         }
     }
@@ -169,6 +177,7 @@ public sealed partial class Tejo {
                 }
                 if(!tanda.EnJuego){
                     points[turn]+=tanda.Premio;
+                    if(tanda.Completa && !EstadioSapo)balance[turn].CerrarTanda(tanda);
                     if(EnCopaSapo){
                         if(turn==1 && tanda.Completa)GuardarCopaSapo();
                         else{
@@ -310,14 +319,9 @@ public sealed partial class Tejo {
         if(faseSapo==FaseSapo.Final){
             if(retoIndividual){ResultadoReto();return;}
             if(Dos){ResultadoDos();return;}
+            if(!EstadioSapo){ResultadoLibre();return;}
             Title(Recibo,H*.542f,15,gold);
-            if(EnGira){ResultadoViaje();return;}
-            if(EnCopaSapo){ResultadoCopaSapo();return;}
-            Card(Centrar(H*.675f,326,94),ink,16);
-            Title(points[0]==points[1]?"¡EMPATE!":points[0]>points[1]?"¡GANASTE!":"GANÓ "+Nombres[Rival],H*.675f-15,22,gold);
-            Title("SAPO   •   "+points[0]+"  A  "+points[1],H*.675f+18,17,paper);
-            Button(PlayButton,"REVANCHA",gold,24);
-            Button(BackButton,"VOLVER AL PATIO",jade,16);
+            if(EnGira)ResultadoViaje();else ResultadoCopaSapo();
             return;
         }
         float alto=Mathf.Max(149,H*.193f);
@@ -361,6 +365,7 @@ public sealed partial class Tejo {
             Title("JALA HACIA ABAJO Y SUELTA",H*.855f,16,paper);
         }else{
             Title((Dos?"J"+(turn+1):turn==0?"TU TIRO":Nombres[Rival])+"  "+NumeroSapo+"/6",alto,18,paper);
+            if(!Humano && (faseSapo==FaseSapo.Rival || faseSapo==FaseSapo.Vuelo))Title(IntencionSapo,H*.76f,15,paper);
             if(faseSapo==FaseSapo.Resultado){
                 string marca=tanda.Premio==0?(tanda.Choques>0?"¡CHOQUE!":"SIN PUNTOS"):
                     (tanda.Premio>argolla.puntos?"¡CARAMBOLA!":argolla.puntos==40?"¡PARED!":

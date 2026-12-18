@@ -14,8 +14,9 @@ public sealed partial class Tejo {
         }
     }
     SerieLocal serieLocal;
-    void AbrirPartidaLocal(){
+    void PrepararMarcador(){
         serieLocal.abierta=Dos;
+        balance[0]=balance[1]=default;
     }
     void OcultarManoLocal(){
         if(mode==Mode.Domino && EsSala && domino!=null && domino.Estado==Domino.Fin.EnJuego)entregar=true;

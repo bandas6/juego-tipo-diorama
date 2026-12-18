@@ -433,11 +433,21 @@ public sealed partial class Tejo {
             }
             IniciarParques(311+local);
             Ver(mode==Mode.Parques && entregar==(local==1),"Abrir parqués");
-            int cambios=0,acciones=0;
+            int cambios=0,acciones=0,pares=0,capturas=0;
+            bool planVisto=false;
             bool gestoVisto=false;
             while(!cierreParques && acciones<1200){
                 if(entregar){AccionCambio(RecibirCelular.center,true);cambios++;}
-                if(pausaParques>0){AnimarParques(1);acciones++;continue;}
+                if(pausaParques>0){
+                    bool tirar=leyendoDados;
+                    AnimarParques(1);
+                    if(tirar && parques.Pares)pares++;
+                    if(!planVisto && tirar && !Humano){
+                        planVisto=true;
+                        yield return Captura("PlanParques");
+                    }
+                    acciones++;continue;
+                }
                 if(local==1 && acciones==0)yield return Captura("TirarParques");
                 if(!Humano)AccionParques(default,false);
                 else if(parques.Estado==Parques.Fase.Tirar)AccionParques(LanzarDados.center,true);
@@ -449,6 +459,7 @@ public sealed partial class Tejo {
                     if(local==0 && parques.Tiradas>=12 && parques.Tiradas<17 && parques.Usados==0)yield return Captura("MitadParques");
                     AccionParques(FichaParques(ficha).center,true);
                 }
+                if(animado>=0)capturas+=parques.Capturas;
                 if(!gestoVisto && animado>=0 && (parques.Corono || parques.Capturas>0)){
                     Ver(mesaAnimo[turn==0?jugador:Rival]==Animo.Aplauso,"Festejo en parqués");
                     yield return new WaitForSeconds(.32f);
@@ -458,6 +469,7 @@ public sealed partial class Tejo {
                 Ver(pausaParques>0,"El control responde");
                 acciones++;
             }
+            Ver(pares==balance[0].pares+balance[1].pares && capturas==balance[0].capturas+balance[1].capturas,"Pares y capturas por partida");
             Ver(gestoVisto && cierreParques && parques.EnMeta(parques.Ganador)==2,"Fin de parqués");
             if(local==1){
                 Ver(serieLocal.Total==1 && (parques.Ganador==0?serieLocal.uno:serieLocal.dos)==1,"Ganador de serie de parqués");
@@ -468,11 +480,56 @@ public sealed partial class Tejo {
                 yield return Captura("FinParques");
             }
             AccionParques(PlayButton.center,true);
+            Ver(balance[0].pares+balance[1].pares+balance[0].capturas+balance[1].capturas==0,"Limpiar resumen del parqués");
             Ver(parques.Tiradas==0 && !cierreParques && turn==0 && serieLocal.Total==local,"Revancha de parqués");
             Patio();
             Ver(!placaParques.activeInHierarchy && piezas.muestra.activeInHierarchy,"Recoger parqués");
         }
         Debug.Log("Parqués jugable OK · cambio, decisiones, CPU, fin, pago y revancha");
+    }
+    IEnumerator EnsayoBalanceSapo(){
+        void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception("Resumen · "+mensaje);}
+        int anterior=Rival,previas=rondasSapo;
+        var mueble=tipoMesa;
+        Rival=10;
+        Visitar(EstacionesPatio.Lugar.Sapo);
+        while(EnMovimiento)yield return null;
+        AccionPatio(SelectorMesa((int)MesaSapo.Alameda).center,true,true,false);
+        AccionPatio(DuracionSapo(1).center,true,true,false);
+        AccionPatio(PlayButton.center,true,true,false);
+        Ver(mode==Mode.Sapo && tipoMesa==MesaSapo.Alameda && rondasSapo==5 && !Dos,"Preparación vs. CPU");
+        int[] aciertos={0,0},bocas={0,0};
+        for(int i=0;i<60;i++){
+            if(turn==0){
+                power=.65f;
+                target=i%6==0?Argolla.FiguraEn(tipoMesa,0).objetivo:Argolla.Hueco(i%6,tipoMesa);
+                SoltarArgolla();
+            }else{
+                Ver(faseSapo==FaseSapo.Rival && IntencionSapo.Length>0,"Plan de lanzamiento");
+                if(i==6)yield return Captura("PlanSapo");
+                elapsed=2;AccionSapo(default,false,false,false);
+            }
+            for(int k=0;k<3500 && faseSapo==FaseSapo.Vuelo;k++)AccionSapo(default,false,false,false);
+            Ver(faseSapo==FaseSapo.Resultado,"Fin del tiro");
+            if(tanda.Completa){
+                for(int k=0;k<6;k++){
+                    switch(tanda[k].puntos){
+                        case 0:break;
+                        case 50:case 80:aciertos[turn]++;bocas[turn]++;break;
+                        default:aciertos[turn]++;break;
+                    }
+                }
+                Ver(balance[turn].aciertos==aciertos[turn] && balance[turn].bocas==bocas[turn],"Acumulado por turno");
+            }
+            elapsed=2;AccionSapo(default,false,false,false);
+        }
+        Ver(faseSapo==FaseSapo.Final && balance[0].bocas>=5 && pago.monedas>0,"Resumen de cinco rondas");
+        yield return Captura("FinLibreSapo");
+        AccionSapo(PlayButton.center,true,true,false);
+        Ver(round==1 && balance[0].aciertos+balance[1].aciertos==0,"Reiniciar marcadores");
+        Rival=anterior;rondasSapo=previas;tipoMesa=mueble;piezas.ElegirMesa(mueble);
+        Patio();
+        Debug.Log("Balances OK · 60 argollas, carambolas, pares y capturas en duelo libre");
     }
     IEnumerator EnsayoBillar(){
         void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
@@ -541,6 +598,7 @@ public sealed partial class Tejo {
         while(EnMovimiento)yield return null;
         AccionPatio(PlayButton.center,true,true,false);
         Ver(!Dos && !entregar && serieLocal.Total==0 && !serieLocal.abierta,"Billar CPU");
+        int[] ambas={0,0},bandas={0,0};
         for(int i=0;i<10;i++){
             if(turn==0)Tocar(BotonBillar.center);
             else{
@@ -550,6 +608,9 @@ public sealed partial class Tejo {
             }
             for(int j=0;j<280 && faseBillar!=FaseBillar.Resultado;j++)ResolverBillar(.05f);
             Ver(faseBillar==FaseBillar.Resultado,"CPU billar");
+            if(carambola.Tocadas==2)ambas[turn]++;
+            if(carambola.Bandas>=3)bandas[turn]++;
+            Ver(ambas[turn]==balance[turn].dosBolas && bandas[turn]==balance[turn].bandas,"Bandas y bolas por tirador");
             ResolverBillar(2);
         }
         Ver(faseBillar==FaseBillar.Final && (Local.jugados&8)!=0 && pago.monedas>0,"Premio de billar");
@@ -1206,6 +1267,7 @@ public sealed partial class Tejo {
         yield return EnsayoSala();
         yield return EnsayoBillar();
         yield return EnsayoParques();
+        yield return EnsayoBalanceSapo();
         liga.negocio=viejoNegocio;
         Patio();
         int floresIniciales=decorado.flores;

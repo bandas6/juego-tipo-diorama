@@ -76,7 +76,7 @@ public sealed partial class Tejo {
         IniciarParques(UnityEngine.Random.Range(1,int.MaxValue));
     }
     void IniciarParques(int semilla){
-        AbrirPartidaLocal();
+        PrepararMarcador();
         SilencioMesa();
         mode=Mode.Parques;
         parques=new Parques(semilla);
@@ -101,6 +101,7 @@ public sealed partial class Tejo {
     void MoverPeon(int d,int i){
         int desde=parques.Avance(turn,i);
         if(!parques.Mover(d,i))return;
+        balance[turn].capturas+=parques.Capturas;
         ReaccionPeon();
         origenPaso=desde;destinoPaso=parques.Avance(turn,i);
         animado=i;tiempoPaso=.078f*(destinoPaso-origenPaso);
@@ -144,11 +145,12 @@ public sealed partial class Tejo {
         if(leyendoDados){
             leyendoDados=false;
             if(leccionParques)parques.Lanzar(3,3);else parques.Tirar();
+            if(parques.Pares)balance[turn].pares++;
             sonido.FichaDomino(true);
             ElegirDado();
             if(parques.Pares && !leccionParques)Expresar(turn==0?jugador:Rival,Animo.Susto);
             bool libre=parques.Estado==Parques.Fase.Mover;
-            avisoParques=parques.Salieron?"¡PARES! SALISTE DE CASA":libre?(parques.Pares?"¡PARES! JUEGAS DE NUEVO":"ELIGE DADO Y FICHA"):
+            avisoParques=parques.Salieron?"¡PARES! FICHA EN LA SALIDA":libre?(parques.Pares?"¡PARES! TURNO EXTRA":Humano?"ELIGE DADO Y FICHA":"EL RIVAL ELIGE FICHA"):
                 parques.Intentos>0?"BUSCA PARES • QUEDAN "+(3-parques.Intentos):"SIN MOVIMIENTOS";
             pausaParques=libre?.46f:.85f;
             return;
@@ -245,7 +247,7 @@ public sealed partial class Tejo {
             Card(r,turn==j?(j==0?gold:red):uva,15);
             RetratoMesa(j==0?jugador:Rival,Cuadro(new Vector2(r.x+26,r.center.y),44),cierreParques && parques.Ganador==j);
             var c=turn==0 && j==0?ink:paper;
-            Text(new Rect(r.x+48,r.y+2,93,26),"J"+(j+1)+"  •  "+parques.EnMeta(j)+"/2",15,c);
+            Text(new Rect(r.x+48,r.y+2,93,26),(Dos?"J"+(j+1):j==0?"TÚ":"CPU")+"  •  "+parques.EnMeta(j)+"/2",Dos?15:14,c);
             Text(new Rect(r.x+48,r.y+27,93,24),j==0?"AMARILLO":"ROJO",11,c);
         }
     }
@@ -328,8 +330,8 @@ public sealed partial class Tejo {
         Peones();
         if(cierreParques){
             if(Dos){ResultadoDos();return;}
-            Card(Centrar(H*.643f,350,128),ink,16);
             if(leccionParques){
+                Card(Centrar(H*.643f,350,128),ink,16);
                 Title("¡LLEGASTE AL SEGURO!",H*.643f-33,20,gold);
                 Title("AHÍ NO PUEDEN CAPTURARTE",H*.643f,15,paper);
                 Title("ENSAYO SIN PREMIOS",H*.643f+32,14,gold);
@@ -337,11 +339,7 @@ public sealed partial class Tejo {
                 Button(BackButton,RegresoEnsayo,uva,16);
                 return;
             }
-            Title("¡GANÓ J"+(parques.Ganador+1)+"!",H*.643f-33,23,gold);
-            Title("PARQUÉS • "+parques.Tiradas+" TIRADAS",H*.643f,16,paper);
-            Title(Recibo,H*.643f+32,14,gold);
-            Button(PlayButton,"REVANCHA",gold);
-            Button(BackButton,"MI PATIO",uva,16);
+            ResultadoLibre();
             return;
         }
         bool mover=parques.Estado==Parques.Fase.Mover;
@@ -357,9 +355,12 @@ public sealed partial class Tejo {
                     Text(new Rect(r.x,r.y+4,r.width,29),"FICHA "+(i+1),16,paper);
                     Text(new Rect(r.x,r.y+31,r.width,29),leccionParques && !legal?dadoTocado?"EN ESPERA":"ELIGE DADO":LeyendaPeon(i),13,legal?gold:paper);
                 }
-            }else Title(Humano?"JUEGA J"+(turn+1):Nombres[Rival]+" JUEGA",H-61,16,paper);
+            }else{
+                Title(Humano?(Dos?"JUEGA J"+(turn+1):"TU TURNO"):Nombres[Rival]+" JUEGA",H-61,16,paper);
+                if(!Humano && !retoIndividual)Title(TalentoMesa.Pista(Rival,4)+" • "+TalentoMesa.Nombre(TalentoMesa.Nivel(Rival)),H-26,13,gold);
+            }
         }else{
-            Title(Humano?"J"+(turn+1)+" • "+Nombres[turn==0?jugador:Rival]:"TURNO DE "+Nombres[Rival],H-143,17,paper);
+            Title(Humano?(Dos?TurnoLocal:"TU TURNO"):"TURNO DE "+Nombres[Rival],H-143,17,paper);
             Button(LanzarDados,Humano?"TIRAR DADOS":"PENSANDO...",Humano?gold:uva,20);
             Title(retoIndividual?(aceptado?"META "+Puntaje(visita.marca)+" • ":"RETO • ")+"VENTAJA "+Puntaje(parques.Ventaja):"LAS ESTRELLAS SON SEGUROS",H-25,12,paper);
         }

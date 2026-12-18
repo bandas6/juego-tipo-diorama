@@ -88,12 +88,17 @@ public sealed class Argolla {
         float ayuda=(cercano==boca?.30f:.44f)*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.055f,.116f,delta.magnitude)));
         return meta+ayuda*delta;
     }
-    public static Vector2 Rival(System.Random azar,int rival,int diferencia,int ronda,MesaSapo mesa=MesaSapo.Siloe,int dificultad=-1){
+    public static Vector2 Rival(System.Random azar,int rival,int diferencia,int ronda,MesaSapo mesa=MesaSapo.Siloe,int dificultad=-1)=>
+        Rival(azar,rival,diferencia,ronda,mesa,dificultad,out _);
+    public enum Plan { Centro, Alta, Lateral, Pared, Hueco }
+    public static Vector2 Rival(System.Random azar,int rival,int diferencia,int ronda,MesaSapo mesa,int dificultad,out Plan plan){
         // El rival que necesita remontar arriesga más tiros a la boca.
         bool boca=azar.Next(100)<(diferencia>=30 && ronda>=4?73:21+5*(rival%4));
         var figuras=Figuras(mesa);
         int figura=figuras.Length>1 && boca && azar.Next(100)<(diferencia>=60?75:48)?azar.Next(1,figuras.Length):0;
-        Vector2 meta=boca?figuras[figura].objetivo:azar.Next(100)<17?BlancoPared(azar.Next(2)*2-1):Hueco(azar.Next(rival%3==1?5:0,NumeroHuecos(mesa)),mesa);
+        bool pared=!boca && azar.Next(100)<17;
+        plan=boca?(figura==0?Plan.Centro:mesa==MesaSapo.Doble?Plan.Alta:Plan.Lateral):pared?Plan.Pared:Plan.Hueco;
+        Vector2 meta=boca?figuras[figura].objetivo:pared?BlancoPared(azar.Next(2)*2-1):Hueco(azar.Next(rival%3==1?5:0,NumeroHuecos(mesa)),mesa);
         float Error()=>(float)(azar.NextDouble()+azar.NextDouble()-1);
         // En las variantes hay bocas de cobre más pequeñas.
         float dispersion=mesa!=MesaSapo.Siloe?(boca?.72f:.86f):1;

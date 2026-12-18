@@ -36,7 +36,7 @@ public sealed partial class Tejo {
         SilencioMesa();
         leccionBillar=practicar;
         if(practicar)mismoCelular=false;
-        AbrirPartidaLocal();
+        PrepararMarcador();
         carambola=retoIndividual?TresBandas.Postal(semillaReto):new TresBandas();
         carambola.Trazo=trazo;
         turn=0;round=1;points[0]=points[1]=0;
@@ -104,6 +104,7 @@ public sealed partial class Tejo {
             if(mayor>.2f)sonido.ToqueBillar(mayor,bola,carambola.p[turn].x);
             salon.Colocar(carambola,turn,dirBillar,-1);
             if(!carambola.Rodando){
+                balance[turn].CerrarTiro(carambola);
                 if(carambola.Punto){points[turn]++;sonido.CelebrarDomino(turn==0?jugador:Rival);}
                 ReaccionBolas();
                 faseBillar=FaseBillar.Resultado;
@@ -191,7 +192,7 @@ public sealed partial class Tejo {
         Card(Centrar(H*.697f,376,86),ink,14);
         Title("TOCA LAS DOS BOLAS CON LA TUYA",H*.697f-24,15,gold);
         Title("Rebota en 3 bandas antes de tocar la segunda.",H*.697f,12,paper);
-        Title("J1 juega con la blanca. J2, con la amarilla.",H*.697f+22,12,paper);
+        Title(Dos?"J1 juega con la blanca. J2, con la amarilla.":"Tú juegas con la blanca. Tu rival, con la amarilla.",H*.697f+22,12,paper);
     }
     void MarcadorBillar(){
         Card(new Rect(72,13,314,55),ink,15);
@@ -199,7 +200,7 @@ public sealed partial class Tejo {
             float x=104+i*173;
             RetratoMesa(i==0?jugador:Rival,Cuadro(new Vector2(x-6,40),40),faseBillar==FaseBillar.Final && points[i]>points[1-i]);
             Dot(new Vector2(x+22,40),8,i==0?paper:gold);
-            Text(new Rect(x+32,14,57,52),"J"+(i+1)+"  "+points[i],16,i==turn?gold:paper);
+            Text(new Rect(x+32,14,57,52),(Dos?"J"+(i+1):i==0?"TÚ":"CPU")+"  "+points[i],Dos?16:14,i==turn?gold:paper);
         }
         Text(new Rect(193,17,61,45),leccionBillar?"ENSAYO":round+" / "+TandasBillar,13,paper);
         if(faseBillar!=FaseBillar.Final)Fill(new Rect(88+turn*173,64,96,3),gold,2);
@@ -263,8 +264,8 @@ public sealed partial class Tejo {
         }
         if(fin){
             if(Dos){ResultadoDos();return;}
-            Card(Centrar(H*.65f,358,129),ink,19);
             if(leccionBillar){
+                Card(Centrar(H*.65f,358,129),ink,19);
                 Title(points[0]>0?"¡LO LOGRASTE!":"SIGUE PRACTICANDO",H*.65f-37,20,gold);
                 Title(carambola.Bandas+" BANDAS   •   "+carambola.Tocadas+" BOLAS",H*.65f,16,paper);
                 Title("ENSAYO SIN PREMIOS",H*.65f+36,14,gold);
@@ -272,11 +273,7 @@ public sealed partial class Tejo {
                 Button(BackButton,RegresoEnsayo,uva,16);
                 return;
             }
-            Title(points[0]==points[1]?"EMPATE":points[0]>points[1]?"¡GANÓ J1!":"GANÓ J2",H*.65f-37,24,gold);
-            Title(points[0]+"  A  "+points[1]+"   •   TRES BANDAS",H*.65f,17,paper);
-            Title(Recibo,H*.65f+36,14,gold);
-            Button(PlayButton,"REVANCHA",gold);
-            Button(BackButton,"MI PATIO",uva,16);
+            ResultadoLibre();
             return;
         }
         Fill(new Rect(0,H-144,400,145),ink,17);
@@ -294,7 +291,7 @@ public sealed partial class Tejo {
                 var r=AjustarBillar(i);
                 Button(r,i<0?"- 0,2°":"+ 0,2°",uva,14);
             }
-            Button(BotonBillar,"GOLPEAR • J"+(turn+1),gold,18);
+            Button(BotonBillar,Dos?"GOLPEAR • J"+(turn+1):"GOLPEAR",gold,18);
             string gesto=(dirBillar-RumboLeccion).sqrMagnitude>1e-8f?"1 • TOCA EL ARO DORADO":
                 Mathf.Abs(fuerzaBillar-.91f)>.001f?"2 • LLEVA LA BARRA AL 91 %":"3 • GOLPEA CON LA BLANCA";
             Title(leccionBillar?gesto:"TOCA EL PAÑO PARA APUNTAR",H-11,12,paper);
@@ -307,7 +304,7 @@ public sealed partial class Tejo {
                 Button(BotonRecorrido,mirandoBillar?"SEGUIR":"VER RECORRIDO",mirandoBillar?gold:uva,16);
                 return;
             }
-            string texto=listo?Nombres[Rival]+" APUNTA":"J"+(turn+1)+(turn==0?" • BLANCA":" • AMARILLA");
+            string texto=listo?Nombres[Rival]+" APUNTA":(Dos?"J"+(turn+1):turn==0?"TÚ":"CPU")+(turn==0?" • BLANCA":" • AMARILLA");
             Title(texto,H-103,20,gold);
             bool contar=faseBillar==FaseBillar.Rodar;
             Title("BANDAS  "+(contar?carambola.Bandas:0)+" / 3     •     BOLAS  "+(contar?carambola.Tocadas:0)+" / 2",H-63,16,paper);

@@ -83,7 +83,7 @@ public sealed partial class Tejo : MonoBehaviour {
         court.grada.EnCancha(jugador,Rival,liga.Nivel,enLiga?paso:0,enLiga?Alameda:canchaLibre==1,enLiga?Mirador:canchaLibre==2);
     }
     void Play(){
-        AbrirPartidaLocal();
+        PrepararMarcador();
         OcultarSolar();
         int barrio=EnGira?3+escalaViaje:enLiga?zona:canchaLibre;
         court.Escenario(barrio);
