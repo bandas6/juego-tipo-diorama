@@ -23,6 +23,16 @@ public sealed partial class Tejo {
         EstacionesPatio.Encuadrar(cam,lugar,acercamiento,orbit,giroDetalle,mode==Mode.Decorar,EtapaVisible);
         piezas.CambiarAviso(EnVisita?visita.nombre:mode==Mode.NegocioPatio?nombreLocal:Local.letrero,!EstadioSapo);
         piezas.Ampliar(EtapaVisible,EstadioSapo?0:HoraVisible);
+        // La postal no contiene premios privados. Ocultar la cometa al acercarse a una mesa.
+        bool estiloLocal=mode==Mode.NegocioPatio && fichaLocal==2;
+        piezas.Volar(EnVisita || EnDetalle || mode==Mode.Decorar?0:estiloLocal?cometaLocal:Local.cometa);
+        if(estiloLocal && cometaLocal>0){
+            float ancho=8.37f;
+            var rot=Quaternion.Euler(25,-8,0);
+            cam.orthographicSize=ancho/(2*cam.aspect);
+            var centro=new Vector3(1.4f,3.32f,2.53f)+rot*Vector3.up*((InicioLocal*.5f+19-H*.5f)*ancho/400);
+            cam.transform.SetPositionAndRotation(centro-rot*Vector3.forward*19,rot);
+        }
         if(mode==Mode.Decorar && seccion==1){
             var rot=Quaternion.Euler(61,0,0);
             float ancho=Mathf.Clamp(1700/(Tope-143),5.56f,7.35f);

@@ -42,7 +42,10 @@ public sealed partial class Tejo {
             Fill(r,hecho?jade:uva,9);
             Text(r,letrasDia[i],16,paper);
         }
-        Text(Centrar((y+161+H-80)*.5f,374,28),"VUELTAS COMPLETAS   •   "+Local.semanasCompletas,14,gold);
+        int vueltas=Local.semanasCompletas;
+        string premio=Local.VueltaLista && vueltas>0 && vueltas<=3?Negocio.Cometas[vueltas]+" EN ESTILO":
+            vueltas<3?"SIGUE • "+Negocio.Cometas[vueltas+1]:"3 COMETAS EN ESTILO";
+        Text(Centrar((y+161+H-80)*.5f,374,28),"VUELTAS "+vueltas+"   •   "+premio,13,gold);
     }
     void IrDesdeCalendario(int juego){
         mode=Mode.Patio;VistaPatio();

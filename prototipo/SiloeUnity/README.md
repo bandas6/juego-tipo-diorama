@@ -130,6 +130,12 @@ Se alternan cinco tiros por persona y se conservan las posiciones entre tiros. L
 
 [Capturas del reproductor de Windows](capturas/club/Billar-Unity.jpg) · [Mesa y piezas originales en Blender](../../arte/blender/mi-patio/README.md#mesa-de-tres-bandas)
 
+### Cometas de la semana
+
+Completa los cinco juegos contra la CPU en al menos tres días de la misma semana, de lunes a domingo. Cada vuelta da 40 monedas. Las tres primeras vueltas también desbloquean las cometas Tricolor, Mariposa y Guacamaya, en ese orden. Las semanas pueden ser seguidas o separadas. En **Mi local → Estilo**, las flechas de la tercera fila permiten probarlas sobre el techo de la casa. Toca **Guardar estilo** para elegir una que hayas ganado o quitarla. La cometa queda fuera de las postales y de las mesas de juego.
+
+[Cometas en Unity para Windows](capturas/club/Cometas-Unity.jpg) · [Modelo original de Blender](../../arte/blender/mi-patio/Cometas.blend)
+
 ### Mi Patio · Tejo y sapo
 
 [Recorrido en el 2201117TL](capturas/patio-d/Recorrido.mp4) · [Capturas de las tres vistas](capturas/patio-d/Patio-D.jpg) · [Escena de Blender y exportador](../../arte/blender/mi-patio/README.md)

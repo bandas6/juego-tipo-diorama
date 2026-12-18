@@ -45,6 +45,14 @@ Shader "Tejo/Barrio" {
           p.xz+=float2(.99182,-.12765)*1.42*sin(_TiempoBarrio*.25);
           p.y+=.057*sin(_TiempoBarrio*1.76);
       }
+      if(id==40){
+          // El extremo del hilo queda fijo en el techo. La cola ondula con el viento.
+          float a=.092*sin(1.71*_TiempoBarrio)+.034*sin(2.92*_TiempoBarrio);
+          float2 hilo=p.xy-float2(2.18,3.36);
+          p.xy+=float2(-hilo.y,hilo.x)*a-.5*hilo*a*a;
+          p.x+=saturate(3.51-p.y)*saturate(p.x-3.1)*.126*sin(3.37*_TiempoBarrio+p.y*4.8);
+          luz=1.+.11*sin(p.x*1.4+_TiempoBarrio);
+      }
       if(id==39)p.x+=.064*sin(_TiempoBarrio*2.15+p.z*1.4);
       if(id>=30 && id<=34){
           float n=id-30;
@@ -84,7 +92,7 @@ Shader "Tejo/Barrio" {
           half3 luzLocal=_HoraPatio.rgb;
           float foco=saturate(1.0-length(p.xz-float2(.4,2.4))*.29);
           luzLocal+=half3(.4,.16,.01)*foco*_HoraPatio.a;
-          v.c.rgb*=id==5?half3(1.25,1.14,1.01):luzLocal;
+          v.c.rgb*=id==5?half3(1.25,1.14,1.01):id==40?lerp(luzLocal,half3(1,1,1),.56):luzLocal;
       }
       o.c=v.c.rgb*luz;
       return o;

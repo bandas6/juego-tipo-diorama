@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed partial class Tejo {
     Negocio Local=>liga.negocio;
-    int fichaLocal,vistaLocal,horaLocal,nombreLocal;
+    int fichaLocal,vistaLocal,horaLocal,nombreLocal,cometaLocal;
     bool confirmarObra;
     float finMensaje;
     string notaLocal;
@@ -21,14 +21,14 @@ public sealed partial class Tejo {
     int EtapaVisible=>EnVisita?visita.etapa:EstadioSapo?0:mode==Mode.NegocioPatio?vistaLocal:Local.etapa;
     int HoraVisible=>EnVisita?visita.ambiente:mode==Mode.NegocioPatio?horaLocal:Local.ambiente;
     Rect EntradaNegocio=>new Rect(17,H*.155f-23,241,46);
-    float InicioLocal=>H-(fichaLocal==1?Mathf.Clamp(H*.50f,397,436):Mathf.Clamp(H*.38f,258,338));
+    float InicioLocal=>H-(fichaLocal==2?Mathf.Clamp(H*.45f,307,376):fichaLocal==1?Mathf.Clamp(H*.50f,397,436):Mathf.Clamp(H*.38f,258,338));
     float PasoLocal=>(H-InicioLocal-236)/Negocio.Juegos.Length;
     Rect PestanaLocal(int i)=>new Rect(15+i*125,InicioLocal+11,119,46);
     Rect FilaLocal(int i)=>Centrar(InicioLocal+117+(i+.5f)*PasoLocal,365,PasoLocal);
     Rect AceptarObra=>Centrar(H*.48f+108,310,56);
     Rect AccionLocal=>Centrar(H-47,348,59);
     Rect ElegirObra(int i)=>new Rect(19+i*124,InicioLocal+66,114,46);
-    Rect FlechaLocal(int fila,int dir)=>new Rect(dir<0?17:326,InicioLocal+65+fila*(H-InicioLocal-149)*.5f,57,(H-InicioLocal-149)*.5f-5);
+    Rect FlechaLocal(int fila,int dir)=>new Rect(dir<0?17:326,InicioLocal+65+fila*(H-InicioLocal-149)/3,57,(H-InicioLocal-149)/3-5);
     static readonly string[] pestanasLocal={"AMPLIAR","METAS","ESTILO"};
     void GuardarLocal(){
         liga.Guardar();
@@ -52,7 +52,7 @@ public sealed partial class Tejo {
     void AbrirNegocio(){
         Local.NuevoDia(Negocio.Hoy);
         fichaLocal=0;confirmarObra=vistaSemana=false;
-        horaLocal=Local.ambiente;nombreLocal=Local.letrero;
+        horaLocal=Local.ambiente;nombreLocal=Local.letrero;cometaLocal=Local.cometa;
         vistaLocal=Mathf.Min(Local.etapa+1,2);
         finMensaje=0;
         mode=Mode.NegocioPatio;
@@ -60,7 +60,7 @@ public sealed partial class Tejo {
     }
     void CambiarPaginaLocal(int i){
         fichaLocal=i;confirmarObra=false;
-        horaLocal=Local.ambiente;nombreLocal=Local.letrero;
+        horaLocal=Local.ambiente;nombreLocal=Local.letrero;cometaLocal=Local.cometa;
         vistaLocal=i==0?Mathf.Min(Local.etapa+1,2):Local.etapa;
         finMensaje=0;
         VistaPatio();
@@ -99,14 +99,19 @@ public sealed partial class Tejo {
             if(vistaSemana)for(int i=0;i<5;i++)if(FichaSemanal(i).Contains(p)){IrDesdeCalendario(i);return;}
         }
         if(fichaLocal==2){
-            for(int d=-1;d<=1;d+=2)for(int f=0;f<2;f++)if(FlechaLocal(f,d).Contains(p)){
+            for(int d=-1;d<=1;d+=2)for(int f=0;f<3;f++)if(FlechaLocal(f,d).Contains(p)){
                 if(f==0)nombreLocal=(nombreLocal+d+Negocio.Nombres.Length)%Negocio.Nombres.Length;
-                else horaLocal=(horaLocal+d+3)%3;
+                else if(f==1)horaLocal=(horaLocal+d+3)%3;
+                else cometaLocal=(cometaLocal+d+Negocio.Cometas.Length)%Negocio.Cometas.Length;
                 finMensaje=0;VistaPatio();return;
             }
         }
         if(!AccionLocal.Contains(p))return;
         if(fichaLocal==2){
+            if(!Local.Equipar(cometaLocal)){
+                CambiarPaginaLocal(1);vistaSemana=true;
+                return;
+            }
             Local.ambiente=horaLocal;Local.letrero=nombreLocal;
             GuardarLocal();
         }else if(fichaLocal==0 && vistaLocal>Local.etapa){
@@ -154,17 +159,17 @@ public sealed partial class Tejo {
             PintarCalendario();
             accion=vistaSemana?"VOLVER AL PATIO":"ELEGIR JUEGO";
         }else{
-            for(int f=0;f<2;f++){
+            for(int f=0;f<3;f++){
                 for(int d=-1;d<=1;d+=2){
                     var r=FlechaLocal(f,d);
                     Fill(r,paper,12);
                     Text(r,d<0?"ANT.":"SIG.",14,ink);
                 }
                 float y=FlechaLocal(f,1).center.y;
-                Text(Centrar(y-11,240,20),f==0?"NOMBRE":"AMBIENTE",12,gold);
-                Text(Centrar(y+10,240,22),f==0?nombre:Negocio.Ambientes[horaLocal],16,paper);
+                Text(Centrar(y-11,240,20),f==0?"NOMBRE":f==1?"AMBIENTE":Local.Ganada(cometaLocal)?"COMETA":"COMPLETA "+cometaLocal+(cometaLocal==1?" VUELTA":" VUELTAS"),12,gold);
+                Text(Centrar(y+10,240,22),f==0?nombre:f==1?Negocio.Ambientes[horaLocal]:Negocio.Cometas[cometaLocal],16,paper);
             }
-            accion="GUARDAR ESTILO";
+            accion=Local.Ganada(cometaLocal)?"GUARDAR ESTILO":"VER META SEMANAL";
         }
         if(confirmarObra){
             Fill(new Rect(0,0,400,H),new Color(.07f,.02f,.12f,.82f));

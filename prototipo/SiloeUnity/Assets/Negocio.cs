@@ -31,7 +31,14 @@ public sealed class Negocio {
         ValidarSemana(mascara);
     }
     // El día 0 es el miércoles 1 de enero de 2020. Las semanas van de lunes a domingo.
-    public int diasSemana,juegosSemana,semanasCompletas;
+    public int diasSemana,juegosSemana,semanasCompletas,cometa;
+    public static readonly string[] Cometas={"SIN COMETA","TRICOLOR","MARIPOSA","GUACAMAYA"};
+    public bool Ganada(int modelo)=>modelo>=0 && modelo<Cometas.Length && modelo<=semanasCompletas;
+    public bool Equipar(int modelo){
+        if(!Ganada(modelo))return false;
+        cometa=modelo;
+        return true;
+    }
     public bool mechaDiaria;
     public int DiaSemana=>(dia+2)%7;
     public int DiasJugados{
@@ -48,6 +55,7 @@ public sealed class Negocio {
         diasSemana&=(1<<(DiaSemana+1))-1;
         juegosSemana&=mascara;
         semanasCompletas=Mathf.Clamp(semanasCompletas,0,Maximo);
+        if(!Ganada(cometa))cometa=0;
         // Las versiones anteriores guardaban los juegos del día, sin historial semanal.
         if(diarias!=0){diasSemana|=1<<DiaSemana;juegosSemana|=diarias;}
         if((diarias&1)==0)mechaDiaria=false;

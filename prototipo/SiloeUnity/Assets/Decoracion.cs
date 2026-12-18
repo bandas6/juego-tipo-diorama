@@ -67,6 +67,26 @@ public sealed class PiezasPatio {
         aviso.sharedMesh=letreros[id];
         aviso.gameObject.SetActive(visible);
     }
+    readonly Mesh[] cometas=new Mesh[4];
+    static readonly string[] modelos={"","CometaTricolor","CometaMariposa","CometaGuacamaya"};
+    MeshFilter hilo;
+    public int CometaVisible{get;private set;}
+    public void Volar(int modelo){
+        if(CometaVisible==modelo)return;
+        CometaVisible=modelo;
+        if(modelo==0){hilo.gameObject.SetActive(false);return;}
+        if(!hilo){
+            var obj=new GameObject("Cometa de la semana"){layer=EstacionesPatio.Capa};
+            obj.transform.SetParent(solar.transform,false);
+            hilo=obj.AddComponent<MeshFilter>();
+            var r=obj.AddComponent<MeshRenderer>();
+            r.sharedMaterial=materialPatio;
+            r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;
+        }
+        if(!cometas[modelo])cometas[modelo]=Pieza(modelos[modelo]);
+        hilo.sharedMesh=cometas[modelo];
+        hilo.gameObject.SetActive(true);
+    }
     public void Ampliar(int etapa,int hora){
         for(int i=0;i<alas.Length;i++)alas[i].SetActive(etapa>i);
         materialPatio.SetVector("_HoraPatio",hora==2?new Vector4(.48f,.60f,.91f,1):hora==1?

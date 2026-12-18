@@ -747,6 +747,51 @@ public sealed partial class Tejo {
         Ver(!retoMesa && mode==Mode.Patio && JsonUtility.ToJson(liga)==original && estilo.Equals(decorado),"Perfil intacto tras dos partidas");
         Debug.Log("Visitas OK · teclado, salida, aceptación, mismo reparto y marca sin pagar premios");
     }
+    IEnumerator EnsayoCometas(){
+        void Ver(bool ok,string paso){if(!ok)throw new System.Exception("Cometa · "+paso);}
+        var anterior=Local;
+        var prueba=new Negocio{etapa=2,monedas=71};
+        liga.negocio=prueba;
+        actualizarMetas=Time.unscaledTime+120;
+        CambiarPaginaLocal(2);
+        AccionNegocio(FlechaLocal(2,1).center,true);
+        Ver(piezas.CometaVisible==1 && !Local.Ganada(1),"probar el primer premio bloqueado");
+        yield return Captura("CometaPrevia");
+        AccionNegocio(AccionLocal.center,true);
+        Ver(vistaSemana && fichaLocal==1 && Local.cometa==0 && piezas.CometaVisible==0,"explicar premio y deshacer");
+        for(int i=1;i<=3;i++){
+            // AbrirNegocio consulta la fecha del dispositivo entre las tres semanas.
+            int lunes=Negocio.Hoy-(Negocio.Hoy+2)%7;
+            for(int j=0;j<5;j++)Local.Completar(j,1,false,lunes+i*7+j);
+            int saldo=Local.monedas;
+            Ver(Local.semanasCompletas==i && Local.Ganada(i),"semana "+i);
+            AccionNegocio(PestanaLocal(2).center,true);
+            AccionNegocio(FlechaLocal(2,1).center,true);
+            if(i>1)AccionNegocio(FlechaLocal(1,1).center,true);
+            Ver(piezas.CometaVisible==i && Local.cometa==i-1,"vista previa sin guardar");
+            yield return Captura("Cometa"+i);
+            AccionNegocio(AccionLocal.center,true);
+            Ver(mode==Mode.Patio && Local.cometa==i && Local.monedas==saldo && piezas.CometaVisible==i,"equipada");
+            yield return Captura("Tejado"+i);
+            Ver(LigaSiloe.Leer(JsonUtility.ToJson(liga)).negocio.cometa==i,"cargar la cometa");
+            AbrirNegocio();
+        }
+        CambiarPaginaLocal(2);
+        AccionNegocio(FlechaLocal(2,1).center,true);
+        AccionNegocio(Volver.center,true);
+        Ver(Local.cometa==3 && piezas.CometaVisible==3,"cancelar un cambio");
+        Visitar(EstacionesPatio.Lugar.Sapo);
+        while(EnMovimiento)yield return null;
+        Ver(piezas.CometaVisible==0,"vista de juego despejada");
+        Patio();AbrirNegocio();CambiarPaginaLocal(2);
+        AccionNegocio(FlechaLocal(2,1).center,true);
+        AccionNegocio(AccionLocal.center,true);
+        Ver(Local.cometa==0 && piezas.CometaVisible==0,"retirar la cometa");
+        liga.negocio=anterior;
+        GuardarLocal();
+        AbrirNegocio();CambiarPaginaLocal(1);actualizarMetas=0;
+        Debug.Log("Cometas OK · bloqueo, tres premios, ahorro, cancelar, ocultar y retirar");
+    }
     IEnumerator EnsayoSemana(){
         void Ver(bool ok,string paso){if(!ok)throw new System.Exception("Semana · "+paso);}
         var original=Local;
@@ -1020,6 +1065,7 @@ public sealed partial class Tejo {
         AccionNegocio(PestanaLocal(1).center,true);
         yield return Captura("Metas");
         yield return EnsayoSemana();
+        yield return EnsayoCometas();
         AccionNegocio(PestanaLocal(2).center,true);
         AccionNegocio(FlechaLocal(1,-1).center,true);
         AccionNegocio(FlechaLocal(0,1).center,true);

@@ -74,6 +74,16 @@ public static class PruebasNegocio {
         Ver(n.DiaSemana==0 && n.diasSemana==0 && n.juegosSemana==0 && !n.mechaDiaria && n.semanasCompletas==1,"renovación el lunes");
         for(int i=0;i<5;i++)Ver(n.Completar(i,1,false,12+i).vuelta==(i==4),"último juego activa meta");
         Ver(n.semanasCompletas==2 && !n.Completar(0,1,false,18).vuelta,"una vez por vuelta");
+        Ver(n.Equipar(2) && !n.Equipar(3) && !n.Equipar(-1) && n.cometa==2,"solo cometas ganadas");
+        l.negocio=n;
+        Ver(LigaSiloe.Leer(JsonUtility.ToJson(l)).negocio.cometa==2,"guardar cometa");
+        n.cometa=3;n.Validar();
+        Ver(n.cometa==0 && n.semanasCompletas==2,"cometa no ganada");
+        for(int i=1;i<=3;i++){
+            var m=PiezasPatio.Pieza(new[]{"","CometaTricolor","CometaMariposa","CometaGuacamaya"}[i]);
+            Ver(m.vertexCount>100 && m.vertexCount<=2300 && m.bounds.max.y>5 && m.bounds.min.x>=2,"malla de cometa "+i);
+            UnityEngine.Object.DestroyImmediate(m);
+        }
         var fecha=new DateTime(2020,1,1);
         for(int i=0;i<36525;i++){
             n.NuevoDia(100+i);
