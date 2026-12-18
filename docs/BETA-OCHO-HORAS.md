@@ -1,6 +1,25 @@
 # Beta de Juegos de Casa · Jornada del 18 de diciembre de 2026
 
-Inicio 01:41 y límite 09:41 de Bogotá, o antes si el usuario regresa. Este plan sustituye el cierre de la jornada previa. Base 5915da7, instalada previamente en el S22 Ultra. El usuario pidió avanzar en **todo** el plan mientras está fuera. Revisión cada 30 minutos en este hilo si el equipo y Codex siguen activos. El objetivo es entregar incrementos jugables verificables en cada revisión.
+Jornada iniciada a la 01:41 de Bogotá desde 5915da7. La revisión final del código jugable 30cf7db terminó antes del límite de las 09:41.
+
+## Entrega local
+
+**Juegos de Casa** tiene cinco juegos, 16 personajes y tres niveles de Mi Patio. Siloé, Alameda y San Antonio tienen cada uno una copa de tejo, otra de sapo y otra de dominó. Son nueve copas y 45 duelos en Cali. El pasaporte ofrece nueve sellos por ganar en tejo, sapo y dominó en Medellín, Bogotá y Cartagena. El progreso y las recompensas se guardan en el teléfono.
+
+| Para probar | Ruta |
+| --- | --- |
+| Primeros lanzamientos y jugadas | **Mi Patio → Practicar**. Elige tejo, sapo, dominó, billar de tres bandas o parqués. |
+| Progreso y reanudación | **Cali → Siloé → Jugar**. Sal tras un lanzamiento resuelto y retoma desde **Duelos**. |
+| Personalización | **Mi Patio → Mi local**. Consulta las metas, el saldo, las ampliaciones y el estilo. |
+| Juego compartido | Pasa el teléfono entre turnos o crea una invitación de 16 cifras en **Retos**. Las visitas por código funcionan sin conexión. |
+
+![Mi Patio de noche y los cinco juegos en el reproductor de Unity para Windows](../prototipo/SiloeUnity/capturas/club/Cierre-Unity.jpg)
+
+Las seis capturas son de partidas de prueba en Windows a 540 × 960. Arriba se ven el patio ampliado, tejo en Cartagena y sapo en Medellín. Abajo se ven dominó por parejas, billar y parqués.
+
+**Archivos en el equipo de desarrollo.** El APK de prueba está en `prototipo/SiloeUnity/Build/Tejo-Siloe.apk`. Su código en Ajustes es **32DD545A**. El recorrido de Windows **EAA07CDE** está en `prototipo/SiloeUnity/Logs/Galeria-EAA07CDE-5.html`. Elige **Comparar** para ver las 51 vistas en cinco tamaños. Los dos archivos son locales y se excluyen de Git.
+
+**Pendiente en Android.** El S22 Ultra estaba desconectado al cerrar la revisión. La última instalación confirmada sigue siendo la de la base 5915da7. El siguiente paso es actualizarlo conservando sus datos y comprobar el primer lanzamiento, los gestos al volver del fondo, el audio, el guardado y la fluidez. El [protocolo para 30 personas](beta/PRUEBA-JUGADORES.md) está preparado con cero observaciones. Las salas entre dispositivos y la clasificación pública quedan fuera del APK. El prototipo de conexión se probó con dos clientes en el mismo PC.
 
 ## Recorrido de la versión local
 
@@ -47,9 +66,9 @@ Entra por **Mi Patio → Practicar** o abre **Ajustes** en la rocola. Para volve
 4. **Billar.** Toca el aro, ajusta la fuerza al 91 % y golpea con la blanca. En el recorrido final busca los rebotes numerados antes de tocar la segunda bola distinta.
 5. **Parqués.** Tira los dados, elige uno y mueve la segunda ficha dos veces. Observa cómo llega al seguro con dos avances de tres.
 
-## Cola de trabajo
+## Plan original de la jornada
 
-Continuar con los siguientes puntos pendientes en orden. Los horarios son orientativos. Aprovechar cualquier tiempo libre para adelantar el siguiente punto. Conservar los tres juegos, las seis copas y el progreso. Registrar cada bloque con pruebas y limitaciones.
+La jornada arrancó con tres juegos y seis copas. El registro conserva los objetivos originales, los problemas encontrados y la verificación de cada avance.
 
 1. Crecimiento y economía. Tres versiones de Mi Patio con módulos originales de Blender. Monedas locales por terminar partidas, reputación, XP, objetivos del día, logros y mejoras visibles. Sin compras reales. Personalizar el nombre y el ambiente, proteger perfiles anteriores. Comprobar las tres etapas en Unity.
 2. Vida del patio. Visitantes según reputación y protagonistas en movimiento, conversación por gestos, ambiente de día, tarde y noche, animaciones de perro y árboles, clientes alrededor de la mesa. No tapar zonas de tiro ni duplicar personajes. Medir y reducir el coste de las animaciones.
@@ -185,3 +204,5 @@ Continuar con los siguientes puntos pendientes en orden. Los horarios son orient
 - 09:02 · Verificar.ps1 -Prueba Todo -PantallasExtra -RecorridoLargo completado. Los cinco recorridos cubrieron 480 × 720, 480 × 768, 480 × 1025, 540 × 960 y 468 × 1040. BuildSiloe.Android y ComprobarApk.ps1 verificaron el APK 32DD545A de 46.501.070 bytes, ARM64 IL2CPP, icono adaptativo y sin permiso de Internet. El S22 sigue desconectado.
 - En la galería, **Comparar** reúne las cinco capturas de cada vista en una fila. Revisé en Chrome la primera sección con 1320 y 390 píxeles de ancho y comprobé la estructura, los selectores, las dimensiones y el contenido de los PNG integrados en las dos galerías. `Logs/Galeria-EAA07CDE.html` contiene 102 capturas y `Logs/Galeria-EAA07CDE-5.html` contiene 255. Ambas tienen 17 secciones y funcionan sin descargas.
 - Resta el cierre a partir de las 09:05. Verificar que los archivos no cambiaron desde el último recorrido, revisar los cinco registros, pruebas del editor, galería, protocolo y APK y reunir un resumen corto al principio de este documento. El recorrido largo y la compilación de las 09:01 ya comprueban el código actual. Si no cambia el proyecto, conservar ese APK con su código y las galerías vinculadas a EAA07CDE. Si hay que corregir el proyecto, dejar tiempo suficiente para repetir todo antes de las 09:41. Revisar si regresó el S22 sin sustituirlo por otro dispositivo. Al terminar comunicar los resultados y retirar el seguimiento.
+- 09:13 · Cierre de la revisión. El código y los recursos del juego corresponden al commit local 30cf7db. El ejecutable de Windows y el APK proceden del recorrido completo que terminó a las 09:01. Se conservan sus identificadores. Comprobé el registro del editor, los cinco del reproductor y el de compilación de Android sin errores de C#, excepciones ni errores de sombreadores. El editor verificó los 45 duelos, la reconstrucción de 300 vuelos de tejo, 990 interrupciones de sapo y 5.119 cortes de dominó. La prueba de dos clientes locales completó 12 manos. Las 102 imágenes de la galería básica y las 255 de la ampliada coinciden byte a byte con los PNG originales en su orden esperado.
+- Confirmé el paquete `co.juegosdecasa.siloe.prueba`, el código 32DD545A y el SHA-256 `3CE0526E1A7520E3E9C820BBF4040889DE23599B14120AE126B328B842BFAF05`. Las seis plantillas de observación contienen 30 identificadores distintos cada una. El análisis devuelve cero observaciones y deja los porcentajes en blanco. La ausencia del S22 impidió instalar y medir en Android. No se utilizó otro dispositivo, no se publicó la beta y no se contactó a participantes.
