@@ -100,7 +100,10 @@ for s in [-1,1]:
             q=u*(.45+i*.137)+v*.833+Z*.692
             cara([q+.046*X,q+.039*Z,q-.046*X,q-.039*Z],luz)
 
-# Sello de Siloé tejido en el centro. Trazos propios y dos laureles.
+# Los tres paños comparten el mismo perfil y los puntos de salida.
+for a in [-.71,0,.71]:
+    tubo(X*a+Z*.8006,X*a+Z*.8009,.007,.007,'82ddbf',8)
+estructura=vtx[:],caras[:],tintas[:]
 def sello(x,y):
     return X*y-Y*x+Z*.80045
 def trazo(pts,ancho=.012):
@@ -108,6 +111,44 @@ def trazo(pts,ancho=.012):
         p,q=sello(*a),sello(*b)
         n=(q-p).normalized().cross(Z)*ancho*.5
         cara([p-n,p+n,q+n,q-n],'087966')
+
+# Una naranja cortada para la plaza y la espadaña del mirador.
+for id,nombre in enumerate(['BillarAlameda','BillarMirador']):
+    if id==0:
+        for radio in [.231,.26]:
+            trazo([(radio*cos(tau*i/48),radio*sin(tau*i/48)-.041) for i in range(49)],.013)
+        for j in range(8):
+            a=tau*j/8
+            trazo([(r*cos(a),r*sin(a)-.041) for r in [.046,.23]],.015)
+        for lado in [-1,1]:
+            cara([sello(0,.22),sello(.09*lado,.31),sello(.215*lado,.322),sello(.125*lado,.234)],'087966')
+    else:
+        trazo([(-.225,-.174),(-.225,.025),(-.099,.111),(-.099,.206),(0,.268),
+               (.099,.206),(.099,.111),(.225,.025),(.225,-.174)],.023)
+        trazo([(-.267,-.177),(.267,-.177)],.024)
+        for x in [-.133,.133,0]:
+            y=.112 if x==0 else -.174
+            r=.036 if x==0 else .048
+            borde=[(x-r,y)]+[(x-r*cos(pi*i/12),y+2*r+r*sin(pi*i/12)) for i in range(13)]+[(x+r,y)]
+            trazo(borde,.015)
+        trazo([(0,.264),(0,.348)],.015)
+        trazo([(-.036,.311),(.036,.311)],.015)
+        for s in [-1,1]:
+            trazo([(s*.26,-.233),(s*.094,-.233),(0,-.28)],.012)
+            estrella(sello(s*.23,.164),X,Y,.046,'087966')
+    for i,p in enumerate(vtx):
+        color=None
+        if abs(p.z-.80)<.00001:color=['147bbd','754998'][id]
+        if abs(p.z-.80045)<.00001:color=['145084','4a2a64'][id]
+        if color:tintas[4*i:4*i+3]=[int(color[j:j+2],16)/255 for j in (0,2,4)]
+    pieza(nombre)
+    exportar(nombre)
+    bpy.data.objects[nombre].location.y=(id+1)*2.2
+    vtx.extend(estructura[0])
+    caras.extend(estructura[1])
+    tintas.extend(estructura[2])
+
+# Sello de Siloé tejido en el centro. Trazos propios y dos laureles.
 estrella(sello(0,.195),X,Y,.095,'087966')
 for lado in [-1,1]:
     trazo([(lado*x,y) for x,y in [(0,.105),(.04,.128),(.094,.09),(.14,.107),(.229,.045)]],.017)
@@ -126,8 +167,6 @@ for x,glifo in zip([-.196,-.14,-.054,.035,.132],letras):
     trazo([(x+.014*i,-.066+.014*j) for i,j in glifo],.019)
 trazo([(.132,-.024),(.179,-.024)],.017)
 trazo([(.147,.04),(.179,.057)],.013)
-for a in [-.71,0,.71]:
-    tubo(X*a+Z*.8006,X*a+Z*.8009,.007,.007,'82ddbf',8)
 pieza('Billar')
 nombres=['Billar']
 def bola(nombre,c):

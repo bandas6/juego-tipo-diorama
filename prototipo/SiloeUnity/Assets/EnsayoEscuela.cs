@@ -121,7 +121,7 @@ public sealed partial class Tejo {
         }
         Tocar(FinPractica);
         Ver(leccionBillar && ProximaClase==3,"billar pendiente");
-        Taco(BlancoLeccion);Taco(new Vector2(32+336*.91f,BarraBillar.center.y));Taco(BotonBillar.center);
+        Taco(BlancoLeccion);SoltarEnsayo(.91f);
         for(int k=0;k<360 && faseBillar!=FaseBillar.Final;k++)ResolverBillar(.04f);
         AccionBillar(RegresarPracticaMesa.center,true,true,false);
         Ver(escuela && ProximaClase==-1 && CuantasResueltas==5,"billar");

@@ -86,12 +86,15 @@ blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio
 
 El script [billar.py](billar.py) construye las bandas, las esquinas con estrellas, los rombos de referencia y el sello central. Unity lee la misma malla en el patio y en la partida. El sombreado de [SalonBillar.shader](../../../prototipo/SiloeUnity/Assets/Resources/SalonBillar.shader) distingue el sello a 0,80045 m del paño a 0,80 m. Si cambian esas alturas hay que actualizar el intervalo del material. Las sombras de contacto se calculan con las tres posiciones reales que envía `MuebleBillar`.
 
-[Comparación en el reproductor de Unity para Windows](../../../prototipo/SiloeUnity/capturas/club/MesaSiloe-Unity.png). La última vista es una prueba de cámara.
+[Comparación de los salones en Unity para Windows](../../../prototipo/SiloeUnity/capturas/club/Salones3D-Unity.png). Las tres mesas de [Billar.blend](Billar.blend) comparten el mueble y los puntos de salida. Alameda lleva una naranja y San Antonio una capilla. Cada mesa se exporta con el origen en el centro del piso antes de separarlas para editarlas en Blender.
 
-Para regenerar las seis mallas y el archivo local desde la raíz del repositorio, guarda antes cualquier retoque manual del modelo.
+[Salones.blend](Salones.blend) reúne los interiores de Siloé, Alameda y San Antonio. Cada interior sale de Blender como una malla independiente que se carga al entrar. El público se coloca y anima en Unity. La vista superior oculta a los espectadores y al salón para mantener despejada la mesa.
+
+Para regenerar las mallas y los archivos locales desde la raíz del repositorio, guarda antes cualquier retoque manual del modelo.
 
 ```powershell
 blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/billar.py
+blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/salones.py
 ```
 
 ## El local jugable

@@ -147,6 +147,13 @@ public sealed partial class Tejo {
                     PracticarMesa(lugar==Lugar.Billar?3:4,false);return;
                 }
                 if(lugar==Lugar.Sapo && ElegirOpcionSapo(p))return;
+                if(lugar==Lugar.Billar){
+                    for(int i=0;i<3;i++)if(OpcionSalon(i).Contains(p)){
+                        barrioBillar=i;
+                        salon.Vestir(i);
+                        return;
+                    }
+                }
                 if(lugar==Lugar.Tejo){
                     for(int i=0;i<3;i++){
                         if(!OpcionCancha(i).Contains(p))continue;

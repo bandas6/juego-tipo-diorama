@@ -45,8 +45,7 @@ public sealed partial class Tejo {
                     yield return Esperar(Fluidez.Vista.Domino);
                     break;
                 case 3:
-                    AccionBillar(BotonBillar.center,true,true,false);
-                    AccionBillar(BotonBillar.center,false,false,true);
+                    SoltarEnsayo(.84f);
                     yield return Esperar(Fluidez.Vista.Billar);
                     break;
                 case 4:

@@ -96,7 +96,7 @@ public sealed partial class Tejo {
             var d=(a-contacto).normalized;
             Dot(inicio,10,paper);Dot(fin,10,red);Dot(contacto+new Vector2(-d.y,d.x)*19,9,gold);
             PasoRegla(1,"TRES BANDAS","Toca las otras dos bolas con la tuya.",retoIndividual?"Cinco tiros con la blanca.":"J1 usa la blanca y J2 la amarilla.");
-            PasoRegla(2,"APUNTA SOBRE EL PAÑO","Ajusta el ángulo con los botones.","Mueve la barra de fuerza y golpea.");
+            PasoRegla(2,"DESLIZA PARA APUNTAR","Baja el taco lateral y suelta para tirar.","Para cancelar, súbelo al inicio.");
             PasoRegla(3,"CARAMBOLA • UN PUNTO","Rebota tres veces o más en las bandas","antes de tocar la segunda bola.");
         }else{
             for(int i=0;i<7;i++){

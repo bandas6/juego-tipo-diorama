@@ -10,19 +10,32 @@ public sealed partial class Tejo {
     int ensayoCPU,ajusteBillar;
     float fuerzaBillar,esperaBillar,bancoBillar,puntajeCPU;
     Vector2 dirBillar;
-    bool indicando,potenciaBillar,leccionBillar;
-    Rect EntrenarBillar=>Centrar(H*.257f,208,46);
+    bool indicando,leccionBillar;
+    Rect EntrenarBillar=>Centrar(Mathf.Max(lugar==EstacionesPatio.Lugar.Billar?163:0,H*.257f),208,46);
     Vector2 RumboLeccion=>GirarBillar(Vector2.up,1);
-    Vector2 BlancoLeccion=>PosBillar(carambola.p[0]+RumboLeccion*1.86f);
-    float LongitudBillar=>Mathf.Min(H-225,635);
+    Vector2 BlancoLeccion{
+        get{
+            var p=carambola.p[0]+RumboLeccion*1.86f;
+            if(!VistaTaco)return PosBillar(p);
+            var v=court.cam.WorldToViewportPoint(salon.Mundo(p));
+            return new Vector2(v.z<=0?200:Mathf.Clamp(v.x*400,76,324),v.z<=0?107:Mathf.Clamp((1-v.y)*H,105,H-164));
+        }
+    }
+    float LongitudBillar=>Mathf.Min(H-225,590);
     float CentroBillar=>(H-65)/2;
     float EscalaBillar=>LongitudBillar/MuebleBillar.Largo;
-    Rect BotonBillar=>new Rect(232,H-79,156,56);
-    Rect RuedaBillar=>new Rect(64,H-79,108,56);
-    Rect BarraBillar=>Centrar(H-114,361,47);
-    Rect AjustarBillar(int lado)=>new Rect(lado<0?12:180,H-79,44,56);
-    Rect ZonaBillar=>new Rect(0,74,400,H-214);
-    Vector2 PosBillar(Vector2 p)=>new Vector2(200+p.x*EscalaBillar,CentroBillar-p.y*EscalaBillar);
+    float CentroXBillar{
+        get{
+            if(!Humano)return 200;
+            float lateral=barraDerecha?-28:28;
+            if(faseBillar==FaseBillar.Apuntar || (CamaraEstable && desdeArriba))return 200+lateral;
+            return faseBillar==FaseBillar.Impulsar?200+lateral*Mathf.SmoothStep(0,1,esperaBillar/.17f):200;
+        }
+    }
+    Rect RuedaBillar=>new Rect(144,H-85,112,54);
+    Rect AjustarBillar(int lado)=>new Rect(lado<0?92:264,H-85,44,54);
+    Rect ZonaBillar=>new Rect(0,74,400,H-173);
+    Vector2 PosBillar(Vector2 p)=>new Vector2(CentroXBillar+p.x*EscalaBillar,CentroBillar-p.y*EscalaBillar);
     static Vector2 GirarBillar(Vector2 v,float grados){
         float a=grados*Mathf.Deg2Rad,s=Mathf.Sin(a),c=Mathf.Cos(a);
         return new Vector2(v.x*c+v.y*s,v.y*c-v.x*s);
@@ -30,6 +43,7 @@ public sealed partial class Tejo {
     void SalonVisible(bool ver){
         if(!ver){salon?.Ocultar();return;}
         if(salon==null)salon=new MuebleBillar(piezas.solar.transform);
+        salon.Vestir(barrioBillar);
         piezas.domino.SetActive(false);
         salon.Mostrar(court.cam);
     }
@@ -45,11 +59,17 @@ public sealed partial class Tejo {
         mode=Mode.Billar;
         sonido.Reiniciar(false);
         Application.targetFrameRate=30;
-        salon.Encuadrar(court.cam,H,LongitudBillar,CentroBillar);
+        LeerControlesBillar();
+        AbrirSalon(barrioBillar);
         TurnoBillar();
     }
+    void AbrirSalon(int barrio){
+        salon.PrepararSala(barrio);
+        court.grada.EnCancha(jugador,Rival,liga.Nivel,0,barrio==1,barrio==2);
+        court.grada.EnBillar(salon.Centro);
+    }
     void TurnoBillar(){
-        mirandoBillar=false;
+        mirandoBillar=elevarBillar=false;
         faseBillar=FaseBillar.Apuntar;
         CancelarTaco();
         esperaBillar=bancoBillar=0;
@@ -59,10 +79,14 @@ public sealed partial class Tejo {
         entregar=Dos;
         dirBillar=GirarBillar((carambola.p[2]-carambola.p[turn]).normalized,1.4f);
         salon.Colocar(carambola,turn,dirBillar,RetiroTaco);
+        ActualizarVistaBillar();
     }
     void DarTaco(){
+        elevarBillar=VistaTaco;
+        origenCamaraBillar=carambola.p[turn];
+        subidaBillar=0;
         faseBillar=FaseBillar.Impulsar;
-        pulsandoTaco=false;
+        potenciaBillar=false;
         CancelarTaco();
         esperaBillar=.17f;
     }
@@ -87,15 +111,23 @@ public sealed partial class Tejo {
     void ResolverBillar(float dt){
         if(faseBillar==FaseBillar.Impulsar){
             esperaBillar=Mathf.Max(0,esperaBillar-dt);
+            if(!elevarBillar && Humano && !CamaraEstable)ActualizarVistaBillar();
             salon.Colocar(carambola,turn,dirBillar,RetiroTaco*(1-Mathf.Pow(1-esperaBillar/.17f,2)));
             if(esperaBillar>0)return;
             if(!carambola.Tirar(turn,dirBillar,fuerzaBillar)){TurnoBillar();return;}
             faseBillar=FaseBillar.Rodar;
+            if(CamaraEstable || Vector2.Dot(dirBillar,Vector2.up)<0)elevarBillar=false;
+            ActualizarVistaBillar();
             sonido.ToqueBillar(fuerzaBillar*4,false,carambola.p[turn].x);
             salon.Colocar(carambola,turn,dirBillar,-1);
             return;
         }
         if(faseBillar==FaseBillar.Rodar){
+            if(elevarBillar){
+                subidaBillar=Mathf.Min(1,subidaBillar+dt/.40f);
+                if(subidaBillar>=1)elevarBillar=false;
+                ActualizarVistaBillar();
+            }
             bancoBillar+=dt*1.55f;
             float mayor=0;bool bola=false;
             while(bancoBillar>=TresBandas.Paso && carambola.Rodando){
@@ -110,6 +142,8 @@ public sealed partial class Tejo {
                 if(carambola.Punto){points[turn]++;sonido.CelebrarDomino(turn==0?jugador:Rival);}
                 ReaccionBolas();
                 faseBillar=FaseBillar.Resultado;
+                elevarBillar=false;
+                ActualizarVistaBillar();
                 esperaBillar=1.52f;
             }
             return;
@@ -165,60 +199,18 @@ public sealed partial class Tejo {
         float dt=Mathf.Min(Time.deltaTime,.075f);
         if(faseBillar!=FaseBillar.Apuntar){ResolverBillar(dt);return;}
         if(!Humano){esperaBillar+=dt;PensarBillar();return;}
+        if(VistaTaco && !CamaraEstable){court.grada.Espera(dt,false);court.grada.Actualizar(dt,potenciaBillar?.66f:0,0);}
         if(Input.touchCount>1 || (Input.touchCount==1 && Input.GetTouch(0).phase==TouchPhase.Canceled)){
             CancelarTaco();return;
         }
-        if(down){
-            CancelarTaco();
-            pulsandoTaco=BotonBillar.Contains(p);
-            afinandoTaco=RuedaBillar.Contains(p);
-            origenTaco=p.x;
-            fuerzaPrevia=fuerzaBillar;
-            rumboPrevio=dirBillar;
-            indicando=ZonaBillar.Contains(p);
-            potenciaBillar=BarraBillar.Contains(p);
-            ajusteBillar=AjustarBillar(-1).Contains(p)?-1:AjustarBillar(1).Contains(p)?1:0;
-            esperaBillar=.34f;
-        }
-        if(pulsandoTaco){
-            float recorrido=origenTaco-p.x;
-            if(recorrido>12)jalandoTaco=true;
-            if(p.y<H-144 || (!up && !held && !down)){
-                CancelarTaco();
-            }else{
-                cancelarAlSoltar=jalandoTaco?recorrido<24:!BotonBillar.Contains(p);
-                if(jalandoTaco)fuerzaBillar=cancelarAlSoltar?fuerzaPrevia:PotenciaTaco(recorrido/180);
-                if(up){
-                    if(cancelarAlSoltar)CancelarTaco();
-                    else{DarTaco();return;}
-                }
-            }
-        }else if(afinandoTaco && (held || up)){
-            dirBillar=GirarBillar(rumboPrevio,(p.x-origenTaco)*.018f).normalized;
-        }else if(down || held){
-            if(potenciaBillar){
-                fuerzaBillar=PotenciaTaco((p.x-32)/336);
-            }
-            else if(indicando){
-                var delta=p-PosBillar(carambola.p[turn]);
-                if(leccionBillar && (p-BlancoLeccion).sqrMagnitude<23*23)dirBillar=RumboLeccion;
-                else if(delta.sqrMagnitude>144)dirBillar=new Vector2(delta.x,-delta.y).normalized;
-            }else if(ajusteBillar!=0){
-                esperaBillar-=dt;
-                if(down || esperaBillar<0)dirBillar=GirarBillar(dirBillar,ajusteBillar*(down?.20f:dt*7.5f)).normalized;
-            }
-        }
-        if(up || !held)CancelarTaco();
-        salon.Colocar(carambola,turn,dirBillar,RetiroTaco);
+        ControlarTaco(p,down,held,up,dt);
     }
     void SalidaBillar(){
         Button(EntrenarBillar,"ENSAYAR UN TIRO",jade,15);
-        float y=Mathf.Max(H*.162f,106);
-        Card(Centrar(y,342,43),ink,14);
-        Text(Centrar(y,342,43),"TRES BANDAS • 5 TIROS POR PERSONA",15,gold);
+        for(int i=0;i<3;i++)Button(OpcionSalon(i),barrios[i],barrioBillar==i?gold:ink,i==2?12:14);
         Card(Centrar(H*.697f,376,86),ink,14);
-        Title("TOCA LAS DOS BOLAS CON LA TUYA",H*.697f-24,15,gold);
-        Title("Rebota en 3 bandas antes de tocar la segunda.",H*.697f,12,paper);
+        Title("TRES BANDAS • 5 TIROS POR PERSONA",H*.697f-24,15,gold);
+        Title("Toca ambas bolas. Rebota 3 veces antes de la segunda.",H*.697f,11,paper);
         Title(Dos?"J1 juega con la blanca. J2, con la amarilla.":"Tú juegas con la blanca. Tu rival, con la amarilla.",H*.697f+22,12,paper);
     }
     void MarcadorBillar(){
@@ -239,7 +231,7 @@ public sealed partial class Tejo {
             var blanco=BlancoLeccion;
             Dot(blanco,18,ink);
             Dot(blanco,15,(dirBillar-RumboLeccion).sqrMagnitude<1e-8f?new Color32(123,255,193,255):gold);
-            Dot(blanco,10,new Color32(7,72,70,255));
+            Dot(blanco,10,salon.FondoPaño);
         }
         if(retoIndividual){
             if(fin){ResultadoReto();return;}
@@ -275,11 +267,12 @@ public sealed partial class Tejo {
             ResultadoLibre();
             return;
         }
-        Fill(new Rect(0,H-144,400,145),ink,17);
         if(listo && Humano){
+            Fill(new Rect(0,H-97,400,100),ink,17);
             GuiaBillar();
             PanelTaco();
         }else{
+            Fill(new Rect(0,H-144,400,145),ink,17);
             bool finTiro=faseBillar==FaseBillar.Resultado;
             if(finTiro){
                 if(mirandoBillar)DibujarRecorrido();

@@ -554,6 +554,11 @@ public sealed partial class Tejo {
         AccionPatio(AccesoJuego(3).center,true,true,false);
         while(EnMovimiento)yield return null;
         Ver(lugar==EstacionesPatio.Lugar.Billar && !piezas.domino.activeSelf,"Estación de billar");
+        for(int i=2;i>=0;i--){
+            Ver(!OpcionSalon(i).Overlaps(EntrenarBillar),"Selector fuera del botón de práctica");
+            AccionPatio(OpcionSalon(i).center,true,true,false);
+            Ver(barrioBillar==i,"Cambiar salón");
+        }
         yield return Captura("MesaBillar");
         AccionPatio(EntrenarBillar.center,true,true,false);
         Ver(leccionBillar && !entregar,"Entrar en práctica de billar");
@@ -568,33 +573,45 @@ public sealed partial class Tejo {
         Ver(Vector2.Angle(original,dirBillar)<.03f,"Afinar en ambos sentidos");
         CalcularGuia();
         Ver(previa.Trazo[1].bola==2 && !carambola.Rodando && carambola.Golpes==0,"Guía de la roja sin lanzar");
-        var boton=BotonBillar.center;
-        var carga=boton-Vector2.right*112;
+        var boton=CabezaTaco;
+        Tocar(boton);
+        Ver(faseBillar==FaseBillar.Apuntar,"Toque sin arrastre");
+        var carga=boton+Vector2.up*AlturaTaco*.62f;
         for(int k=0;k<3;k++){
             AccionBillar(boton,true,true,false);
             Ver(faseBillar==FaseBillar.Apuntar,"Esperar a soltar el taco");
             AccionBillar(carga,false,true,false);
-            Ver(Mathf.Abs(fuerzaBillar-112f/180)<.001f && jalandoTaco,"Jalar el taco");
+            Ver(Mathf.Abs(fuerzaBillar-.62f)<.001f && Cargado,"Jalar el taco");
             if(k==0)AccionBillar(boton,false,false,true);
-            if(k==1)AccionBillar(carga-Vector2.up*120,false,true,false);
+            if(k==1)AccionBillar(carga+Vector2.right*104,false,true,false);
             if(k==2)InterrumpirGesto();
             AccionBillar(carga,false,false,true);
-            Ver(fuerzaBillar==potencia && !pulsandoTaco && faseBillar==FaseBillar.Apuntar,"Cancelar taco sin lanzamiento");
+            Ver(fuerzaBillar==potencia && !potenciaBillar && faseBillar==FaseBillar.Apuntar,"Cancelar taco sin lanzamiento");
         }
+        AccionBillar(boton,true,true,false);
+        AccionBillar(boton+Vector2.up*(AlturaTaco+14),false,true,false);
+        Ver(Cargado && fuerzaBillar==1,"Fuerza máxima sin salir de pantalla");
+        AccionBillar(boton+Vector2.up*4,false,false,true);
+        Ver(faseBillar==FaseBillar.Apuntar && fuerzaBillar==potencia,"Soltar por debajo del umbral");
         Tocar(BlancoLeccion+Vector2.right*6);
-        Tocar(new Vector2(32+336*.89f,BarraBillar.center.y));
         CalcularGuia();
         Ver(previa.Trazo[1].banda==1,"Primera banda de la lección");
         var contacto=previa.Trazo[1].centro;
         AccionBillar(boton,true,true,false);
-        var soltar=boton-Vector2.right*164;
+        var soltar=boton+Vector2.up*AlturaTaco*.89f;
         AccionBillar(soltar,false,true,false);
+        Ver(Mathf.Abs(fuerzaBillar-.91f)<.001f,"Ayuda al 91 %");
+        CalcularGuia();
+        contacto=previa.Trazo[1].centro;
         // El reproductor no tiene un dedo físico durante los dos frames de captura.
         enabled=false;
         yield return Captura("CargarBillar");
         enabled=true;
         AccionBillar(soltar,false,false,true);
+        for(int k=0;k<8;k++)ResolverBillar(.05f);
+        yield return Captura("SubidaTaco");
         for(int j=0;j<310 && faseBillar!=FaseBillar.Final;j++)ResolverBillar(.05f);
+        Ver(court.cam.orthographic && !elevarBillar,"Termina en cenital");
         Ver(faseBillar==FaseBillar.Final && points[0]==1 && perfil==JsonUtility.ToJson(liga),"Práctica de carambola sin premio");
         Ver(trazo[1].centro==contacto && trazo[1].banda==1,"Coincide el rebote real");
         Debug.Log("Taco OK · rueda, carga, cancelación y primer rebote");
@@ -611,15 +628,15 @@ public sealed partial class Tejo {
             if(i==0){
                 if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloBillar")>=0)
                     yield return CompararCamarasBillar();
+                if(VistaTaco)Tocar(CambiarVista.center);
                 float a=Mathf.Deg2Rad;
                 Tocar(PosBillar(carambola.p[0]+new Vector2(Mathf.Sin(a),Mathf.Cos(a))));
-                Tocar(new Vector2(32+336*.91f,BarraBillar.center.y));
                 Tocar(AjustarBillar(1).center);
                 Tocar(AjustarBillar(-1).center);
-                Ver(Mathf.Abs(fuerzaBillar-.91f)<.001f && Mathf.Abs(dirBillar.x-Mathf.Sin(a))<.0001f,"Ajuste fino");
+                Ver(Mathf.Abs(dirBillar.x-Mathf.Sin(a))<.0001f,"Ajuste fino");
                 yield return Captura("ApuntarBillar");
             }
-            Tocar(BotonBillar.center);
+            SoltarEnsayo(i==0?.91f:.84f);
             for(int j=0;j<260 && faseBillar!=FaseBillar.Resultado;j++){
                 ResolverBillar(.05f);
                 if(i==0 && j==12)yield return Captura("JuegoBillar");
@@ -658,13 +675,14 @@ public sealed partial class Tejo {
         Tocar(PlayButton.center);
         Ver(round==1 && turn==0 && points[0]+points[1]==0 && entregar,"Revancha de billar");
         Patio();
+        desdeArriba=false;DatosLocales.SetInt(PreferenciaTaco,0);
         Visitar(EstacionesPatio.Lugar.Billar);
         while(EnMovimiento)yield return null;
         AccionPatio(PlayButton.center,true,true,false);
         Ver(!Dos && !entregar && serieLocal.Total==0 && !serieLocal.abierta,"Billar CPU");
         int[] ambas={0,0},bandas={0,0};
         for(int i=0;i<10;i++){
-            if(turn==0)Tocar(BotonBillar.center);
+            if(turn==0)SoltarEnsayo(.84f);
             else{
                 if(i==1)yield return Captura("PlanBillar");
                 esperaBillar=1.1f;
@@ -789,8 +807,7 @@ public sealed partial class Tejo {
                     if(vuelta==0)yield return Captura("TiroPostal3");
                     for(int i=0;i<5;i++){
                         Ver(round==i+1 && turn==0 && faseBillar==FaseBillar.Apuntar,"Solo juega la blanca");
-                        AccionBillar(BotonBillar.center,true,true,false);
-                        AccionBillar(BotonBillar.center,false,false,true);
+                        SoltarEnsayo(.84f);
                         for(int t=0;t<360 && faseBillar!=FaseBillar.Resultado;t++)ResolverBillar(.05f);
                         Ver(faseBillar==FaseBillar.Resultado,"Descanso de las bolas");
                         ResolverBillar(2);
@@ -1544,9 +1561,8 @@ public sealed partial class Tejo {
         Ver(mode==Mode.Billar && !paused && leccionBillar && volverAjustes,"Entrar al billar");
         if(desdeMapa){
             Billar(BlancoLeccion);
-            Billar(new Vector2(32+336*.91f,BarraBillar.center.y));
             yield return Captura("ClaseBillar");
-            Billar(BotonBillar.center);
+            SoltarEnsayo(.91f);
             for(int k=0;k<360 && faseBillar!=FaseBillar.Final;k++)ResolverBillar(.04f);
             Ver(faseBillar==FaseBillar.Final && points[0]==1,"Tres bandas");
             Ver(trazo.Cuenta>=6 && carambola.Punto && !RegresarPracticaMesa.Overlaps(RepetirPracticaMesa),"Recorrido con carambola");
@@ -1554,8 +1570,7 @@ public sealed partial class Tejo {
             Billar(RepetirPracticaMesa.center);
             Ver(faseBillar==FaseBillar.Apuntar && points[0]==0 && leccionBillar,"Repetir el tiro");
             Billar(BlancoLeccion);
-            Billar(new Vector2(32,BarraBillar.center.y));
-            Billar(BotonBillar.center);
+            SoltarEnsayo(.16f);
             for(int k=0;k<360 && faseBillar!=FaseBillar.Final;k++)ResolverBillar(.04f);
             Ver(faseBillar==FaseBillar.Final && trazo.Cuenta>=2 && carambola.Tocadas==0 && points[0]==0 && Resuelta(3),"Tiro corto tras el éxito");
             yield return Captura("EnsayoTacoCorto");

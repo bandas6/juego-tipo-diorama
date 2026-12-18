@@ -61,6 +61,7 @@ public sealed partial class Tejo {
         else JugarParques(true);
     }
     void FinEnsayo(){
+        if(leccionBillar)LlenarGrada();
         leccionBillar=leccionParques=false;
         if(!volverAjustes){Patio();return;}
         volverAjustes=false;
@@ -130,7 +131,7 @@ public sealed partial class Tejo {
         if(mode==Mode.Patio || mode==Mode.Retos || mode==Mode.NegocioPatio)VistaPatio();
         if(mode==Mode.Viaje)VistaViaje();
         if(mode==Mode.Parques)SobreParques();
-        if(mode==Mode.Billar)salon.Encuadrar(court.cam,H,LongitudBillar,CentroBillar);
+        if(mode==Mode.Billar){CancelarTaco();ActualizarVistaBillar();}
         if(mode==Mode.Ciudad && entrar==0)ciudad.Mostrar(MapaH/H);
     }
     void Preferencias(){

@@ -11,6 +11,7 @@ Shader "Tejo/SalonBillar" {
    #include "UnityCG.cginc"
    float _Pieza;
    float4 _Blanca, _Amarilla, _Roja;
+   half4 _PanoOscuro, _PanoClaro;
    half sombraBola(float2 delta){
        float2 desplazada=delta-float2(.008,-.009);
        half apoyo=saturate(1-dot(delta,delta)*745);
@@ -41,7 +42,7 @@ Shader "Tejo/SalonBillar" {
                float2 uv=p*float2(1.16,.59);
                half luz=saturate(1-dot(uv,uv)*.64);
                half grano=frac(52.982*frac(dot(i.pos.xy,float2(.06711,.005837))))-.5;
-               c=lerp(half3(.012,.242,.255),half3(.03,.625,.553),luz);
+               c=lerp(_PanoOscuro.rgb,_PanoClaro.rgb,luz);
                c*=.60+.27*smoothstep(0,.036,d)+.13*smoothstep(0,.15,d);
                if(i.p.y>.8002)c*=.835;
                c+=grano*.038;
@@ -57,7 +58,8 @@ Shader "Tejo/SalonBillar" {
                    half reflejo=.5+.5*sin(21*p.x+17*p.y);
                    c=lerp(c*.74,half3(1,.9,.61),reflejo);
                }else if(c.g>c.r && ancho<.061){
-                   c*=.75+.42*smoothstep(.007,.05,ancho);
+                   c=lerp(_PanoOscuro.rgb,_PanoClaro.rgb,saturate((c.g-.26)*2.8));
+                   c*=.81+.32*smoothstep(.007,.05,ancho);
                    c*=.72+.28*smoothstep(0,.007,abs(borde.x-borde.y));
                }
            }
@@ -71,8 +73,8 @@ Shader "Tejo/SalonBillar" {
            c+=half3(.14,.28,.26)*pow(saturate(dot(n,half3(.51,-.72,.47))),9);
        }else if(_Pieza<4.5){
            c*=1.12-.35*saturate(abs(i.p.x)/(.006-.007*i.p.z));
-       }else{
-           // Tablillas escalonadas y sombra de la mesa, solo en la vista cenital.
+       }else if(_Pieza<5.5){
+           // Tablillas escalonadas y sombra de la mesa.
            float fila=floor(p.x*7);
            float2 tabla=float2(p.x*7,p.y*1.46+fila*.43);
            float2 junta=abs(frac(tabla)-.5);

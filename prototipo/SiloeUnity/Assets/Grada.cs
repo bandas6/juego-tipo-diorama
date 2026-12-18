@@ -563,4 +563,16 @@ public sealed class Grada {
     }
     public Vector3 Frente(int i)=>actores[i].cabeza.TransformPoint(Vector3.up*(actores[i].Nuevo?.345f:i==0?.43f:i==1?.425f:i==2?.396f:.46f));
     public Gesto Accion(int i)=>actores[i].gesto;
+    // Los vecinos se quedan en su lado del salón al girar el taco.
+    static readonly Vector3[] barraBillar={
+        new Vector3(2.62f,0,.31f),new Vector3(2.63f,0,-.9f),
+        new Vector3(-2.48f,0,.43f),new Vector3(.35f,0,-2.1f)
+    };
+    public void EnBillar(Vector3 centro){
+        for(int i=0;i<4;i++){
+            var p=barraBillar[i];
+            actores[i].Ubicar(i%2==0,centro+p,1.56f,Quaternion.LookRotation(p),MuebleBillar.CapaSala);
+        }
+        Actualizar(0,0,0);
+    }
 }

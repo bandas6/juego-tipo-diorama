@@ -3,62 +3,64 @@ using UnityEngine;
 using System.Collections;
 
 public sealed partial class Tejo {
-    // Comparación de cámaras sobre la misma jugada. Solo para -soloBillar.
-    Transform mesaPerspectiva;
-    Vector3 MundoBillar(Vector2 p)=>mesaPerspectiva.TransformPoint(new Vector3(p.y,.8f+TresBandas.Radio,-p.x));
-    void GuiaPerspectiva(){
-        var desde=Project(MundoBillar(carambola.p[turn]));
-        var centro=MundoBillar(previa.Trazo[1].centro);
-        var hasta=Project(centro);
-        float RadioEn(Vector3 punto)=>Vector2.Distance(Project(punto),Project(punto+court.cam.transform.right*TresBandas.Radio));
-        float radio=RadioEn(centro);
-        var rumbo=(hasta-desde).normalized;
-        var inicio=desde+rumbo*(RadioEn(MundoBillar(carambola.p[turn]))+4);
-        Segmento(inicio,hasta-rumbo*radio,1.4f,new Color(1,1,1,.73f));
-        Dot(hasta,radio+1,paper);
-        Dot(hasta,radio-.8f,new Color32(7,98,89,255));
-        FlechaTaco(hasta,Project(MundoBillar(salidaTiradora)),gold);
-        int bola=previa.Trazo[1].bola;
-        if(bola>=0)FlechaTaco(Project(MundoBillar(carambola.p[bola])),Project(MundoBillar(salidaObjetivo)),red);
+    void SoltarEnsayo(float fuerza){
+        var p=CabezaTaco;
+        var fin=p+Vector2.up*(AlturaTaco*fuerza);
+        AccionBillar(p,true,true,false);
+        AccionBillar(fin,false,true,false);
+        AccionBillar(fin,false,false,true);
     }
     IEnumerator CompararCamarasBillar(){
+        void Tocar(Rect r){AccionBillar(r.center,true,true,false);AccionBillar(r.center,false,false,true);}
+        void Ver(bool valor,string nombre){if(!valor)throw new System.Exception("Cámara · "+nombre);}
+        var inicial=dirBillar;
         var cam=court.cam;
-        var campo=cam.fieldOfView;
-        var cerca=cam.nearClipPlane;
-        var mesa=piezas.solar.transform.Find("Tres bandas");
-        var piso=mesa.Find("Piso del salón").gameObject;
-        var giro=mesa.localRotation;
-        yield return Captura("BillarPlano");
-        try{
-            mesaPerspectiva=mesa;
-            cam.orthographic=false;
-            cam.nearClipPlane=.035f;
-            void Mirar(float atras,float altura,float grados,float fov){
-                var eje=mesa.TransformDirection(new Vector3(dirBillar.y,0,-dirBillar.x));
-                var origen=MundoBillar(carambola.p[turn])-eje*atras+Vector3.up*altura;
-                cam.fieldOfView=fov;
-                cam.transform.SetPositionAndRotation(origen,Quaternion.LookRotation(eje-Vector3.up*Mathf.Tan(grados*Mathf.Deg2Rad)));
-                var proyectada=Project(MundoBillar(carambola.p[turn]));
-                if(Mathf.Abs(proyectada.x-200)>1 || !ZonaBillar.Contains(proyectada))
-                    throw new System.Exception("Fuera de cuadro en la vista del taco");
-            }
-            piso.SetActive(false);
-            cam.cullingMask|=1<<EstacionesPatio.Capa;
-            mesa.localRotation=Quaternion.Euler(0,180,0);
-            Mirar(.96f,.64f,34,63);
-            yield return Captura("BillarDesdePatio");
-            Mirar(.99f,.43f,24,50);
-            yield return Captura("BillarRasante");
-            Mirar(1.17f,1.28f,46,68);
-            yield return Captura("BillarEnPatio");
-        }finally{
-            mesa.localRotation=giro;
-            mesaPerspectiva=null;
-            cam.nearClipPlane=cerca;
-            cam.fieldOfView=campo;
-            salon.Encuadrar(cam,H,LongitudBillar,CentroBillar);
+        if(!VistaTaco)Tocar(CambiarVista);
+        var tinte=salon.FondoPaño;
+        for(int b=0;b<3;b++){
+            AbrirSalon(b);
+            if(b>0)Ver(tinte!=salon.FondoPaño,"Paño del barrio");
+            tinte=salon.FondoPaño;
+            yield return Captura("SalonBarrio"+b);
         }
-        Debug.Log("Perspectiva OK · retorno a la mesa cenital");
+        AbrirSalon(barrioBillar);
+        for(int i=0;i<8;i++){
+            dirBillar=GirarBillar(inicial,45*i);
+            ActualizarVistaBillar();
+            var p=Project(salon.Mundo(carambola.p[turn]));
+            Ver(Mathf.Abs(p.x-200)<1 && ZonaBillar.Contains(p),"Bola fuera de cuadro");
+            if(i==2 || i==6)yield return Captura("GiroSalon"+i);
+        }
+        dirBillar=inicial;
+        ActualizarVistaBillar();
+        var G=ZonaBillar.center;
+        AccionBillar(G,true,true,false);
+        AccionBillar(G+Vector2.right*80,false,false,true);
+        Ver(Vector2.Angle(dirBillar,inicial)>28,"Girar con el dedo");
+        var objetivo=Project(salon.Mundo(carambola.p[turn]+dirBillar.normalized*.65f));
+        var anterior=dirBillar;
+        ApuntarEnSala(objetivo);
+        Ver((anterior-dirBillar).magnitude<.0001f,"Proyección inversa");
+        dirBillar=inicial;
+        ActualizarVistaBillar();
+        Tocar(CambiarMano);
+        Ver(barraDerecha && VistaTaco && !cam.orthographic,"Cambio de mano");
+        var mango=CabezaTaco;
+        AccionBillar(mango,true,true,false);
+        AccionBillar(mango+Vector2.up*AlturaTaco*.77f,false,true,false);
+        Ver(Cargado && Mathf.Abs(fuerzaBillar-.77f)<.001f,"Carga con la derecha");
+        AccionBillar(mango,false,false,true);
+        yield return Captura("TacoDerecha");
+        Tocar(CambiarVista);
+        Ver(cam.orthographic && dirBillar==inicial,"Vista superior sin girar el taco");
+        for(int i=0;i<2;i++){
+            Ver(Mathf.Abs(BarraBillar.center.x-CentroXBillar)-BarraBillar.width/2>EscalaBillar*.87f,"Hueco de la barra");
+            var p=Project(salon.Mundo(carambola.p[turn]));
+            Ver((p-PosBillar(carambola.p[turn])).magnitude<.5f,"Cámara cenital alineada");
+            yield return Captura("TacoCenital"+i);
+            if(i==0)Tocar(CambiarMano);
+        }
+        Debug.Log("Perspectiva OK · tres barrios, órbita, puntería, mano y retorno cenital");
     }
 }
 #endif

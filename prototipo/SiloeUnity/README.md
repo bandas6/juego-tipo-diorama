@@ -134,33 +134,31 @@ En dominó el rival puede preferir dobles, soltar puntos altos, cerrar las punta
 
 ### Billar de tres bandas
 
-La [mesa de Siloé](../../arte/blender/mi-patio/README.md#mesa-de-tres-bandas) tiene paño verde jade, esquinas de ébano con estrellas y filetes de latón. Las imágenes de [8 Ball Pool en Google Play](https://play.google.com/store/apps/details?id=com.miniclip.eightballpool) sirvieron de referencia para separar visualmente el paño, las bandas y el marco. El sello central combina la loma y la estrella de Siloé. Los rombos mantienen su separación de 35,5 cm. La cara interior de cada banda conserva su posición de rebote.
+En **Mi Patio → Billar** puedes elegir salón, ensayar un tiro sin premios, jugar contra la CPU o compartir el teléfono con otra persona. J1 usa la blanca y J2 la amarilla. Las mesas comparten las medidas, las bandas y las reglas.
 
-[Ver el mismo tiro en la mesa anterior, la nueva y la prueba de cámara detrás del taco](capturas/club/MesaSiloe-Unity.png). Las tres capturas proceden de Unity para Windows. Android usa la vista cenital.
+| Salón | Paño y sello | Detalles al girar |
+| --- | --- | --- |
+| Siloé | Verde jade con la loma y la estrella | Ventanas a las casas del cerro |
+| Alameda | Azul con una naranja cortada | Toldo y puesto de frutas |
+| San Antonio | Violeta con la capilla | Balcones con flores |
 
-La beta Android `245D37A7` se instaló en el 2201117TL. Se verificaron la entrada desde Mi Patio y el encuadre de práctica en vertical. [Capturas del teléfono](capturas/club/MesaSiloe-Android.png) a escala reducida y sin la barra de estado.
+[Los tres salones en Unity para Windows](capturas/club/Salones3D-Unity.png) · [Carga, cambio de mano, vista superior y tiro](capturas/club/TacoVertical-Unity.png).
 
-Tras el golpe, toca **Ver recorrido** para detener el cambio de turno y leer la trayectoria. Los números indican en orden las bandas que contaron y los puntos de color marcan los choques con las otras bolas. El trazo termina al tocar la segunda bola distinta o al detenerse el tiro si faltó un contacto. **Seguir** mantiene el resultado y las posiciones de la mesa. [Recorridos en el reproductor de Unity](capturas/club/Recorrido-Unity.jpg).
+La beta `91FF2FEE` se instaló en el 2201117TL. [Capturas reales del selector, la práctica de Siloé y la consulta de otro tiro](capturas/club/Billar3D-Android.png), reducidas y sin la barra de estado. SurfaceFlinger registró 29,93 fps en una muestra de 127 cuadros durante la sesión de práctica. La muestra incluye una vista de resultado y no permite estimar por separado el rendimiento de la cámara en movimiento.
 
-En **Mi Patio → Billar**, la mesa de carambola ocupa el espacio de la mesa de dominó. Entra en **Ensayar un tiro**, toca el aro del paño, desliza la fuerza al 91 % y pulsa **Golpear**. El ensayo facilita ajustar la dirección y la fuerza cerca de esas marcas. Puedes repetirlo sin afectar tu perfil.
+1. **Apunta** tocando el paño. En 3D puedes deslizar el dedo a los lados para girar alrededor de la bola. La rueda **Afinar** permite ajustes pequeños. Cada toque en los botones de menos y más gira el taco 0,2 grados. Mantén el botón pulsado para seguir girando.
+2. **Elige la vista** con **Arriba** o **3D**. Conservas la dirección. La línea llega al primer contacto o al final del alcance. La flecha dorada anticipa la salida de tu bola y la otra flecha indica el rumbo inicial de la bola que tocas.
+3. **Baja el taco lateral y suelta** para tirar. La fuerza depende del recorrido del dedo. Para cancelar, regresa al inicio antes de soltar o aparta el dedo hacia el centro. Un toque accidental, una segunda pulsación simultánea o perder el foco cancelan el golpe. **Taco der.** y **Taco izq.** cambian la barra de lado. El juego recuerda la mano y la vista en el teléfono.
+4. **Practica** tocando el aro dorado y bajando el taco hasta la marca del 91 %. Solo en el ensayo se facilita acertar esas dos marcas.
+5. **Revisa el tiro** desde arriba. La cámara sube tras el golpe en 3D. Si el giro de retorno superaría los 90 grados o está activa la cámara fija, pasa directamente a la vista superior. Se iluminan los indicadores de bandas y bolas a medida que ocurren los contactos. **Ver recorrido** detiene el cambio de turno para leer los rebotes numerados. **Seguir** conserva el resultado y la posición de las bolas.
 
-Para el duelo libre elige **CPU** o **2 personas**. J1 juega con la blanca y J2 con la amarilla. Toca o arrastra sobre el paño para apuntar. Desliza el dedo en **Afinar** para girar despacio. Los botones de menos y más corrigen 0,2 grados por toque y siguen girando si los mantienes pulsados.
+El gesto lateral sigue la [guía de controles móviles de Miniclip](https://support.miniclip.com/hc/en-us/articles/35451942766865-Basic-Controls-Improving-your-skills-8-Ball-Pool). La separación visual de paño, bandas y marco toma como referencia las [capturas de 8 Ball Pool](https://play.google.com/store/apps/details?id=com.miniclip.eightballpool). Los salones y los muebles son modelos originales de Blender. La rueda también se inspira en [3 Cushion Billiards: Systems](https://play.google.com/store/apps/details?id=com.fntuna.ucbant).
 
-La línea blanca llega al primer contacto o hasta donde alcanza la bola. La flecha dorada muestra la salida de tu bola. Si golpeas otra, una segunda flecha de su color indica hacia dónde se mueve. Solo se anticipan los primeros centímetros. Durante el tiro se iluminan las tres bandas y las bolas tocadas.
-
-Ajusta la barra y toca **Golpear** o arrastra desde **Golpear** hacia la izquierda y suelta para tirar. Para cancelar la carga, desliza hacia arriba hasta el paño antes de soltar. Así recuperas la fuerza anterior.
-
-La carga por arrastre toma como referencia la descripción de [Carom Billiards 3 Cushion](https://play.google.com/store/apps/details?id=com.goodappsoftware.transeng) y la rueda de precisión sigue la idea de [3 Cushion Billiards: Systems](https://play.google.com/store/apps/details?id=com.fntuna.ucbant). La mesa conserva el modelo original de Blender. Unity añade el tejido y la iluminación del paño, la veta de los bordes, los reflejos de las bolas y el piso de madera.
-
-[Antes y después en la práctica de Unity para Windows](capturas/club/BillarAntesDespues-Unity.png). Para repetir la verificación local, ejecuta `.\Verificar.ps1 -Prueba Billar` desde esta carpeta. Prueba los gestos, la coincidencia del primer rebote, el cambio de turno, la revancha y la CPU en 480 × 720 y 480 × 1025.
-
-La beta Android `A29A6339` se verificó en el 2201117TL con la vista cenital. En la práctica se probó un ajuste fino y un golpe por arrastre que tocó la roja y tres bandas. Al repetir, subir el dedo desde el botón hasta el paño canceló el tiro y se conservó el 84 % de fuerza.
-
-**Prueba de cámaras en Windows.** [Comparación de la misma jugada](capturas/club/BillarCamaras-Unity.png) de izquierda a derecha con vista cenital, baja, intermedia y elevada. La prueba de billar encuadra el primer tiro, proyecta la guía en perspectiva y vuelve a la vista cenital antes de lanzar. La cámara intermedia permite mirar por encima del taco con las tres bolas a la vista en esta salida. Para llevarla a Android queda adaptar el gesto de apuntar, evitar obstáculos del patio, resolver posiciones junto a las bandas y probar la transición tras el golpe.
+Para probar el billar por separado, ejecuta `.\Verificar.ps1 -Prueba Billar` desde esta carpeta. Comprueba las cámaras, la carga, la cancelación, la coincidencia del primer rebote, la revancha y la CPU en 480 × 720 y 480 × 1025. Los perfiles de ensayo de Windows viven en memoria.
 
 Se alternan cinco tiros por persona y se conservan las posiciones entre tiros. La bola que golpeas debe tocar las otras dos. Consigues un punto si tu bola ya había rebotado tres veces o más en las bandas cuando toca la segunda bola distinta. Los rebotes posteriores no cambian el resultado. La modalidad es una adaptación corta, con movimiento plano y sin efecto lateral. La CPU evalúa direcciones con la misma simulación. El duelo individual da monedas, fama y experiencia. Las partidas compartidas dejan intactas las ligas.
 
-[Capturas del reproductor de Windows](capturas/club/Billar-Unity.jpg) · [Mesa y piezas originales en Blender](../../arte/blender/mi-patio/README.md#mesa-de-tres-bandas)
+[Historial del diseño cenital en Android](capturas/club/MesaSiloe-Android.png) · [Mesa y piezas originales en Blender](../../arte/blender/mi-patio/README.md#mesa-de-tres-bandas)
 
 ### Cometas de la semana
 

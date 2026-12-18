@@ -50,7 +50,11 @@ public sealed partial class Tejo {
         var color=turn==0?paper:gold;
         // El mapa colorea los contactos en el instante del choque. Las tres
         // bolas físicas siguen quietas en el paño al volver a jugar.
-        Fill(Centrar(CentroBillar,EscalaBillar*1.42f,EscalaBillar*2.84f),new Color32(6,78,73,242));
+        var fondo=salon.FondoPaño;
+        fondo.a=.95f;
+        var pano=Centrar(CentroBillar,EscalaBillar*1.42f,EscalaBillar*2.84f);
+        pano.center=new Vector2(CentroXBillar,CentroBillar);
+        Fill(pano,fondo);
         var previo=inicial;
         for(int i=1;i<trazo.Cuenta;i++){
             var p=PosBillar(trazo[i].centro);
