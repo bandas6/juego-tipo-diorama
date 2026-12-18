@@ -49,17 +49,17 @@ public static class PruebasSonido {
             Verificar(fondo && fondo.channels==1 && Mathf.Abs(fondo.length-24)<.05f &&
                 fondo.loadType==AudioClipLoadType.CompressedInMemory,Sonidos.Fondos[i]);
         }
-        float[] duraciones={16*240f/103,40,18*240f/114,16*240f/108,40,4.49f,1.095f,2.064f};
+        float[] duraciones={16*240f/103,40,18*240f/114,16*240f/108,40,36,32,38.4f,4.49f,1.095f,2.064f};
         foreach(Rocola.Pista p in System.Enum.GetValues(typeof(Rocola.Pista))){
             var pista=Resources.Load<AudioClip>("Musica/"+p);
             Verificar(pista && pista.channels==2 && Mathf.Abs(pista.length-duraciones[(int)p])<.05f,"duración o estéreo "+p);
             Verificar(pista.loadType==AudioClipLoadType.CompressedInMemory,"compresión "+p);
-            Verificar(Rocola.Bucle(p)==((int)p<5),"bucle "+p);
+            Verificar(Rocola.Bucle(p)==((int)p<8),"bucle "+p);
         }
         Verificar(Rocola.Resultado(6,3)==Rocola.Pista.Victoria,"victoria");
         Verificar(Rocola.Resultado(1,9)==Rocola.Pista.Derrota,"derrota");
         Verificar(Rocola.Resultado(4,4)==Rocola.Pista.Empate,"empate");
-        Verificar(Rocola.Siguiente(0,-1)==4 && Rocola.Siguiente(4,1)==0,"volver al principio");
-        Debug.Log("Siloe OK: 12 efectos, 16 llamadas, 96 reacciones, 16 personajes, rocola, 5 canciones, 3 ambientes de barrio y 3 remates.");
+        Verificar(Rocola.Siguiente(0,-1)==7 && Rocola.Siguiente(7,1)==0,"volver al principio");
+        Debug.Log("Siloe OK: 12 efectos, 16 llamadas, 96 reacciones, 16 personajes, rocola, 8 canciones, 6 ambientes de barrio y 3 remates.");
     }
 }

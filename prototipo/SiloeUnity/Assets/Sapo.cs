@@ -52,14 +52,14 @@ public sealed partial class Tejo {
             for(int i=0;i<anteriores.Length;i++)
                 anteriores[i]=Instantiate(fichaSapo,mesaSapo,false);
         }
-        CarrilSapo.Colorear(carril,EnCopaSapo?zona:-1);
+        CarrilSapo.Colorear(carril,EnGira?escalaViaje:EnCopaSapo?zona:-1);
         mesaSapo.gameObject.SetActive(true);
         Shader.SetGlobalFloat("_CarrilSapo",1);
         piezas.Ampliar(0,0);
         piezas.MostrarClub(false,false);
         mode=Mode.Sapo;
         giroDetalle=0;
-        sonido.Reiniciar(false,tipoMesa==MesaSapo.Alameda?1:tipoMesa==MesaSapo.Doble?2:0);
+        sonido.Reiniciar(false,EnGira?escalaViaje+3:tipoMesa==MesaSapo.Alameda?1:tipoMesa==MesaSapo.Doble?2:0);
         Application.targetFrameRate=30;
         points[0]=points[1]=turn=0;
         entregar=Dos;
@@ -81,8 +81,8 @@ public sealed partial class Tejo {
         elapsed=power=lateral=desvio=0;
         ultimoChoque=-1;
         faseSapo=Humano?FaseSapo.Listo:FaseSapo.Rival;
-        int dificultad=EnCopaSapo?zona*LigaSapo.Duelos+paso:-1;
-        punteria=new Punteria(EnCopaSapo?dificultad/3:0,1+tanda.Cantidad+(round-1)*TandaSapo.Capacidad,false,false);
+        int dificultad=EnGira?Pasaporte.Dificultad[escalaViaje]:EnCopaSapo?zona*LigaSapo.Duelos+paso:-1;
+        punteria=new Punteria(EstadioSapo?dificultad/3:0,1+tanda.Cantidad+(round-1)*TandaSapo.Capacidad,false,false);
         if(!Humano){
             int tramo=round==rondasSapo && tanda.Cantidad>=3?5:Mathf.Min(round,3);
             target=Argolla.Rival(azarSapo,Rival,points[0]-points[1],tramo,tipoMesa,dificultad);
@@ -100,6 +100,7 @@ public sealed partial class Tejo {
     void AccionSapo(Vector2 p,bool down,bool held,bool up){
         bool atras=Input.GetKeyDown(KeyCode.Escape);
         if(faseSapo==FaseSapo.Final){
+            if(EnGira){AccionResultadoViaje(p,down);return;}
             if(atras || (down && BackButton.Contains(p)))SalirDelDuelo();
             else if(down && PlayButton.Contains(p)){
                 if(EnCopaSapo)ContinuarCopaSapo();else JugarSapo();
@@ -159,8 +160,10 @@ public sealed partial class Tejo {
                 if(!tanda.EnJuego){
                     points[turn]+=tanda.Premio;
                     if(EnCopaSapo && turn==1 && tanda.Completa)GuardarCopaSapo();
-                    if(!Dos && turn==1 && tanda.Completa && round==rondasSapo)
+                    if(!Dos && turn==1 && tanda.Completa && round==rondasSapo){
+                        if(EnGira)selloNuevo=Libreta.Registrar(escalaViaje,points[0],points[1]);
                         Pagar(1,points[0].CompareTo(points[1]),EnCopaSapo && copaSapo);
+                    }
                     bool especial=tanda.Choques>0 || argolla.puntos>=50;
                     court.grada.ReaccionSapo(turn,tanda.Premio,argolla.puntos>=50,tanda.Choques>0,argolla.TocoBronce);
                     sonido.ReaccionSapo(turn==0?jugador:Rival,turn,tanda.Premio,
@@ -204,7 +207,7 @@ public sealed partial class Tejo {
         CarrilSapo.Encuadrar(cam,mesaSapo,Mathf.SmoothStep(0,1,zoom));
         float altoFondo=35*Mathf.Tan(cam.fieldOfView*Mathf.Deg2Rad*.5f);
         fondoPatio.transform.localScale=new Vector3(altoFondo*cam.aspect,altoFondo,1);
-        court.grada.EnPatio(cam.transform.rotation,zoom,true,EnCopaSapo);
+        court.grada.EnPatio(cam.transform.rotation,zoom,true,EstadioSapo);
         // Preparación en la mano, detrás de la línea. A la salida se enlaza
         // con el tramo balístico sin alterar el punto de impacto.
         const float profundidad=1.73f;
@@ -244,7 +247,7 @@ public sealed partial class Tejo {
         int n=NumeroSapo;
         var barra=Centrar(108,312,32);
         Fill(barra,ink,10);
-        Text(new Rect(48,94,85,28),rondasSapo==1?nombresMesa[(int)tipoMesa]:"RONDA "+round+"/"+rondasSapo,12,paper);
+        Text(new Rect(48,94,85,28),EnGira && rondasSapo==1?Pasaporte.Nombres[escalaViaje]:rondasSapo==1?nombresMesa[(int)tipoMesa]:"RONDA "+round+"/"+rondasSapo,12,paper);
         for(int i=0;i<TandaSapo.Capacidad;i++){
             var p=new Vector2(146+21*i,108);
             var a=tanda[i];
@@ -279,6 +282,7 @@ public sealed partial class Tejo {
         if(faseSapo==FaseSapo.Final){
             if(Dos){ResultadoDos();return;}
             Title(Recibo,H*.542f,15,gold);
+            if(EnGira){ResultadoViaje();return;}
             if(EnCopaSapo){ResultadoCopaSapo();return;}
             Card(Centrar(H*.675f,326,94),ink,16);
             Title(points[0]==points[1]?"¡EMPATE!":points[0]>points[1]?"¡GANASTE!":"GANÓ "+Nombres[Rival],H*.675f-15,22,gold);
@@ -316,15 +320,15 @@ public sealed partial class Tejo {
             }
         }else if(faseSapo==FaseSapo.Listo){
             if(zoom>0){ControlesTiro();return;}
-            if(EnCopaSapo){
+            if(EstadioSapo){
                 alto=144;
                 Fill(Centrar(157,302,61),new Color32(32,19,37,226),14);
             }
-            Title((Dos?"J"+(turn+1)+" • ":EnCopaSapo?barrios[zona]+"   •   ":"TU ")+"ARGOLLA "+(tanda.Cantidad+1)+" / 6",alto-5,EnCopaSapo?15:19,gold);
+            Title((Dos?"J"+(turn+1)+" • ":EnCopaSapo?barrios[zona]+"   •   ":EnGira?Pasaporte.Nombres[escalaViaje]+" • ":"TU ")+"ARGOLLA "+(tanda.Cantidad+1)+" / 6",alto-5,EstadioSapo?15:19,gold);
             string pista=tipoMesa==MesaSapo.Alameda?"CENTRO +50   •   LADOS +80   •   65%":
                 tipoMesa==MesaSapo.Doble?"ABAJO +50 AL 65%   •   ARRIBA +80 AL "+PorcentajeAlto:"BOCA +50   •   FUERZA 65%";
-            Title(pista,alto+(EnCopaSapo?13:17),13,paper);
-            Title("FILAS 10 / 20 / 30    •    PARED +40 AL 94%",alto+(EnCopaSapo?31:38),12,paper);
+            Title(pista,alto+(EstadioSapo?13:17),13,paper);
+            Title("FILAS 10 / 20 / 30    •    PARED +40 AL 94%",alto+(EstadioSapo?31:38),12,paper);
             Title("JALA HACIA ABAJO Y SUELTA",H*.855f,16,paper);
         }else{
             Title((Dos?"J"+(turn+1):turn==0?"TU TIRO":Nombres[Rival])+"  "+NumeroSapo+"/6",alto,18,paper);

@@ -7,7 +7,7 @@ public sealed class Sonidos {
     static readonly string[] claves={"efectos","grada","ambiente","musica"};
     static readonly int[] defecto={4,4,3,3};
     public readonly Rocola musica;
-    public static readonly string[] Fondos={"Audio/Patio","Ambientes/Loma","Ambientes/Plaza","Ambientes/Terraza"};
+    public static readonly string[] Fondos={"Audio/Patio","Ambientes/Loma","Ambientes/Plaza","Ambientes/Terraza","Ambientes/Flores","Ambientes/Cerros","Ambientes/Muelle"};
     readonly AudioSource[] fondos=new AudioSource[Fondos.Length];
     readonly float[] mezcla=new float[Fondos.Length];
     int espacio;

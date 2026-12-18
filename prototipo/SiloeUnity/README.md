@@ -8,6 +8,12 @@ La aplicación abre **Cali**. Elige **Tejo** o **Sapo** debajo del mapa. Toca un
 
 [Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
 
+### Pasaporte colombiano
+
+En **Cali → Viajar** toca Medellín, Bogotá o Cartagena y pulsa **Jugar**. Puedes empezar por cualquiera. Cada visita es un duelo de sapo de seis argollas por turno. Medellín tiene una ronda con el mueble de una boca. Bogotá y Cartagena tienen dos, con tres bocas en línea y dos en altura respectivamente. Vencer da un sello por destino. Repetir mejora el récord. Salir durante el duelo lo descarta y permite volver al mapa. La gira deja las copas de Cali como estaban.
+
+[Selección y sello en Unity para Windows](capturas/club/Pasaporte-Unity.jpg) · [Desde la raya en los tres destinos](capturas/club/Gira-Unity.jpg)
+
 ### Retos y visitas sin conexión
 
 En **Mi Patio → Retos**, juega una mano de dominó contra la CPU y toca **Ver mi código**. La marca es la diferencia entre los puntos que conservó el rival y los que conservaste tú, más uno si ganas o menos uno si pierdes. El empate vale cero. Un número negativo es válido. Se conserva solo tu último código.

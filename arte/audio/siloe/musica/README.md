@@ -35,6 +35,20 @@ node arte/audio/siloe/musica/comparar.mjs
 node arte/audio/siloe/musica/juego.mjs
 node arte/audio/siloe/musica/mirador.mjs
 node arte/audio/siloe/ambientes.mjs
+node arte/audio/siloe/musica/gira.mjs
+node arte/audio/siloe/ambientes.mjs --gira
 ```
+
+### Gira
+
+Los tres temas de viaje se generan con el mismo estudio y banco local. Los MIDI y MP3 sirven para revisión. Unity usa cortes Ogg de compases enteros en estéreo. Cada destino conserva su propia selección de rocola.
+
+| Destino | Partitura | Bucle | Ambiente de 24 s |
+| --- | --- | --- | --- |
+| Medellín | [Flores en el cable](H-Flores-en-el-cable.mp3) | 36 s | Aves y rodadura |
+| Bogotá | [Farol del cerro](I-Farol-del-cerro.mp3) | 32 s | Llovizna y bicicleta |
+| Cartagena | [Vela en la bahía](J-Vela-en-la-bahia.mp3) | 38,4 s | Olas y madera |
+
+[Escuchar los ambientes aislados](../Viaje-Ambientes.mp3). El parámetro `--gira` genera únicamente los tres ambientes de viaje.
 
 Los valores de posición y duración en las partituras están en semicorcheas. La mezcla usa normalización en dos pasadas. `comparar.mjs` mide los MP3 exportados. `juego.mjs` parte de las tres mezclas estéreo sin comprimir en Logs/musica y exporta los bucles y remates Ogg Vorbis a Assets/Resources/Musica. Usa 16 compases en la A y la B y 18 en la C.

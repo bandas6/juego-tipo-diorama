@@ -8,10 +8,14 @@ from mathutils.bvhtree import BVHTree
 
 base = Path(__file__).resolve().parent
 destino = base.parents[2] / 'prototipo/SiloeUnity/Assets/Resources/PatioD.bytes'
-alameda = '--alameda' in sys.argv
-doble = '--doble' in sys.argv
+gira=sys.argv[sys.argv.index('--gira')+1] if '--gira' in sys.argv else None
+ciudades=('Medellin','Bogota','Cartagena')
+if gira and (gira not in ciudades or any(s in sys.argv for s in ('--alameda','--doble','--tejo'))):
+    raise ValueError('Usa --gira Medellin, Bogota o Cartagena sin otra variante')
+alameda = '--alameda' in sys.argv or gira=='Bogota'
+doble = '--doble' in sys.argv or gira=='Cartagena'
 variante = alameda or doble
-copa = '--copa' in sys.argv
+copa = '--copa' in sys.argv or bool(gira)
 if variante:
     destino=destino.with_name('SapoAlameda.bytes' if alameda else 'SapoDoble.bytes')
 bpy.ops.wm.open_mainfile(filepath=str(base/'D-Mi-Patio.blend'))
@@ -212,8 +216,12 @@ if copa:
     zona=2 if doble else 1 if alameda else 0
     tejo='--tejo' in sys.argv
     nombre=('EntornoTejo' if tejo else 'Copa')+('Siloe','Alameda','SanAntonio')[zona]
+    if gira:
+        nombre='Viaje'+gira
+        rotulo.data.body=('MEDELLÍN','BOGOTÁ','CARTAGENA')[zona]
+        rotulo.data.size=.32 if zona!=2 else .276
     destino=destino.with_name(nombre+'.bytes')
-    escena,objetos=escenarios.montar(zona,objetos,rotulo,base/(nombre+'.blend'),tejo,'--solo-malla' not in sys.argv)
+    escena,objetos=escenarios.montar(zona,objetos,rotulo,base/(nombre+'.blend'),tejo,'--solo-malla' not in sys.argv,gira)
 if not copa and not variante:
     # Dar espacio al adorno de la izquierda sin sacar al perro del jardín.
     perro=next((o for o in escena.objects if o.name.startswith('Firulais') and abs(o.location.x+2.917)<.01),None)
@@ -325,7 +333,7 @@ for (ia,ib,ic),(color,tipo) in zip(caras,datos):
                         k-=.086*(1-d/1.35)
         rgb=[min(255,max(0,round(x*k))) for x in color]
         if copa and tipo==14:
-            rgb=escenarios.cielo(zona,v.z)
+            rgb=escenarios.cielo(zona,v.z,gira)
         # Fijar al cable los vértices superiores de los banderines y al toldo su dobladillo.
         codigo=tipo
         if tipo==15 and v.z>min(a.z,b.z,c.z)+.06:codigo=0

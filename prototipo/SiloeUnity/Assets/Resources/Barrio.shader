@@ -31,6 +31,21 @@ Shader "Tejo/Barrio" {
       if(id>=6 && id<=9)p.x+=_PasoPatio[id-6];
       // El reloj de partida se detiene al pausar. Solo los vértices marcados
       // desde Blender reciben viento o luz variable.
+      if(id==35 || id==36){
+          // Las cabinas avanzan en sentidos opuestos siguiendo el cable.
+          float u=frac(_TiempoBarrio/14.0);
+          float dx=(u-.5)*6.8*(id==35?1.:-1.)*1.12;
+          p+=float3(.99182,.104,-.12765)*dx;
+      }
+      if(id==37){
+          p.y+=.022*sin(2.4*_TiempoBarrio+3.*p.x);
+          luz=.91+.23*sin(2.4*_TiempoBarrio+3.*p.x);
+      }
+      if(id==38){
+          p.xz+=float2(.99182,-.12765)*1.42*sin(_TiempoBarrio*.25);
+          p.y+=.057*sin(_TiempoBarrio*1.76);
+      }
+      if(id==39)p.x+=.064*sin(_TiempoBarrio*2.15+p.z*1.4);
       if(id>=30 && id<=34){
           float n=id-30;
           float fase=fmod(_TiempoBarrio,12.0);

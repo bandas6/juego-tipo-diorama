@@ -89,12 +89,14 @@ public sealed class PiezasPatio {
     Mesh escenario;
     // El mueble forma parte del decorado horneado. Conservar solo la última
     // zona de copa en memoria para repetir duelos sin volver a decodificarla.
-    public void EscenarioCopa(int zona){
+    public void EscenarioCopa(int zona)=>EscenarioSapo(Escenarios[zona]);
+    public void EscenarioViaje(int ciudad)=>EscenarioSapo(Pasaporte.Mallas[ciudad]);
+    void EscenarioSapo(string nombre){
         ElegirMesa(MesaSapo.Siloe);
         Aplicar(default);
-        if(!escenario || escenario.name!=Escenarios[zona]){
+        if(!escenario || escenario.name!=nombre){
             var previo=escenario;
-            escenario=Pieza(Escenarios[zona]);
+            escenario=Pieza(nombre);
             if(previo){
                 if(Application.isPlaying)Object.Destroy(previo);
                 else Object.DestroyImmediate(previo);

@@ -100,6 +100,62 @@ public sealed partial class Tejo {
         Destroy(tex);
         Debug.Log(archivo);
     }
+    IEnumerator EnsayoPasaporte(){
+        void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
+        var perfil=liga;var sapo=JsonUtility.ToJson(ligaSapo);
+        int origen=zona,contrario=Rival,rondas=rondasSapo;
+        bool eleccion=mapaSapo;
+        var mueble=tipoMesa;
+        liga=LigaSiloe.Leer("");
+        yield return Captura("Viajar");
+        AccionCiudad(PieCali(2).center,true);
+        Ver(EnGira && escalaViaje==0 && !enLiga && mode==Mode.Viaje,"Abrir pasaporte");
+        for(int i=0;i<3;i++){
+            AccionViaje(EscalaViaje(i).center,true);
+            while(llegadaViaje>0)yield return null;
+            Ver(escalaViaje==i && tipoMesa==LigaSapo.Mesa(i) && Rival!=jugador,"Cambiar mueble y rival");
+            yield return Captura("Gira"+i);
+            AccionViaje(SalidaViaje.center,true);
+            yield return new WaitForSeconds(.82f);
+            Ver(EnGira && !EnCopaSapo && mode==Mode.Sapo && turn==0,"Llegar al duelo");
+            yield return Captura("Viaje"+i);
+            if(i==0){
+                AccionSapo(PauseButton.center,true,true,false);
+                Ver(paused,"Pausa en gira");
+                SalirDelDuelo();
+                Ver(!paused && mode==Mode.Viaje && Libreta.jugadas[i]==0,"Sin pagar al abandonar");
+                AccionViaje(SalidaViaje.center,true);
+                revelar=0;
+            }
+            for(int k=0;k<12*Pasaporte.Rondas(i);k++){
+                Ver(turn==(k/6)%2 && round==1+k/12,"Seis tiros por turno");
+                if(turn==0){
+                    power=.65f;target=Argolla.ApuntarJugador(0,power,0,true,tipoMesa);SoltarArgolla();
+                }else{
+                    if(i==0)target=new Vector2(1.24f,-1.2f);
+                    elapsed=1;AccionSapo(default,false,false,false);
+                }
+                for(int j=0;j<4000 && faseSapo==FaseSapo.Vuelo;j++)AccionSapo(default,false,false,false);
+                Ver(faseSapo==FaseSapo.Resultado,"Impacto en gira");
+                elapsed=2;AccionSapo(default,false,false,false);
+            }
+            Ver(faseSapo==FaseSapo.Final && Libreta.jugadas[i]==1 && Libreta.marcas[i]==points[0],"Registrar visita");
+            if(i==0)Ver(selloNuevo && Libreta.Sellos==1,"Primer sello");
+            yield return Captura("Sello"+i);
+            if(i==2){
+                AccionSapo(RepetirCiudad.center,true,true,false);
+                Ver(round==1 && !selloNuevo,"Revancha de viaje");
+                SalirDelDuelo();
+            }else AccionSapo(SiguienteEscala.center,true,true,false);
+        }
+        AccionViaje(RegresarCali.center,true);
+        Ver(!EnGira && !enLiga && mode==Mode.Ciudad && mapaSapo==eleccion && zona==origen && tipoMesa==mueble &&
+            Rival==contrario && rondasSapo==rondas && JsonUtility.ToJson(ligaSapo)==sapo,"Restituir Cali sin tocar las copas");
+        Ver(LigaSiloe.Leer(JsonUtility.ToJson(liga)).pasaporte.Sellos==Libreta.Sellos,"Recargar sellos");
+        liga=perfil;
+        revelar=0;
+        Debug.Log("Gira jugable OK · tres ciudades, 60 argollas, pausa, sellos y regreso a Cali");
+    }
     IEnumerator EnsayoParques(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception(caso);}
         var original=JsonUtility.ToJson(liga);
@@ -322,6 +378,7 @@ public sealed partial class Tejo {
         bienvenida=1;
         yield return Captura("Entrada");
         bienvenida=0;
+        yield return EnsayoPasaporte();
         ciudad.Ocultar();
         Patio();
         yield return Captura("Local");

@@ -54,7 +54,7 @@ public sealed partial class Tejo {
         Card(new Rect(26,PanelY+52,348,80),ink,16);
         Flecha(false);Flecha(true);
         Text(new Rect(93,PanelY+61,214,25),mode==Mode.Ciudad?"EN CALI":patio?"EN EL PATIO":"ROCOLA DE LA CANCHA",12,gold);
-        Text(new Rect(93,PanelY+84,214,34),sonido.musica.Titulo,14,paper);
+        Text(new Rect(93,PanelY+84,214,34),sonido.musica.Titulo,sonido.musica.Titulo.Length>=18?12:14,paper);
         Card(new Rect(26,PanelY+146,348,242),ink,16);
         for(int i=0;i<canales.Length;i++){
             Rect menos=ControlAudio(i,false),mas=ControlAudio(i,true);
@@ -72,6 +72,6 @@ public sealed partial class Tejo {
         Button(TodoAudio,sonido.Silencio?"ACTIVAR SONIDO":"SILENCIAR TODO",sonido.Silencio?gold:red,16);
         Button(PlayButton,patio?"LISTO":"CONTINUAR",gold);
         if(patio)Button(BackButton,"AJUSTES Y PRÁCTICA",uva,15);
-        else Button(BackButton,enLiga?"VOLVER A CALI":"VOLVER AL PATIO",red,15);
+        else Button(BackButton,EnGira?"VER PASAPORTE":enLiga?"VOLVER A CALI":"VOLVER AL PATIO",red,15);
     }
 }

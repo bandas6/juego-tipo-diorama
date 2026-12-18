@@ -44,6 +44,7 @@ public static class VistasSiloe {
         PruebasSala.Ejecutar();
         PruebasBillar.Ejecutar();
         PruebasParques.Ejecutar();
+        PruebasPasaporte.Ejecutar();
         PruebasSala.DosConexiones();
         var informe=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
             scenes=new[]{"Assets/Patio.unity"},target=BuildTarget.StandaloneWindows64,

@@ -2,9 +2,9 @@ using UnityEngine;
 
 // La rocola sigue sonando en los ajustes, pero respeta la suspensión del teléfono.
 public sealed class Rocola {
-    public enum Pista { Esquina, Verbena, Caricatura, Galeria, Mirador, Victoria, Derrota, Empate }
-    public static readonly string[] Titulos={"SALSA DE ESQUINA","VERBENA DE BARRIO","SALSA CARICATURESCA","SON DE GALERÍA","LUNA DEL MIRADOR"};
-    static readonly string[] preferencias={"siloe.patio.cancion","siloe.cancha.cancion","alameda.cancha.cancion","sanantonio.cancha.cancion"};
+    public enum Pista { Esquina, Verbena, Caricatura, Galeria, Mirador, Cable, Farol, Bahia, Victoria, Derrota, Empate }
+    public static readonly string[] Titulos={"SALSA DE ESQUINA","VERBENA DE BARRIO","SALSA CARICATURESCA","SON DE GALERÍA","LUNA DEL MIRADOR","FLORES EN EL CABLE","FAROL DEL CERRO","VELA EN LA BAHÍA"};
+    static readonly string[] preferencias={"siloe.patio.cancion","siloe.cancha.cancion","alameda.cancha.cancion","sanantonio.cancha.cancion","medellin.cancha.cancion","bogota.cancha.cancion","cartagena.cancha.cancion"};
     readonly AudioSource[] fuentes=new AudioSource[System.Enum.GetValues(typeof(Pista)).Length];
     readonly float[] mezcla;
     readonly int[] elegidas=new int[preferencias.Length];

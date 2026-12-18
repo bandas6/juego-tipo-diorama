@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public sealed partial class Tejo : MonoBehaviour {
-    enum Mode { Parques, Billar, Retos, Ciudad, Patio, NegocioPatio, Sapo, Domino, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
+    enum Mode { Viaje, Parques, Billar, Retos, Ciudad, Patio, NegocioPatio, Sapo, Domino, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
     Mode mode;
     Cancha court;
     int round,turn;
@@ -174,6 +174,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Billar){AccionBillar(p,down,held,up);return;}
         if(mode==Mode.Domino){AccionDomino(p,down);return;}
         if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
+        if(mode==Mode.Viaje){AccionViaje(p,down);return;}
         if(mode==Mode.Ciudad){AccionCiudad(p,down);return;}
         if(mode==Mode.Decorar){AccionTaller(p,down,held,up);return;}
         if(mode==Mode.Vitrina){
@@ -281,6 +282,7 @@ public sealed partial class Tejo : MonoBehaviour {
         }
     }
     void SalirDelDuelo(){
+        if(EnGira){CambiarEscala(escalaViaje);return;}
         if(enLiga)AbrirCiudad();else Patio();
     }
     void OnApplicationPause(bool value){
@@ -295,6 +297,11 @@ public sealed partial class Tejo : MonoBehaviour {
         relojBarrio+=Time.deltaTime;
         Shader.SetGlobalFloat(TiempoBarrio,relojBarrio);
         if(mode==Mode.Ciudad || mode==Mode.Liga || mode==Mode.Vitrina)return;
+        if(mode==Mode.Viaje){
+            court.grada.Espera(Time.deltaTime,false);
+            court.grada.Actualizar(Time.deltaTime,0,0);
+            return;
+        }
         if(mode==Mode.Presentacion || mode==Mode.Festejo){
             court.grada.AnimarPareja(Time.deltaTime,elapsed,H);
             return;

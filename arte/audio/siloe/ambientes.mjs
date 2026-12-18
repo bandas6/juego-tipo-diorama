@@ -1,4 +1,4 @@
-// Tres ambientes originales sin diálogo. Síntesis mono, sin muestras externas.
+// Seis ambientes originales sin diálogo. Síntesis mono, sin muestras externas.
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -89,7 +89,42 @@ function noche(){
  const jardin=banda(1900,7400);
  for(const t of [.2,10,20])evento(t,3.5,(u,v)=>.014*jardin()*sin(Math.PI*v)**2*(.73+.27*sin(8*u)));
 }
-for(const [id,paisaje] of Object.entries({Loma:loma,Plaza:mercado,Terraza:noche})){
+function flores(){
+ for(const t of [.95,3.3,12.8,15.3,21.9])ave(t,1160+azar()*860);
+ for(const t of [4.2,16.2]){
+   const rodar=banda(88,430),aire=banda(460,1780);
+   evento(t,6,(u,v)=>sin(Math.PI*v)**2*(.28*rodar()+.038*aire()+.019*sin(tau*(245*u-2.5*u*u))));
+   for(let i=0;i<12;i++)
+     golpe(t+i*.46,156+azar()*22,.064*sin(Math.PI*i/12),.072,madera);
+ }
+}
+function cerros(){
+ const lluvia=banda(1400,7100),canal=banda(410,2200);
+ evento(0,24,t=>lluvia()*(.018+.006*sin(t*tau/12))+.019*canal());
+ for(let i=0;i<460;i++){
+   const f=580+azar()*1700;
+   evento(azar()*24,.074,u=>.044*exp(-u*84)*(1-exp(-u*520))*sin(tau*f*(u+4*u*u)));
+ }
+ for(const t of [5,16.2]){
+   const rueda=banda(340,1900);
+   evento(t,3.7,(u,v)=>.086*rueda()*sin(Math.PI*v)**3);
+   for(const dt of [0,.133])golpe(t+1.22+dt,1280,.064,.32,[[1,1],[2.52,.42],[3.91,.19]]);
+ }
+}
+function muelle(){
+ for(let i=0;i<6;i++){
+   const ola=banda(95,690),espuma=banda(910,5700);
+   evento(4*i,5.7,(u,v)=>.24*ola()*sin(Math.PI*v)**2+.055*espuma()*sin(Math.PI*v)**3*(.69+.19*sin(7*u)));
+ }
+ for(const t of [1,7.9,14.6,21.1]){
+   golpe(t,134,.094,.12,madera);
+   golpe(t+.35,180,.043,.17,madera);
+   evento(t+.18,.56,(u,v)=>.025*sin(Math.PI*v)**2*sin(tau*(442*u+102*u*u)+1.8*sin(32*u)));
+ }
+}
+const viaje=process.argv.includes('--gira');
+const ambientes=viaje?{Flores:flores,Cerros:cerros,Muelle:muelle}:{Loma:loma,Plaza:mercado,Terraza:noche};
+for(const [id,paisaje] of Object.entries(ambientes)){
  pista=new Float32Array(n);
  brisa();paisaje();
  let suma=0;
@@ -100,7 +135,7 @@ for(const [id,paisaje] of Object.entries({Loma:loma,Plaza:mercado,Terraza:noche}
    '-c:a','libvorbis','-q:a','4',dir+id+'.ogg'],{input:Buffer.from(pista.buffer)});
 }
 // Muestra de los tres ambientes aislados, en el orden de la ruta.
-const clips=['Loma','Plaza','Terraza'];
+const clips=Object.keys(ambientes);
 execFileSync('ffmpeg',['-v','error','-y',...clips.flatMap(id=>['-i',dir+id+'.ogg']),'-filter_complex',
  clips.map((_,i)=>'['+i+':a]atrim=0:7,afade=in:d=0.1,afade=out:st=6.6:d=0.4[a'+i+']').join(';')+
- ';[a0][a1][a2]concat=n=3:v=0:a=1','-b:a','112k',archivo('Ambientes.mp3')]);
+ ';[a0][a1][a2]concat=n=3:v=0:a=1','-b:a','112k',archivo(viaje?'Viaje-Ambientes.mp3':'Ambientes.mp3')]);

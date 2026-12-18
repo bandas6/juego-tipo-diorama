@@ -7,10 +7,13 @@ from crear import (box, ball, cyl, rod, mesh, label, star, section, root, obj, p
                    grid, ink, wine, gold, jade, mint, red, oak, white, lemon, wood,
                    cedar, oil, rose, black, warm, light, front, leaves)
 
-def cielo(zona,h):
+def cielo(zona,h,gira=None):
     # El degradado queda interpolado entre vértices, sin textura de fondo.
     bajo,alto=[((255,156,83),(73,41,112)),((255,220,134),(37,155,201)),
                ((218,91,133),(17,15,68))][zona]
+    if gira:
+        bajo,alto=[((255,224,135),(37,154,229)),((255,188,137),(52,55,140)),
+                   ((255,176,66),(221,63,111))][zona]
     t=max(0,min(1,(h-1.1)/7.5))
     return tuple(round(a*(1-t)+b*t) for a,b in zip(bajo,alto))
 
@@ -363,6 +366,7 @@ def puestos_tejo(zona):
 
 def tinta(o,tipo):
     # Códigos de vértice del material Barrio. Las partes rígidas del mueble no se animan.
+    if o.get('tinta',0)>=35:return o['tinta']
     if o.name.startswith('Banderín'):return 15
     if o.parent:
         n=o.parent.name
@@ -376,7 +380,7 @@ def tinta(o,tipo):
     if tipo==5:return 22
     return o.get('tinta',tipo)
 
-def montar(zona,mesa,rotulo,ruta,tejo=False,guardar=True):
+def montar(zona,mesa,rotulo,ruta,tejo=False,guardar=True,gira=None):
     global rng
     rng=patio.rng=random.Random(231+zona)
     patio.mats={}
@@ -390,7 +394,10 @@ def montar(zona,mesa,rotulo,ruta,tejo=False,guardar=True):
         for o in [ancla]+mesa:patio.group.objects.link(o)
     # Cada decorado comparte las coordenadas locales de la física del sapo.
     mosaico(zona,tejo)
-    if tejo:
+    if gira:
+        import viajes
+        viajes.construir(zona)
+    elif tejo:
         puestos_tejo(zona)
     else:
         cielo_y_lomas(zona)

@@ -103,4 +103,14 @@ blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio
 
 El script `ampliaciones.py` genera `Ampliaciones.blend`, el puesto de jugos y la tarima en coordenadas de la planta D. El exportador de la base escribe también las nueve variantes del letrero y marca la copa del árbol, la cabeza y la cola de Firulais para el material animado. Los escenarios de copa conservan sus rótulos propios.
 
+### Pasaporte
+
+Para regenerar cada escenario de viaje en Blender 5.3 se usa el mismo mueble de la copa correspondiente. La ciudad se genera en `viajes.py`. La posición de la cámara de juego se conserva y la presentación se realiza en tiempo real con la misma malla. El cielo y las partes móviles se identifican por vértice en el material Barrio de Unity.
+
+```powershell
+foreach ($ciudad in 'Medellin','Bogota','Cartagena') {
+    blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --gira $ciudad
+}
+```
+
 La colocación de la mesa, el mueble y los premios está en `PiezasPatio` dentro de `Decoracion.cs`. Las cámaras y las áreas táctiles se definen en `EstacionesPatio.cs`. Las reglas se pueden probar sin representar la escena mediante `PruebasDomino.Ejecutar` en Unity.

@@ -40,7 +40,7 @@ public sealed partial class Tejo {
     Rect JuegoCali(int i)=>new Rect(19+i*185,MapaH+5,177,44);
     Rect PerfilCali=>new Rect(10,14,106,50);
     Rect JugarZona=>Centrar(MapaH+SelectorH+.608f*PanelCali(H),350,Mathf.Min(67,.245f*PanelCali(H)));
-    Rect PieCali(int i)=>new Rect(19+i*184,H-60,178,52);
+    Rect PieCali(int i)=>new Rect(10+(i==0?0:i==1?2:1)*128,H-60,122,52);
 
     void AbrirCiudad(){
         bool volver=mode==Mode.Liga || mode==Mode.Patio || mode==Mode.Sapo || enLiga;
@@ -109,6 +109,7 @@ public sealed partial class Tejo {
             PlayerPrefs.Save();
             return;
         }
+        if(PieCali(2).Contains(p)){AbrirPasaporte();return;}
         if(PieCali(0).Contains(p)){
             Viajar(3);return;
         }
@@ -136,17 +137,20 @@ public sealed partial class Tejo {
         float h=activo?41:34;
         var matrix=GUI.matrix;
         if(activo)pos.y+=2*Mathf.Sin(Time.time*3);
-        GUI.matrix=matrix*Matrix4x4.TRS(pos,Quaternion.Euler(0,0,-3),Vector3.one);
+        // Mantener las coordenadas locales dentro del recorte de IMGUI.
+        var inclinacion=matrix*Matrix4x4.TRS(pos,Quaternion.Euler(0,0,-3),Vector3.one)*Matrix4x4.Translate(-pos);
+        GUI.matrix=inclinacion;
         Color color=activo?gold:i!=0 && Abierto(i)?red:i==3?jade:new Color32(63,33,76,255);
         if(activo){
-            GUI.matrix=matrix*Matrix4x4.TRS(pos+Vector2.down*(h*.48f),Quaternion.Euler(0,0,42),Vector3.one);
-            Fill(Cuadro(Vector2.zero,21),ink,3);
-            Fill(Cuadro(Vector2.zero,15),gold,2);
-            GUI.matrix=matrix*Matrix4x4.TRS(pos,Quaternion.Euler(0,0,-3),Vector3.one);
+            Vector2 punta=pos+Vector2.down*(h*.48f);
+            GUI.matrix=matrix*Matrix4x4.TRS(punta,Quaternion.Euler(0,0,42),Vector3.one)*Matrix4x4.Translate(-punta);
+            Fill(Cuadro(punta,21),ink,3);
+            Fill(Cuadro(punta,15),gold,2);
+            GUI.matrix=inclinacion;
         }
-        Card(new Rect(-w/2,-h/2,w,h),color,9);
-        IconoCiudad(Abierto(i)?"copa":i==3?"casa":"llave",new Vector2(-w/2+18,0),activo?23:18,activo?ink:gold);
-        Text(new Rect(-w/2+30,-h/2,w-33,h),barrios[i],i==0?19:i==2?14:15,activo?ink:paper);
+        Card(new Rect(pos.x-w/2,pos.y-h/2,w,h),color,9);
+        IconoCiudad(Abierto(i)?"copa":i==3?"casa":"llave",new Vector2(pos.x-w/2+18,pos.y),activo?23:18,activo?ink:gold);
+        Text(new Rect(pos.x-w/2+30,pos.y-h/2,w-33,h),barrios[i],i==0?19:i==2?14:15,activo?ink:paper);
         GUI.matrix=matrix;
     }
     void PintarCiudad(){
@@ -214,10 +218,11 @@ public sealed partial class Tejo {
         var r=JugarZona;
         Rotulo("boton",r.center.y+1,Mathf.Min(371,panel*1.53f));
         Text(r,!Disponible?"VOLVER A "+barrios[ZonaPrevia]:rondas>0?"SEGUIR EL DUELO":actual==4?"JUGAR LA FINAL":"JUGAR EN "+barrios[zona],zona==2?17:zona==1?19:21,ink);
-        for(int i=0;i<2;i++){
+        for(int i=0;i<3;i++){
             var pie=PieCali(i);
-            IconoCiudad(i==0?"casa":"mapa",new Vector2(pie.x+31,pie.center.y),23,gold);
-            Text(new Rect(pie.x+44,pie.y,116,52),i==0?"MI PATIO":"VER RUTA",15,paper);
+            if(i==2)Fill(new Rect(pie.x,pie.y+4,pie.width,43),jade,14);
+            IconoCiudad(i==0?"casa":i==1?"mapa":"copa",new Vector2(pie.x+17,pie.center.y),22,gold);
+            Text(new Rect(pie.x+27,pie.y,92,52),i==0?"MI PATIO":i==1?"VER RUTA":"VIAJAR",14,paper);
         }
         if(paused)PanelSonido();
     }

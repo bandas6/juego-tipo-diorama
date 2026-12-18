@@ -8,7 +8,7 @@ public sealed partial class Tejo {
     string notaLocal;
     Negocio.Pago pago;
     string Recibo=>"+"+pago.monedas+" MONEDAS   •   +"+pago.rep+" FAMA"+(pago.xp==0?"":"   •   +"+pago.xp+" XP");
-    int EtapaVisible=>EnVisita?visita.etapa:EnCopaSapo?0:mode==Mode.NegocioPatio?vistaLocal:Local.etapa;
+    int EtapaVisible=>EnVisita?visita.etapa:EstadioSapo?0:mode==Mode.NegocioPatio?vistaLocal:Local.etapa;
     int HoraVisible=>EnVisita?visita.ambiente:mode==Mode.NegocioPatio?horaLocal:Local.ambiente;
     Rect EntradaNegocio=>new Rect(17,H*.155f-23,241,46);
     float InicioLocal=>H-Mathf.Clamp(H*.38f,fichaLocal==1?293:258,338);

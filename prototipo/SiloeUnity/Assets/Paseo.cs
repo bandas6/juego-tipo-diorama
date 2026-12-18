@@ -20,8 +20,8 @@ public sealed partial class Tejo {
     void VistaPatio(){
         var cam=court.cam;
         EstacionesPatio.Encuadrar(cam,lugar,acercamiento,orbit,giroDetalle,mode==Mode.Decorar,EtapaVisible);
-        piezas.CambiarAviso(EnVisita?visita.nombre:mode==Mode.NegocioPatio?nombreLocal:Local.letrero,!EnCopaSapo);
-        piezas.Ampliar(EtapaVisible,EnCopaSapo?0:HoraVisible);
+        piezas.CambiarAviso(EnVisita?visita.nombre:mode==Mode.NegocioPatio?nombreLocal:Local.letrero,!EstadioSapo);
+        piezas.Ampliar(EtapaVisible,EstadioSapo?0:HoraVisible);
         if(mode==Mode.Decorar && seccion==1){
             var rot=Quaternion.Euler(61,0,0);
             float ancho=Mathf.Clamp(1700/(Tope-143),5.56f,7.35f);
@@ -30,7 +30,7 @@ public sealed partial class Tejo {
             cam.transform.SetPositionAndRotation(centro-rot*Vector3.forward*19,rot);
         }
         piezas.solar.SetActive(true);
-        piezas.MostrarClub(!EnCopaSapo,lugar!=Lugar.Sapo);
+        piezas.MostrarClub(!EstadioSapo,lugar!=Lugar.Sapo);
         SalonVisible(lugar==Lugar.Billar);
         MostrarParques(lugar==Lugar.Parques);
         for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:liga.Copas(i),EnVisita?0:ligaSapo.Copas(i));
@@ -41,7 +41,7 @@ public sealed partial class Tejo {
         if((mode==Mode.Patio || mode==Mode.NegocioPatio) && !EnDetalle)
             court.grada.Recibir(jugador,Rival,Local.reputacion,EtapaVisible);
         else court.grada.RetirarClientes();
-        court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,acercamiento),lugar==Lugar.Sapo,EnCopaSapo);
+        court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,acercamiento),lugar==Lugar.Sapo,EstadioSapo);
     }
     void OcultarSolar(){
         court.grada.RetirarClientes();
