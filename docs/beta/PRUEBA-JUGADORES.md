@@ -26,6 +26,16 @@ Haz las preguntas después de observar la primera reacción. Evita señalar el b
 - En dominó pide explicar el resultado. En una salida importa quién se quedó sin fichas y en un cierre se comparan los puntos de las manos. En parejas comprueba si sumó las fichas del socio.
 - En la segunda visita, en billar pide identificar qué contactos contaron. En parqués observa cómo elige la segunda ficha cuando ambas comparten la salida. Registra cualquier movimiento involuntario.
 
+## Comparación opcional de rivales
+
+En una sesión separada usa [rivales.csv](rivales.csv) para observar dos partidas libres del mismo juego con Don Efra. Reserva tiempo para dos partidas completas o registra la interrupción. En la columna de juego, B indica billar, P parqués y D dominó individual. En el orden, F corresponde a El Flaco, C a La Caleña y G a Don Gilberto. Por ejemplo, CF empieza con La Caleña y termina con El Flaco. Toca el selector de rival antes de cada partida. Cambia de rival volviendo al patio. Mantén el mismo dispositivo y los mismos ajustes.
+
+1. Anota si termina ambas partidas. Observa si reconoce alguna reacción de los retratos y si puede explicar una decisión concreta del rival. Marca estos indicadores solo si hubo ocasión de observarlos.
+2. Después de las dos partidas pregunta «¿Las sentiste igual de difíciles?». Anota si percibe alguna diferencia. Solo si la percibe, pregunta «¿Cuál te costó más y por qué?». En `mayor_mas_dificil` marca 1 si señala a C al comparar F y C, o a G al comparar C y G. Marca 0 si señala al otro. En caso de empate percibido deja el campo vacío. Deja ambas comparaciones vacías si falta una partida.
+3. Pregunta si querría repetir. Distingue en las notas el efecto del azar, una jugada específica y lo que la persona leyó en el selector. Los nombres de los niveles quedan visibles. Cinco observaciones posibles por pareja y juego sirven para localizar problemas. No bastan para estimar la probabilidad de ganar.
+
+Como tarea adicional de navegación, pide encontrar la pareja actual de la copa de dominó y regresar a Cali desde la pausa. En el patio pide probar una cometa, explicar cuándo se consigue y cancelar. Deja cualquier incidencia en `problema`. Conserva la duración de la sesión inicial.
+
 ## Segunda visita opcional
 
 Reserva una segunda sesión de hasta diez minutos para los juegos y retos nuevos. Usa la misma clave anónima y [mesas.csv](mesas.csv). Hay diez plazas por tarea. Conserva la primera sesión de quince minutos para poder comparar los resultados iniciales.

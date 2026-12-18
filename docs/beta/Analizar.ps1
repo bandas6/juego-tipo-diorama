@@ -95,6 +95,29 @@ if($ayudas.Count){
         }
     }
 }
+$rutaRivales=Join-Path $Directorio 'rivales.csv'
+if(Test-Path -LiteralPath $rutaRivales){
+    $rivales=@(Read-Registros 'rivales.csv')
+    $indicadores=@('termina_par','percibe_diferencia','mayor_mas_dificil','explica_estilo','reaccion_clara','quiere_repetir')
+    foreach($fila in $rivales){
+        if($fila.juego -notin @('B','P','D') -or $fila.orden -notin @('FC','CF','CG','GC')){
+            throw "Pareja de rivales incorrecta en la fila $($fila.id)"
+        }
+        if($fila.termina_par -ne '1' -and ($fila.percibe_diferencia -match '\S' -or $fila.mayor_mas_dificil -match '\S')){
+            throw "Solo se comparan dos partidas completas, fila $($fila.id)"
+        }
+        if($fila.percibe_diferencia -ne '1' -and $fila.mayor_mas_dificil -match '\S'){
+            throw "Solo se puntua la direccion cuando hay diferencia, fila $($fila.id)"
+        }
+    }
+    foreach($juego in @('B','P','D')){
+        foreach($orden in @('FC','CG')){
+            $inverso=$orden.Substring(1,1)+$orden.Substring(0,1)
+            $grupo=@($rivales | Where-Object { $_.juego -eq $juego -and $_.orden -in @($orden,$inverso) })
+            if($grupo.Count){Measure-Prueba $grupo $indicadores "Rivales $juego-$orden"}
+        }
+    }
+}
 if($Desglosar){
     foreach($columna in @('modelo','experiencia','calidad')){
         foreach($grupo in ($base | Group-Object -Property $columna)){
