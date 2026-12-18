@@ -59,6 +59,25 @@ public static class VistasSiloe {
         }
         c.targetTexture=null;rt.Release();
     }
+    public static void RevisarCali(){
+        destino="Logs/cali";
+        Directory.CreateDirectory(destino);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var go=new GameObject("Cali");
+        var c=new GameObject("Cámara").AddComponent<Camera>();
+        c.enabled=false;c.allowHDR=false;
+        c.clearFlags=CameraClearFlags.SolidColor;
+        var rt=new RenderTexture(800,1160,24,RenderTextureFormat.ARGB32);
+        c.targetTexture=rt;
+        var ciudad=new Cali(go.transform,c);
+        ciudad.Mostrar(1);
+        Foto(c,"ciudad");
+        ciudad.Mostrar(1,.3f);
+        Foto(c,"entrada");
+        ciudad.Ocultar();
+        c.targetTexture=null;
+        rt.Release();
+    }
     public static void RevisarGrada(){
         destino="Logs/grada";
         Directory.CreateDirectory(destino);

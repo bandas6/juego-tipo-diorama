@@ -49,11 +49,11 @@ public sealed partial class Tejo {
     }
     void PanelSonido(){
         Fill(new Rect(0,0,400,H),new Color(.09f,.04f,.12f,.65f));
-        bool patio=mode==Mode.Patio;
+        bool patio=mode==Mode.Patio || mode==Mode.Ciudad;
         Title(patio?"LA ROCOLA":"PAUSA",PanelY+19,31,gold);
         Card(new Rect(26,PanelY+52,348,80),ink,16);
         Flecha(false);Flecha(true);
-        Text(new Rect(93,PanelY+61,214,25),patio?"EN EL PATIO":"ROCOLA DE LA CANCHA",12,gold);
+        Text(new Rect(93,PanelY+61,214,25),mode==Mode.Ciudad?"EN CALI":patio?"EN EL PATIO":"ROCOLA DE LA CANCHA",12,gold);
         Text(new Rect(93,PanelY+84,214,34),sonido.musica.Titulo,14,paper);
         Card(new Rect(26,PanelY+146,348,242),ink,16);
         for(int i=0;i<canales.Length;i++){
@@ -71,6 +71,6 @@ public sealed partial class Tejo {
         }
         Button(TodoAudio,sonido.Silencio?"ACTIVAR SONIDO":"SILENCIAR TODO",sonido.Silencio?gold:red,16);
         Button(PlayButton,patio?"LISTO":"CONTINUAR",gold);
-        if(!patio)Button(BackButton,"VOLVER AL PATIO",red,15);
+        if(!patio)Button(BackButton,enLiga?"VOLVER A CALI":"VOLVER AL PATIO",red,15);
     }
 }

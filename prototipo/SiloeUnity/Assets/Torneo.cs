@@ -17,8 +17,8 @@ public sealed partial class Tejo {
     void InsigniaTorneo(){
         var r=EntradaTorneo;
         Card(r,ink,17);
-        Dibujo(Arte("corona"),Cuadro(new Vector2(r.x+22,r.center.y),29));
-        Text(new Rect(r.x+37,r.y+3,65,24),"TORNEO",13,gold);
+        IconoCiudad("mapa",new Vector2(r.x+22,r.center.y),27,gold);
+        Text(new Rect(r.x+37,r.y+3,65,24),"CALI",15,gold);
         Text(new Rect(r.x+37,r.y+24,65,22),Ruta.victorias+" / 5",12,paper);
     }
     void PrepararLiga(){
@@ -39,22 +39,24 @@ public sealed partial class Tejo {
     }
     void AccionLiga(Vector2 p,bool down){
         if(Input.GetKeyDown(KeyCode.Escape) || (down && (Volver.Contains(p)||BackButton.Contains(p)))){
-            Patio();return;
+            AbrirCiudad();return;
         }
         if(!down)return;
         if(Copas.Contains(p)){AbrirVitrina();return;}
-        if(PlayButton.Contains(p)){
-            rivalLibre=Rival;
-            enLiga=true;
-            paso=Ruta.victorias;
-            Rival=LigaSiloe.Oponente(jugador,paso);
-            Play();
-        }else if(Acabado.Contains(p)){
+        if(PlayButton.Contains(p))JugarTorneo();
+        else if(Acabado.Contains(p)){
             if(liga.Acabados==1)return;
             liga.acabado=(liga.acabado+1)%liga.Acabados;
             liga.Guardar();
             metal.SetColor("_Team",LigaSiloe.Tinte(liga.acabado));
         }
+    }
+    void JugarTorneo(){
+        rivalLibre=Rival;
+        enLiga=true;
+        paso=Ruta.victorias;
+        Rival=LigaSiloe.Oponente(jugador,paso);
+        Play();
     }
     void PantallaLiga(){
         Dibujo(Arte("fondo"),new Rect(0,0,400,H));
@@ -105,7 +107,7 @@ public sealed partial class Tejo {
         Rotulo("boton",PlayButton.center.y+2,362);
         string accion=Ruta.rondas>0?"SEGUIR  "+Ruta.propio+" - "+Ruta.contrario:actual==4?"JUGAR LA FINAL":"JUGAR DUELO "+(actual+1);
         Text(PlayButton,accion,21,ink);
-        Text(BackButton,"VOLVER AL PATIO",15,paper);
+        Text(BackButton,"VOLVER A CALI",15,paper);
     }
     void AbrirVitrina(){
         SalirLiga();

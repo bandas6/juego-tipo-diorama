@@ -111,6 +111,7 @@ public sealed partial class Tejo {
         PlayerPrefs.Save();
     }
     void CerrarSeleccion(){
+        if(seleccionCiudad){AbrirCiudad();return;}
         mode=Mode.Patio;
         court.grada.EnCancha(jugador,Rival);
         court.cam.cullingMask=-1;
@@ -147,7 +148,7 @@ public sealed partial class Tejo {
             }
         }
         Rotulo("boton",PlayButton.center.y+2,370);
-        Text(PlayButton,"JUGAR CON "+Nombres[jugador],jugador>=4?17:20,ink);
+        Text(PlayButton,(seleccionCiudad?"ELEGIR A ":"JUGAR CON ")+Nombres[jugador],jugador>=4?17:20,ink);
     }
     readonly ResumenSiloe resumen=new ResumenSiloe();
     void Resultado(){
@@ -194,7 +195,7 @@ public sealed partial class Tejo {
             Rotulo("boton",PlayButton.center.y+2,362);
             Text(PlayButton,premio.copa?"VER MI COPA":estado>0?"SIGUIENTE DUELO":"REINTENTAR",21,ink);
         }
-        Text(BackButton,"VOLVER AL PATIO",16,paper,true);
+        Text(BackButton,enLiga?"VOLVER A CALI":"VOLVER AL PATIO",16,paper,true);
     }
 }
 

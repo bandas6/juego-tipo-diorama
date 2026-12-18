@@ -4,6 +4,14 @@ Este proyecto independiente de Unity 6000.3.28f1 sirve para evaluar el gesto de 
 
 ## Jugar
 
+La aplicación abre **Cali**. Toca **Jugar en Siloé** o **Seguir el duelo** para ir directo al torneo del personaje seleccionado. **Ver ruta** abre los cinco duelos, el selector de acabados y las copas. El retrato superior permite cambiar de personaje. La nota abre la rocola. **Mi patio** abre el diorama giratorio y la partida rápida. Toca **Cali** en el patio para regresar a la ciudad.
+
+[Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
+
+Alameda y San Antonio muestran adelantos. Solo Siloé permite jugar. La decoración de la maqueta web aún no forma parte de la aplicación.
+
+### Patio y partida rápida
+
 [Seis retratos y miniaturas de Verbena](../../docs/diseno/siloe-interfaz/laminas/Verbena-retratos.jpg)
 
 [Selector con la proporción de ojos de Don Efra y La Caleña en el 2201117TL](capturas/verbena/Proporciones-Android.jpg)
@@ -32,7 +40,7 @@ y comienza con ambos marcadores en cero.
 
 ## El Rey de Siloé
 
-Entra por **Torneo** arriba a la izquierda del patio. Gana cinco duelos para obtener la copa. La dificultad aumenta con cada rival. Si pierdes o empatas, puedes volver a intentarlo desde ese duelo. El teléfono guarda las rondas completas de cada personaje por separado.
+Toca **Siloé** en la ciudad o elige **Ver ruta**. Gana cinco duelos para obtener la copa. La dificultad aumenta con cada rival. Si pierdes o empatas, puedes volver a intentarlo desde ese duelo. El teléfono guarda las rondas completas de cada personaje por separado.
 
 En **Ver copas** puedes consultar los campeones. La experiencia desbloquea los acabados Pacífico y Guayaba. La primera copa desbloquea Oro. Toca la fila del tejo para cambiar entre los acabados disponibles sin alterar el lanzamiento.
 

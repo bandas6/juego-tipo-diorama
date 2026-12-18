@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public sealed partial class Tejo : MonoBehaviour {
-    enum Mode { Patio, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
+    enum Mode { Ciudad, Patio, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
     Mode mode;
     Cancha court;
     int round,turn;
@@ -39,7 +39,8 @@ public sealed partial class Tejo : MonoBehaviour {
         LoadUI();
         PrepararLiga();
         sonido=new Sonidos(court.cam.gameObject);
-        Patio();
+        ciudad=new Cali(transform,court.cam);
+        AbrirCiudad();
     }
     void Patio(){
         SalirLiga();
@@ -122,10 +123,11 @@ public sealed partial class Tejo : MonoBehaviour {
                 paused=false;
                 sonido.Pausar(false);
             }
-            else if(mode!=Mode.Patio && down && BackButton.Contains(p))Patio();
+            else if(mode!=Mode.Patio && mode!=Mode.Ciudad && down && BackButton.Contains(p))SalirDelDuelo();
             else if(down)AjustarSonido(p);
             return;
         }
+        if(mode==Mode.Ciudad){AccionCiudad(p,down);return;}
         if(mode==Mode.Vitrina){
             if(Input.GetKeyDown(KeyCode.Escape) || (down && (Volver.Contains(p) || PlayButton.Contains(p))))AbrirLiga();
             return;
@@ -140,12 +142,14 @@ public sealed partial class Tejo : MonoBehaviour {
         }
         if(mode==Mode.Seleccion){
             if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p)))CerrarSeleccion();
-            else if(down && PlayButton.Contains(p))Play();
+            else if(down && PlayButton.Contains(p)){
+                if(seleccionCiudad)CerrarSeleccion();else Play();
+            }
             else if(down)Elegir(p);
             return;
         }
         if(mode==Mode.Patio){
-            if(down && EntradaTorneo.Contains(p)){AbrirLiga();return;}
+            if(Input.GetKeyDown(KeyCode.Escape) || (down && EntradaTorneo.Contains(p))){AbrirCiudad();return;}
             if(down && BotonRocola.Contains(p)){
                 paused=true;
                 sonido.Pausar(true);
@@ -172,7 +176,7 @@ public sealed partial class Tejo : MonoBehaviour {
                 else if(enLiga && points[0]>points[1])AbrirLiga();
                 else Play();
             }
-            else if((down && BackButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape))Patio();
+            else if((down && BackButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape))SalirDelDuelo();
             return;
         }
         if((down && PauseButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape)){
@@ -241,13 +245,16 @@ public sealed partial class Tejo : MonoBehaviour {
                 break;
         }
     }
+    void SalirDelDuelo(){
+        if(enLiga)AbrirCiudad();else Patio();
+    }
     void OnApplicationPause(bool value){
         if(value && mode==Mode.Aim)mode=Mode.Ready;
         if(sonido!=null)sonido.Pausar(paused,value);
     }
     void LateUpdate(){
         if(paused || court==null || mode==Mode.Seleccion)return;
-        if(mode==Mode.Liga || mode==Mode.Vitrina)return;
+        if(mode==Mode.Ciudad || mode==Mode.Liga || mode==Mode.Vitrina)return;
         if(mode==Mode.Presentacion || mode==Mode.Festejo){
             court.grada.AnimarPareja(Time.deltaTime,elapsed,H);
             return;

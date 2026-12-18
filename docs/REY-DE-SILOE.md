@@ -1,8 +1,22 @@
 # El Rey de Siloé
 
+## Ciudad de Cali · entrada actual
+
+El inicio es la [ciudad modelada en Blender](../arte/blender/cali/README.md), basada en la [propuesta A](diseno/cali-por-zonas/Cali.jpg). Tocar la cancha de Siloé o **Ver ruta** abre el torneo. El botón amarillo inicia o reanuda el duelo directamente. El retrato superior cambia el personaje activo y consulta su propia ruta. El marcador y los premios siguen en la clave local original. **Mi patio** conserva el diorama con la partida rápida. Al salir desde la pausa del torneo se vuelve a Cali. Al salir de una partida libre se vuelve al patio.
+
+Las ilustraciones de los futuros barrios muestran la plaza de Alameda y la colina de San Antonio. Ambos indican **Próximamente**. Ganar la copa de Siloé conserva el tejo Oro y la vitrina. Las siguientes zonas y la colocación de decoraciones siguen en la maqueta de evaluación.
+
+### Verificación en el 2201117TL
+
+[Recorrido grabado sin audio](../prototipo/SiloeUnity/capturas/ciudad/Cali-Siloe.mp4) · [Capturas reales](../prototipo/SiloeUnity/capturas/ciudad/Cali-Android.jpg)
+
+El perfil de El Flaco conservó 70 XP, una victoria y la tercera ronda del duelo con Don Gilberto, 6 a 6. Se abrieron los dos adelantos, el patio, la ruta, el selector y la rocola. Se reanudó la ronda y se salió por pausa sin lanzar. Unity marcó 20 FPS en la ciudad y 29,9 FPS en espera de tiro a 720 × 1476. Son muestras de navegación en un solo dispositivo.
+
+El exportador agrupa 41.233 vértices y 22.568 triángulos en una malla para el escenario de ciudad. Los rótulos se pintan aparte. [PruebasVerbena](../prototipo/SiloeUnity/Assets/Editor/PruebasVerbena.cs) comprueba los recursos, índices, efectos y cuatro zonas táctiles en cuatro alturas. El encuadre sin interfaz se puede revisar con `VistasSiloe.RevisarCali`. Reexportar desde el archivo guardado produjo los mismos bytes que la compilación instalada.
+
 ## Primera etapa · 17 de diciembre de 2026
 
-La partida rápida se conserva en **¡A jugar!**. Para competir, elige un personaje en el patio, vuelve con la flecha y pulsa **Torneo**. Cada personaje tiene su propia ruta. El juego recuerda tu rival de partida rápida por separado.
+En la primera versión se accedía al torneo desde el patio. Cada personaje tiene su propia ruta. El juego recuerda tu rival de partida rápida por separado.
 
 Cinco victorias dan la copa. Cada duelo dura cinco rondas. En caso de empate o derrota puedes reintentar el duelo y conservar los anteriores. Cambiar de personaje deja la ruta guardada. Al volver a un torneo sin terminar se recuperan las rondas completas. Si se sale en mitad de un turno se repite esa ronda. Tras la final se puede jugar otra edición.
 

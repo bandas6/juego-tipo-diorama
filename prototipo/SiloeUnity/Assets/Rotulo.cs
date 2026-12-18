@@ -145,6 +145,7 @@ public sealed partial class Tejo {
     void OnGUI(){
         if(Event.current.type!=EventType.Repaint || court==null)return;
         GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1));
+        if(mode==Mode.Ciudad){PintarCiudad();return;}
         if(mode==Mode.Vitrina){PintarVitrina();return;}
         if(mode==Mode.Liga){PantallaLiga();return;}
         if(mode==Mode.Presentacion || mode==Mode.Festejo){PintarDuelo();return;}
@@ -160,7 +161,8 @@ public sealed partial class Tejo {
         if(mode==Mode.Ready){
             Title(Decisiva?"¡ÚLTIMA RONDA!":"TU TURNO",Mathf.Max(151,H*.30f),23,gold);
             Dibujo(Arte("flecha"),new Rect(61,H*.79f-14,28,28));
-            Text(new Rect(88,H*.79f-20,250,40),"ARRASTRA HACIA ABAJO",17,paper,true);
+            bool primera=enLiga && paso==0 && round==1 && liga.copas==0;
+            Text(new Rect(82,H*.79f-20,268,40),primera?"JALA AL 68 % Y SUELTA":"ARRASTRA HACIA ABAJO",17,paper,true);
         }else if(mode==Mode.RivalAim){
             PresentarTiro();
         }else if(mode==Mode.Aim) Guide();
