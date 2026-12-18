@@ -21,7 +21,9 @@ La [escena inicial en Unity](../../../prototipo/SiloeUnity/README.md#mi-patio--t
 & 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py
 ```
 
-El exportador usa la escena 01, hornea luz y oclusión y crea `PatioD.bytes`. Los personajes y los premios se colocan en Unity. Si se mueven los muebles, revisar las posiciones de cámara y los volúmenes táctiles en `EstacionesPatio.cs`, así como los anclajes de `Grada.EnPatio`. Las zonas de tiro se representan a escala de diorama. El sapo sigue pendiente de colisiones y reglas.
+El exportador usa la escena 01, hornea luz y oclusión y crea `PatioD.bytes`. Los personajes y los premios se colocan en Unity. Si se mueven los muebles, revisar las posiciones de cámara y los volúmenes táctiles en `EstacionesPatio.cs`, así como los anclajes de `Grada.EnPatio`.
+
+Para el [duelo de sapo](../../../prototipo/SiloeUnity/README.md#sapo--duelo-de-argollas), `exportar.py` sustituye la tapa de exhibición por una malla con 13 perforaciones de radio 0,092, retira la pila de fichas y recoge las patas y el cuerpo de bronce. Los ajustes se hacen en memoria y conservan la propuesta original en el archivo D. El patio exportado suma 58.951 triángulos. Si cambian los aros o la figura, actualizar también `Argolla.cs` y ejecutar `PruebasSapo.Ejecutar` en Unity.
 
 ## Edición
 

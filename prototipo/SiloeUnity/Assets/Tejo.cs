@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public sealed partial class Tejo : MonoBehaviour {
-    enum Mode { Ciudad, Patio, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
+    enum Mode { Ciudad, Patio, Sapo, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
     Mode mode;
     Cancha court;
     int round,turn;
@@ -47,6 +47,7 @@ public sealed partial class Tejo : MonoBehaviour {
         AbrirCiudad();
     }
     void Patio(){
+        if(mesaSapo!=null)mesaSapo.gameObject.SetActive(false);
         SalirLiga();
         paused=false;
         sonido.Reiniciar(true);
@@ -130,8 +131,8 @@ public sealed partial class Tejo : MonoBehaviour {
         Vector2 p=Input.mousePosition;
         p=new Vector2(p.x,Screen.height-p.y)/Unit;
         bool down=Input.GetMouseButtonDown(0),held=Input.GetMouseButton(0),up=Input.GetMouseButtonUp(0);
-        if(down && mode!=Mode.Aim)press=p;
-        if(!paused)sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying);
+        if(down && mode!=Mode.Aim && !(mode==Mode.Sapo && faseSapo==FaseSapo.Apunte))press=p;
+        if(!paused)sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying || (mode==Mode.Sapo && (faseSapo==FaseSapo.Apunte || faseSapo==FaseSapo.Vuelo)));
         if(paused){
             sonido.musica.Actualizar(Time.unscaledDeltaTime,false);
             if((down && PlayButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape)){
@@ -142,6 +143,7 @@ public sealed partial class Tejo : MonoBehaviour {
             else if(down)AjustarSonido(p);
             return;
         }
+        if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
         if(mode==Mode.Ciudad){AccionCiudad(p,down);return;}
         if(mode==Mode.Decorar){AccionTaller(p,down,held);return;}
         if(mode==Mode.Vitrina){
@@ -256,6 +258,7 @@ public sealed partial class Tejo : MonoBehaviour {
     }
     void OnApplicationPause(bool value){
         if(value)tocandoSolar=false;
+        if(value && mode==Mode.Sapo && faseSapo==FaseSapo.Apunte)PrepararArgolla();
         if(value && mode==Mode.Aim)mode=Mode.Ready;
         if(sonido!=null)sonido.Pausar(paused,value);
     }
@@ -266,7 +269,7 @@ public sealed partial class Tejo : MonoBehaviour {
             court.grada.AnimarPareja(Time.deltaTime,elapsed,H);
             return;
         }
-        if(mode==Mode.Patio || (mode==Mode.Decorar && !vistaTiro)){
+        if(mode==Mode.Patio || mode==Mode.Sapo || (mode==Mode.Decorar && !vistaTiro)){
             court.grada.Espera(Time.deltaTime,false);
             court.grada.Actualizar(Time.deltaTime,0,0);
             return;

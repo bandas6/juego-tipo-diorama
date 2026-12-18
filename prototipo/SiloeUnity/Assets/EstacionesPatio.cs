@@ -6,7 +6,10 @@ public static class EstacionesPatio {
     public const int Capa=28;
     public enum Lugar { Patio, Tejo, Sapo, Ampliacion }
     static readonly Vector3 caja=new Vector3(-1.23f,.67f,.446f);
-    static readonly Vector3 mesa=new Vector3(2.283f,1.22f,.661f);
+    public static readonly Vector3 BaseSapo=new Vector3(2.283f,.046f,.661f);
+    public static readonly Quaternion GiroSapo=Quaternion.Euler(0,.128f*Mathf.Rad2Deg,0);
+    public const float EscalaSapo=1.12f;
+    static readonly Vector3 mesa=new Vector3(BaseSapo.x,1.22f,BaseSapo.z);
     static readonly Bounds bocin=new Bounds(caja,new Vector3(2.37f,1.95f,1.97f));
     static readonly Bounds carril=new Bounds(new Vector3(-1.23f,.17f,-1.364f),new Vector3(2.43f,.44f,5.89f));
     static readonly Bounds sapo=new Bounds(mesa,new Vector3(2.30f,2.51f,1.95f));

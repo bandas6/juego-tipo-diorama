@@ -155,6 +155,20 @@ public sealed class Sonidos {
         canal.PlayDelayed(demora);
         Debug.Log($"Audio grada {canal.clip.name}");
     }
+    public void GolpeSapo(Argolla a,int actor){
+        var c=a.contacto;
+        if(c==Argolla.Contacto.Ninguno)return;
+        bool entro=c==Argolla.Contacto.Entrada;
+        bool metal=c==Argolla.Contacto.Bronce || c==Argolla.Contacto.Aro;
+        material.panStereo=Mathf.Clamp(a.impacto.x,-.48f,.48f);
+        material.pitch=entro?1.47f:metal?1.68f:1.3f;
+        material.PlayOneShot(clips[entro?"Bocin":metal?"Borde":c==Argolla.Contacto.Piso?"Piso":"Madera"],
+            entro?.86f:a.rebotes<2?.65f:.28f);
+        if(!entro)return;
+        tiempoGolpe=.55f;
+        publico.PlayOneShot(clips["Palmas"],a.puntos==50?.8f:.37f);
+        if(a.puntos>=30)Reaccion(gesto,0,Actores[Grada.Indice(actor)]+"Fiesta",.18f);
+    }
     public void Impacto(Golpe golpe,int puntos,Vector2 punto,int turno,Grada grada){
         if(golpe==Golpe.Ninguno)return;
         bool mecha=puntos==3 || puntos==9;

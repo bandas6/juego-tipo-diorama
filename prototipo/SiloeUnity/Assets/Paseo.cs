@@ -9,6 +9,7 @@ public sealed partial class Tejo {
     bool EnMovimiento=>regresando || (EnDetalle && acercamiento<1);
     Rect AccesoJuego(bool tejo)=>new Rect(tejo?17:205,H*.708f-31,178,62);
     void ReiniciarPaseo(){
+        Shader.SetGlobalFloat("_CarrilSapo",0);
         lugar=Lugar.Patio;
         acercamiento=giroDetalle=hastaAviso=0;
         tocandoSolar=regresando=arrastre=false;
@@ -78,12 +79,12 @@ public sealed partial class Tejo {
                 }
                 if(AccesoJuego(true).Contains(p)){Visitar(Lugar.Tejo);return;}
                 if(AccesoJuego(false).Contains(p)){Visitar(Lugar.Sapo);return;}
-            }else if(lugar==Lugar.Tejo){
-                if(PlayButton.Contains(p)){Play();return;}
+            }else{
+                if(PlayButton.Contains(p)){
+                    if(lugar==Lugar.Sapo)JugarSapo();else Play();
+                    return;
+                }
                 if(CambiarRival.Contains(p)){SiguienteRival();VistaPatio();return;}
-            }else if(PlayButton.Contains(p)){
-                Visitar(Lugar.Patio);
-                return;
             }
             origenGiro=EnDetalle?giroDetalle:orbit;
             tocandoSolar=true;
@@ -108,7 +109,7 @@ public sealed partial class Tejo {
         Card(r,tejo?gold:jade,14);
         Color c=tejo?ink:paper;
         Text(new Rect(r.x,r.y+3,r.width-23,33),tejo?"TEJO":"SAPO",22,c);
-        Text(new Rect(r.x,r.y+33,r.width-23,24),tejo?"DUELO LIBRE":"VISTA PREVIA",12,c);
+        Text(new Rect(r.x,r.y+33,r.width-23,24),"DUELO LIBRE",12,c);
         Punta(new Vector2(r.xMax-22,r.center.y),true);
     }
     void Inicio(){
@@ -131,14 +132,9 @@ public sealed partial class Tejo {
         bool tejo=lugar==Lugar.Tejo;
         Card(Centrar(52,184,60),ink,16);
         Text(Centrar(40,177,28),tejo?"TEJO":"SAPO",22,gold);
-        Text(Centrar(67,177,19),tejo?"DUELO LIBRE":"VISTA PREVIA",12,paper);
-        if(tejo){
-            Title("DESLIZA PARA GIRAR",H*.733f,16,paper);
-            Rotulo("jugar",PlayButton.center.y+2,350);
-            RivalPatio();
-        }else{
-            Title("DESLIZA PARA GIRAR",H*.733f,16,paper);
-            Button(PlayButton,"VOLVER A MI PATIO",gold,20);
-        }
+        Text(Centrar(67,177,19),"DUELO LIBRE",12,paper);
+        Title("DESLIZA PARA GIRAR",H*.733f,16,paper);
+        Rotulo("jugar",PlayButton.center.y+2,350);
+        RivalPatio();
     }
 }

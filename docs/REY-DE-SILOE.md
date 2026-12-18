@@ -1,5 +1,21 @@
 # El Rey de Siloé
 
+## Sapo en Mi Patio · 17 de diciembre de 2026
+
+[Vídeo de Android](../prototipo/SiloeUnity/capturas/sapo/Partida.mp4) · [Tres momentos del duelo](../prototipo/SiloeUnity/capturas/sapo/Sapo.jpg) · [Cómo lanzar](../prototipo/SiloeUnity/README.md#sapo--duelo-de-argollas)
+
+El sapo pasa de vista previa a segundo duelo libre. Se conserva la mesa de D, con 13 perforaciones y un sapo de bronce. La primera prueba usa cinco rondas y una argolla por jugador en cada ronda. Las filas dan 10, 20 o 30 puntos y la boca vale 50. El empate queda registrado en pantalla y se puede pedir revancha. El duelo deja intactos los premios y el progreso de la liga.
+
+La primera cámara hacía sentir que se lanzaba al pie del mueble. La revisión sitúa una raya a 3,50 m del frente de la mesa, con la salida detrás de ella. La perspectiva muestra el recorrido desde el carril y se eleva durante el vuelo para ver los rebotes. Al regresar al patio se recuperan el signo de ampliación y la matera.
+
+El [reglamento nacional comunal de 2021, artículo 3](https://comunal.mininterior.gov.co/documentos/Bot%C3%B3n%20Juegos%20Comunales/REGLAMENTOS/10%20RANA.pdf) y el [reglamento de rana del IDRD](https://www.idrd.gov.co/sites/default/files/documentos/deportes/jugada/tradicionales/reglamento_rana_0.pdf) describen la raya de 3,50 m y seis argollas sucesivas por turno. El [reglamento comunal de 2024, numerales 14 y 15](https://imdri.gov.co/web/images/2024/PRENSA-2024/REGLAMENTOSJUEGOSCOMUNALES-2024/Reglamento_RANA_-_ok.pdf) excluye contactos externos y entradas directas por los cajones frontales. La puntuación depende de la mesa y del formato. Por ejemplo, la [Universidad de Antioquia, artículos 26 a 29](https://www.udea.edu.co/wps/wcm/connect/udea/76696d8a-2e40-4227-a414-637e8a0d2459/Reglamento%2BSAPO%2B2020.pdf?CVID=n0cxI1n&MOD=AJPERES) contempla varios sapos y bonificaciones. Queda como propuesta ensayar tandas de seis por jugador y comparar la duración con el duelo corto.
+
+La argolla gira en 3D. La física usa una envolvente de radio fijo, superficies simplificadas para el bronce y un paso de 1/360 s. La boca evalúa el cruce del plano frontal y los aros comprueban la holgura de la ficha. La entrada consume la argolla y el marcador se actualiza una vez al terminar el tiro. La CPU elige un blanco y suma error al apuntar. Cuando necesita remontar en las últimas dos rondas arriesga más tiros a la boca. Ambos jugadores usan la misma simulación.
+
+`PruebasSapo` verifica la distancia, el encuadre en cinco proporciones, las 13 posiciones contra la malla exportada, las entradas directas, los fallos y las superficies de contacto en 1.935 tiros. En 1.800 lanzamientos de CPU con semilla fija, 979 tuvieron rebotes y 127 terminaron en puntos después del rebote. Promedio de 16,56 puntos por tiro. A 20 y 60 FPS coincidieron el resultado, la posición final y la cantidad de rebotes.
+
+En el 2201117TL, el primer duelo mostró las cinco rondas, una entrada de 30 tras cuatro rebotes, entradas de 50 para ambos lados y el inicio de una revancha. Dos gestos automáticos coincidieron con la prueba manual de esa primera versión. Con la nueva raya, la partida y la grabación de arriba se hicieron sin lanzamientos automáticos del lado del jugador. Unity registró 29,9 FPS a 720 × 1538. En el primer duelo desde la raya, el jugador quedó sin anotar en sus cinco intentos. Conviene comparar más partidas y probar indicaciones de fuerza tras cada fallo antes de modificar la CPU.
+
 ## Mi Patio D · 17 de diciembre de 2026
 
 [Recorrido de cámara en Android](../prototipo/SiloeUnity/capturas/patio-d/Recorrido.mp4) · [Tres vistas del 2201117TL](../prototipo/SiloeUnity/capturas/patio-d/Patio-D.jpg) · [Modelo aprobado](../arte/blender/mi-patio/D-Mi-Patio.blend)

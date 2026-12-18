@@ -12,6 +12,7 @@ public static class BuildSiloe {
         BalanceSiloe.Medir();
         PruebasVerbena.Ejecutar();
         PruebasTiro.Verificar();
+        PruebasSapo.Ejecutar();
         PruebasGrada.Ejecutar();
         PruebasSonido.Ejecutar();
         const string path = "Assets/Patio.unity";

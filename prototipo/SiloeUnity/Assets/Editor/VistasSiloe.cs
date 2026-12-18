@@ -142,6 +142,21 @@ public static class VistasSiloe {
                 Foto(c,sitio.ToString()+giro);
             }
         }
+        var mesa=new GameObject("Sapo").transform;
+        mesa.SetParent(piezas.solar.transform,false);
+        mesa.localPosition=EstacionesPatio.BaseSapo;
+        mesa.localRotation=EstacionesPatio.GiroSapo;
+        mesa.localScale=Vector3.one*EstacionesPatio.EscalaSapo;
+        CarrilSapo.Desplegar(mesa);
+        Shader.SetGlobalFloat("_CarrilSapo",1);
+        for(int i=0;i<=4;i++){
+            CarrilSapo.Encuadrar(c,mesa,i*.25f);
+            cancha.grada.EnPatio(c.transform.rotation,i*.25f,true);
+            cancha.grada.Actualizar(1/30f,0,0);
+            Foto(c,"Raya"+i);
+        }
+        Shader.SetGlobalFloat("_CarrilSapo",0);
+        Object.DestroyImmediate(mesa.gameObject);
         piezas.Aplicar(Decoracion.Leer(63,1,1));
         EstacionesPatio.Encuadrar(c,EstacionesPatio.Lugar.Patio,0,0,0,true);
         cancha.grada.EnPatio(c.transform.rotation,0,false);

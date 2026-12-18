@@ -62,11 +62,13 @@ public sealed partial class Tejo {
                 Dot(mark,8,ink);Dot(mark,6,Tiro.Extremo(target)<=Tiro.Limite?gold:red);Dot(mark,3,ink);Dot(mark,1,paper);
             }
         }
-        float y=Mathf.Max(151,H*.205f);
+        Medidor(Mathf.Max(151,H*.205f),Mathf.Abs(target.y)>.5f);
+    }
+    void Medidor(float y,bool exceso){
         bool cancelar=power<.12f;
         Card(new Rect(49,y-9,302,punteria.Guiado?51:78),ink,14);
         Fill(new Rect(65,y+2,270,9),new Color32(103,72,92,255),4);
-        Fill(new Rect(65,y+2,power*270,9),Mathf.Abs(target.y)>.5f?red:gold,4);
+        Fill(new Rect(65,y+2,power*270,9),exceso?red:gold,4);
         string fuerza="FUERZA "+Mathf.RoundToInt(power*100)+"%";
         if(punteria.Guiado){
             Fill(new Rect(65+270*.68f-2,y-4,4,21),paper,1);
@@ -132,8 +134,8 @@ public sealed partial class Tejo {
         Fill(new Rect(201,31,178,60),new Color32(191,36,35,255),10);
         Retrato(0);Retrato(1);
         Text(new Rect(85,31,50,60),"TÚ",16,ink);
-        Text(new Rect(135,31,62,60),points[0].ToString(),31,ink);
-        Text(new Rect(201,31,60,60),points[1].ToString(),31,paper);
+        Text(new Rect(135,31,62,60),points[0].ToString(),points[0]>=100?22:31,ink);
+        Text(new Rect(201,31,60,60),points[1].ToString(),points[1]>=100?22:31,paper);
         Text(new Rect(259,31,54,60),Rival==10?"JAVIER":Nombres[Rival].Replace(" ","\n"),Rival>=4?10:12,paper);
         var contador=Centrar(106,enLiga?246:130,29);
         Fill(contador,ink,8);
@@ -174,6 +176,10 @@ public sealed partial class Tejo {
             else Inicio();
             return;
         }
+        if(mode==Mode.Sapo){
+            if(paused)PanelSonido();else PintarSapo();
+            return;
+        }
         if(mode==Mode.Finished){Resultado();return;}
         Board();
         if(paused){PanelSonido();return;}
@@ -200,6 +206,9 @@ public sealed partial class Tejo {
                 if(turn==0 && tiro.Premio==0)Title(Punteria.Lectura(target),H*.73f+33,15,paper);
             }
         }
+        ControlesTiro();
+    }
+    void ControlesTiro(){
         Card(PauseButton,ink);
         for(int j=0;j<2;j++)Fill(new Rect(30+j*12,H-54,6,20),paper,1);
         Button(HelpButton,assist?"GUÍA   SÍ":"GUÍA   NO",assist?gold:ink,14);

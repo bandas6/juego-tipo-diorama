@@ -26,7 +26,19 @@ La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **
 
 En **Cali → Mi Patio**, pulsa la caja, el carril o la mesa de sapo para acercarte. También hay dos botones debajo del diorama. Deslizar gira la cámara. La flecha y el botón Atrás de Android recuperan el ángulo general. El signo más señala una ampliación futura.
 
-**Tejo** abre una vista de la cancha con selector de rival y el botón de duelo libre. **Sapo** es una vista previa 3D que se puede girar. El selector de personaje confirma la elección y vuelve al patio. Para cambiar el toldo y las piezas decorativas, abre el taller desde la vista general.
+**Tejo** y **Sapo** permiten elegir rival y jugar un duelo libre. El selector de personaje confirma la elección y vuelve al patio. Para cambiar el toldo y las piezas decorativas, abre el taller desde la vista general.
+
+### Sapo · duelo de argollas
+
+[Partida en el 2201117TL](capturas/sapo/Partida.mp4) · [Capturas del juego](capturas/sapo/Sapo.jpg)
+
+Abre **Mi Patio → Sapo → ¡A jugar!** La raya queda a 3,50 m de la mesa. Al soltar, la cámara sigue el lanzamiento y se eleva para mostrar la caída. Cada jugador lanza una argolla por ronda. Gana quien acumule más puntos después de las cinco rondas. Si empatan, pueden pedir revancha. El duelo libre deja intactos los torneos, la experiencia y los desbloqueos. Las [referencias colombianas y las adaptaciones para móvil](../../docs/REY-DE-SILOE.md) están en la bitácora.
+
+1. Toca la mitad inferior de la pantalla y jala hacia abajo. Mueve el dedo hacia el lado contrario al que quieres lanzar.
+2. La guía marca el alcance sin desvío. Suelta cuando la aguja cruce el centro de la franja verde. Para cancelar, baja la fuerza a menos del 12 % antes de soltar.
+3. La fila cercana da 10 puntos, la intermedia 20 y la del fondo 30. Para los 50 de la boca, apunta al medio con un 65 % de fuerza. Un rebote puede llevar la argolla a otro hueco. Solo cuenta la entrada final.
+
+En pausa se puede ajustar la rocola, continuar o volver al patio. La guía se puede apagar en el botón inferior derecho.
 
 ### Decorar Mi Patio
 

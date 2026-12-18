@@ -11,6 +11,60 @@ bpy.ops.wm.open_mainfile(filepath=str(base/'D-Mi-Patio.blend'))
 escena = bpy.data.scenes['D · 01 · Primeros juegos']
 bpy.context.window.scene = escena
 
+def tablero(tapa):
+    # Sustituir la tapa de exhibición por una sola malla perforada. En cada
+    # celda la madera llega al aro, que baja hasta el interior del cajón.
+    from math import cos, sin, tau
+    v, f, mat = [], [], []
+    def banda(a,b,k):
+        for i in range(len(a)):
+            j = (i+1)%len(a)
+            f.append((a[i],a[j],b[j],b[i]))
+            mat.append(k)
+    def borde(x,y,r,h,rect=None):
+        indices = []
+        for i in range(24):
+            u,w = cos(tau*i/24),sin(tau*i/24)
+            if rect:
+                # Seis tramos por lado, con las esquinas compartidas.
+                l,d,b,t = rect
+                m = max(abs(u),abs(w))
+                px,py = (l+d+(d-l)*u/m)/2,(b+t+(t-b)*w/m)/2
+            else:
+                px,py = x+u*r,y+w*r
+            indices.append(len(v))
+            v.append((px,py,h))
+        return indices
+    limites = [-.62,-.225,.144,.62]
+    for j,y in enumerate([-.388,-.062,.361]):
+        xs = [-.59,-.372,0,.372,.59] if j else [i*.279 for i in range(-2,3)]
+        cortes = [-.76]+[(a+b)/2 for a,b in zip(xs,xs[1:])]+[.76]
+        for i,x in enumerate(xs):
+            contorno = borde(x,y,0,1.11,(cortes[i],cortes[i+1],limites[j],limites[j+1]))
+            if j and not x:
+                f.append(contorno)
+                mat.append(0)
+                continue
+            exterior = borde(x,y,.105,1.11)
+            aro = borde(x,y,.092,1.118)
+            fondo = borde(x,y,.092,1.054)
+            banda(contorno,exterior,0)
+            banda(exterior,aro,1)
+            banda(aro,fondo,2)
+            f.append(fondo)
+            mat.append(2)
+    banda(borde(0,0,0,1.01,(-.76,.76,-.62,.62)),borde(0,0,0,1.11,(-.76,.76,-.62,.62)),0)
+    mesh = bpy.data.meshes.new('Tapa de juego')
+    mesh.from_pydata(v,[],f)
+    for m in (tapa.data.materials[0],laton,interior):
+        mesh.materials.append(m)
+    for cara,k in zip(mesh.polygons,mat):
+        cara.material_index=k
+    tapa.modifiers.clear()
+    tapa.location=(0,0,0)
+    tapa.scale=(1,1,1)
+    tapa.data=mesh
+
 # Descartar el estudio y las láminas. En el teléfono los cuatro puestos usan los
 # esqueletos animados de la partida. Las sombras de sus pies sí van en el suelo.
 objetos = []
@@ -19,6 +73,23 @@ for o in escena.objects:
         continue
     if o.dimensions.x > 100:
         continue
+    if o.parent and o.parent.name.startswith('Sapo'):
+        x,y,z = o.location
+        if abs(x+.49)<.001 and abs(y+.473)<.001:
+            continue  # pila de fichas de la maqueta
+        if abs(z-1.112)<.001:
+            laton=o.data.materials[0]
+            continue
+        if abs(z-1.12)<.001:
+            interior=o.data.materials[0]
+            continue
+        if abs(z-1.29)<.001:
+            o.scale.x*=.275/.314
+        if abs(z-1.213)<.001 and abs(abs(x)-.283)<.001:
+            o.location.x=.212 if x>0 else -.212
+            o.location.y=.10  # recoger las patas para dejar libre la fila de 30
+        if abs(z-1.06)<.001:
+            tapa=o
     if o.type == 'FONT':
         o.data.resolution_u = 3
         o.data.bevel_depth = 0
@@ -29,6 +100,7 @@ for o in escena.objects:
                 m.segments = 1
     objetos.append(o)
 
+tablero(tapa)
 dg = bpy.context.evaluated_depsgraph_get()
 sol = Vector((-.54,-.62,1)).normalized()
 rayos = [Vector(d).normalized() for d in [(-.6,-.38,1),(-.34,-.83,1),(.74,-.6,1),(.36,.71,1),(-.76,.6,1)]]
@@ -54,6 +126,11 @@ for original in objetos:
             bs = material.node_tree.nodes.get('Principled BSDF')
             if bs and bs.inputs['Emission Strength'].default_value>0:
                 tipo = 5
+        padre=original.parent
+        if padre and (padre.name.startswith('Parcela disponible') or
+                      (padre.name.startswith('Matera') and abs(padre.location.x-1.728)<.001) or
+                      (padre.name.startswith('Pedestal') and abs(original.location.y+4.985)<.001)):
+            tipo=10  # despejar el carril del sapo durante el duelo
         if sombra:
             # Cuatro sombras de contacto en el mismo orden que Grada.EnPatio.
             x,y,_=obj.matrix_world.translation
