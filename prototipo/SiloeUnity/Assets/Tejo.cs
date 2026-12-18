@@ -166,7 +166,7 @@ public sealed partial class Tejo : MonoBehaviour {
             if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p)))CerrarSeleccion();
             else if(down && PlayButton.Contains(p)){
                 if(!liga.Disponible(fichaVista)){
-                    zona=liga.AlamedaAbierta?1:0;
+                    zona=Abierto(1)?1:0;
                     AbrirCiudad();
                 }else CerrarSeleccion();
             }

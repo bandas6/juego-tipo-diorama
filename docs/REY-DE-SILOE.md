@@ -1,5 +1,30 @@
 # El Rey de Siloé
 
+## Copa de sapo por barrios · 18 de diciembre de 2026
+
+[Cali, ruta y primer lanzamiento](../prototipo/SiloeUnity/capturas/sapo/Copa.jpg) · [San Antonio cerrado](../prototipo/SiloeUnity/capturas/sapo/SanAntonio.jpg). Capturas del APK en el 2201117TL. El selector de juego del mapa cambia la ruta del barrio. **Ver ruta** muestra el mueble que se usará, los cinco rivales, las copas y el próximo duelo. **Mi Patio** conserva los tres muebles y la elección de rival para practicar. Las tres zonas usan el mismo patio de lanzamiento, con cambios de mueble, público y rival.
+
+### Reglas y guardado
+
+- Cada uno de los tres barrios tiene cuatro duelos de dos rondas y una final de tres. En cada ronda cada jugador tira seis argollas. Gana el mayor acumulado. Un empate o derrota conserva las victorias previas de esa ruta.
+- La primera copa de Siloé abre Alameda y la de Alameda abre San Antonio para todos los personajes. Cada personaje conserva sus propios duelos por barrio. Al ganar una copa se puede repetir el circuito. El número de copas se conserva.
+- Las victorias de Alameda desbloquean a los mismos invitados en ambos juegos. El orden coincide con el de tejo. Se toma el mayor avance entre juegos para evitar contar dos veces a una persona. San Antonio enfrenta a una selección de rivales de los barrios anteriores. Cuando el jugador está en esa lista se usa un suplente.
+- El progreso se escribe en `siloe.sapo.liga.v1` al asentarse la sexta argolla del rival. Salir durante una ronda descarta solo esa ronda. Los resultados del sapo no conceden XP de tejo ni modifican el historial, las copas o las rondas de ese torneo.
+
+### Dificultad medida
+
+La precisión del rival aumenta en cada duelo. El pulso del jugador acelera cada tres duelos. El tamaño de la argolla, los puntos y las colisiones son iguales para ambos jugadores. La guía sigue siendo opcional. En la primera prueba el cambio de mesa hacía que el rival bajara de 60,3 a 45,8 puntos por tanda al llegar a Alameda. Se ajustó la dispersión por rival y mueble antes de lanzar.
+
+| Barrio y mueble | Duelo 1 | Duelo 2 | Duelo 3 | Duelo 4 | Final |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Siloé · clásico | 42,1 | 43,7 | 47,7 | 50,9 | 56,6 |
+| Alameda · tres en línea | 60,0 | 61,7 | 67,7 | 86,4 | 92,6 |
+| San Antonio · doble | 103,0 | 109,9 | 121,3 | 121,8 | 132,8 |
+
+Medias de puntos de la CPU en 180 tandas de seis por duelo, semilla 957, con un objetivo de 70 puntos y alternando los once personajes. Es una prueba controlada de puntería, con 16.200 lanzamientos simulados. Faltan partidas humanas para medir la tasa de victorias y ajustar el salto entre barrios.
+
+[PruebasLigaSapo](../prototipo/SiloeUnity/Assets/Editor/PruebasLigaSapo.cs) se ejecuta antes de compilar y verifica los 15 duelos, suplentes, guardado y recuperación, reintentos, desbloqueos y dificultad. En Android se verificaron el mapa, la vista de San Antonio bloqueado y la entrada al primer duelo de Siloé contra El Flaco a 29,9 FPS en espera del tiro. La progresión completa se comprobó por simulación en Unity.
+
 ## Sapo · tres muebles y dos huecos de pared · 17 de diciembre de 2026
 
 [Las tres mesas del selector](../prototipo/SiloeUnity/capturas/sapo/Proporcion.jpg) · [Doble desde la raya](../prototipo/SiloeUnity/capturas/sapo/Doble.jpg). Capturas del 2201117TL tras instalar el APK. En Doble, Unity registró 29,9 FPS en espera del lanzamiento. Falta contrastar la dificultad con partidas manuales.

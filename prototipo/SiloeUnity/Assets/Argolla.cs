@@ -85,7 +85,7 @@ public sealed class Argolla {
         float ayuda=(cercano==boca?.30f:.44f)*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.055f,.116f,delta.magnitude)));
         return meta+ayuda*delta;
     }
-    public static Vector2 Rival(System.Random azar,int rival,int diferencia,int ronda,MesaSapo mesa=MesaSapo.Siloe){
+    public static Vector2 Rival(System.Random azar,int rival,int diferencia,int ronda,MesaSapo mesa=MesaSapo.Siloe,int dificultad=-1){
         // El rival que necesita remontar arriesga más tiros a la boca.
         bool boca=azar.Next(100)<(diferencia>=30 && ronda>=4?73:21+5*(rival%4));
         var figuras=Figuras(mesa);
@@ -94,6 +94,10 @@ public sealed class Argolla {
         float Error()=>(float)(azar.NextDouble()+azar.NextDouble()-1);
         // En las variantes hay bocas de cobre más pequeñas.
         float dispersion=mesa!=MesaSapo.Siloe?(boca?.72f:.86f):1;
+        if(dificultad>=0){
+            // 15 duelos, del principiante al especialista. El error se fija antes de soltar.
+            dispersion=LigaSapo.Dispersion(dificultad);
+        }
         return meta+dispersion*new Vector2(Error()*(boca?.20f:.086f),Error()*(boca?.154f:.088f));
     }
     public static Vector3 Trayectoria(Vector2 meta,float t)=>

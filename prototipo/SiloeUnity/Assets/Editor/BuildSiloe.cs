@@ -13,6 +13,7 @@ public static class BuildSiloe {
         PruebasVerbena.Ejecutar();
         PruebasTiro.Verificar();
         PruebasSapo.Ejecutar();
+        PruebasLigaSapo.Ejecutar();
         PruebasGrada.Ejecutar();
         PruebasSonido.Ejecutar();
         const string path = "Assets/Patio.unity";

@@ -22,14 +22,19 @@ public sealed partial class Tejo {
         Card(r,ink,17);
         IconoCiudad("mapa",new Vector2(r.x+22,r.center.y),27,gold);
         Text(new Rect(r.x+37,r.y+3,65,24),"CALI",15,gold);
-        Text(new Rect(r.x+37,r.y+24,65,22),Ruta.victorias+" / 5",12,paper);
+        Text(new Rect(r.x+37,r.y+24,65,22),(mapaSapo?RutaSapo.victorias:Ruta.victorias)+" / 5",12,paper);
     }
     void PrepararLiga(){
         liga=LigaSiloe.Cargar();
+        ligaSapo=LigaSapo.Cargar();
+        liga.invitadosSapo=ligaSapo.Invitados();
+        mapaSapo=PlayerPrefs.GetInt(ClaveJuego,0)==1;
+        if(mapaSapo)zona=ligaSapo.ultimaZona;
         metal=court.discs[0].GetComponent<Renderer>().material;
         metal.SetColor("_Team",LigaSiloe.Tinte(liga.acabado));
     }
     void SalirLiga(){
+        if(EnCopaSapo)SalirCopaSapo();
         if(enLiga)Rival=rivalLibre;
         enLiga=false;
     }
@@ -39,12 +44,17 @@ public sealed partial class Tejo {
         court.cam.cullingMask=0;
         sonido.Reiniciar(true);
         Application.targetFrameRate=20;
+        if(mapaSapo)PrepararCopaSapo();
     }
     void AccionLiga(Vector2 p,bool down){
         if(Input.GetKeyDown(KeyCode.Escape) || (down && (Volver.Contains(p)||BackButton.Contains(p)))){
             AbrirCiudad();return;
         }
         if(!down)return;
+        if(mapaSapo){
+            if(PlayButton.Contains(p))JugarTorneo();
+            return;
+        }
         if(Copas.Contains(p)){AbrirVitrina();return;}
         if(PlayButton.Contains(p))JugarTorneo();
         else if(Acabado.Contains(p)){
@@ -55,6 +65,11 @@ public sealed partial class Tejo {
         }
     }
     void JugarTorneo(){
+        if(mapaSapo){
+            PrepararCopaSapo();
+            JugarSapo();
+            return;
+        }
         rivalLibre=Rival;
         enLiga=true;
         paso=Ruta.victorias;
@@ -62,6 +77,7 @@ public sealed partial class Tejo {
         Play();
     }
     void PantallaLiga(){
+        if(mapaSapo){RutaDeSapo();return;}
         Dibujo(Arte("fondo"),new Rect(0,0,400,H));
         Banderas(-27);
         Card(Volver,paper,15);

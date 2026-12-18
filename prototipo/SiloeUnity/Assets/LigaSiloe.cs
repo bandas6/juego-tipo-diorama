@@ -89,11 +89,12 @@ public sealed class LigaSiloe {
     public static int Invitado(int paso)=>invitados[paso];
     public static int Etapa(int id)=>Array.IndexOf(invitados,id);
     // Las victorias completas se conservan hasta ganar la copa, incluso al reintentar un duelo.
+    [NonSerialized] public int invitadosSapo;
     public int Ganados{
         get{
-            if(!AlamedaAbierta)return 0;
+            if(!AlamedaAbierta)return invitadosSapo;
             if(copasPlaza>0)return Duelos;
-            int n=0;
+            int n=invitadosSapo;
             foreach(var ruta in plaza)n=Math.Max(n,ruta.victorias);
             return n;
         }

@@ -4,21 +4,35 @@ Este proyecto independiente de Unity 6000.3.28f1 sirve para evaluar el gesto de 
 
 ## Jugar
 
-La aplicación abre **Cali**. Toca **Jugar en Siloé** o **Seguir el duelo** para ir directo al torneo del personaje seleccionado. **Ver ruta** abre los cinco duelos, el selector de acabados y las copas. El retrato superior permite cambiar de personaje. La nota abre la rocola. **Mi patio** abre el diorama giratorio y la partida rápida. Toca **Cali** en el patio para regresar a la ciudad.
+La aplicación abre **Cali**. Elige **Tejo** o **Sapo** debajo del mapa. Toca un barrio y pulsa **Jugar** o **Seguir el duelo**. **Ver ruta** muestra los cinco rivales. El retrato superior permite cambiar de personaje. La nota abre la rocola. **Mi patio** abre el diorama con los duelos libres. Toca **Cali** en el patio para regresar a la ciudad.
 
 [Mapa en Android](capturas/ciudad/Mapa.jpg) · [Ciudad, ruta y cancha](capturas/ciudad/Cali-Android.jpg) · [Recorrido de 20 segundos](capturas/ciudad/Cali-Siloe.mp4) · [Modelo y exportación](../../arte/blender/cali/README.md)
 
-### Copa Alameda
+### Copa de tejo en Alameda
 
 [Selector de once personajes, presentación y grada en Android](capturas/alameda/Elenco.jpg) · [Movimientos en el editor de Unity](capturas/alameda/Animaciones-Editor.mp4)
 
-Vence a cada rival en la Copa Alameda para sumarlo al selector. Las victorias anteriores cuentan. Al tocar una ficha bloqueada puedes ver a quién debes vencer. Cada personaje tiene sus propias rutas, incluso si ya ganaste la copa con otro. Cuando llegas al duelo que normalmente disputaría tu personaje, entra un suplente de Siloé.
+Vence a cada rival de Alameda en tejo o en sapo para sumarlo al selector de ambos juegos. Las victorias anteriores cuentan. Al tocar una ficha bloqueada puedes ver a quién debes vencer. Cada personaje tiene sus propias rutas, incluso si ya ganaste la copa con otro. Cuando llegas al duelo que normalmente disputaría tu personaje, entra un suplente de Siloé.
 
-Gana la copa de Siloé con cualquier personaje y toca la plaza de **Alameda** en Cali. Las copas anteriores también cuentan. **Ver ruta** muestra los cinco rivales del barrio seleccionado. Puedes volver a Siloé sin perder las rondas completas de Alameda. San Antonio sigue como adelanto.
+Gana la copa de Siloé con cualquier personaje y toca la plaza de **Alameda** en Cali. Las copas anteriores también cuentan. **Ver ruta** muestra los cinco rivales del barrio seleccionado. Puedes volver a Siloé sin perder las rondas completas de Alameda. En tejo, San Antonio sigue como adelanto.
 
 La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **Mi Patio → Decorar mi patio → Frutas** puedes probarlas y elegir su posición en **Lados**.
 
 [Prueba en Android](capturas/alameda/Alameda.jpg) · [Pruebas de dificultad y progreso](../../docs/REY-DE-SILOE.md) · [El Coste, El Tureño y Javier el Paisa](capturas/alameda/Invitados.png)
+
+### Copa de sapo por barrios
+
+[Mapa, ruta y primer duelo en Android](capturas/sapo/Copa.jpg) · [San Antonio antes de ganar Alameda](capturas/sapo/SanAntonio.jpg)
+
+En **Cali → Sapo → Ver ruta** puedes reconocer la mesa y los cinco rivales. Gana los cinco duelos de Siloé para abrir Alameda. Su copa abre San Antonio. Los barrios se abren para todo el perfil. Cada personaje lleva su propio marcador y sus victorias en cada zona.
+
+| Barrio | Mueble | Cómo cambia el tiro |
+| --- | --- | --- |
+| Siloé | Un sapo | Practica la boca del centro y los dos huecos del espaldar |
+| Alameda | Tres en línea | Prueba las bocas de cobre, que son más pequeñas |
+| San Antonio | Doble | Alterna entre el sapo de abajo y la boca superior del espaldar |
+
+Cada duelo tiene dos rondas y cada final tiene tres. Cada ronda incluye seis argollas tuyas y seis del rival. Puedes salir por **Pausa → Volver a Cali**. La última ronda completa queda guardada. Si pierdes o empatas, puedes repetir el duelo. Los resultados de sapo se guardan aparte de los torneos y la experiencia de tejo. En **Mi Patio** siguen disponibles los tres muebles para practicar.
 
 ### Mi Patio · Tejo y sapo
 

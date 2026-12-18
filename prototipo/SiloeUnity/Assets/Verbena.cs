@@ -155,7 +155,7 @@ public sealed partial class Tejo {
             }
         }
         Rotulo("boton",PlayButton.center.y+2,370);
-        Text(PlayButton,!libre?(liga.AlamedaAbierta?"IR A ALAMEDA":"IR A SILOÉ"):
+        Text(PlayButton,!libre?(Abierto(1)?"IR A ALAMEDA":"IR A SILOÉ"):
             "ELEGIR A "+Nombres[jugador],jugador==10?15:jugador>=4?17:20,ink);
     }
     readonly ResumenSiloe resumen=new ResumenSiloe();
