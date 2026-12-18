@@ -170,8 +170,8 @@ public sealed partial class Tejo {
             paused=true;sonido.Pausar(true);return;
         }
         if(cierreParques){
-            if(down && PlayButton.Contains(p))JugarParques(leccionParques);
-            else if(down && BackButton.Contains(p)){if(leccionParques)FinEnsayo();else Patio();}
+            if(down && (leccionParques?RepetirPracticaMesa:PlayButton).Contains(p))JugarParques(leccionParques);
+            else if(down && (leccionParques?RegresarPracticaMesa:BackButton).Contains(p)){if(leccionParques)FinEnsayo();else Patio();}
             return;
         }
         if(pausaParques>0){AnimarParques(Mathf.Min(Time.deltaTime,.1f));return;}
@@ -317,7 +317,8 @@ public sealed partial class Tejo {
     }
     void PintarParques(){
         if(retoIndividual && cierreParques){MarcadorParques();Peones();ResultadoReto();return;}
-        if(leccionParques)TituloEnsayo("PARQUÉS",parques.Usados==0?"CON PARES SALES DE CASA Y REPITES":"AVANZA SEIS HASTA LA ESTRELLA");
+        if(leccionParques)TituloEnsayo("PARQUÉS",cierreParques?"3 + 3 • SEIS PASOS AL SEGURO":
+            parques.Usados==0?"CON PARES SALES DE CASA Y REPITES":"TRES PASOS MÁS HASTA LA ESTRELLA");
         else{
             Card(PausaMesa,ink);
             if(cierreParques){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}
@@ -327,19 +328,31 @@ public sealed partial class Tejo {
         float tope=MedioParques-TamParques*.5f;
         if(tope>124){
             Title(retoIndividual?"RETO   •   VENTAJA "+Puntaje(parques.Ventaja):"PARQUÉS   •   TIRADA "+Mathf.Max(1,parques.Tiradas),.5f*(tope+74),16,gold);
-            if(!cierreParques && parques.Estado==Parques.Fase.Mover && Humano && pausaParques<=0)
+            if(!cierreParques && parques.Estado==Parques.Fase.Mover && Humano && pausaParques<=0 && (!leccionParques || dadoTocado))
                 Title("TOCA TU FICHA O EL DESTINO MARCADO",MedioParques+TamParques*.5f+26,12,paper);
         }
         Peones();
         if(cierreParques){
             if(Dos){ResultadoDos();return;}
             if(leccionParques){
-                Card(Centrar(H*.643f,350,128),ink,16);
-                Title("¡LLEGASTE AL SEGURO!",H*.643f-33,20,gold);
-                Title("AHÍ NO PUEDEN CAPTURARTE",H*.643f,15,paper);
-                Title("ENSAYO SIN PREMIOS",H*.643f+32,14,gold);
-                Button(PlayButton,"REPETIR TURNO",gold,19);
-                Button(BackButton,RegresoEnsayo,uva,16);
+                int pasos=parques.Avance(0,1);
+                for(int i=1;i<pasos;i++){
+                    var p=SitioParques(0,1,i);
+                    Dot(p,9,ink);Dot(p,7.5f,i<=parques.Dado(0)?gold:paper);
+                    Text(Cuadro(p,18),i.ToString(),11,ink);
+                }
+                var final=CentroPeon(0,1,out float radio);
+                for(int k=0;k<16;k++){
+                    float a=k*Mathf.PI/8;
+                    var p=final+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(radio+3);
+                    Dot(p,1.9f,ink);Dot(p,1.3f,jade);
+                }
+                Card(Centrar(H-140,350,105),ink,16);
+                Title("¡LLEGASTE AL SEGURO!",H-168,19,gold);
+                Title("AHÍ NO PUEDEN CAPTURARTE",H-139,15,paper);
+                Title("ENSAYO SIN PREMIOS",H-110,13,gold);
+                Button(RepetirPracticaMesa,"REPETIR TURNO",gold,16);
+                Button(RegresarPracticaMesa,RegresoEnsayo,uva,14);
                 return;
             }
             ResultadoLibre();

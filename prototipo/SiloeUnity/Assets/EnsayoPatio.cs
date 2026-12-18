@@ -1502,7 +1502,17 @@ public sealed partial class Tejo {
             Billar(BotonBillar.center);
             for(int k=0;k<360 && faseBillar!=FaseBillar.Final;k++)ResolverBillar(.04f);
             Ver(faseBillar==FaseBillar.Final && points[0]==1,"Tres bandas");
-            AccionBillar(BackButton.center,true,true,false);
+            Ver(trazo.Cuenta>=6 && carambola.Punto && !RegresarPracticaMesa.Overlaps(RepetirPracticaMesa),"Recorrido con carambola");
+            yield return Captura("EnsayoCarambola");
+            Billar(RepetirPracticaMesa.center);
+            Ver(faseBillar==FaseBillar.Apuntar && points[0]==0 && leccionBillar,"Repetir el tiro");
+            Billar(BlancoLeccion);
+            Billar(new Vector2(32,BarraBillar.center.y));
+            Billar(BotonBillar.center);
+            for(int k=0;k<360 && faseBillar!=FaseBillar.Final;k++)ResolverBillar(.04f);
+            Ver(faseBillar==FaseBillar.Final && trazo.Cuenta>=2 && carambola.Tocadas==0 && points[0]==0 && Resuelta(3),"Tiro corto tras el éxito");
+            yield return Captura("EnsayoTacoCorto");
+            AccionBillar(RegresarPracticaMesa.center,true,true,false);
         }else AccionBillar(SalirEnsayo.center,true,true,false);
         Ver(mode==origen && ajustes && paused,"Regreso de billar");
         AccionPreferencias(Clase(4).center,true);
@@ -1522,7 +1532,7 @@ public sealed partial class Tejo {
             Casilla(FichaParques(1));AnimarParques(1);
             Ver(cierreParques && Parques.Seguro(Parques.Casilla(0,parques.Avance(0,1))),"Llegar a un seguro");
             yield return Captura("ClaseSeguro");
-            Casilla(PlayButton);
+            Casilla(RepetirPracticaMesa);
             Ver(leccionParques && parques.Tiradas==0 && !cierreParques,"Repetir práctica");
             Casilla(SalirEnsayo);
         }

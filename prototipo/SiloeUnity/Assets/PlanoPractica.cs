@@ -35,6 +35,14 @@ public sealed partial class Tejo {
         GuardarMarca(new Vector2(final.x,final.z),true);
         fueraClase=aro.puntos==0 && !aro.EnMesa;
     }
+    void FlechaClase(Vector2 centro){
+        var m=GUI.matrix;
+        float angulo=Vector2.SignedAngle(Vector2.up,FinalGesto);
+        var ancla=new Vector2(20,20);
+        GUI.matrix=m*Matrix4x4.TRS(centro,Quaternion.Euler(0,0,angulo),Vector3.one)*Matrix4x4.Translate(-ancla);
+        Dibujo(Arte("flecha"),Cuadro(ancla,27));
+        GUI.matrix=m;
+    }
     void DibujoEnsayo(){
         bool tejo=leccion==0;
         float h=Mathf.Min(H*.246f,202);
@@ -91,7 +99,11 @@ public sealed partial class Tejo {
         }
         if(fueraClase){
             var dir=(final-centro).normalized;
-            Segmento(final-dir*21,final+dir*12,4,gold,true);
+            var punta=final+dir*19;
+            var ala=Vector2.Perpendicular(dir)*7;
+            Segmento(final-dir*21,punta,4,gold);
+            Segmento(punta-dir*8+ala,punta,3,gold);
+            Segmento(punta-dir*8-ala,punta,3,gold);
         }
         Dot(final,11,ink);Dot(final,9,gold);Dot(final,5,ink);
         if(tejo)Dot(final,3,paper);
@@ -104,7 +116,7 @@ public sealed partial class Tejo {
         Linea(.39f,cm<3?"EN LÍNEA":cm+" CM "+(FinDeTiro.x<0?"IZQ.":"DER."),13,paper);
         var c=GestoPractica.center;
         Dot(c,26,gold);Dot(c,20,ink);
-        Dibujo(Arte("flecha"),Cuadro(c,27));
+        FlechaClase(c);
         Text(Centrar(H*.594f,380,25),"JALA DE NUEVO PARA REPETIR",13,paper);
         Card(Centrar(H*.682f,337,49),uva,16);
         Text(Centrar(H*.682f,330,42),resultadoClase,19,paper);

@@ -30,6 +30,14 @@ Haz las preguntas después de observar la primera reacción. Evita señalar el b
 - En dominó pide explicar el resultado. En una salida importa quién se quedó sin fichas y en un cierre se comparan los puntos de las manos. En parejas comprueba si sumó las fichas del socio.
 - En la segunda visita, en billar pide identificar qué contactos contaron. En parqués observa cómo elige la segunda ficha cuando ambas comparten la salida. Registra cualquier movimiento involuntario. Si terminan un duelo libre contra la CPU, pregunta qué acción creen que inclinó el marcador. Observa si distinguen los tiros que tocaron dos bolas de los que puntuaron en billar, o las capturas de las fichas en meta en parqués.
 
+## Práctica después de la sesión
+
+Si la persona quiere seguir después de registrar la prueba, elige **una** de estas tareas y guarda el comentario aparte. Una repetición solicitada aquí queda fuera del indicador de repetición voluntaria. Evita demostrar el gesto o anticipar lo que significan los colores.
+
+- En Mi Patio pide practicar una mecha de la izquierda o una ventana de la derecha en sapo. Antes de repetir, pregunta «¿Dónde terminó el lanzamiento y qué cambiarías?». Observa si distingue el lado al que apunta del lado hacia el que debe jalar. Si da en el otro blanco, anota si entiende por qué el juego muestra puntos y aún le sugiere ajustar el tiro.
+- En dominó pide colocar la misma ficha de dos maneras en **Dos lados**. Pregunta qué números quedaron libres después de cada jugada y cómo interpretó la mitad sin puntos.
+- En billar pide identificar los contactos de la blanca en el recorrido final. En parqués pide señalar dónde acabó cada uno de los dos movimientos y explicar por qué allí la segunda ficha está protegida.
+
 ## Comparación opcional de rivales
 
 En una sesión separada usa [rivales.csv](rivales.csv) para observar dos partidas libres del mismo juego con Don Efra. Reserva tiempo para dos partidas completas o registra la interrupción. En la columna de juego, B indica billar, P parqués y D dominó individual. En el orden, F corresponde a El Flaco, C a La Caleña y G a Don Gilberto. Por ejemplo, CF empieza con La Caleña y termina con El Flaco. Toca el selector de rival antes de cada partida. Cambia de rival volviendo al patio. Mantén el mismo dispositivo y los mismos ajustes.

@@ -156,8 +156,8 @@ public sealed partial class Tejo {
             return;
         }
         if(fin){
-            if(down && PlayButton.Contains(p))JugarBillar(leccionBillar);
-            else if(down && BackButton.Contains(p)){if(leccionBillar)FinEnsayo();else Patio();}
+            if(down && (leccionBillar?RepetirPracticaMesa:PlayButton).Contains(p))JugarBillar(leccionBillar);
+            else if(down && (leccionBillar?RegresarPracticaMesa:BackButton).Contains(p)){if(leccionBillar)FinEnsayo();else Patio();}
             return;
         }
         float dt=Mathf.Min(Time.deltaTime,.075f);
@@ -261,7 +261,7 @@ public sealed partial class Tejo {
             Card(banda,ink,15);
             Text(banda,"TIRO "+round+"/5  •  TÚ "+points[0]+(aceptado?"  •  META "+visita.marca:"  •  RETO"),16,gold);
         }
-        else if(leccionBillar)TituloEnsayo("BILLAR","3 BANDAS ANTES DE LA SEGUNDA BOLA");
+        else if(leccionBillar)TituloEnsayo("BILLAR",fin?"RECORRIDO • SIN PREMIOS":"3 BANDAS ANTES DE LA SEGUNDA BOLA");
         else{
             Card(PausaMesa,ink);
             if(fin){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}
@@ -271,12 +271,17 @@ public sealed partial class Tejo {
         if(fin){
             if(Dos){ResultadoDos();return;}
             if(leccionBillar){
-                Card(Centrar(H*.65f,358,129),ink,19);
-                Title(points[0]>0?"¡LO LOGRASTE!":"SIGUE PRACTICANDO",H*.65f-37,20,gold);
-                Title(carambola.Bandas+" BANDAS   •   "+carambola.Tocadas+" BOLAS",H*.65f,16,paper);
-                Title("ENSAYO SIN PREMIOS",H*.65f+36,14,gold);
-                Button(PlayButton,"REPETIR TIRO",gold,20);
-                Button(BackButton,RegresoEnsayo,uva,16);
+                // Al terminar la práctica, conservar los contactos aunque haya
+                // pasado el aviso breve. No volver a simular al ver el mapa.
+                DibujarRecorrido();
+                Fill(new Rect(0,H-144,400,145),ink,17);
+                Title(MotivoBillar(),H-126,18,gold);
+                Title(carambola.Bandas+" BANDAS   •   "+carambola.Tocadas+" DE 2 BOLAS",H-102,14,paper);
+                string pista=carambola.Punto?"TRES O MÁS BANDAS ANTES DE LA SEGUNDA":
+                    (dirBillar-RumboLeccion).sqrMagnitude>1e-8f?"PRUEBA TOCAR EL ARO DORADO":"PRUEBA CON EL 91 % DE FUERZA";
+                Title(pista,H-81,12,paper);
+                Button(RepetirPracticaMesa,"REPETIR TIRO",gold,16);
+                Button(RegresarPracticaMesa,RegresoEnsayo,uva,14);
                 return;
             }
             ResultadoLibre();

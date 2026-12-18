@@ -1,11 +1,13 @@
 # Galería de la última prueba de interfaz de Windows. No copia perfiles ni registros.
 [CmdletBinding()]
-param([string]$Directorio, [switch]$Comprobar)
+param([string]$Directorio, [switch]$Comprobar, [switch]$PantallasExtra)
 $ErrorActionPreference='Stop'
 if(!$Directorio){$Directorio=Join-Path $PSScriptRoot '../../prototipo/SiloeUnity/Logs'}
 $logs=(Get-Item -LiteralPath $Directorio).FullName
 $grupos=[ordered]@{
     'Cali'=[ordered]@{CaliTejo='Elige un barrio';CincoDuelos='Retoma un duelo';EscuelaInicio='Practica los cinco juegos'}
+    'Práctica de lanzamiento'=[ordered]@{PlanoGuiado='Primer tiro al bocín';MetaLograda0Izq='Mecha de la izquierda';MetaLograda1Der='Ventana derecha del espaldar'}
+    'Práctica en las mesas'=[ordered]@{ClaseDosLados='Una ficha en dos extremos';EnsayoCarambola='Recorrido de la carambola';ClaseSeguro='La segunda ficha llega al seguro'}
     'Mi Patio'=[ordered]@{MiMesa1='El billar en casa';Noche='Terraza de noche';TarimaPatio0='La tarima de salsa'}
     'Metas'=[ordered]@{Diarias='Juegos del día';Semana='Progreso de la semana';GanasteCometa='Prueba la cometa antes de guardarla'}
     'Mis monedas'=[ordered]@{ComoGanar='Cómo se ganan las monedas';AbonoSapo='Un duelo perdido en sapo';AbonoCompleto='Los seis conceptos del abono'}
@@ -35,7 +37,7 @@ function Read-Captura {
     }
     $ancho=[Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes,16))
     $alto=[Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes,20))
-    if($ancho -ne 480 -or $alto -ne $alturas[$Id]){throw "Resolución inesperada en $ruta"}
+    if($ancho -ne $anchos[$Id] -or $alto -ne $alturas[$Id]){throw "Resolución inesperada en $ruta"}
     if(!$Comprobar){return [Convert]::ToBase64String($bytes)}
 }
 # Usar la misma reserva de Verificar.ps1 para no mezclar dos ejecuciones.
@@ -45,15 +47,17 @@ try{
     $inicio=Get-Content -LiteralPath $base.FullName -Raw
     if($inicio -notmatch '(?m)^build-guid=([0-9a-f]{8})[0-9a-f]{24}\r?$'){throw 'Falta el código de la prueba.'}
     $codigo=$Matches[1].ToUpperInvariant()
-    $alturas=@{640=768;854=1025}
+    $alturas=@{640=768;711=960;854=1025;889=1040}
+    $anchos=@{640=480;711=540;854=480;889=468}
+    $ids=if($PantallasExtra){640,711,854,889}else{640,854}
     $registros=@{}
     $listas=@{}
-    foreach($id in @(640,854)){
+    foreach($id in $ids){
         $archivo=Get-Item -LiteralPath (Join-Path $logs "prueba$id.log")
         $lineas=Get-Content -LiteralPath $archivo.FullName -Encoding UTF8
-        if($lineas -notcontains 'Ensayo completo' -or !($lineas -match "Pantalla de beta OK .* BETA $codigo .*480 X $($alturas[$id]) PX") -or
+        if($lineas -notcontains 'Ensayo completo' -or !($lineas -match "Pantalla de beta OK .* BETA $codigo .*$($anchos[$id]) X $($alturas[$id]) PX") -or
             ($lineas -match 'Exception:|error CS\d+|Shader error')){
-            throw "Falta la prueba completa de Windows $codigo a 480 × $($alturas[$id])."
+            throw "Falta la prueba completa de Windows $codigo a $($anchos[$id]) × $($alturas[$id])."
         }
         $registros[$id]=$archivo
         $lista=[Collections.Generic.HashSet[string]]::new()
@@ -62,6 +66,7 @@ try{
         }
         $listas[$id]=$lista
     }
+    $estilos=foreach($id in $ids){"body:has(#alto${id}:checked) img:not(.vista$id){display:none}"}
     $pagina=[Text.StringBuilder]::new()
     [void]$pagina.AppendLine(@"
 <!doctype html>
@@ -82,12 +87,14 @@ section{scroll-margin-top:5.5rem;padding-top:1.4rem}
 article{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
 figure{margin:.75rem 0 1.1rem}figcaption{margin-top:.55rem;font-weight:bold}
 img{width:100%;height:auto;display:block;border-radius:12px;outline:1px solid #ffecbb33}
-body:has(#corta:checked) .alta,body:has(#alta:checked) .corta{display:none}
+$($estilos -join [Environment]::NewLine)
+aside{flex-wrap:wrap}
+@media(max-width:680px){aside.extra{display:grid;grid-template-columns:1fr 1fr auto;text-align:center}aside.extra a{grid-column:3;grid-row:1/3;align-content:center}aside.extra~main section{scroll-margin-top:8rem}}
 @media(min-width:850px){header{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}header p{grid-area:1/2/3/3;align-self:center;margin:0}}
 @media(max-width:520px){label,a{font-size:.82rem;padding:.7rem .56rem}header{padding-top:1.25rem}header p{font-size:.9rem;margin-bottom:0}nav{gap:.4rem}aside{gap:.4rem}section{padding-top:.5rem}strong{font-size:.8rem}}
 </style>
 <body id="inicio"><header><strong>UNITY · WINDOWS · $codigo</strong><h1>Juegos de Casa</h1>
-<p>Compara dos tamaños de pantalla en la beta local. Las capturas son de partidas de prueba. Los tiros y los marcadores pueden variar entre formatos.</p></header>
+<p>Compara los tamaños de pantalla en la beta local. Las capturas son de partidas de prueba. Los tiros y los marcadores pueden variar entre formatos.</p></header>
 <nav aria-label="Secciones">
 "@)
     $n=0
@@ -95,12 +102,13 @@ body:has(#corta:checked) .alta,body:has(#alta:checked) .corta{display:none}
         $n++
         [void]$pagina.AppendLine("<a href='#g$n'>$grupo</a>")
     }
-    [void]$pagina.AppendLine(@'
-</nav><aside aria-label="Resolución de las imágenes">
-<input type="radio" name="alto" id="corta" checked><label for="corta">480 × 768</label>
-<input type="radio" name="alto" id="alta"><label for="alta">480 × 1025</label>
-<a href="#inicio">Índice</a></aside><main>
-'@)
+    $clases=if($PantallasExtra){'extra'}else{''}
+    [void]$pagina.AppendLine("</nav><aside class='$clases' aria-label='Resolución de las imágenes'>")
+    foreach($id in $ids){
+        $actual=if($id -eq 640){' checked'}else{''}
+        [void]$pagina.AppendLine("<input type='radio' name='alto' id='alto$id'$actual><label for='alto$id'>$($anchos[$id]) × $($alturas[$id])</label>")
+    }
+    [void]$pagina.AppendLine("<a href='#inicio'>Índice</a></aside><main>")
     $n=0
     $cuenta=0
     foreach($grupo in $grupos.Keys){
@@ -109,12 +117,11 @@ body:has(#corta:checked) .alta,body:has(#alta:checked) .corta{display:none}
         foreach($nombre in $grupos[$grupo].Keys){
             $leyenda=$grupos[$grupo][$nombre]
             [void]$pagina.AppendLine('<figure>')
-            foreach($id in @(640,854)){
+            foreach($id in $ids){
                 $datos=Read-Captura $nombre $id
                 $cuenta++
-                $clase=if($id -eq 640){'corta'}else{'alta'}
                 if(!$Comprobar){
-                    [void]$pagina.AppendLine("<img class='$clase' width='480' height='$($alturas[$id])' loading='lazy' alt='$leyenda' src='data:image/png;base64,$datos'>")
+                    [void]$pagina.AppendLine("<img class='vista$id' width='$($anchos[$id])' height='$($alturas[$id])' loading='lazy' alt='$leyenda' src='data:image/png;base64,$datos'>")
                 }
             }
             [void]$pagina.AppendLine("<figcaption>$leyenda</figcaption></figure>")
@@ -124,7 +131,8 @@ body:has(#corta:checked) .alta,body:has(#alta:checked) .corta{display:none}
     [void]$pagina.AppendLine('</main><a href="#inicio">Volver al índice</a></body></html>')
     $destino=$null
     if(!$Comprobar){
-        $destino=Join-Path $logs "Galeria-$codigo.html"
+        $sufijo=if($PantallasExtra){'-4'}else{''}
+        $destino=Join-Path $logs "Galeria-$codigo$sufijo.html"
         [IO.File]::WriteAllText($destino,$pagina.ToString(),[Text.UTF8Encoding]::new($false))
     }
     [PSCustomObject]@{Windows=$codigo;Capturas=$cuenta;Secciones=$n;Archivo=$destino}

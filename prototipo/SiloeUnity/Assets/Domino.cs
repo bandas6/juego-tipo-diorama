@@ -9,6 +9,8 @@ public sealed class Domino {
         public Ficha(int a,int b){this.a=a;this.b=b;}
         public bool Tiene(int n)=>a==n || b==n;
         public Ficha Voltear()=>new Ficha(b,a);
+        public Ficha Orientar(bool izquierda,int extremo)=>
+            (izquierda?a:b)==extremo?Voltear():this;
         public int Puntos=>a+b;
         public override string ToString()=>a+" · "+b;
     }
@@ -70,13 +72,8 @@ public sealed class Domino {
         var mano=manos[Turno];
         var f=mano[i];
         mano.RemoveAt(i);
-        if(izquierda){
-            if(f.a==Izq)f=f.Voltear();
-            cadena.Insert(0,f);
-        }else{
-            if(f.b==Der)f=f.Voltear();
-            cadena.Add(f);
-        }
+        if(izquierda)cadena.Insert(0,f.Orientar(true,Izq));
+        else cadena.Add(f.Orientar(false,Der));
         pases=0;
         if(mano.Count==0){Estado=Fin.Salida;Ganador=Turno%2;}
         else Turno=(Turno+1)%Jugadores;
