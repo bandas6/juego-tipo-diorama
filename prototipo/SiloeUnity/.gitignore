@@ -1,0 +1,15 @@
+/[Ll]ibrary/
+/.utmp/
+/[Tt]emp/
+/[Ll]ogs/
+/[Oo]bj/
+/UserSettings/
+/MemoryCaptures/
+/Build*/
+*.csproj
+*.sln
+*.slnx
+.vs/
+.idea/
+*.apk
+*.aab

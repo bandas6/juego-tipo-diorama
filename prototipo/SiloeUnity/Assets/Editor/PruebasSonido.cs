@@ -1,0 +1,56 @@
+using UnityEngine;
+using Golpe=Tiro.Golpe;
+
+public static class PruebasSonido {
+    static void Verificar(bool valor,string mensaje){
+        if(!valor)throw new System.Exception("Audio: "+mensaje);
+    }
+    static void Revisar(string nombre,bool gesto=false){
+        var clip=Resources.Load<AudioClip>("Audio/"+nombre);
+        Verificar(clip && clip.length>.1f && clip.channels==1,nombre);
+        if(gesto)Verificar(clip.length<1.3f,"gesto demasiado largo "+nombre);
+    }
+    public static void Ejecutar(){
+        foreach(string n in Sonidos.Efectos)Revisar(n);
+        Verificar(Resources.LoadAll<AudioClip>("Audio").Length==36,"banco inesperado");
+        foreach(Golpe g in System.Enum.GetValues(typeof(Golpe))){
+            if(g!=Golpe.Ninguno)Revisar(g.ToString());
+        }
+        string[] actores={"Flaco","Mono","Gilberto","Marleny"};
+        var variantes=new Sonidos.Variantes();
+        Verificar(variantes.Elegir("FlacoFiesta")=="FlacoFiesta","primer festejo");
+        Verificar(variantes.Elegir("MonoFiesta")=="MonoFiesta","otro personaje");
+        Verificar(variantes.Elegir("FlacoPena")=="FlacoPena","otro gesto");
+        Verificar(variantes.Elegir("FlacoFiesta")=="FlacoFiesta2","segundo festejo");
+        Verificar(variantes.Elegir("FlacoFiesta")=="FlacoFiesta","repetir ciclo");
+        for(int i=0;i<4;i++){
+            int turno=i%2;
+            string actor=actores[i];
+            foreach(string tipo in new[]{"Fiesta","Susto","Pena"}){
+                Revisar(actor+tipo,true);
+                Revisar(actor+tipo+"2",true);
+            }
+            Verificar(Sonidos.Elegir(i,1-turno,Golpe.Bocin,9)==actor+"Fiesta","moñona");
+            Verificar(Sonidos.Elegir(i,turno,Golpe.Bocin,6)==actor+"Fiesta","embocinada");
+            Verificar(Sonidos.Elegir(i,turno,Golpe.Borde,3)==actor+"Fiesta","mecha");
+            Verificar(Sonidos.Elegir(i,1-turno,Golpe.Borde,3)==actor+"Susto","mecha rival");
+            Verificar(Sonidos.Elegir(i,turno,Golpe.Piso,0)==actor+"Pena","piso");
+            Verificar(Sonidos.Elegir(i,1-turno,Golpe.Piso,0)==null,"asentir");
+            foreach(Golpe choque in new[]{Golpe.Borde,Golpe.Madera,Golpe.Tejo})
+                Verificar(Sonidos.Elegir(i,turno,choque,0)==actor+(i%2==0?"Pena":"Susto"),"choque");
+            Verificar(Sonidos.Elegir(i,turno,Golpe.Greda,0)==null,"greda");
+        }
+        float[] duraciones={16*240f/103,40,18*240f/114,4.49f,1.095f,2.064f};
+        foreach(Rocola.Pista p in System.Enum.GetValues(typeof(Rocola.Pista))){
+            var pista=Resources.Load<AudioClip>("Musica/"+p);
+            Verificar(pista && pista.channels==2 && Mathf.Abs(pista.length-duraciones[(int)p])<.05f,"duración o estéreo "+p);
+            Verificar(pista.loadType==AudioClipLoadType.CompressedInMemory,"compresión "+p);
+            Verificar(Rocola.Bucle(p)==((int)p<3),"bucle "+p);
+        }
+        Verificar(Rocola.Resultado(6,3)==Rocola.Pista.Victoria,"victoria");
+        Verificar(Rocola.Resultado(1,9)==Rocola.Pista.Derrota,"derrota");
+        Verificar(Rocola.Resultado(4,4)==Rocola.Pista.Empate,"empate");
+        Verificar(Rocola.Siguiente(0,-1)==2 && Rocola.Siguiente(2,1)==0,"volver al principio");
+        Debug.Log("Siloe OK: 12 efectos, 24 reacciones, 4 personajes, rocola, 3 canciones y 3 remates.");
+    }
+}

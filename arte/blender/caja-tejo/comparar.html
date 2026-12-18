@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Siloé · Caja de tejo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0; background:#121422;color:#fff6e0;font:16px system-ui,sans-serif}
+main{max-width:1620px;margin:auto;padding:clamp(12px,3vw,42px)}
+header,nav,section,footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.035em;margin:.2em 0}
+small{color:#ffc755;font-weight:bold;letter-spacing:.12em}
+nav{justify-content:flex-start;gap:6px}
+button{border:0;cursor:pointer;color:inherit;background:#272b43;font:inherit;font-weight:600;border-radius:10px;padding:10px 14px;min-height:46px}
+button[aria-pressed=true]{background:#ffcd5a;color:#21170a}
+footer{color:#c8cbe1;justify-content:flex-start}
+section{align-items:start;margin:20px 0}
+figure{margin:0;flex:1;min-width:0;overflow:hidden;border-radius:15px;background:#212539}
+img{width:100%;display:block}
+h2{font-size:19px;margin:14px 15px 5px}
+p{color:#c8cbe1;margin:0 15px 18px;line-height:1.5}
+a{color:#ffe4a3}
+@media(max-width:680px){section{display:block}figure{margin-bottom:16px}button{font-size:14px;padding:8px 11px}}
+</style>
+<main>
+<header><div><small>SILOÉ · BLENDER 5.3</small><h1>Caja de tejo</h1></div>
+<nav id="angles" aria-label="Ángulo"><button>Tres cuartos</button><button>Frontal</button><button>Detalle</button></nav></header>
+<nav id="layout" aria-label="Acabado"><button>Las tres</button><button>A · Caricatura</button><button>B · Artesanal</button><button>C · Híbrida</button><button>A y C</button><button>B y C</button></nav>
+<section>
+<figure><a href="A-Caricatura.png"><img src="A-Caricatura.png" alt="Acabado caricatura"></a><h2>A · Caricatura</h2><p>Contornos oscuros, tonos planos y marcas de impacto ilustradas.</p></figure>
+<figure><a href="B-Artesanal.png"><img src="B-Artesanal.png" alt="Acabado artesanal"></a><h2>B · Artesanal</h2><p>Vetas de cedro, grano en la arcilla y reflejos del metal.</p></figure>
+<figure><a href="C-Hibrida.png"><img src="C-Hibrida.png" alt="Acabado híbrido"></a><h2>C · Híbrida</h2><p>Madera, arcilla y acero de B con las mechas y los contornos de A.</p></figure>
+</section>
+<footer>Renders de estudio con las mismas cámaras y luces. Abre cada imagen para ampliarla. <a href="A-Caricatura.blend">Modelo A</a> <a href="B-Artesanal.blend">Modelo B</a> <a href="C-Hibrida.blend">Modelo C</a></footer>
+</main>
+<script>
+const figures = [...document.querySelectorAll('figure')]
+function setup(id,change){
+  const buttons=[...document.querySelectorAll('#'+id+' button')]
+  buttons.forEach((b,i)=>b.onclick=()=>{
+    buttons.forEach(c=>c.setAttribute('aria-pressed',c===b))
+    change(i)
+  })
+  buttons[0].click()
+}
+setup('angles',i=>figures.forEach((f,j)=>{
+  const url=['A-Caricatura','B-Artesanal','C-Hibrida'][j]+['','-frente','-detalle'][i]+'.png'
+  f.querySelector('a').href=f.querySelector('img').src=url
+}))
+const layouts=['ABC','A','B','C','AC','BC']
+setup('layout',i=>figures.forEach((f,j)=>f.hidden=!layouts[i].includes('ABC'[j])))
+</script>
+</html>

@@ -1,0 +1,163 @@
+# Tejo Siloé · prueba de Android
+
+Este proyecto independiente de Unity 6000.3.28f1 sirve para evaluar el gesto de tiro, la legibilidad de la caja C y el rendimiento de la cancha de Siloé. La elección del motor sigue abierta.
+
+## Jugar
+
+[Seis retratos y miniaturas de Verbena](../../docs/diseno/siloe-interfaz/laminas/Verbena-retratos.jpg)
+
+[Selector con la proporción de ojos de Don Efra y La Caleña en el 2201117TL](capturas/verbena/Proporciones-Android.jpg)
+
+Para comparar con la versión de ojos grandes, ver el [selector anterior](capturas/verbena/Retratos-Android.jpg) y la [cancha anterior](capturas/verbena/Cancha-Actual.png).
+
+La [primera prueba de las cuatro vistas en Android](capturas/verbena/Verbena-Android.jpg)
+y la [grabación de las reacciones](capturas/verbena/Reacciones.mp4) corresponden
+a la versión anterior al retoque de los ojos. El video empieza 9 a 0, termina
+24 a 12 y se grabó sin audio en el 2201117TL.
+
+La interfaz sigue la [propuesta A, Verbena](../../docs/diseno/siloe-interfaz/laminas/Verbena.jpg).
+Toca **Tu personaje** para elegir uno de los seis retratos. La selección se guarda
+en el teléfono. Toca **5 rondas · VS.** debajo del botón de jugar para recorrer
+los otros cinco rivales. Si escoges al rival como tu personaje, ambos intercambian
+el puesto. Los cuatro restantes aparecen en el patio y en la partida.
+Todos lanzan en igualdad de condiciones.
+
+Gira el patio arrastrando a los lados y pulsa **¡A jugar!**. Toca el tejo, desliza hacia abajo y suelta. La marca blanca del 68 % corresponde al centro. El tejo se inclina al tensar y gana giro con la fuerza. Mueve el dedo a la izquierda para lanzar hacia la derecha. Vuelve al punto de inicio y suelta por debajo del 12 % para cancelar. El botón **Guía** alterna la trayectoria prevista. La pausa permite volver al patio.
+
+La partida dura cinco rondas, con un tiro por persona en cada una. El rival apunta con dispersión aleatoria. En estas reglas de prueba una mecha vale 3, una embocinada 6 y la combinación de ambas 9. Si nadie puntúa por esas vías, gana 1 quien termine más cerca del centro dentro de la caja. El segundo tiro puede desplazar al primero. La mano se decide al detenerse ambos discos. Una mecha consumida no vuelve a puntuar en esa ronda.
+
+Al terminar, el marcador muestra tus puntos a la izquierda y los del rival a la derecha.
+El resumen cuenta solo tus cinco lanzamientos. **Revancha** conserva el personaje
+y comienza con ambos marcadores en cero.
+
+## Sonido
+
+[Ver las cinco rondas con la versión C en el 2201117TL](capturas/sonido/Partida-C.mp4) · [Escuchar las 24 reacciones humanas](capturas/sonido/Personajes-C.mp3) · [Comparar la versión animal con la humana](capturas/sonido/Comparacion-BC.mp3)
+
+[Prueba anterior de la rocola con reacciones B](capturas/sonido/Rocola.mp4) · [Rocola durante la pausa](capturas/sonido/Rocola.png)
+
+[Prueba anterior de la versión B en el 2201117TL](capturas/sonido/Partida.mp4) · [Comparar A y B](capturas/sonido/Comparacion-AB.mp3) · [Oír las doce reacciones](capturas/sonido/Personajes.mp3) · [Banco de sonido y guía de edición](../../arte/audio/siloe/README.md)
+
+El Flaco, el Mono, Don Gilberto y Marleny tienen dos reacciones por gesto. La muestra C reproduce festejo, sorpresa y lamento en ese orden para cada personaje y vuelve a empezar con las segundas tomas. Las risas, inhalaciones y suspiros provienen de grabaciones humanas sin diálogo. Los golpes y el ambiente se generan por síntesis.
+
+Las comparaciones alternan la versión anterior y la siguiente de cada personaje. Se oyen el festejo del Flaco, la sorpresa del Mono, el lamento de Don Gilberto y el festejo de Marleny. La partida de 26 segundos se grabó directamente en Android con la versión B y su audio de juego.
+
+La nota musical del patio abre **La rocola**. En la cancha se abre con **Pausa**. Usa las flechas para escuchar las tres canciones y elegir la que quieres en cada lugar. El patio comienza con *Salsa de esquina* y la cancha con *Verbena de barrio*. Puedes seleccionar *Salsa caricaturesca* en ambos. [Escuchar los temas completos](../../arte/audio/siloe/musica/README.md).
+
+La música baja al apuntar y durante el vuelo, los golpes y las reacciones. Al terminar las cinco rondas suena un remate distinto para victoria, derrota o empate. [Escucha los tres remates en ese orden](capturas/sonido/Remates.mp3). En la pausa puedes preescuchar la música mientras los efectos y la partida siguen detenidos.
+
+Ajusta **Golpes**, **Grada**, **Ambiente** y **Música** por separado. **Silenciar todo** conserva los niveles de cada canal. Al reanudar o regresar al patio se guardan en el dispositivo. El juego conserva el volumen del sistema.
+
+## Animación de la grada
+
+[Don Efra y La Caleña en Blender](../../arte/blender/cancha-siloe/Pareja-Siloe.blend) · [Lámina de cuerpo entero](Assets/Resources/Pareja.png)
+
+Los seis personajes tienen 13 huesos cada uno. Solo se animan los cuatro
+espectadores del duelo actual. Don Efra y La Caleña ocupan los lugares libres
+y miran hacia el centro. La sombra pertenece al puesto. Los dos nuevos cuerpos
+usan las pupilas de su dibujo y el material anima los párpados. Sus gestos
+corporales usan los seis movimientos de Blender. Comparten temporalmente
+los sonidos de Gilberto y Marleny con una variación de tono.
+
+Para exportar las poses guardadas de la pareja desde la raíz del repositorio usa
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup arte/blender/cancha-siloe/Pareja-Siloe.blend --python-exit-code 1 --python arte/blender/cancha-siloe/animar_grada.py -- --pareja --exportar
+```
+
+### Cuatro espectadores originales
+
+[Escena articulada en Blender](../../arte/blender/cancha-siloe/Grada-Siloe.blend) · [Reproductor en Unity](Assets/Grada.cs)
+
+[Ver los gestos en el teléfono](capturas/gestos/Gestos-Siloe.mp4) · [Editar las capas en Krita](../../arte/krita/grada/README.md)
+
+La versión actual añade tres poses por espectador. Se sustituye la lámina completa durante un intervalo del movimiento del esqueleto. Las manos y los gestos de la boca son dibujos por pose. Los párpados y la mirada se controlan en el material.
+
+| Momento aproximado | Reacción |
+| --- | --- |
+| 4 s | [El Flaco y Don Gilberto celebran una embocinada](capturas/gestos/Embocinada.png) |
+| 6,5 s | [El Mono y Doña Marleny festejan la mecha de La Caleña](capturas/gestos/Mecha.png) |
+| 10,5 s | [Se lamenta un tiro corto](capturas/gestos/Lamento.png) |
+| 17 s | [Los cuatro celebran una moñona](capturas/gestos/Monona.png) |
+
+Los fotogramas proceden de la grabación sin audio del 2201117TL. Durante la prueba se enviaron gestos de lanzamiento por ADB para reproducir los tiros en el juego instalado.
+
+[Ver la primera versión de la grada](capturas/grada/Reacciones.mp4) · [Fotograma de la moñona](capturas/grada/Monona.png)
+
+La grabación del 2201117TL incluye una embocinada y una moñona. Se conservó el vídeo que entregó Android, sin audio ni retoques. El fotograma procede de ese vídeo.
+
+Las ilustraciones originales se apoyan en cuatro mallas con relieve, cada una con 13 huesos. Se animan las rodillas, el torso, la cabeza y los brazos. Unity reproduce las poses a partir de las muestras de Blender a 24 FPS, interpola los movimientos y añade parpadeos y mirada. La orientación de las ilustraciones está pensada para las cámaras del patio y de tiro.
+
+| Momento | Qué hace la grada |
+| --- | --- |
+| Espera y puntería | Respira a distintos ritmos, se inclina y sigue el vuelo. |
+| Mecha o embocinada | Festeja la pareja del tirador y se sorprende la otra. |
+| Moñona | Celebran los cuatro con distinta altura y retraso. |
+| Tiro corto o lateral fuera de la caja | Los seguidores del tirador se lamentan y los otros asienten. |
+| Choque, madera o borde sin puntuar | Se alternan sorpresa y lamento. |
+| Greda | Los seguidores asienten. La mano se decide tras el segundo tiro. |
+
+Los puestos de El Flaco y Don Gilberto apoyan al jugador. Los de El Mono y Doña Marleny apoyan al rival. El retrato de quien suma puntos se agranda brevemente. El juego mantiene el primer plano del impacto antes de abrir el encuadre. La pausa congela la actuación.
+
+Para ajustar las animaciones en Blender selecciona la escena **02 · Vista de tiro** y usa los marcadores de la línea de tiempo para localizar los seis movimientos. Conserva los nombres de los huesos, la topología y los intervalos de los clips. Para volver a exportar las poses guardadas, ejecuta desde la raíz del repositorio con Unity cerrado.
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup arte/blender/cancha-siloe/Grada-Siloe.blend --python-exit-code 1 --python arte/blender/cancha-siloe/animar_grada.py -- --exportar
+```
+
+El comando actualiza `GradaAnimada.bytes`. Para reconstruir los esqueletos desde cero se usa el archivo fuente `Cancha-Siloe.blend` y se omite `-- --exportar`. Ese proceso reemplaza la copia articulada. Conviene guardar antes los ajustes manuales por separado.
+
+## Lanzamiento y colisiones
+
+[Vista de apuntado](capturas/colisiones/guia.png) · [Entrada al bocín](capturas/colisiones/bocin.png) · [Rebote y mecha](capturas/colisiones/mecha.png) · [Final tras el choque](capturas/colisiones/final.png)
+
+La guía marca el destino en el plano de greda antes de los rebotes. El punto rojo avisa que parte del disco saldría de la zona útil. La trayectoria inicial usa la misma parábola para la guía y el lanzamiento. Tras soltar, la simulación avanza en pasos de 1/240 s. La greda frena por fricción, la madera devuelve el disco hacia la caja y el borde metálico lo desvía hacia fuera. Los choques reparten el impulso entre los discos. La cámara, las partículas y los sonidos sintetizados responden al primer contacto.
+
+La simulación es de estilo arcade. Usa un radio de 66,4 mm y el plano de 30° del modelo de Blender. Para ayudar a embocinar se centra un tiro a 43 mm o menos del centro del bocín libre. La mecha se evalúa al contacto inicial comparando el disco con los triángulos de papel. La ayuda de centrado sigue activa al apagar la guía. Los discos se mantienen paralelos a la caja al aterrizar. Las salidas se retiran y un disco encajado permanece dentro del bocín.
+
+### Verificación
+
+La compilación ejecuta [PruebasTiro](Assets/Editor/PruebasTiro.cs) antes de generar el APK. Verifica los cuatro papeles, la moñona, el bocín ocupado, el marco, el respaldo, los tiros cortos y la separación final de 1.500 pares de lanzamientos reproducibles. Repite un choque a 15, 20, 30, 60 y 120 FPS y exige que cada disco termine a menos de 0,1 mm de su posición a 30 FPS.
+
+[PruebasGrada](Assets/Editor/PruebasGrada.cs) comprueba el reparto de reacciones según el resultado y el tirador. También carga los cuatro esqueletos, revisa pesos y poses, mide el salto de El Flaco y comprueba que todos vuelvan al reposo.
+
+En el 2201117TL, la partida de prueba con colisiones terminó 15 a 9. En la segunda ronda el disco rebotó desde la madera hacia la greda. En la quinta se canceló un arrastre corto y luego la rival golpeó el disco del jugador. El registro de Unity identificó el choque y el marcador conservó los puntos de la mecha anterior. La batería marcó 43 °C durante la prueba. Queda por evaluar el sonido por oído en el teléfono.
+
+## Prueba del 17 de diciembre de 2026
+
+Capturas directas del 2201117TL con Android 13, sin retoque. Android guarda la pantalla completa a 1080 × 2400, incluida la barra de estado. La resolución de la tabla corresponde a la superficie que dibuja Unity.
+
+| Variante | Resolución interna | FPS observados en partida | Capturas del teléfono |
+| --- | --- | --- | --- |
+| Primera | 1080 × 2307 | 20–21 aprox. | [Patio](capturas/1080/inicio.png) · [Tiro](capturas/1080/listo.png) · [Embocinada](capturas/1080/tiro.png) |
+| Optimizada | 720 × 1538 | 29,8–29,9 en los primeros intervalos estables | [Tiro](capturas/tiro-720.png) |
+| Con colisiones | 720 × 1538 | 29,6–29,9 en muestras de vuelo e impacto tras el arranque | [Guía](capturas/colisiones/guia.png) · [Final](capturas/colisiones/final.png) |
+| Grada animada | 720 × 1538 | 28,2–28,9 mientras Android grababa y 29,9 en muestras posteriores de vuelo e impacto | [Vídeo](capturas/grada/Reacciones.mp4) |
+| Caras y brazos de Krita | 720 × 1538 | 29,6–29,9 en las muestras de partida grabadas | [Vídeo](capturas/gestos/Gestos-Siloe.mp4) |
+
+En la primera versión de la grada aparecieron excepciones repetidas en `GUI.DoSetSkin` aunque el marcador se veía. La compilación siguiente conserva los tipos de IMGUI y desactiva la eliminación de código nativo del motor, con un coste de unos 6,5 MB en el APK. En la prueba con las nuevas poses, el registro de Unity del proceso del juego no mostró errores ni excepciones. La medición corresponde a una sesión corta en el mismo dispositivo.
+
+El registro de Unity promedia intervalos de unos cuatro segundos e indica el estado al final de cada intervalo. Se excluyó el arranque. El menú tiene un límite de 20 FPS y la partida de 30. En la primera prueba se completaron cinco rondas con marcador 15 a 9. Tras actualizar se registraron una embocinada y una mecha en la primera ronda. La batería marcaba 46 °C antes de abrir el primer APK y 44 °C durante la segunda prueba. Son muestras breves de un solo equipo conectado por USB.
+
+La segunda versión limita el ancho de dibujo a 720 en Android, prescinde del suavizado multisample y usa una textura de ruido compartida para arena, greda y madera. Los cambios se probaron juntos. El contorno de los personajes pierde nitidez. La barra de fuerza ahora queda arriba del dedo y las mechas emiten chispas al activarse.
+
+## Editar y compilar
+
+Abre esta carpeta con Unity Hub y el módulo Android Build Support. Abre `Assets/Patio.unity` y pulsa Play con una vista vertical. La escena se monta al iniciar desde `Tejo.Boot`. Para editar la geometría usa [el archivo de Blender](../../arte/blender/cancha-siloe/Cancha-Siloe.blend). El binario de mallas ya viene incluido.
+
+Para regenerar las mallas tras editar la escena **02 · Vista de tiro**, ejecuta el primer comando desde la raíz del repositorio. El exportador reduce biseles durante la exportación sin guardar cambios en el archivo fuente. El segundo comando compila el [APK local](Build/Tejo-Siloe.apk) con Unity cerrado.
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup arte/blender/cancha-siloe/Cancha-Siloe.blend --python-exit-code 1 --python prototipo/SiloeUnity/exportar.py
+& 'C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe' -batchmode -nographics -quit -buildTarget Android -projectPath "$PWD/prototipo/SiloeUnity" -executeMethod BuildSiloe.Android -logFile "$PWD/prototipo/SiloeUnity/compilar.log"
+```
+
+El paquete `co.juegosdecasa.siloe.prueba` usa ARM64, IL2CPP y OpenGL ES 3. El APK se genera localmente y queda fuera de Git. [Bungee](LICENSE-Bungee.txt) se distribuye con licencia OFL.
+
+## Alcance y siguiente prueba
+
+La portada y la partida comparten las mallas. La cámara cambia de ortográfica a perspectiva y aparece el fondo pintado. La iluminación se aproxima en el material de Unity. Para presentar el juego usa capturas de la versión correspondiente. Los renders de Blender documentan el estudio de arte.
+
+Los dos jugadores aparecen en el marcador. Los ojos de la grada se completan en el material con coordenadas del atlas original. Si pintas las pupilas en Krita, retira las correspondientes del material para evitar duplicarlas. Los jugadores del marcador conservan los retratos originales.
+
+Antes de ampliar la cancha, probar diez lanzamientos con guía y diez sin ella. Registrar cuántos se salen por exceso de fuerza, si se puede cancelar a tiempo y si se distingue qué mecha se activó. Repetir la medición de fluidez en una sesión prolongada.

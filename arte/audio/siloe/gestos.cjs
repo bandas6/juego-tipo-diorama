@@ -1,0 +1,53 @@
+// Las dos interpretaciones se alternan por personaje y emoción.
+// Cada fila es [toma, inicio, final, posición, duración, ganancia, curva, ataque, salida] en segundos.
+// null al final de una toma conserva toda su cola de aire.
+module.exports={
+    FlacoFiesta:[
+        [['RisaBreve',.016,1.087,0,.826,1,.045,.016,.075]],
+        [['RisaRapida',.015,1.075,0,.845,1,.063,.015,.074]]
+    ],
+    FlacoSusto:[
+        [['Hipo',0,null,0,.379,1,-.04],['Soplo',.06,.49,.35,.32,.24,.041,.041,.092]],
+        [['Susto',.01,null,0,.438,.98,-.08]]
+    ],
+    FlacoPena:[
+        [['Soplo',.03,null,0,.766,1,.078,.022,.18]],
+        [['Queja',.01,null,0,.622,.98,.048,.023,.09],['Soplo',.19,.69,.49,.421,.29,.06,.072,.134]]
+    ],
+    MonoFiesta:[
+        [['Carcajada',.022,1.105,0,.763,1,.044,.016,.087]],
+        [['CarcajadaAlta',.03,1.108,0,.774,.97,.07,.018,.098]]
+    ],
+    MonoSusto:[
+        [['Salto',0,null,0,.389,1,-.047]],
+        [['SustoCorto',.012,.485,0,.341,1,-.032]]
+    ],
+    MonoPena:[
+        [['Queja',.014,null,0,.58,1,.053,.015,.108],['Aspira',.27,.625,.432,.29,.17,.05,.055,.111]],
+        [['QuejaCorta',0,null,0,.339,.82,.09],['Soplo',.04,.72,.25,.532,.73,.079,.042,.122]]
+    ],
+    GilbertoFiesta:[
+        [['RisaGrave',0,.771,0,.862,1,.06,.017,.097]],
+        [['RisaCorta',0,null,0,.84,1,.048,.011,.09]]
+    ],
+    GilbertoSusto:[
+        [['Duda',0,null,0,.595,1,-.046]],
+        [['SustoGrave',.01,.623,0,.68,1,-.04]]
+    ],
+    GilbertoPena:[
+        [['Resopla',.02,.396,0,.431,.88,.048],['Soplo',.06,.635,.298,.604,.64,.095,.047,.141]],
+        [['Disgusto',.015,.565,0,.599,.92,.02],['Soplo',.17,.571,.501,.436,.39,.02,.061,.16]]
+    ],
+    MarlenyFiesta:[
+        [['Risita',.004,.973,0,.824,1,.045,.018,.097]],
+        [['RisaAbierta',.033,1.009,0,.855,1,.04,.019,.09]]
+    ],
+    MarlenySusto:[
+        [['Asombro',.013,null,0,.418,1,-.016]],
+        [['Aire',0,null,0,.354,1,-.046],['RisaAlta',0,.26,.31,.237,.49,.028,.011,.065]]
+    ],
+    MarlenyPena:[
+        [['Suspira',.055,null,0,.791,1,.09,.042,.132]],
+        [['Gesto',.008,.321,0,.264,.43],['SuspiraSuave',.031,.815,.21,.667,1,.065,.035,.121]]
+    ]
+};

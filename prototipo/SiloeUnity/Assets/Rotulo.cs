@@ -1,0 +1,163 @@
+using UnityEngine;
+
+public sealed partial class Tejo {
+    readonly Color ink=new Color32(32,19,37,255),paper=new Color32(255,242,200,255),
+                   gold=new Color32(255,202,46,255),red=new Color32(207,43,43,255);
+    GUIStyle type;
+    Rect PlayButton=>paused?new Rect(68,H-164,264,64):
+        mode==Mode.Seleccion?new Rect(23,H*.87f-36,354,74):
+        new Rect(35,H*.845f-38,330,76);
+    Rect BackButton=>paused?new Rect(94,H-85,212,48):new Rect(50,H*.95f-26,300,52);
+    Rect PauseButton=>new Rect(14,H-68,50,48);
+    Rect HelpButton=>new Rect(265,H-68,121,48);
+    void LoadUI(){
+        CargarVerbena();
+        type=new GUIStyle{font=Resources.Load<Font>("Bungee"),alignment=TextAnchor.MiddleCenter};
+    }
+    void Fill(Rect r,Color c,float radius=0){
+        GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,0,radius);
+    }
+    void Card(Rect r,Color fill,float radius=9){
+        Fill(new Rect(r.x-3,r.y-3,r.width+6,r.height+10),ink,radius+3);
+        Fill(r,fill,radius);
+    }
+    void Text(Rect r,string msg,int size,Color c,bool outline=false){
+        type.fontSize=size;
+        if(outline){
+            type.normal.textColor=ink;
+            for(int i=0;i<8;i++){
+                var a=r;
+                a.position+=new Vector2(Mathf.Sin(i*.7854f)*2,1+Mathf.Cos(i*.7854f)*3);
+                GUI.Label(a,msg,type);
+            }
+        }
+        type.normal.textColor=c;
+        GUI.Label(r,msg,type);
+    }
+    void Title(string msg,float y,int size,Color color){
+        Text(new Rect(0,y-size,400,size*2),msg,size,color,true);
+    }
+    void Button(Rect r,string msg,Color color,int size=20){
+        Card(r,color);
+        Text(r,msg,size,color==gold?ink:paper);
+    }
+    Vector2 Project(Vector3 pos){
+        Vector3 v=court.cam.WorldToViewportPoint(pos);
+        return new Vector2(v.x*400,(1-v.y)*H);
+    }
+    void Dot(Vector2 center,float r,Color c){
+        Fill(new Rect(center.x-r,center.y-r,r*2,r*2),c,r);
+    }
+    void Guide(){
+        if(assist && power>=.12f){
+            var vuelo=Tiro.Vuelo.Crear(start,target);
+            for(int i=1;i<12;i++){
+                var v=Project(vuelo.En(i/12f*vuelo.duracion));
+                Dot(v,3,ink);Dot(v,2,paper);
+            }
+            var mark=Project(vuelo.En(vuelo.duracion));
+            Dot(mark,8,ink);Dot(mark,6,Tiro.Extremo(target)<=Tiro.Limite?gold:red);Dot(mark,3,ink);Dot(mark,1,paper);
+        }
+        float y=.215f*H;
+        Card(new Rect(63,y,274,13),ink);
+        Fill(new Rect(65,y+2,power*270,9),Mathf.Abs(target.y)>.5f?red:gold,3);
+        Fill(new Rect(65+270*.68f-2,y-4,4,21),paper,1);
+        Title(power<.12f?"SUELTA PARA CANCELAR":"FUERZA   "+Mathf.RoundToInt(power*100)+"%",y+35,16,paper);
+    }
+    void Retrato(int equipo){
+        float pop=0;
+        if(mode==Mode.Impact && equipo==anotador)
+            pop=Mathf.Sin(Mathf.Clamp01(elapsed/.43f)*Mathf.PI);
+        float r=24+5*pop;
+        var centro=new Vector2(equipo==0?57:343,61);
+        var marco=Cuadro(centro,r*2+6);
+        Fill(marco,ink,9);
+        Dibujo(caras[equipo==0?jugador:Rival],Cuadro(centro,r*2),6);
+    }
+    void Acentos(){
+        float t=Mathf.Clamp01((elapsed-.10f)/.67f);
+        if(t<=0 || t>=1)return;
+        var matrix=GUI.matrix;
+        for(int i=0;i<4;i++){
+            var gesto=court.grada.Accion(i);
+            if(gesto!=Grada.Gesto.Festejar && gesto!=Grada.Gesto.Asombro)continue;
+            Vector2 p=Project(court.grada.Frente(i));
+            if(p.x<22 || p.x>378 || p.y<155)continue;
+            float h=Mathf.Sin(t*Mathf.PI)*12;
+            for(int j=-1;j<=1;j++){
+                // El pivote está en unidades de la interfaz antes de aplicar la escala del teléfono.
+                GUI.matrix=matrix*Matrix4x4.TRS(p,Quaternion.Euler(0,0,j*31),Vector3.one);
+                var y=p.y-7-6*t;
+                Fill(new Rect(-3,y-p.y-h-1,6,h+3),ink,2);
+                Fill(new Rect(-1.6f,y-p.y-h,3.2f,h),gesto==Grada.Gesto.Festejar?gold:paper,1.5f);
+                GUI.matrix=matrix;
+            }
+        }
+    }
+    void Board(){
+        Card(new Rect(20,30,360,63),ink,13);
+        Fill(new Rect(21,31,178,60),gold,10);
+        Fill(new Rect(201,31,178,60),new Color32(191,36,35,255),10);
+        Retrato(0);Retrato(1);
+        Text(new Rect(85,31,50,60),"TÚ",16,ink);
+        Text(new Rect(135,31,62,60),points[0].ToString(),31,ink);
+        Text(new Rect(201,31,60,60),points[1].ToString(),31,paper);
+        Text(new Rect(259,31,54,60),Nombres[Rival].Replace(" ","\n"),Rival>=4?10:12,paper);
+        Fill(new Rect(135,92,130,29),ink,8);
+        Text(new Rect(135,92,130,29),"RONDA  "+round+" / "+Rounds,13,paper);
+    }
+    void Sparks(float t){
+        var origin=Project(tiro.punto);
+        if(burst<0){
+            bool barro=tiro.golpe==Tiro.Golpe.Greda;
+            Color color=barro?new Color32(158,70,36,255):tiro.golpe==Tiro.Golpe.Madera?gold:paper;
+            for(int j=0;j<10;j++){
+                float a=j*2.4f;
+                var dir=new Vector2(Mathf.Cos(a),Mathf.Sin(a));
+                var pos=origin+dir*(8+t*(20+j*3))+Vector2.up*(t*t*65-t*52);
+                Dot(pos,(1-t)*(2+j%3),color);
+            }
+            return;
+        }
+        if(t<.18f)Dot(origin,36f*(1-t/.18f),paper);
+        for(int k=0;k<22;k++){
+            float a=k*2.4f;
+            Vector2 pos=origin+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(16+t*(52+k%6*14));
+            pos.y+=t*t*85-t*48;
+            Dot(pos,(1-t)*(3+k%5),k%3==0?red:k%3==1?gold:paper);
+        }
+    }
+    void OnGUI(){
+        if(Event.current.type!=EventType.Repaint || court==null)return;
+        GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1));
+        if(mode==Mode.Seleccion){Seleccion();return;}
+        if(mode==Mode.Patio){
+            if(paused)PanelSonido();
+            else Inicio();
+            return;
+        }
+        if(mode==Mode.Finished){Resultado();return;}
+        Board();
+        if(paused){PanelSonido();return;}
+        if(mode==Mode.Ready){
+            Title("TU TURNO",Mathf.Max(151,H*.30f),23,gold);
+            Dibujo(Arte("flecha"),new Rect(61,H*.79f-14,28,28));
+            Text(new Rect(88,H*.79f-20,250,40),"ARRASTRA HACIA ABAJO",17,paper,true);
+        }else if(mode==Mode.Aim) Guide();
+        else{
+            Title(turn==0?"TU TIRO":Nombres[Rival],H*.25f,16,paper);
+            if(tiro.golpe!=Tiro.Golpe.Ninguno && !tiro.actual.fuera){
+                float age=tiro.DesdeGolpe+elapsed*(mode==Mode.Impact?1:0);
+                if(age<.56f)Sparks(age/.56f);
+                if(mode==Mode.Flying && tiro.golpe==Tiro.Golpe.Tejo)Title("¡CHOQUE!",H*.704f,24,paper);
+            }
+            if(mode==Mode.Impact){
+                Acentos();
+                Title(result,H*.73f,27,gold);
+            }
+        }
+        Card(PauseButton,ink);
+        for(int j=0;j<2;j++)Fill(new Rect(30+j*12,H-54,6,20),paper,1);
+        Button(HelpButton,assist?"GUÍA   SÍ":"GUÍA   NO",assist?gold:ink,14);
+    }
+}

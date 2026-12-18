@@ -1,0 +1,167 @@
+using UnityEngine;
+using System.Collections.Generic;
+using Golpe=Tiro.Golpe;
+
+public sealed class Sonidos {
+    public const int Pasos=5;
+    static readonly string[] claves={"efectos","grada","ambiente","musica"};
+    static readonly int[] defecto={4,4,3,3};
+    public readonly Rocola musica;
+    static readonly string[] actores={"Flaco","Mono","Gilberto","Marleny"};
+    static readonly string[] reacciones={"Fiesta","Susto","Pena"};
+    public static readonly string[] Efectos={"Vuelo","Estallido","Borde","Bocin","Tejo","Madera","Greda","Piso","Vasos","Destape","Palmas","Patio"};
+    readonly int[] niveles=new int[claves.Length];
+    readonly Dictionary<string,AudioClip> clips=new Dictionary<string,AudioClip>();
+    // Cada combinación de personaje y gesto lleva su propia alternancia.
+    public sealed class Variantes {
+        readonly HashSet<string> segundas=new HashSet<string>();
+        public string Elegir(string gesto){
+            if(segundas.Remove(gesto))return gesto+"2";
+            segundas.Add(gesto);
+            return gesto;
+        }
+    }
+    readonly Variantes variantes=new Variantes();
+    readonly int[] lado={0,1};
+    int siguiente,aciertos;
+    readonly AudioSource viento,material,polvora,gesto,publico,noche,eco,barra;
+    readonly System.Random azar=new System.Random();
+    float tiempoBarra=4.5f,duck=1,tiempoGolpe;
+    bool botella;
+    public bool Silencio {get;private set;}
+    public int Nivel(int i)=>niveles[i];
+    public void Ajustar(int i,int paso){
+        niveles[i]=Mathf.Clamp(paso,0,Pasos);
+        PlayerPrefs.SetInt("siloe."+claves[i],niveles[i]);
+        Mezclar();
+    }
+    public void Silenciar(){
+        Silencio=!Silencio;
+        PlayerPrefs.SetInt("siloe.silencio",Silencio?1:0);
+        Mezclar();
+    }
+    public Sonidos(GameObject camara){
+        camara.AddComponent<AudioListener>();
+        foreach(string s in Efectos)Cargar(s);
+        foreach(string actor in actores)
+            foreach(string reaccion in reacciones){
+                Cargar(actor+reaccion);
+                Cargar(actor+reaccion+"2");
+            }
+        for(int i=0;i<claves.Length;i++)niveles[i]=Mathf.Clamp(PlayerPrefs.GetInt("siloe."+claves[i],defecto[i]),0,Pasos);
+        Silencio=PlayerPrefs.GetInt("siloe.silencio",0)!=0;
+        AudioSource Canal(float pan=0){
+            var a=camara.AddComponent<AudioSource>();
+            a.playOnAwake=false;
+            a.spatialBlend=0;
+            a.panStereo=pan;
+            return a;
+        }
+        viento=Canal();
+        material=Canal();
+        polvora=Canal();
+        gesto=Canal();
+        publico=Canal(.12f);
+        noche=Canal(.23f);
+        eco=Canal();
+        barra=Canal(-.48f);
+        musica=new Rocola(camara);
+        Mezclar();
+        Bucle(noche,"Patio");
+    }
+    void Cargar(string nombre){
+        var clip=Resources.Load<AudioClip>("Audio/"+nombre);
+        if(!clip)throw new System.IO.InvalidDataException("Falta el clip "+nombre);
+        clips.Add(nombre,clip);
+    }
+    void Bucle(AudioSource a,string nombre){
+        a.loop=true;
+        a.clip=clips[nombre];
+        a.Play();
+    }
+    void Mezclar(){
+        float escala=Silencio?0:1f/Pasos;
+        float efectos=niveles[0]*escala,grada=niveles[1]*escala,ambiente=niveles[2]*escala;
+        musica.Volumen(niveles[3]*escala);
+        viento.volume=.21f*efectos;
+        material.volume=.61f*efectos;
+        polvora.volume=.80f*efectos;
+        gesto.volume=.49f*grada;
+        eco.volume=.27f*grada;
+        publico.volume=.39f*grada;
+        noche.volume=.104f*ambiente*duck;
+        barra.volume=.157f*ambiente*duck;
+    }
+    public void Reiniciar(bool patio){
+        tiempoGolpe=0;
+        gesto.Stop();eco.Stop();publico.Stop();polvora.Stop();material.Stop();viento.Stop();
+        Pausar(false);
+        musica.Entrar(patio);
+        duck=1;
+        Mezclar();
+    }
+    public void Pausar(bool activo,bool suspendido=false){
+        musica.EscucharEnPausa(activo && !suspendido);
+        AudioListener.pause=activo || suspendido;
+        if(!activo || suspendido)PlayerPrefs.Save();
+    }
+    public void Actualizar(float dt,bool concentrado){
+        tiempoGolpe-=dt;
+        bool foco=concentrado || tiempoGolpe>0 || gesto.isPlaying || eco.isPlaying;
+        musica.Actualizar(dt,foco);
+        float nivel=Mathf.MoveTowards(duck,foco?.24f:1f,dt*(foco?7:1.12f));
+        if(nivel!=duck){duck=nivel;Mezclar();}
+        tiempoBarra-=dt;
+        if(tiempoBarra<=0 && !foco){
+            barra.pitch=.96f+(float)azar.NextDouble()*.08f;
+            barra.PlayOneShot(clips[botella?"Destape":"Vasos"]);
+            botella=!botella;
+            tiempoBarra=7f+6f*(float)azar.NextDouble();
+        }
+    }
+    public void Soltar(float fuerza){
+        viento.pitch=.87f+.24f*fuerza;
+        viento.PlayOneShot(clips["Vuelo"],.54f+.46f*fuerza);
+    }
+    public static string Elegir(int actor,int turno,Golpe golpe,int puntos,int banco=-1){
+        if(banco<0)banco=actor;
+        switch(Grada.Elegir(actor,turno,golpe,puntos)){
+            case Grada.Gesto.Festejar:return actores[banco]+"Fiesta";
+            case Grada.Gesto.Asombro:return actores[banco]+"Susto";
+            case Grada.Gesto.Lamento:return actores[banco]+"Pena";
+            default:return null;
+        }
+    }
+    void Reaccion(AudioSource canal,int actor,string nombre,float demora,bool relevo){
+        canal.panStereo=actor<2?-.28f:.28f;
+        canal.pitch=(relevo?.92f:.98f)+(float)azar.NextDouble()*.04f;
+        canal.clip=clips[variantes.Elegir(nombre)];
+        canal.PlayDelayed(demora);
+        Debug.Log($"Audio grada {canal.clip.name}");
+    }
+    public void Impacto(Golpe golpe,int puntos,Vector2 punto,int turno,Grada grada){
+        if(golpe==Golpe.Ninguno)return;
+        bool mecha=puntos==3 || puntos==9;
+        tiempoGolpe=.67f;
+        float pan=Mathf.Clamp(punto.x,-.45f,.45f);
+        material.panStereo=polvora.panStereo=pan;
+        material.pitch=.962f+(float)azar.NextDouble()*.076f;
+        material.PlayOneShot(clips[golpe.ToString()],mecha?.32f:1f);
+        if(mecha)polvora.PlayOneShot(clips["Estallido"]);
+        if(puntos>0)publico.PlayOneShot(clips["Palmas"],puntos==9?1:puntos==6?.76f:.52f);
+        // A veces se oye el asombro rival en vez del festejo. En la moñona festejan ambos.
+        int equipo=turno;
+        if(puntos>0 && puntos<9 && ++aciertos%3==0)equipo=1-turno;
+        bool porEquipo=puntos>0 || golpe==Golpe.Piso;
+        int actor=porEquipo?equipo+2*lado[equipo]:siguiente;
+        string nombre=Elegir(actor,turno,golpe,puntos,grada.Banco(actor));
+        if(nombre==null)return;
+        if(porEquipo)lado[equipo]=1-lado[equipo];
+        else siguiente=(siguiente+1)%actores.Length;
+        Reaccion(gesto,actor,nombre,mecha?.29f:.16f,grada.Relevo(actor));
+        if(puntos==9){
+            int otro=3-actor;
+            Reaccion(eco,otro,Elegir(otro,turno,golpe,puntos,grada.Banco(otro)),.46f,grada.Relevo(otro));
+        }
+    }
+}

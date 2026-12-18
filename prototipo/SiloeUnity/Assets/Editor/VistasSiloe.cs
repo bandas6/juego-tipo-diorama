@@ -1,0 +1,122 @@
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using System.IO;
+
+// Exportación opcional de las mismas mallas, cámaras y tintas que usa la partida.
+// No modifica la escena de juego. Se ejecuta en el editor por línea de comandos.
+public static class VistasSiloe {
+    static string destino="../../docs/diseno/siloe-interfaz/arte";
+    static void Foto(Camera cam,string nombre,bool recortar=false){
+        cam.Render();
+        var rt=cam.targetTexture;
+        RenderTexture.active=rt;
+        var original=new Texture2D(rt.width,rt.height,TextureFormat.RGBA32,false);
+        original.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
+        original.Apply();
+        if(recortar){
+            var p=original.GetPixels32();
+            int w=rt.width,h=rt.height,x0=w,y0=h,x1=0,y1=0;
+            for(int i=0;i<p.Length;i++){
+                if(p[i].a<16)continue;
+                int x=i%w,y=i/w;
+                x0=Mathf.Min(x,x0);x1=Mathf.Max(x,x1);
+                y0=Mathf.Min(y,y0);y1=Mathf.Max(y,y1);
+            }
+            if(x0>x1)throw new System.Exception(nombre);
+            var copia=new Texture2D(x1-x0+1,y1-y0+1,TextureFormat.RGBA32,false);
+            copia.SetPixels(original.GetPixels(x0,y0,copia.width,copia.height));
+            copia.Apply();
+            Object.DestroyImmediate(original);
+            original=copia;
+        }
+        File.WriteAllBytes(Path.Combine(destino,nombre+".png"),original.EncodeToPNG());
+        Debug.Log("Siloe UI "+nombre+" "+original.width+"x"+original.height);
+        Object.DestroyImmediate(original);
+        RenderTexture.active=null;
+    }
+    // Prueba visual de los puestos de la grada sin cambiar la partida del teléfono.
+    public static void RevisarGrada(){
+        destino="Logs/grada";
+        Directory.CreateDirectory(destino);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var go=new GameObject("Grada");
+        var court=new Cancha(go.transform);
+        var c=court.cam;
+        c.enabled=false;
+        c.allowHDR=false;
+        var rt=new RenderTexture(720,1476,24,RenderTextureFormat.ARGB32);
+        c.targetTexture=rt;
+        c.aspect=(float)rt.width/rt.height;
+        court.Diorama(false);
+        court.discs[1].gameObject.SetActive(false);
+        Shader.SetGlobalVector("_Discos",new Vector4(9,9,9,9));
+        foreach(int a in new[]{0,1,2,3,4,5})for(int b=a+1;b<6;b++){
+            court.grada.EnCancha(a,b);
+            for(int i=0;i<20;i++)court.grada.Actualizar(1f/30,0,0);
+            Foto(c,$"duelo-{a}-{b}");
+            court.grada.Impacto(0,Tiro.Golpe.Bocin,9);
+            for(int i=0;i<21;i++)court.grada.Actualizar(1f/30,0,0);
+            Foto(c,$"salto-{a}-{b}");
+        }
+        c.targetTexture=null;
+        rt.Release();
+    }
+    public static void Exportar(){
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        Directory.CreateDirectory(destino);
+        var go=new GameObject("Siloé");
+        var court=new Cancha(go.transform);
+        var c=court.cam;
+        c.enabled=false;
+        c.backgroundColor=Color.clear;
+        c.allowHDR=false;
+        var rt=new RenderTexture(960,2050,24,RenderTextureFormat.ARGB32);
+        c.targetTexture=rt;
+        c.aspect=(float)rt.width/rt.height;
+        Shader.SetGlobalVector("_Discos",new Vector4(9,9,9,9));
+        court.discs[1].gameObject.SetActive(false);
+        var disco=court.discs[0];
+        disco.SetPositionAndRotation(new Vector3(0,.02f,-2.68f),Quaternion.identity);
+        for(int i=0;i<10;i++)court.grada.Actualizar(1f/30,0,0);
+        court.Diorama(true,0);
+        Foto(c,"patio",true);
+        court.Diorama(true,22);
+        Foto(c,"patio-giro",true);
+        court.Diorama(true,-22);
+        Foto(c,"patio-lado",true);
+        court.Diorama(false);
+        disco.gameObject.SetActive(false);
+        Foto(c,"cancha");
+        court.grada.Impacto(0,Tiro.Golpe.Bocin,9);
+        for(int i=0;i<23;i++)court.grada.Actualizar(1f/30,0,0);
+        Foto(c,"fiesta");
+        court.grada.Reposo();
+        for(int i=0;i<16;i++)court.grada.Actualizar(1f/30,0,0);
+        var skins=go.GetComponentsInChildren<SkinnedMeshRenderer>();
+        foreach(Transform t in go.transform)t.gameObject.SetActive(false);
+        disco.gameObject.SetActive(true);
+        float depth=Mathf.Min(1.75f,1.1f/Mathf.Tan(.5f*c.fieldOfView*Mathf.Deg2Rad));
+        disco.SetPositionAndRotation(c.ViewportToWorldPoint(new Vector3(.5f,.315f,depth)),Quaternion.Euler(-12,0,0));
+        disco.localScale=Vector3.one*(depth*Mathf.Tan(.5f*c.fieldOfView*Mathf.Deg2Rad)*c.aspect*2.48f);
+        Foto(c,"tejo",true);
+        disco.gameObject.SetActive(false);
+        for(int i=0;i<skins.Length;i++){
+            var actor=skins[i];
+            actor.gameObject.SetActive(true);
+            actor.updateWhenOffscreen=true;
+            var mesh=new Mesh();
+            actor.BakeMesh(mesh);
+            mesh.RecalculateBounds();
+            var center=actor.transform.TransformPoint(mesh.bounds.center);
+            c.orthographic=true;
+            c.orthographicSize=Mathf.Max(mesh.bounds.extents.x/c.aspect,mesh.bounds.extents.y)*1.09f;
+            c.transform.SetPositionAndRotation(center+Vector3.back*5,Quaternion.identity);
+            Foto(c,"grada-"+i,true);
+            actor.gameObject.SetActive(false);
+            Object.DestroyImmediate(mesh);
+        }
+        c.targetTexture=null;
+        rt.Release();
+    }
+}

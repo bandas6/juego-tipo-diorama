@@ -1,0 +1,247 @@
+"""Crear una copia articulada y hornear sus movimientos para Unity. Usar con Blender 5.3."""
+from pathlib import Path
+from math import radians, cos, sin, pi
+from mathutils import Vector, Quaternion
+import bpy, struct, sys
+
+base=Path(__file__).resolve().parent
+pareja='--pareja' in sys.argv
+scene=bpy.context.scene if pareja else bpy.data.scenes['02 · Vista de tiro']
+bpy.context.window.scene=scene
+# Alturas relativas de tobillo, cadera, cuello, semiancho de la cintura y centro de la cabeza.
+cast=[
+    ('El Flaco',.122,.462,.735,.18,.59),
+    ('El Mono',.085,.389,.654,.255,.49),
+    ('Don Gilberto',.078,.503,.736,.24,.46),
+    ('Doña Marleny',.072,.49,.677,.205,.50)]
+if pareja:
+    cast=[('Don Efra',.072,.475,.672,.195,.54),('La Caleña',.097,.466,.682,.18,.54)]
+
+def preparar_pareja():
+    # Lámina a escala de un metro. Unity ubica cada cuerpo en el puesto que queda libre.
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.object.delete()
+    image=bpy.data.images.load(str(base.parents[2]/'prototipo/SiloeUnity/Assets/Resources/Pareja.png'))
+    image.pack()
+    material=bpy.data.materials.new('Tinta · Siloé')
+    material.use_nodes=True
+    tree=material.node_tree
+    tree.nodes.clear()
+    tex=tree.nodes.new('ShaderNodeTexImage')
+    tex.image=image
+    tex.location=(-540,100)
+    ink=tree.nodes.new('ShaderNodeEmission')
+    ink.location=(-205,100)
+    clear=tree.nodes.new('ShaderNodeBsdfTransparent')
+    clear.location=(-205,-100)
+    blend=tree.nodes.new('ShaderNodeMixShader')
+    blend.location=(30,0)
+    output=tree.nodes.new('ShaderNodeOutputMaterial')
+    output.location=(270,0)
+    tree.links.new(tex.outputs['Color'],ink.inputs[0])
+    tree.links.new(tex.outputs['Alpha'],blend.inputs[0])
+    tree.links.new(clear.outputs[0],blend.inputs[1])
+    tree.links.new(ink.outputs[0],blend.inputs[2])
+    tree.links.new(blend.outputs[0],output.inputs[0])
+    for i,(left,right,top,bottom) in enumerate([(108,599,0,1246),(655,1147,5,1245)]):
+        name=cast[i][0]
+        mesh=bpy.data.meshes.new(name)
+        w=(right-left)/(bottom-top)/2
+        mesh.from_pydata([(-w,0,0),(w,0,0),(w,0,1),(-w,0,1)],[],[(0,1,2,3)])
+        mesh.materials.append(material)
+        uv=mesh.uv_layers.new()
+        for k,(x,y) in enumerate([(left,bottom),(right,bottom),(right,top),(left,top)]):
+            uv.data[k].uv=(x/image.size[0],1-y/image.size[1])
+        actor=bpy.data.objects.new(name,mesh)
+        actor.location.x=i*.58-.29
+        scene.collection.objects.link(actor)
+    bpy.context.view_layer.update()
+# En cada pose: fotograma, flexión de rodilla, torso, cabeza, giro,
+# hombros, elevación relativa al cuerpo, inclinación hacia la cámara.
+clips={
+    'Respirar':[(0,0,0,0,0,0,0,0),(19,5,1,1,1,1,0,-1),(41,1,-1,-1,-2,-1,0,1),(64,0,0,0,0,0,0,0)],
+    'Seguir':[(0,0,0,0,0,0,0,0),(7,13,4,1,5,1,0,4),(17,17,6,3,8,-1,0,6)],
+    'Festejar':[(0,0,0,0,0,0,0,0),(3,23,4,3,5,-3,0,5),(7,4,-6,-7,-6,5,.112,-6),
+        (10,9,-5,-4,-3,3,.064,-4),(13,24,2,3,1,-3,0,4),(17,1,-2,-5,2,3,.043,-4),
+        (21,15,1,3,1,0,0,3),(26,0,-1,-2,-1,0,0,-1),(32,0,0,0,0,0,0,0)],
+    'Asombro':[(0,0,0,0,0,0,0,0),(3,6,-9,-8,-7,5,.028,-6),(6,14,-7,-4,-5,2,0,-2),
+        (11,8,2,5,3,-2,0,3),(17,4,3,-2,6,0,0,1),(25,0,0,0,0,0,0,0)],
+    'Lamento':[(0,0,0,0,0,0,0,0),(6,13,4,6,1,-2,0,7),(11,15,4,7,-10,-1,0,8),
+        (17,15,4,1,11,0,0,7),(23,12,2,4,-6,0,0,6),(32,0,0,0,0,0,0,0)],
+    'Asentir':[(0,0,0,0,0,0,0,0),(5,10,1,6,2,1,0,6),(10,1,0,-4,-1,-1,0,-3),
+        (15,6,1,4,1,1,0,4),(23,0,0,0,0,0,0,0)]}
+starts={}
+frame=1
+for clip,keys in clips.items():
+    starts[clip]=frame
+    frame+=keys[-1][0]+6
+
+def smooth(v):
+    v=min(1,max(0,v))
+    return v*v*(3-2*v)
+
+def build(index,actor):
+    name,ankle,hip,neck,waist,face=cast[index]
+    old=actor.data
+    x0,_,_=old.vertices[0].co
+    width=-2*x0
+    h=max(v.co.z for v in old.vertices)
+    tex=[tuple(pt.uv) for pt in old.uv_layers.active.data]
+    assert width>0 and len(tex)==4
+    def pt(x,z):return Vector(((x-.5)*width,0,h*z))
+    rig=bpy.data.objects.new('Rig '+name,bpy.data.armatures.new(name+' · huesos'))
+    actor.users_collection[0].objects.link(rig)
+    rig.matrix_world=actor.matrix_world.copy()
+    rig.show_in_front=True
+    rig.data.display_type='STICK'
+    bpy.context.view_layer.objects.active=rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    def bone(label,x,z,parent=None):
+        b=rig.data.edit_bones.new(label)
+        b.head=pt(x,z)
+        b.tail=pt(x,z+.08)
+        if parent:b.parent=rig.data.edit_bones[parent]
+    bone('Cadera',.5,hip)
+    bone('Pecho',.5,hip,'Cadera')
+    bone('Cabeza',face,neck,'Pecho')
+    knee=(hip+ankle)*.5
+    for side,d in (('I',-1),('D',1)):
+        x=.5+d*.16
+        bone('Muslo'+side,x,hip,'Cadera')
+        bone('Pierna'+side,x,knee,'Muslo'+side)
+        bone('Pie'+side,x,ankle,'Pierna'+side)
+        bone('Brazo'+side,.5+d*waist,neck-.06,'Pecho')
+        bone('Codo'+side,.5+d*(waist+.10),(hip+neck)/2,'Brazo'+side)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    vs=[];uv=[];fs=[];weights=[]
+    nx,nz=22,48
+    for j in range(nz+1):
+        z=j/nz
+        for i in range(nx+1):
+            x=i/nx
+            side='I' if x<.5 else 'D'
+            delta=abs(x-.5)
+            v=pt(x,z)
+            # Relieve del pecho y de la cara. Las suelas se mantienen en el plano de apoyo.
+            v.y=-.033*h*max(0,1-4*delta*delta)*smooth((z-ankle)/.17)
+            vs.append(tuple(v))
+            uv.append((tex[0][0]*(1-x)+tex[1][0]*x,tex[0][1]*(1-z)+tex[2][1]*z))
+            if z>neck-.038:
+                a,b,w='Pecho','Cabeza',smooth((z-neck+.038)/.076)
+            elif z>=hip-.022:
+                arm=smooth((delta-waist+.015)/.105)*smooth((neck-.025-z)/.058)*smooth((z-hip+.025)/.07)
+                if arm>.02:
+                    a,b,w='Pecho',('Brazo' if z>(hip+neck)*.5 else 'Codo')+side,arm
+                else:
+                    a,b,w='Cadera','Pecho',smooth((z-hip+.022)/.105)
+            elif z>knee+.05:
+                a,b,w='Muslo'+side,'Cadera',smooth((z-hip+.115)/.092)
+            elif z>ankle+.04:
+                a,b,w='Pierna'+side,'Muslo'+side,smooth((z-knee+.05)/.1)
+            else:
+                a,b,w='Pie'+side,'Pierna'+side,smooth((z-ankle+.03)/.07)
+            weights.append((a,b,w))
+            if i<nx and j<nz:
+                k=j*(nx+1)+i
+                fs.append((k,k+1,k+nx+2,k+nx+1))
+    mesh=bpy.data.meshes.new(name+' · piel')
+    mesh.from_pydata(vs,[],fs)
+    mesh.materials.append(old.materials[0])
+    actor.data=mesh
+    groups={b.name:actor.vertex_groups.new(name=b.name) for b in rig.data.bones}
+    layer=mesh.uv_layers.new()
+    for loop in mesh.loops:layer.data[loop.index].uv=uv[loop.vertex_index]
+    for k,(a,b,w) in enumerate(weights):
+        if w<1:groups[a].add([k],1-w,'REPLACE')
+        if w>0:groups[b].add([k],w,'REPLACE')
+    mod=actor.modifiers.new('Esqueleto','ARMATURE')
+    mod.object=rig
+    sign=1 if index<2 else -1
+    strength=(1,.96,.68,.80)[index]
+    if pareja:
+        sign=1 if index==0 else -1
+        strength=(.74,1.03)[index]
+    def rot(axis,angle):return Quaternion(Vector([int('XYZ'.index(axis)==i) for i in range(3)]),radians(angle))
+    def pose(label,q,f,offset=Vector((0,0,0))):
+        p=rig.pose.bones[label]
+        rest=p.bone.matrix_local.to_quaternion()
+        p.rotation_mode='QUATERNION'
+        p.rotation_quaternion=rest.inverted()@q@rest
+        p.location=rest.inverted()@offset
+        p.keyframe_insert('rotation_quaternion',frame=f,group=label)
+        p.keyframe_insert('location',frame=f,group=label)
+    for clip,keys in clips.items():
+        for k,bend,lean,nod,turn,arms,jump,pitch in keys:
+            f=starts[clip]+k
+            bend*=strength
+            salto=(.30,.92)[index] if pareja else (1,1.22,.15,.42)[index]
+            lift=jump*salto-(hip-ankle)*(1-cos(radians(bend)))
+            pose('Cadera',Quaternion(),f,Vector((0,0,h*lift)))
+            pose('Pecho',rot('Y',sign*lean*strength)@rot('X',pitch*.58)@rot('Z',turn*.45*sign),f)
+            pose('Cabeza',rot('X',pitch)@rot('Y',sign*nod*strength)@rot('Z',turn*sign),f)
+            for side,d in (('I',-1),('D',1)):
+                pose('Muslo'+side,rot('X',-bend),f)
+                pose('Pierna'+side,rot('X',2*bend),f)
+                pose('Pie'+side,rot('X',-bend),f)
+                pose('Brazo'+side,rot('Y',-arms*d*.55),f)
+                pose('Codo'+side,rot('Y',arms*d*1.18),f)
+    return rig
+
+def export():
+    dest=base.parents[2]/'prototipo'/'SiloeUnity'/'Assets'/'Resources'/'GradaAnimada.bytes'
+    if pareja:dest=dest.with_name('ParejaAnimada.bytes')
+    scene.frame_set(1)
+    with dest.open('wb') as out:
+        def put(fmt,*args):out.write(struct.pack('<'+fmt,*args))
+        def string(name):
+            b=name.encode()
+            put('B',len(b))
+            out.write(b)
+        put('ii',len(cast),scene.render.fps)
+        for name,*_ in cast:
+            actor=scene.objects[name]
+            rig=scene.objects['Rig '+name]
+            origin=actor.matrix_world.translation if pareja else Vector()
+            m=actor.data
+            bones=list(rig.data.bones)
+            ids={b.name:i for i,b in enumerate(bones)}
+            string(name)
+            put('iii',len(bones),len(m.vertices),len(m.loop_triangles)*3)
+            for b in bones:
+                string(b.name)
+                p=rig.matrix_world@b.head_local-origin
+                put('3f',p.x,p.z,p.y)
+            uv={l.vertex_index:m.uv_layers.active.data[l.index].uv for l in m.loops}
+            for v in m.vertices:
+                p=actor.matrix_world@v.co-origin
+                weights=sorted([(g.weight,ids[actor.vertex_groups[g.group].name]) for g in v.groups],reverse=True)
+                assert 1<=len(weights)<=2 and abs(sum(g[0] for g in weights)-1)<.0001,(name,v.index,weights)
+                put('6fBB',p.x,p.z,p.y,*uv[v.index],weights[0][0],weights[0][1],weights[-1][1])
+            for tri in m.loop_triangles:put('3H',*tri.vertices)
+            put('i',len(clips))
+            for clip,keys in clips.items():
+                string(clip)
+                count=keys[-1][0]+1
+                put('i',count)
+                for k in range(count):
+                    scene.frame_set(starts[clip]+k)
+                    world=rig.matrix_world
+                    for b in bones:
+                        posed=world@rig.pose.bones[b.name].matrix
+                        q=(posed@(world@b.matrix_local).inverted()).to_quaternion()
+                        p=posed.translation-origin
+                        put('7f',p.x,p.z,p.y,-q.x,-q.z,-q.y,q.w)
+            print(name,len(bones),'huesos',len(m.vertices),'vértices')
+    scene.frame_set(1)
+    print(dest,dest.stat().st_size)
+
+if '--exportar' not in sys.argv:
+    if pareja:preparar_pareja()
+    scene.render.fps=24
+    scene.frame_start,scene.frame_end=1,frame-6
+    for clip,start in starts.items():scene.timeline_markers.new(clip,frame=start)
+    for i,(name,*_) in enumerate(cast):build(i,scene.objects[name])
+    scene.frame_set(1)
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=str(base/('Pareja-Siloe.blend' if pareja else 'Grada-Siloe.blend')))
+export()
