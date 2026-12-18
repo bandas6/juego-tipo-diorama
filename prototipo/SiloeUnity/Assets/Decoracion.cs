@@ -4,6 +4,28 @@ using UnityEngine.Rendering;
 // Las ubicaciones son dos anclajes a los lados del carril. El premio pertenece al perfil.
 public struct Decoracion {
     const string Clave="siloe.patio.v1";
+    const string Posiciones="siloe.patio.posiciones";
+    // Dos dígitos en base tres. Cero conserva la ubicación de la versión anterior.
+    int posiciones;
+    public int PosicionesGuardadas=>posiciones;
+    public Decoracion ConPosiciones(int valor){
+        var copia=this;
+        copia.posiciones=valor>=0 && valor<9?valor:0;
+        return copia;
+    }
+    public int Sitio(int lado)=>lado==0?posiciones%3:posiciones/3;
+    public static float Desplazamiento(int sitio)=>sitio==0?0:sitio==1?1.18f:-1.18f;
+    public static Vector3 Anclaje(int lado,int sitio)=>new Vector3(lado==0?(sitio==2?-2.41f:-2.65f):.02f,.051f,-3.15f+Desplazamiento(sitio));
+    public bool Mover(int desde,int lado,int sitio){
+        if(lado<0 || lado>1 || sitio<0 || sitio>2 || desde< -1 || desde>1)return false;
+        if(desde>=0){
+            if((flores&(1<<desde))==0 || (desde!=lado && (flores&(1<<lado))!=0))return false;
+            flores&=~(1<<desde);
+        }
+        flores|=1<<lado;
+        posiciones+=(sitio-Sitio(lado))*(lado==0?1:3);
+        return true;
+    }
     public int toldo;
     public int flores;
     public bool luces,frutas,estrellas;
@@ -14,8 +36,9 @@ public struct Decoracion {
         if(codigo<0 || codigo>127 || (codigo&80)==80)return default;
         return new Decoracion{toldo=codigo&3,flores=(codigo>>2)&3,luces=copas>0 && (codigo&16)!=0,frutas=plaza>0 && (codigo&32)!=0,estrellas=terraza>0 && (codigo&64)!=0};
     }
-    public static Decoracion Cargar(int copas,int plaza,int terraza=0)=>Leer(PlayerPrefs.GetInt(Clave,0),copas,plaza,terraza);
+    public static Decoracion Cargar(int copas,int plaza,int terraza=0)=>Leer(PlayerPrefs.GetInt(Clave,0),copas,plaza,terraza).ConPosiciones(PlayerPrefs.GetInt(Posiciones,0));
     public void Guardar(int copas,int plaza,int terraza=0){
+        PlayerPrefs.SetInt(Posiciones,posiciones);
         PlayerPrefs.SetInt(Clave,Codigo(copas,plaza,terraza));
         PlayerPrefs.Save();
     }
@@ -34,6 +57,18 @@ public sealed class PiezasPatio {
         return m;
     }
     public readonly GameObject solar;
+    public readonly GameObject vitrina,domino,muestra;
+    readonly GameObject[] trofeos=new GameObject[6],banderas=new GameObject[3];
+    public void Premios(int barrio,int tejo,int sapo){
+        trofeos[barrio].SetActive(tejo>0);
+        trofeos[barrio+3].SetActive(sapo>0);
+        banderas[barrio].SetActive(tejo>0 || sapo>0);
+    }
+    public void MostrarClub(bool local,bool mesa){
+        vitrina.SetActive(local);
+        domino.SetActive(local && mesa);
+        muestra.SetActive(true);
+    }
     public static readonly string[] Escenarios={"CopaSiloe","CopaAlameda","CopaSanAntonio"};
     readonly MeshFilter piso;
     readonly Mesh patio;
@@ -93,6 +128,19 @@ public sealed class PiezasPatio {
         patio=piso.sharedMesh;
         solar.layer=EstacionesPatio.Capa;
         solar.SetActive(false);
+        domino=Colocar(solar.transform,Pieza("MesaDomino"),EstacionesPatio.Tablero-Vector3.up*.916f,1);
+        muestra=Colocar(domino.transform,Pieza("FichasDomino"),Vector3.zero,1);
+        vitrina=Colocar(solar.transform,Pieza("VitrinaPatio"),new Vector3(.407f,.06f,1.94f),1);
+        vitrina.layer=EstacionesPatio.Exhibicion;
+        var tejo=Pieza("TrofeoTejo");
+        var sapo=Pieza("TrofeoSapo");
+        for(int i=0;i<3;i++){
+            float x=(i-1)*.938f;
+            trofeos[i]=Colocar(vitrina.transform,tejo,new Vector3(x,.89f,-.19f),1);
+            trofeos[i+3]=Colocar(vitrina.transform,sapo,new Vector3(x,.177f,-.19f),1);
+            banderas[i]=Colocar(vitrina.transform,Pieza("Gallardete"+i),new Vector3(x-.24f,3.26f,1.84f),1);
+            Premios(i,0,0);
+        }
         var casa=new GameObject("Recuerdos de Mi Patio");
         casa.layer=mapa.gameObject.layer;
         casa.transform.SetParent(mapa,false);
@@ -112,6 +160,10 @@ public sealed class PiezasPatio {
     public void Aplicar(Decoracion d){
         Shader.SetGlobalColor(ColorToldo,d.toldo==0?Color.clear:Decoracion.Colores[d.toldo]);
         for(int i=0;i<materas.Length;i++){
+            int lado=i%2,sitio=d.Sitio(lado);
+            float dz=Decoracion.Desplazamiento(sitio),signo=lado==0?-1:1;
+            materas[i].transform.localPosition=i>=4?Decoracion.Anclaje(lado,sitio):i>=2?
+                new Vector3(signo*32,0,-31+dz*16):new Vector3(signo*1.22f,0,-2.08f+dz*.66f);
             materas[i].GetComponent<MeshFilter>().sharedMesh=d.frutas?canasta:flor;
             materas[i].SetActive((d.flores&(1<<(i%2)))!=0);
         }

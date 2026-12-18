@@ -1,0 +1,229 @@
+using UnityEngine;
+
+public sealed partial class Tejo {
+    Domino domino;
+    int elegida=-1,pagina;
+    bool saleCPU,ultimoIzq;
+    float esperaCPU,golpeFicha;
+    string mensajeMesa;
+    Rect PausaMesa=>new Rect(14,17,50,48);
+    Rect Extremo(bool izq)=>new Rect(14+(izq?0:193),H-218,179,52);
+    Rect CentroMesa=>Centrar(H-192,264,52);
+    Rect Pagina(int dir)=>new Rect(dir<0?13:319,H-59,68,48);
+    int Paginas=>(domino.Mano.Count+6)/7;
+    Rect LugarFicha(int i){
+        int n=Mathf.Min(7,domino.Mano.Count-pagina*7);
+        return new Rect(200-27*n+54*(i%7),H-151,54,89);
+    }
+    void ReglasDomino(){
+        Card(Centrar(H*.191f,342,66),ink,15);
+        Text(Centrar(H*.191f-13,338,24),"REGLAS DE CASA • DOBLE SEIS",14,gold);
+        Text(Centrar(H*.191f+12,338,24),"Abres tú. Une números iguales.",14,paper);
+        Card(Centrar(H*.707f,370,76),ink,16);
+        Text(Centrar(H*.707f-21,362,24),"GANA QUIEN SE QUEDE SIN FICHAS",14,gold);
+        Text(Centrar(H*.707f+2,362,22),"Si no encajas, roba hasta poder jugar.",12,paper);
+        Text(Centrar(H*.707f+22,362,22),"Sin pozo, pasa. Al cierre gana la menor suma.",12,paper);
+    }
+    void JugarDomino(bool revancha=false){
+        saleCPU=revancha && !saleCPU;
+        domino=new Domino(UnityEngine.Random.Range(0,int.MaxValue),saleCPU);
+        piezas.muestra.SetActive(false);
+        EstacionesPatio.SobreMesa(court.cam);
+        mode=Mode.Domino;
+        sonido.Reiniciar(false);
+        Application.targetFrameRate=30;
+        elegida=-1;pagina=0;
+        mensajeMesa=saleCPU?"ABRE "+Nombres[Rival]:"ELIGE TU PRIMERA FICHA";
+        esperaCPU=.77f;
+        golpeFicha=-1;
+    }
+    void JugarFicha(int i,bool izq){
+        var d=domino;
+        int actor=d.Turno;
+        if(i<0){
+            bool roba=d.Reservas>0;
+            if(!d.RobarOPasar())return;
+            mensajeMesa=actor==0?(roba?"ROBASTE "+d.Mano[d.Mano.Count-1]:"PASASTE"):
+                Nombres[Rival]+(roba?" ROBA":" PASA");
+            sonido.FichaDomino(false);
+            esperaCPU=roba?.42f:.78f;
+        }else{
+            if(!d.Poner(i,izq))return;
+            ultimoIzq=izq;
+            golpeFicha=Time.time;
+            mensajeMesa=(actor==0?"JUGASTE":Nombres[Rival])+"   "+(izq?d.Mesa[0]:d.Mesa[d.Mesa.Count-1]);
+            sonido.FichaDomino(true);
+            esperaCPU=.79f;
+        }
+        elegida=-1;
+        pagina=Mathf.Max(0,Mathf.Min(pagina,Paginas-1));
+        if(d.Estado!=Domino.Fin.EnJuego){
+            sonido.musica.Final(d.Ganador==0?1:0,d.Ganador==1?1:0);
+            Debug.Log($"Siloe dominó {d.Estado} · {d.Mesa.Count} fichas · {d.Puntos(0)} - {d.Puntos(1)}");
+        }else if(d.Turno==0){
+            if(i<0 && actor==0)pagina=Paginas-1;
+            else if(d.PuedeJugar)pagina=d.Elegir(out _)/7;
+        }
+    }
+    void AccionDomino(Vector2 p,bool down){
+        bool fin=domino.Estado!=Domino.Fin.EnJuego;
+        if(Input.GetKeyDown(KeyCode.Escape) || (down && PausaMesa.Contains(p))){
+            if(fin){Patio();return;}
+            paused=true;sonido.Pausar(true);return;
+        }
+        if(fin){
+            if(down && PlayButton.Contains(p))JugarDomino(true);
+            else if(down && BackButton.Contains(p))Patio();
+            return;
+        }
+        if(domino.Turno==1){
+            esperaCPU-=Time.deltaTime;
+            if(esperaCPU<=0){
+                int i=domino.Elegir(out bool izq);
+                JugarFicha(i,izq);
+            }
+            return;
+        }
+        if(!down)return;
+        if(pagina>0 && Pagina(-1).Contains(p)){pagina--;elegida=-1;return;}
+        if(pagina+1<Paginas && Pagina(1).Contains(p)){pagina++;elegida=-1;return;}
+        if(!domino.PuedeJugar){
+            if(CentroMesa.Contains(p))JugarFicha(-1,false);
+            return;
+        }
+        for(int i=pagina*7;i<Mathf.Min(pagina*7+7,domino.Mano.Count);i++){
+            if(!LugarFicha(i).Contains(p))continue;
+            elegida=(domino.Cabe(i,true) || domino.Cabe(i,false))?i:-1;
+            return;
+        }
+        if(elegida<0)return;
+        if(domino.Mesa.Count==0){
+            if(CentroMesa.Contains(p))JugarFicha(elegida,false);
+        }else if(Extremo(true).Contains(p))JugarFicha(elegida,true);
+        else if(Extremo(false).Contains(p))JugarFicha(elegida,false);
+    }
+    void PintarDomino(){
+        var d=domino;
+        bool fin=d.Estado!=Domino.Fin.EnJuego;
+        bool yo=d.Turno==0 && !fin;
+        MarcoDomino();
+        Card(PausaMesa,ink);
+        if(fin){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}
+        else for(int i=0;i<2;i++)Fill(new Rect(30+i*12,30,6,22),paper,1);
+        Card(new Rect(76,14,219,55),ink,19);
+        Dibujo(caras[Rival],new Rect(79,16,51,51),25);
+        Text(new Rect(129,17,163,26),Nombres[Rival],Rival==10?13:15,paper);
+        Text(new Rect(130,41,162,22),d.Rival+(d.Rival==1?" FICHA":" FICHAS"),13,gold);
+        Card(new Rect(307,14,78,55),uva,12);
+        Text(new Rect(308,15,76,23),"POZO",12,paper);
+        Text(new Rect(308,34,76,31),d.Reservas.ToString(),21,gold);
+        Title(fin?"FIN DE LA MANO":mensajeMesa,97,16,paper);
+        CadenaDomino();
+        if(fin){
+            Card(Centrar(H*.661f,344,150),ink,22);
+            Title(d.Ganador<0?"EMPATE":d.Ganador==0?"¡GANASTE!":"GANÓ "+Nombres[Rival],H*.661f-42,d.Ganador==1?19:25,gold);
+            Title(d.Estado==Domino.Fin.Cierre?"CIERRE • MENOR SUMA":"SALIDA • SIN FICHAS",H*.661f,15,paper);
+            Title("TÚ "+d.Puntos(0)+"   •   "+Nombres[Rival]+" "+d.Puntos(1),H*.661f+42,15,paper);
+            Rotulo("revancha",PlayButton.center.y,326);
+            Button(BackButton,"MI PATIO",ink,16);
+            return;
+        }
+        bool puede=yo && d.PuedeJugar;
+        bool visible=false;
+        for(int i=pagina*7;yo && i<Mathf.Min(pagina*7+7,d.Mano.Count);i++)visible|=d.Cabe(i,true) || d.Cabe(i,false);
+        string pista=!yo?"TURNO DE "+Nombres[Rival]:!puede?"NO TIENES CÓMO PEGAR":
+            !visible?"HAY JUGADA EN LA PÁGINA "+(1+d.Elegir(out _)/7):elegida<0?"TOCA UNA FICHA CLARA":
+            d.Mesa.Count==0?"CONFIRMA TU SALIDA":"TOCA UN EXTREMO DORADO";
+        Title(pista,H-243,15,paper);
+        if(!yo)Button(CentroMesa,"PENSANDO...",ink,15);
+        else if(!puede)Button(CentroMesa,d.Reservas>0?"ROBAR UNA":"PASAR",gold);
+        else if(d.Mesa.Count==0)Button(CentroMesa,"ABRIR MESA",elegida<0?ink:gold,18);
+        else for(int k=0;k<2;k++){
+            bool izq=k==0;
+            string texto=izq?"IZQUIERDA  "+d.Izq:"DERECHA  "+d.Der;
+            Button(Extremo(izq),texto,d.Cabe(elegida,izq)?gold:ink,16);
+        }
+        for(int i=pagina*7;i<Mathf.Min(pagina*7+7,d.Mano.Count);i++){
+            bool legal=!yo || d.Cabe(i,true) || d.Cabe(i,false);
+            var pos=LugarFicha(i).center;
+            DibujarFicha(d.Mano[i],pos,43,true,i==elegida?gold:legal?paper:apagada);
+            if(i==elegida)Fill(new Rect(pos.x-16,pos.y+46,32,4),gold,2);
+        }
+        if(pagina>0){Button(Pagina(-1),"ATRÁS",gold,13);}
+        if(pagina+1<Paginas){Button(Pagina(1),"MÁS",gold,14);}
+        Dibujo(caras[jugador],new Rect(86,H-54,40,40),20);
+        Text(new Rect(128,H-54,184,40),Paginas>1?"MANO "+(pagina+1)+" / "+Paginas:"TÚ • "+d.Puntos(0)+" PUNTOS",15,paper,true);
+    }
+    static readonly Color apagada=new Color32(114,166,154,255);
+    static readonly Color maderaMesa=new Color32(119,53,37,255),fileteMesa=new Color32(225,153,65,255);
+    void MarcoDomino(){
+        // Listones y taches del mueble prolongados hasta los bordes del paño.
+        for(int k=0;k<2;k++){
+            float x=k==0?0:393;
+            Fill(new Rect(x,0,7,H),maderaMesa);
+            Fill(new Rect(k==0?6:392,0,2,H),fileteMesa);
+            float y=k==0?0:H-6;
+            Fill(new Rect(0,y,400,6),maderaMesa);
+            Fill(new Rect(7,k==0?5:H-7,386,2),fileteMesa);
+            for(int i=0;i<=6;i++)Dot(new Vector2(x+3.5f,9+(H-18)*i/6),2,fileteMesa);
+        }
+    }
+    void CadenaDomino(){
+        var d=domino;
+        int n=d.Mesa.Count;
+        bool fin=d.Estado!=Domino.Fin.EnJuego;
+        float alto=(fin?H*.661f-91:H-267)-117;
+        float centro=117+alto/2;
+        if(n==0){
+            IconoCiudad("casa",new Vector2(200,centro-25),72,paper);
+            Title("DOMINÓ",centro+34,28,gold);
+            Title("DOBLE SEIS",centro+64,15,paper);
+            return;
+        }
+        int filas=(n+4)/5;
+        float paso=Mathf.Min(54,(alto-(fin?0:63))/filas);
+        float lado=Mathf.Min(paso*.8f,32);
+        for(int i=0;i<n;i++){
+            int fila=i/5;
+            bool vuelta=fila%2==1;
+            int columna=vuelta?4-i%5:i%5;
+            var pos=new Vector2(200+(columna-(Mathf.Min(5,n)-1)*.5f)*(lado*2+3),centro+(fila-(filas-1)*.5f)*paso);
+            if(fila>0 && i%5==0)Fill(new Rect(pos.x+(vuelta?.5f:-.5f)*lado-3,pos.y-paso+lado*.5f,6,paso-lado+1),gold,3);
+            bool reciente=i==(ultimoIzq?0:n-1) && Time.time-golpeFicha<.85f;
+            var ficha=d.Mesa[i];
+            float entrada=reciente?1-Mathf.SmoothStep(0,1,(Time.time-golpeFicha)/.21f):0;
+            var ahora=pos+Vector2.up*(i==0?1:-1)*entrada*lado*.23f;
+            DibujarFicha(vuelta?ficha.Voltear():ficha,ahora,lado*(1+.07f*entrada),false,reciente?gold:paper);
+            if(!fin && (i==0 || i==n-1)){
+                float y=pos.y+(i==0?-1:1)*(lado*.5f+18);
+                string s=n==1?"IZQ  "+d.Izq+"   •   "+d.Der+"  DER":i==0?"IZQ "+d.Izq:"DER "+d.Der;
+                var r=new Rect(pos.x-(n==1?80:26),y-13,n==1?160:52,26);
+                Fill(r,ink,9);Text(r,s,14,gold);
+            }
+        }
+    }
+    void DibujarFicha(Domino.Ficha ficha,Vector2 p,float l,bool vertical,Color c){
+        Vector2 eje=vertical?Vector2.up:Vector2.right;
+        var tam=(Vector2.one+eje)*l;
+        var r=new Rect(p-tam*.5f,tam);
+        Fill(new Rect(r.position+new Vector2(0,3),r.size),ink,5);
+        Fill(r,c,5);
+        var linea=vertical?new Vector2(l*.8f,1.5f):new Vector2(1.5f,l*.8f);
+        Fill(new Rect(p-linea*.5f,linea),ink);
+        Dot(p,2,jade);
+        for(int k=0;k<2;k++){
+            int n=k==0?ficha.a:ficha.b;
+            var o=p+eje*((k-.5f)*l);
+            float paso=l*.272f,radio=l*.091f;
+            Color tinta=n==1 || n==5?red:ink;
+            if(n%2==1)Dot(o,radio,tinta);
+            if(n<2)continue;
+            for(int signo=-1;signo<=1;signo+=2){
+                float a=signo*paso;
+                Dot(o+new Vector2(a,a),radio,tinta);
+                if(n>=4)Dot(o+new Vector2(a,-a),radio,tinta);
+                if(n==6)Dot(o+new Vector2(a,0),radio,tinta);
+            }
+        }
+    }
+}

@@ -179,6 +179,7 @@ public sealed partial class Tejo {
     }
     void PintarVista(){
         if(mode==Mode.Ciudad){PintarCiudad();return;}
+        if(mode==Mode.Domino){if(paused)PanelSonido();else PintarDomino();return;}
         if(mode==Mode.Decorar){PintarTaller();return;}
         if(mode==Mode.Vitrina){PintarVitrina();return;}
         if(mode==Mode.Liga){PantallaLiga();return;}

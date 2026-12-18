@@ -175,6 +175,11 @@ public sealed class Sonidos {
         canal.PlayDelayed(demora);
         Debug.Log($"Audio grada {canal.clip.name}");
     }
+    public void FichaDomino(bool colocar){
+        material.panStereo=0;
+        material.pitch=colocar?1.74f:1.33f;
+        material.PlayOneShot(clips["Madera"],colocar?.58f:.27f);
+    }
     public void ChoqueArgollas(float x){
         material.panStereo=Mathf.Clamp(x,-.48f,.48f);
         material.pitch=1.84f;

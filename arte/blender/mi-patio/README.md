@@ -69,3 +69,16 @@ Para regenerar las maquetas desde la raíz del repositorio, ejecutar con Blender
 ```
 
 La opción `--boceto` guarda pruebas de menor resolución en `prototipo/SiloeUnity/Logs/Patios`. La opción `--guardar` omite el render.
+
+## El local jugable
+
+`Club.blend` contiene las piezas desmontables. `club.py` escribe ocho recursos de Unity y guarda el archivo de Blender. Las fichas y los vasos de muestra se retiran al jugar. Los dos tipos de premio se instancian por barrio. El juego activa los tres banderines según el perfil. En la exportación de la planta D se omite el marcador de ampliación y se deja espacio para la matera junto al perro.
+
+Desde la raíz del repositorio, con Blender 5.3 disponible en la terminal, ejecuta los dos pasos. Vuelven a generar los recursos locales. Guarda aparte cualquier retoque manual a Club antes de regenerarlo.
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py
+blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/club.py
+```
+
+La colocación de la mesa, el mueble y los premios está en `PiezasPatio` dentro de `Decoracion.cs`. Las cámaras y las áreas táctiles se definen en `EstacionesPatio.cs`. Las reglas se pueden probar sin representar la escena mediante `PruebasDomino.Ejecutar` en Unity.

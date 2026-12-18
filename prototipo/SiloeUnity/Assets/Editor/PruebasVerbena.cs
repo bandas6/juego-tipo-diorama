@@ -43,24 +43,25 @@ public static class PruebasVerbena {
                     Probar(caja,EstacionesPatio.Lugar.Tejo);
                     Probar(new Vector3(-1.23f,.21f,-3.044f),EstacionesPatio.Lugar.Tejo);
                     Probar(sapo,EstacionesPatio.Lugar.Sapo);
-                    Probar(new Vector3(2.3f,.16f,-3.57f),EstacionesPatio.Lugar.Ampliacion);
+                    Probar(EstacionesPatio.Tablero,EstacionesPatio.Lugar.Domino);
                     var inicio=cam.transform.position;
                     float ancho=cam.orthographicSize;
-                    foreach(var lugar in new[]{EstacionesPatio.Lugar.Tejo,EstacionesPatio.Lugar.Sapo}){
+                    foreach(var lugar in new[]{EstacionesPatio.Lugar.Tejo,EstacionesPatio.Lugar.Sapo,EstacionesPatio.Lugar.Domino,EstacionesPatio.Lugar.Vitrina}){
                         float previo=ancho;
                         for(int i=1;i<=24;i++){
                             EstacionesPatio.Encuadrar(cam,lugar,i/24f,giro,giro);
                             Exigir(cam.orthographicSize<previo,"zoom progresivo");
                             previo=cam.orthographicSize;
                         }
-                        var centro=cam.WorldToViewportPoint(lugar==EstacionesPatio.Lugar.Tejo?caja:sapo);
+                        var meta=lugar==EstacionesPatio.Lugar.Domino?EstacionesPatio.Tablero:lugar==EstacionesPatio.Lugar.Vitrina?EstacionesPatio.Repisa:lugar==EstacionesPatio.Lugar.Tejo?caja:sapo;
+                        var centro=cam.WorldToViewportPoint(meta);
                         Exigir(Mathf.Abs(centro.x-.5f)<.01f && centro.y>.50f && centro.y<.65f,"detalle");
                         EstacionesPatio.Encuadrar(cam,lugar,0,giro,giro);
                         Exigir(Vector3.Distance(inicio,cam.transform.position)<.001f,"recuperar giro");
                     }
                 }
             }
-            Debug.Log($"Patio D OK: {m.vertexCount} vértices, {m.triangles.Length/3} triángulos, dos juegos y retorno en 15 vistas.");
+            Debug.Log($"Patio D OK: {m.vertexCount} vértices, {m.triangles.Length/3} triángulos, tres juegos, vitrina y retorno en 15 vistas.");
         }finally{Object.DestroyImmediate(m);Object.DestroyImmediate(go);}
     }
     public static void Ejecutar(){
@@ -115,6 +116,18 @@ public static class PruebasVerbena {
             var d=Decoracion.Leer(codigo,1,1,1);
             Exigir(d.estrellas && !d.luces && d.Codigo(1,1,1)==codigo && d.Codigo(1,1)==(codigo&47),"premio del mirador");
         }
+        for(int k=0;k<9;k++){
+            var d=Decoracion.Leer(31,1).ConPosiciones(k);
+            Exigir(d.Codigo(1)==31 && d.Sitio(0)+3*d.Sitio(1)==k,"migración del taller");
+            Exigir(!d.Mover(0,1,1) && d.PosicionesGuardadas==k,"lado ocupado");
+            for(int lado=0;lado<=1;lado++)for(int j=0;j<3;j++){
+                var copia=d;
+                Exigir(copia.Mover(lado,lado,j) && copia.Sitio(lado)==j && copia.Sitio(1-lado)==d.Sitio(1-lado),"mover sin pisar otro adorno");
+                copia.flores=1<<lado;
+                Exigir(copia.Mover(lado,1-lado,j) && copia.flores==(1<<(1-lado)),"cambiar de lado");
+            }
+        }
+        Exigir(default(Decoracion).ConPosiciones(-1).PosicionesGuardadas==0 && default(Decoracion).ConPosiciones(9).PosicionesGuardadas==0,"ubicación inválida");
         Debug.Log("Mi Patio OK: 96 combinaciones, bloqueo y mallas");
         var r=new ResumenSiloe();
         r.Anotar(9,false);r.Anotar(6,false);r.Anotar(9,false);r.Anotar(6,false);r.Anotar(0,true);

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public sealed partial class Tejo : MonoBehaviour {
-    enum Mode { Ciudad, Patio, Sapo, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
+    enum Mode { Ciudad, Patio, Sapo, Domino, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
     Mode mode;
     Cancha court;
     int round,turn;
@@ -150,9 +150,10 @@ public sealed partial class Tejo : MonoBehaviour {
             else if(down)AjustarSonido(p);
             return;
         }
+        if(mode==Mode.Domino){AccionDomino(p,down);return;}
         if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
         if(mode==Mode.Ciudad){AccionCiudad(p,down);return;}
-        if(mode==Mode.Decorar){AccionTaller(p,down,held);return;}
+        if(mode==Mode.Decorar){AccionTaller(p,down,held,up);return;}
         if(mode==Mode.Vitrina){
             if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p)))AbrirLiga();
             else if(down && PlayButton.Contains(p)){
@@ -269,13 +270,13 @@ public sealed partial class Tejo : MonoBehaviour {
         if(enLiga)AbrirCiudad();else Patio();
     }
     void OnApplicationPause(bool value){
-        if(value)tocandoSolar=false;
+        if(value){tocandoSolar=false;moviendo=-1;girando=false;}
         if(value && mode==Mode.Sapo && faseSapo==FaseSapo.Apunte)PrepararArgolla();
         if(value && mode==Mode.Aim)mode=Mode.Ready;
         if(sonido!=null)sonido.Pausar(paused,value);
     }
     void LateUpdate(){
-        if(paused || court==null || mode==Mode.Seleccion)return;
+        if(paused || court==null || mode==Mode.Seleccion || mode==Mode.Domino)return;
         relojBarrio+=Time.deltaTime;
         Shader.SetGlobalFloat(TiempoBarrio,relojBarrio);
         if(mode==Mode.Ciudad || mode==Mode.Liga || mode==Mode.Vitrina)return;

@@ -4,7 +4,7 @@ using UnityEngine;
 // comparten el mismo espacio 3D incluso cuando el jugador gira el patio.
 public static class EstacionesPatio {
     public const int Capa=28;
-    public enum Lugar { Patio, Tejo, Sapo, Ampliacion }
+    public enum Lugar { Patio, Tejo, Sapo, Domino, Vitrina }
     static readonly Vector3 caja=new Vector3(-1.23f,.67f,.446f);
     public static readonly Vector3 BaseSapo=new Vector3(2.283f,.046f,.661f);
     public static readonly Quaternion GiroSapo=Quaternion.Euler(0,.128f*Mathf.Rad2Deg,0);
@@ -13,31 +13,43 @@ public static class EstacionesPatio {
     static readonly Bounds bocin=new Bounds(caja,new Vector3(2.37f,1.95f,1.97f));
     static readonly Bounds carril=new Bounds(new Vector3(-1.23f,.17f,-1.364f),new Vector3(2.43f,.44f,5.89f));
     static readonly Bounds sapo=new Bounds(mesa,new Vector3(2.30f,2.51f,1.95f));
-    static readonly Bounds parcela=new Bounds(new Vector3(2.30f,.14f,-3.57f),new Vector3(3.6f,.36f,2.25f));
+    public const int Exhibicion=27;
+    public static readonly Vector3 Tablero=new Vector3(2.30f,.97f,-3.57f);
+    public static readonly Vector3 Repisa=new Vector3(.407f,.89f,1.75f);
+    static readonly Bounds parcela=new Bounds(Tablero-Vector3.up*.28f,new Vector3(3.19f,1.36f,1.85f));
+    static readonly Bounds estante=new Bounds(Repisa,new Vector3(3.15f,1.68f,.49f));
+    public static void SobreMesa(Camera cam){
+        cam.transform.SetPositionAndRotation(Tablero+Vector3.up*5,Quaternion.Euler(90,0,0));
+        cam.orthographic=true;
+        cam.orthographicSize=.68f;
+        cam.cullingMask=1<<Capa;
+    }
     public static Lugar Tocar(Ray dedo){
         if(bocin.IntersectRay(dedo) || carril.IntersectRay(dedo))return Lugar.Tejo;
         if(sapo.IntersectRay(dedo))return Lugar.Sapo;
-        if(parcela.IntersectRay(dedo))return Lugar.Ampliacion;
+        if(parcela.IntersectRay(dedo))return Lugar.Domino;
+        if(estante.IntersectRay(dedo))return Lugar.Vitrina;
         return Lugar.Patio;
     }
     public static void Encuadrar(Camera cam,Lugar sitio,float avance,float giro,float giroDetalle,bool taller=false){
-        cam.cullingMask=1<<Capa;
+        bool vitrina=sitio==Lugar.Vitrina,domino=sitio==Lugar.Domino;
+        cam.cullingMask=(1<<Exhibicion) | (vitrina && avance>=1?0:1<<Capa);
         cam.orthographic=true;
         bool esTejo=sitio==Lugar.Tejo;
         float f=Mathf.SmoothStep(0,1,avance);
         var origen=Quaternion.Euler(0,giro,0)*new Vector3(4.25f,17.38f,-19);
         var inicial=Quaternion.LookRotation(-origen);
-        var detalle=Quaternion.Euler(esTejo?37:40,(esTejo?0:7.334f)+giroDetalle,0);
+        var detalle=vitrina?Quaternion.Euler(5,0,0):domino?Quaternion.Euler(48,giroDetalle,0):Quaternion.Euler(esTejo?37:40,(esTejo?0:7.334f)+giroDetalle,0);
         var rot=Quaternion.Slerp(inicial,detalle,f);
         // Compensar el aumento de la diagonal al girar y respetar el panel del taller.
         float alto=400/cam.aspect;
         float espacio=taller?alto-Mathf.Clamp(alto*.40f,254,342)-143:alto*.47f;
         float ancho=Mathf.Max(12.02f+.057f*Mathf.Abs(giro),400*11.3f/Mathf.Max(espacio,160));
-        float cerca=esTejo?5.25f:2.73f;
+        float cerca=vitrina?3.59f:domino?3.78f:esTejo?5.25f:2.73f;
         float escala=ancho*Mathf.Pow(cerca/ancho,f);
         cam.orthographicSize=escala/(2*cam.aspect);
-        float centro=taller?(espacio*.5f+76)/alto:Mathf.Lerp(.422f,esTejo?.396f:.446f,f);
-        var punto=Vector3.Lerp(new Vector3(0,1.02f,0),esTejo?caja:mesa,f);
+        float centro=taller?(espacio*.5f+76)/alto:Mathf.Lerp(.422f,vitrina?.387f:esTejo?.396f:.446f,f);
+        var punto=Vector3.Lerp(new Vector3(0,1.02f,0),vitrina?Repisa:domino?Tablero:esTejo?caja:mesa,f);
         punto+=rot*Vector3.up*((centro-.5f)*2*cam.orthographicSize);
         cam.transform.SetPositionAndRotation(punto-rot*Vector3.forward*19,rot);
     }

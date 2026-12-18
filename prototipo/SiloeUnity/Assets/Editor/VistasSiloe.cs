@@ -35,6 +35,46 @@ public static class VistasSiloe {
         Object.DestroyImmediate(original);
         RenderTexture.active=null;
     }
+    // Reproductor de pruebas para comprobar la interfaz IMGUI sin un teléfono.
+    public static void PruebaEscritorio(){
+        var informe=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
+            scenes=new[]{"Assets/Patio.unity"},target=BuildTarget.StandaloneWindows64,
+            extraScriptingDefines=new[]{"PRUEBA_PATIO"},locationPathName="Logs/Ensayo/Patio.exe"
+        });
+        if(informe.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Compilación local de prueba");
+    }
+    public static void RevisarClub(){
+        PruebasDomino.Ejecutar();
+        PruebasVerbena.Ejecutar();
+        destino="Logs/Club";
+        Directory.CreateDirectory(destino);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var raiz=new GameObject("Mi Patio").transform;
+        var court=new Cancha(raiz);
+        var piezas=new PiezasPatio(raiz,new GameObject("Cali").transform);
+        var c=court.cam;
+        c.enabled=false;c.allowHDR=false;
+        c.backgroundColor=new Color(.31f,.104f,.30f);
+        piezas.solar.SetActive(true);
+        piezas.Aplicar(new Decoracion{flores=3});
+        court.grada.EnCancha(0,1);
+        foreach(int alto in new[]{640,854}){
+            var rt=new RenderTexture(800,alto*2,24,RenderTextureFormat.ARGB32);
+            c.targetTexture=rt;c.aspect=400f/alto;
+            foreach(var sitio in new[]{EstacionesPatio.Lugar.Patio,EstacionesPatio.Lugar.Vitrina,EstacionesPatio.Lugar.Domino,EstacionesPatio.Lugar.Tejo,EstacionesPatio.Lugar.Sapo}){
+                bool sapo=sitio==EstacionesPatio.Lugar.Sapo;
+                int f=sitio==EstacionesPatio.Lugar.Patio?0:1;
+                EstacionesPatio.Encuadrar(c,sitio,f,0,0);
+                court.grada.EnPatio(c.transform.rotation,f,sapo,false);
+                piezas.MostrarClub(true,!sapo);
+                for(int i=0;i<3;i++)piezas.Premios(i,0,0);
+                if(sitio==EstacionesPatio.Lugar.Vitrina)Foto(c,"Vacia"+alto);
+                for(int i=0;i<3;i++)piezas.Premios(i,1,1);
+                Foto(c,sitio.ToString()+alto);
+            }
+            c.targetTexture=null;rt.Release();
+        }
+    }
     // Prueba visual de los puestos de la grada sin cambiar la partida del teléfono.
     public static void RevisarTarima(){
         PruebasLiga.Ejecutar();

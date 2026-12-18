@@ -214,6 +214,10 @@ if copa:
     nombre=('EntornoTejo' if tejo else 'Copa')+('Siloe','Alameda','SanAntonio')[zona]
     destino=destino.with_name(nombre+'.bytes')
     escena,objetos=escenarios.montar(zona,objetos,rotulo,base/(nombre+'.blend'),tejo,'--solo-malla' not in sys.argv)
+if not copa and not variante:
+    # Dar espacio al adorno de la izquierda sin sacar al perro del jardín.
+    perro=next((o for o in escena.objects if o.name.startswith('Firulais') and abs(o.location.x+2.917)<.01),None)
+    if perro:perro.location.x-=.48
 dg = bpy.context.evaluated_depsgraph_get()
 sol = Vector((-.54,-.62,1)).normalized()
 rayos = [Vector(d).normalized() for d in [(-.6,-.38,1),(-.34,-.83,1),(.74,-.6,1),(.36,.71,1),(-.76,.6,1)]]
@@ -224,6 +228,9 @@ def srgb(x):
     return 255*(12.92*x if x<=.0031308 else 1.055*x**(1/2.4)-.055)
 
 for original in objetos:
+    # El dominó ocupa la ampliación. Conservar el jardín y retirar el marcador.
+    if original.parent and original.parent.name.startswith('Parcela disponible'):
+        continue
     obj = original.evaluated_get(dg)
     m = obj.to_mesh()
     inicio = len(puntos)

@@ -88,7 +88,7 @@ public sealed partial class Tejo {
     void RivalPatio(){
         var cap=CambiarRival;
         Fill(cap,new Color(.06f,.025f,.11f,.68f),23);
-        Text(new Rect(cap.x+3,cap.y,cap.width-42,cap.height),(lugar==EstacionesPatio.Lugar.Sapo?"6 ARGOLLAS":Rounds+" RONDAS")+"  •  VS. "+Nombres[Rival],Rival==10?12:14,paper);
+        Text(new Rect(cap.x+3,cap.y,cap.width-42,cap.height),(lugar==EstacionesPatio.Lugar.Sapo?"6 ARGOLLAS":lugar==EstacionesPatio.Lugar.Domino?"7 FICHAS":Rounds+" RONDAS")+"  •  VS. "+Nombres[Rival],Rival==10?12:14,paper);
         Dibujo(Arte("cambio"),Cuadro(new Vector2(cap.xMax-28,cap.center.y),23));
     }
     void Elegir(Vector2 p){

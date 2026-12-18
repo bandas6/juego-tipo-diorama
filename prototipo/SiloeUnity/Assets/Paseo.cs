@@ -5,22 +5,31 @@ public sealed partial class Tejo {
     Lugar lugar;
     int canchaLibre;
     Rect OpcionCancha(int i)=>new Rect(14+i*126,Mathf.Max(94,H*.139f),118,47);
-    float acercamiento,giroDetalle,origenGiro,hastaAviso;
+    float acercamiento,giroDetalle,origenGiro;
     bool regresando,tocandoSolar,arrastre;
     bool EnDetalle=>lugar!=Lugar.Patio;
     bool EnMovimiento=>regresando || (EnDetalle && acercamiento<1);
-    Rect AccesoJuego(bool tejo)=>new Rect(tejo?17:205,H*.708f-31,178,62);
+    Rect AccesoJuego(int i)=>new Rect(17+i*125,H*.708f-30,116,60);
     void ReiniciarPaseo(){
         Shader.SetGlobalFloat("_CarrilSapo",0);
         lugar=Lugar.Patio;
-        acercamiento=giroDetalle=hastaAviso=0;
+        acercamiento=giroDetalle=0;
         tocandoSolar=regresando=arrastre=false;
     }
     void VistaPatio(){
         var cam=court.cam;
         EstacionesPatio.Encuadrar(cam,lugar,acercamiento,orbit,giroDetalle,mode==Mode.Decorar);
+        if(mode==Mode.Decorar && seccion==1){
+            var rot=Quaternion.Euler(61,0,0);
+            float ancho=Mathf.Clamp(1700/(Tope-143),5.56f,7.35f);
+            cam.orthographicSize=ancho/(2*cam.aspect);
+            var centro=new Vector3(-1.31f,.3f,-3.15f)+rot*Vector3.up*((Tope*.5f+9-H*.5f)*ancho/400);
+            cam.transform.SetPositionAndRotation(centro-rot*Vector3.forward*19,rot);
+        }
         piezas.solar.SetActive(true);
-        fondoPatio.layer=EstacionesPatio.Capa;
+        piezas.MostrarClub(!EnCopaSapo,lugar!=Lugar.Sapo);
+        for(int i=0;i<3;i++)piezas.Premios(i,liga.Copas(i),ligaSapo.Copas(i));
+        fondoPatio.layer=lugar==Lugar.Vitrina?EstacionesPatio.Exhibicion:EstacionesPatio.Capa;
         fondoPatio.SetActive(true);
         float h=cam.orthographicSize;
         fondoPatio.transform.localScale=new Vector3(h*cam.aspect,h,1);
@@ -34,13 +43,10 @@ public sealed partial class Tejo {
     }
     void Visitar(Lugar destino){
         tocandoSolar=false;
-        if(destino==Lugar.Ampliacion){
-            hastaAviso=Time.time+2.1f;
-            return;
-        }
         if(destino==Lugar.Patio && !EnDetalle)return;
         regresando=destino==Lugar.Patio;
         if(!regresando)lugar=destino;
+        if(destino==Lugar.Vitrina)SugerirCopa();
         Application.targetFrameRate=30;
     }
     void AccionPatio(Vector2 p,bool down,bool held,bool up){
@@ -70,6 +76,7 @@ public sealed partial class Tejo {
                 return;
             }
             if(!EnDetalle){
+                if(EntradaCopas.Contains(p)){Visitar(Lugar.Vitrina);return;}
                 if(DecorarPatio.Contains(p)){AbrirTaller(false);return;}
                 if(Ficha.Contains(p)){
                     fichaVista=jugador;
@@ -79,9 +86,11 @@ public sealed partial class Tejo {
                     cambio=Time.time;
                     return;
                 }
-                if(AccesoJuego(true).Contains(p)){Visitar(Lugar.Tejo);return;}
-                if(AccesoJuego(false).Contains(p)){Visitar(Lugar.Sapo);return;}
+                if(AccesoJuego(0).Contains(p)){Visitar(Lugar.Tejo);return;}
+                if(AccesoJuego(1).Contains(p)){Visitar(Lugar.Sapo);return;}
+                if(AccesoJuego(2).Contains(p)){Visitar(Lugar.Domino);return;}
             }else{
+                if(lugar==Lugar.Vitrina){TocarColeccion(p);return;}
                 if(lugar==Lugar.Sapo && ElegirOpcionSapo(p))return;
                 if(lugar==Lugar.Tejo){
                     for(int i=0;i<3;i++){
@@ -91,7 +100,9 @@ public sealed partial class Tejo {
                     }
                 }
                 if(PlayButton.Contains(p)){
-                    if(lugar==Lugar.Sapo)JugarSapo();else Play();
+                    if(lugar==Lugar.Sapo)JugarSapo();
+                    else if(lugar==Lugar.Domino)JugarDomino();
+                    else Play();
                     return;
                 }
                 if(CambiarRival.Contains(p)){SiguienteRival();VistaPatio();return;}
@@ -114,13 +125,12 @@ public sealed partial class Tejo {
         var rayo=court.cam.ViewportPointToRay(new Vector3(p.x/400,1-p.y/H,0));
         Visitar(EstacionesPatio.Tocar(rayo));
     }
-    void OpcionJuego(bool tejo){
-        var r=AccesoJuego(tejo);
-        Card(r,tejo?gold:jade,14);
-        Color c=tejo?ink:paper;
-        Text(new Rect(r.x,r.y+3,r.width-23,33),tejo?"TEJO":"SAPO",22,c);
-        Text(new Rect(r.x,r.y+33,r.width-23,24),"DUELO LIBRE",12,c);
-        Punta(new Vector2(r.xMax-22,r.center.y),true);
+    void OpcionJuego(int i){
+        var r=AccesoJuego(i);
+        Card(r,i==0?gold:i==1?jade:uva,14);
+        Color c=i==0?ink:paper;
+        Text(new Rect(r.x,r.y+3,r.width,33),i==0?"TEJO":i==1?"SAPO":"DOMINÓ",20,c);
+        Text(new Rect(r.x,r.y+33,r.width,22),"DUELO LIBRE",12,c);
     }
     void Inicio(){
         if(!EnDetalle){
@@ -128,9 +138,9 @@ public sealed partial class Tejo {
             InsigniaTorneo();
             IconoRocola();
             Title("MI PATIO",H*.12f,34,gold);
-            Title(Time.time<hastaAviso?"ESPACIO PARA AMPLIAR":"TOCA UN JUEGO",H*.174f,15,paper);
-            OpcionJuego(true);
-            OpcionJuego(false);
+            Title("TOCA UN JUEGO",H*.174f,15,paper);
+            for(int i=0;i<3;i++)OpcionJuego(i);
+            AccesoColeccion();
             EntradaTaller();
             PerfilPatio();
             return;
@@ -139,14 +149,16 @@ public sealed partial class Tejo {
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         if(EnMovimiento)return;
         IconoRocola();
+        if(lugar==Lugar.Vitrina){MostrarColeccion();return;}
         bool tejo=lugar==Lugar.Tejo;
         Card(Centrar(52,184,60),ink,16);
-        Text(Centrar(40,177,28),tejo?"TEJO":"SAPO",22,gold);
+        Text(Centrar(40,177,28),tejo?"TEJO":lugar==Lugar.Domino?"DOMINÓ":"SAPO",22,gold);
         Text(Centrar(67,177,19),"DUELO LIBRE",12,paper);
         if(tejo){
             for(int i=0;i<3;i++)Button(OpcionCancha(i),barrios[i],canchaLibre==i?gold:ink,i==2?12:15);
             Title("JUGARÁS EN "+barrios[canchaLibre],H*.733f,16,paper);
         }
+        else if(lugar==Lugar.Domino)ReglasDomino();
         else OpcionesSapo();
         Rotulo("jugar",PlayButton.center.y+2,350);
         RivalPatio();

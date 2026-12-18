@@ -16,7 +16,7 @@ En **Cali → Tejo → San Antonio**, toca **Ver ruta** para revisar los cinco d
 
 Meli prefiere las mechas bajas, Toto alterna el bocín y la moñona, doña Luz busca el lado opuesto, Beto protege su ventaja y Vicky arriesga en el cierre. Cada victoria de torneo habilita al rival en ambos juegos. Si compites con uno de ellos, un suplente de Alameda ocupa su puesto. Las rondas completas y el historial de cada pareja se guardan por barrio.
 
-Completa los cinco duelos para guardar la guirnalda **Cinco estrellas**. Pruébala en **Mi Patio → Decorar mi patio → Luces → Estrellas**. Sustituye a los faroles y se puede combinar con las canastas o los girasoles. Durante una prueba sin desbloquear el premio, guardar conserva la iluminación anterior.
+Completa los cinco duelos para guardar la guirnalda **Cinco estrellas**. Pruébala en **Mi Patio → Decorar → Luces → Estrellas**. Sustituye a los faroles y se puede combinar con las canastas o los girasoles. Durante una prueba sin desbloquear el premio, guardar conserva la iluminación anterior.
 
 [Cinco rivales](capturas/mirador/Elenco-Unity.jpg) · [Tarima en movimiento](capturas/mirador/Tarima-Unity.mp4) · [Premio en el patio y la cancha](capturas/mirador/Estrellas-Unity.jpg) · [Modelos y fuentes](../../arte/krita/grada/Mirador.md)
 
@@ -30,7 +30,7 @@ Vence a cada rival de Alameda en tejo o en sapo para sumarlo al selector de ambo
 
 Gana la copa de Siloé con cualquier personaje y toca la plaza de **Alameda** en Cali. Las copas anteriores también cuentan. **Ver ruta** muestra los cinco rivales del barrio seleccionado. Puedes volver a Siloé sin perder las rondas completas de Alameda. La copa de tejo de Alameda abre San Antonio para todo el perfil.
 
-La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **Mi Patio → Decorar mi patio → Frutas** puedes probarlas y elegir su posición en **Lados**.
+La copa de Alameda permite reemplazar los girasoles por canastas de fruta. En **Mi Patio → Decorar → Frutas** puedes probarlas y elegir su posición en **Mover**.
 
 [Prueba en Android](capturas/alameda/Alameda.jpg) · [Pruebas de dificultad y progreso](../../docs/REY-DE-SILOE.md) · [El Coste, El Tureño y Javier el Paisa](capturas/alameda/Invitados.png)
 
@@ -54,7 +54,23 @@ Cada duelo tiene dos rondas y cada final tiene tres. Cada ronda incluye seis arg
 
 [Recorrido en el 2201117TL](capturas/patio-d/Recorrido.mp4) · [Capturas de las tres vistas](capturas/patio-d/Patio-D.jpg) · [Escena de Blender y exportador](../../arte/blender/mi-patio/README.md)
 
-En **Cali → Mi Patio**, pulsa la caja, el carril o la mesa de sapo para acercarte. También hay dos botones debajo del diorama. Deslizar gira la cámara. La flecha y el botón Atrás de Android recuperan el ángulo general. El signo más señala una ampliación futura.
+En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa de dominó para acercarte. Los tres botones debajo del diorama también abren los juegos. Deslizar gira la cámara. La flecha y el botón Atrás de Android recuperan el ángulo general.
+
+[Mi Patio en Unity](capturas/club/Mi-Patio-Unity.jpg) · [Dominó en una pantalla corta](capturas/club/Domino-Unity.jpg)
+
+Las dos tiras son capturas del reproductor de pruebas de Unity en Windows. Muestran distintos estados. La vitrina llena usa un perfil temporal de prueba. El teléfono conserva sus propios premios.
+
+### Dominó libre
+
+Desde **Mi Patio → Dominó** puedes cambiar el rival y empezar una mano. Usamos reglas de casa. Hay 28 fichas del doble seis, siete para cada participante y catorce en el pozo. Abres tú y la salida se alterna en las revanchas. Toca una ficha clara y luego el extremo dorado donde quieres pegarla. Si tienes más de siete fichas, usa las flechas de abajo para recorrer tu mano.
+
+Cuando no hay jugada, roba una ficha y sigue robando mientras haga falta. Si el pozo está vacío, pasa. Sale quien se queda sin fichas. Dos pases seguidos cierran la partida y gana quien tenga menos puntos en la mano. Un empate en puntos al cierre da empate. El rival decide con su mano y los extremos visibles. El dominó es libre y al salir al patio se descarta la mano en curso.
+
+### La vitrina
+
+Toca **Vitrina** para ver tejo arriba y sapo abajo. Cada columna corresponde a un barrio. Las repeticiones suman en el contador del premio. La primera copa de cada barrio, en cualquiera de los dos juegos, pone un banderín en el techo. El taller y los objetos de premio de tejo conservan sus requisitos originales.
+
+Elige un puesto para ver las victorias de tu personaje y entrar en la ruta. Si falta una copa previa, el botón conduce al primer barrio pendiente de ese mismo juego.
 
 **Tejo** y **Sapo** permiten elegir rival y jugar un duelo libre. El selector de personaje confirma la elección y vuelve al patio. Para cambiar el toldo y las piezas decorativas, abre el taller desde la vista general.
 
@@ -89,9 +105,9 @@ En pausa se puede ajustar la rocola, continuar o volver al patio. La guía se pu
 
 [Capturas del taller, Cali y un duelo libre en el 2201117TL](capturas/mi-patio/Mi-Patio.jpg)
 
-1. En Cali, toca **Mi Patio** y **Decorar mi patio**. Desliza el dedo sobre la cancha para girarla.
-2. Escoge el color del toldo y dónde poner las materas. En **Luces** puedes probar los faroles antes de ganar la primera copa de Siloé. Si ya ganaste una, también puedes instalarlos desde **Mis copas**.
-3. Toca **Ver desde la raya** para mirar la cancha desde el punto de lanzamiento. Toca la pantalla para volver. **Deshacer** recupera el diseño guardado y la flecha sale sin guardar.
+1. En Cali, toca **Mi Patio** y **Decorar**. Desliza el dedo sobre la cancha para girarla.
+2. Escoge el color del toldo. En **Mover**, toca un signo más o arrastra una matera o canasta. Hay tres posiciones por lado y cabe un adorno en cada lado. En **Luces** puedes probar los faroles antes de ganar la primera copa de Siloé. Si ya ganaste una, también puedes instalarlos desde **Mis copas**.
+3. Toca **Ver desde la raya** para mirar la cancha desde el punto de lanzamiento. Toca la pantalla para volver. **Deshacer** revierte el último cambio y la flecha sale sin guardar.
 4. **Guardar patio** aplica el diseño a la casita de Cali y al duelo libre de cualquier personaje. Si estás probando un premio bloqueado, **Guardar sin faroles** conserva el toldo y las materas. El torneo se juega en la cancha original del barrio.
 
 ### Patio y partida rápida

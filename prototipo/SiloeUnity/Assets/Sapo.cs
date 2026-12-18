@@ -55,6 +55,7 @@ public sealed partial class Tejo {
         CarrilSapo.Colorear(carril,EnCopaSapo?zona:-1);
         mesaSapo.gameObject.SetActive(true);
         Shader.SetGlobalFloat("_CarrilSapo",1);
+        piezas.MostrarClub(false,false);
         mode=Mode.Sapo;
         giroDetalle=0;
         sonido.Reiniciar(false,tipoMesa==MesaSapo.Alameda?1:tipoMesa==MesaSapo.Doble?2:0);
