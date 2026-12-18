@@ -61,6 +61,7 @@ public sealed partial class Tejo {
         var mesa=EnVisita?LugarVisita:!EnDetalle && (mode==Mode.Patio || mode==Mode.NegocioPatio || mode==Mode.Decorar)?MesaDeCasa:lugar;
         SalonVisible(mesa==Lugar.Billar);
         MostrarParques(mesa==Lugar.Parques);
+        AnimarMesa(0);
         for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:Ganadas(i),EnVisita?0:Ganadas(i+3),estante);
         fondoPatio.layer=EnTerraza?EstacionesPatio.Anexos:lugar==Lugar.Vitrina?EstacionesPatio.Exhibicion:EstacionesPatio.Capa;
         fondoPatio.SetActive(true);

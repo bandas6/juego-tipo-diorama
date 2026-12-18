@@ -369,8 +369,7 @@ public sealed partial class Tejo : MonoBehaviour {
             court.grada.AnimarClientes(court.cam.transform.rotation,Time.deltaTime,pulso);
             if(lugar==EstacionesPatio.Lugar.Jugos && !regresando && !CamaraEstable)
                 piezas.ArrimarVaso(Mathf.Clamp01((servirHasta-relojBarrio)*3));
-            if(!EnDetalle && mode==Mode.Patio && Local.reputacion>=2 && !CamaraEstable && salon!=null && salon.Visible)
-                salon.Exhibicion(Time.deltaTime);
+            AnimarMesa(Time.deltaTime);
             return;
         }
         court.ambiente.Actualizar(Time.deltaTime);

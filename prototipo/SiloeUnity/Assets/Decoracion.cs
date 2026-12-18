@@ -71,6 +71,9 @@ public sealed class PiezasPatio {
         vaso.transform.localPosition=new Vector3(-.22f*t,.884f+.08f*t*(1-t),.14f*t);
     }
     readonly Material materialPatio;
+    static readonly int Peones=Shader.PropertyToID("_Peones"),Fijar=Shader.PropertyToID("_FijarCadena");
+    public void MoverPeones(Vector4[] pasos)=>materialPatio.SetVectorArray(Peones,pasos);
+    public void Cadena(bool animar)=>materialPatio.SetFloat(Fijar,animar?0:1);
     readonly MeshFilter aviso;
     readonly Mesh[] letreros=new Mesh[Negocio.Nombres.Length];
     public void CambiarAviso(int id,bool visible){

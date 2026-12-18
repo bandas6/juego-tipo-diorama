@@ -48,7 +48,7 @@ public sealed partial class Tejo {
         cam.cullingMask=1<<25;
         cam.transform.SetPositionAndRotation(EstacionesPatio.Tablero+Vector3.up*4+Vector3.forward*((MedioParques-H/2)*metros),Quaternion.Euler(90,0,0));
     }
-    Vector2 SitioParques(int j,int ficha,int avance){
+    static Vector2 CasillaParques(int j,int ficha,int avance){
         Vector2 punto;
         if(avance<0)punto=new Vector2(1+ficha*2,2);
         else if(avance>=Parques.Vuelta)punto=new Vector2(avance-Parques.Vuelta+1,6);
@@ -58,7 +58,10 @@ public sealed partial class Tejo {
             for(int i=0;i<indice/11;i++)punto=new Vector2(12-punto.y,punto.x);
         }
         if(j==1)punto=new Vector2(12,12)-punto;
-        return new Vector2(200,MedioParques)+(punto-new Vector2(6,6))*Celda;
+        return punto;
+    }
+    Vector2 SitioParques(int j,int ficha,int avance){
+        return new Vector2(200,MedioParques)+(CasillaParques(j,ficha,avance)-new Vector2(6,6))*Celda;
     }
     void ReglasParques(){
         Button(EntrenarBillar,"ENSAYAR UN TURNO",jade,15);

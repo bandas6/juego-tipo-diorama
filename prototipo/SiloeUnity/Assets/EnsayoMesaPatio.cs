@@ -4,6 +4,58 @@ using UnityEngine;
 using Lugar=EstacionesPatio.Lugar;
 
 public sealed partial class Tejo {
+    IEnumerator EnsayoPeones(){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Exhibición de parqués · "+caso);}
+        var perfil=JsonUtility.ToJson(liga);
+        var partida=parques;
+        var mesa=new Parques(1);
+        float t=.83f;
+        int pasos=0;
+        void Comparar(){
+            for(int i=0;i<4;i++){
+                int j=i/2,f=i%2;
+                var salto=RondaPeones.Desplazar(i,t);
+                Vector2 a=SitioParques(j,f,f==0?0:-1);
+                Vector2 b=SitioParques(j,f,mesa.Avance(j,f));
+                var fin=a+new Vector2(salto.x,-salto.z)*(Celda*13/1.26f);
+                Ver((b-fin).sqrMagnitude<.001f && Mathf.Abs(salto.y)<.0001f,"Centro de la casilla "+i+" a "+t);
+            }
+        }
+        Comparar();
+        foreach(var tiro in RondaPeones.tiradas){
+            Ver(mesa.Turno==tiro.jugador && mesa.Lanzar(tiro.a,tiro.b),"Dados y turno");
+            if(mesa.Salieron){t+=.47f;Comparar();}
+            for(int d=0;d<2;d++){
+                Ver(mesa.Mover(d,d==0?tiro.primera:tiro.segunda),"Movimiento legal");
+                t+=mesa.Dado(d)*.23f+.12f;
+                pasos+=mesa.Dado(d);
+                Comparar();
+            }
+            t+=.42f;
+        }
+        Ver(pasos==40 && t<RondaPeones.Duracion,"Recorrido de las dos parejas");
+        for(int i=0;i<4;i++)Ver(RondaPeones.Desplazar(i,RondaPeones.Duracion)==Vector3.zero,"Recoger");
+        int ayudas=preferenciasVista;
+        preferenciasVista&=~1;
+        for(int i=0;i<3;i++){
+            relojMesa=i==0?0:i==1?7.55f:14.96f;
+            yield return Captura("ExhibicionPeones"+i);
+            if(i==2)for(int k=0;k<4;k++)Ver(desplazamientos[k].sqrMagnitude>.001f,"Peón en movimiento "+k);
+        }
+        float instante=relojMesa;
+        paused=true;AnimarMesa(.05f);paused=false;
+        Ver(relojMesa==instante,"Pausa");
+        preferenciasVista|=1;AnimarMesa(.05f);
+        Ver(relojMesa==0 && !cadenaActiva,"Reducción de movimiento");
+        for(int i=0;i<4;i++)Ver(desplazamientos[i]==Vector4.zero,"Posición fija");
+        preferenciasVista=ayudas;
+        AnimarMesa(.05f);
+        long inicio=System.GC.GetAllocatedBytesForCurrentThread();
+        for(int i=0;i<720;i++)AnimarMesa(.05f);
+        long bytes=System.GC.GetAllocatedBytesForCurrentThread()-inicio;
+        Ver(partida==parques && perfil==JsonUtility.ToJson(liga),"Partida y perfil intactos");
+        Debug.Log("Peones OK · 40 pasos, dos salidas, pausa, cámara fija y "+bytes+" bytes en 720 cuadros");
+    }
     IEnumerator EnsayoMesaPatio(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Mesa de casa · "+caso);}
         void Tocar(Rect r)=>AccionPatio(r.center,true,true,false);
@@ -37,6 +89,7 @@ public sealed partial class Tejo {
             orbit=0;
             Tocar(DecorarPatio);Editar(Pestana(4));Editar(Variante(m));Visible(m);
             yield return Captura("TallerMesa"+m);
+            Ver(!cadenaActiva && relojMesa==0,"Taller sin exhibición");
             Editar(VerTiro);
             Ver(verPatioTaller && !vistaTiro && Local.mesa!=m,"panorámica sin guardar");Visible(m);
             Editar(GuardarPatio);
@@ -53,6 +106,7 @@ public sealed partial class Tejo {
                 while(EnMovimiento)yield return null;
                 Visible(m);
                 if(giro==0){
+                    if(m==2)yield return EnsayoPeones();
                     Tocar(PlayButton);
                     Ver(mode==modos[m],"partida desde el tablero");
                     yield return null;

@@ -972,6 +972,7 @@ public sealed partial class Tejo {
         Ver(cercaVisita,"Tocar el juego en el patio girado");
         for(int i=0;i<90 && zoomVisita<1;i++)yield return null;
         Ver(zoomVisita==1 && court.cam.orthographicSize<general,"Detalle");
+        Ver(!cadenaActiva && relojMesa==0,"Invitación sin exhibición");
         yield return Captura("VisitaDetalle"+juego);
         Girar();
         Ver(giroJuegoVisita>0 && orbit==vista.orbit,"Giro de detalle");

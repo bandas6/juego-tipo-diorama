@@ -59,7 +59,15 @@ for q,color in [(0,colores[0]),(2,colores[2])]:
         for z,h,r,s,c in [(0,.012,.042,.041,tinta),(.012,.017,.039,.032,color),(.029,.042,.03,.017,color),(.071,.021,.018,.03,marfil),(.092,.021,.03,.019,color)]:
             tubo(p+z*Z,p+(z+h)*Z,r,s,c,12)
 pieza('PeonesParques')
-exportar('TableroParques','PeonesParques')
+# Un solo dibujo para las dos parejas. Guardar la identidad de cada peón
+# en el mismo canal que usan las fichas de dominó.
+def peon(p):
+    return 41 + (2 if p.x > 0 else 0) + (1 if abs(p.y) > 2.5*paso else 0)
+marcas={'PeonesParques':peon}
+if '--solo-peones' in sys.argv:
+    exportar('PeonesParques',marcas=marcas)
+else:
+    exportar('TableroParques','PeonesParques',marcas=marcas)
 for area in bpy.context.screen.areas:
     if area.type=='VIEW_3D':
         view=area.spaces.active
@@ -67,4 +75,5 @@ for area in bpy.context.screen.areas:
         view.shading.color_type='VERTEX'
         view.region_3d.view_location=(0,0,.93)
         view.region_3d.view_distance=1.6
-bpy.ops.wm.save_as_mainfile(filepath=str(base/'Parques.blend'),compress=True)
+if '--solo-peones' not in sys.argv:
+    bpy.ops.wm.save_as_mainfile(filepath=str(base/'Parques.blend'),compress=True)

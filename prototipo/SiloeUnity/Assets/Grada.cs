@@ -523,7 +523,7 @@ public sealed class Grada {
         if(copa)pasos+=new Vector4(0,.29f*(1-cerca),.04f*(1-cerca),-3.6f);
         // En la visita el plano más ancho y el giro dejan entrar a los vecinos
         // por los dos bordes. Apartar cada cuerpo y su sombra en el mismo paso.
-        if(visita && sapo)pasos=new Vector4(0,-1.76f,1.64f,-1.12f)*cerca;
+        if(visita && sapo)pasos=new Vector4(0,-1.76f,1.82f,-1.12f)*cerca;
         Shader.SetGlobalVector(PasoPatio,pasos);
         for(int i=0;i<4;i++){
             var p=PosicionPatio(i,pasos);

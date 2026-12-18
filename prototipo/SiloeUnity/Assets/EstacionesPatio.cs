@@ -62,7 +62,7 @@ public static class EstacionesPatio {
         if(visita){
             if(sitio==Lugar.Billar)cerca=3.88f;
             if(sitio==Lugar.Domino)cerca=3.17f;
-            if(sitio==Lugar.Sapo)cerca=3.30f;
+            if(sitio==Lugar.Sapo)cerca=3.30f+.018f*Mathf.Abs(giroDetalle)*Mathf.InverseLerp(740,640,alto);
             if(sitio==Lugar.Parques)cerca=2.87f;
         }
         float escala=ancho*Mathf.Pow(cerca/ancho,f);

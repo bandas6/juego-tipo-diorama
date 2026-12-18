@@ -9,7 +9,8 @@ Shader "Tejo/Barrio" {
    #pragma target 3.0
    #include "UnityCG.cginc"
    float4 _ColorToldo, _PasoPatio, _HoraPatio;
-   float _CarrilSapo, _MesaAlterna, _TiempoBarrio;
+   float _CarrilSapo, _MesaAlterna, _TiempoBarrio, _FijarCadena;
+   float4 _Peones[4];
    struct entrada { float4 p:POSITION; float4 c:COLOR; };
    struct salida { float4 pos:SV_POSITION; half3 c:COLOR; };
    salida vert(entrada v) {
@@ -54,9 +55,10 @@ Shader "Tejo/Barrio" {
           luz=1.+.11*sin(p.x*1.4+_TiempoBarrio);
       }
       if(id==39)p.x+=.064*sin(_TiempoBarrio*2.15+p.z*1.4);
+      if(id>=41 && id<=44)p+=_Peones[clamp(id-41,0,3)].xyz;
       if(id>=30 && id<=34){
           float n=id-30;
-          float fase=fmod(_TiempoBarrio,12.0);
+          float fase=_FijarCadena>.5?9.:fmod(_TiempoBarrio,12.0);
           float entrada=smoothstep(0.,.41,fase-n*1.83);
           float recoger=smoothstep(11.1,11.72,fase);
           p.x+=(1.-entrada)*.38*(fmod(n,2.)<1.?-1.:1.);
