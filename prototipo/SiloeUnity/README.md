@@ -118,6 +118,10 @@ Las dos tiras son capturas del reproductor de pruebas de Unity en Windows. Muest
 
 La bienvenida muestra el símbolo de la tienda y el tejo sobre Cali. Toca la pantalla para omitirla. El nombre **Juegos de Casa** sigue siendo provisional. La primera vez que abras tejo, sapo o dominó puedes hacer una práctica sin puntaje, saltarla o repetirla desde la rocola en **Ajustes y práctica**. En el ejercicio de lanzamiento empieza en el círculo y suelta cerca del 68 % en tejo o del 65 % en sapo. El ejercicio de dominó consiste en emparejar los puntos de una ficha.
 
+En **Ajustes y práctica** también puedes ensayar las dos mesas nuevas y volver al mismo menú con **Saltar**. En billar toca el aro, ajusta la fuerza al 91 % y golpea con la blanca. En parqués los dados de práctica dan dos treses para liberar la ficha 2. Elige un dado y usa ambos en esa ficha hasta llegar a la estrella. En las partidas los dados se lanzan al azar. Los dos ejercicios se pueden abrir desde la propia mesa y repetir sin gastar turnos ni ganar premios.
+
+[Prácticas de mesa en el reproductor de Unity](capturas/club/Escuela-Unity.jpg)
+
 En Android, **Ahorro**, **Normal** y **Nítido** limitan el ancho de imagen a 540, 720 y 900 píxeles respectivamente, dentro de la resolución disponible. El ancho predeterminado sigue en 720. Los controles mantienen sus proporciones.
 
 El progreso de las ligas se guarda en el almacenamiento de la aplicación. Se conserva una copia de los últimos datos y una generación anterior para recuperarse de archivos de perfil ilegibles. Si se puede leer la copia, el juego la usa al arrancar. La recuperación se indica en los ajustes. Estas copias comparten dispositivo y almacenamiento con el perfil, y se pierden al borrar los datos de la aplicación o desinstalarla. Los ajustes y la decoración se conservan por separado.

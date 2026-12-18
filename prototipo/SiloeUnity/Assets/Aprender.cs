@@ -31,7 +31,46 @@ public sealed partial class Tejo {
     }
     Rect FinPractica=>Centrar(H-55,342,58);
     Rect Calidad(int i)=>new Rect(16+i*124,H*.274f,118,50);
-    Rect Clase(int i)=>Centrar(H*.506f+i*61,332,50);
+    Rect Clase(int i)=>i==2?Centrar(H*.526f+61,350,50):
+        new Rect(i==0 || i==3?25:204,H*.526f+(i>2?122:0)-25,171,50);
+    Rect SalirEnsayo=>new Rect(12,16,86,51);
+    bool volverAjustes,eraCiudad,compartidoPrevio;
+    string RegresoEnsayo=>volverAjustes?"VOLVER A AJUSTES":"MI PATIO";
+    void PracticarMesa(int juego,bool desdeAjustes){
+        volverAjustes=desdeAjustes;
+        eraCiudad=mode==Mode.Ciudad;
+        compartidoPrevio=mismoCelular;
+        mismoCelular=entregar=ajustes=paused=false;
+        if(eraCiudad)ciudad.Ocultar();
+        piezas.solar.SetActive(true);
+        SalonVisible(juego==3);
+        MostrarParques(juego==4);
+        if(juego==3)JugarBillar(true);
+        else JugarParques(true);
+    }
+    void FinEnsayo(){
+        leccionBillar=leccionParques=false;
+        if(!volverAjustes){Patio();return;}
+        volverAjustes=false;
+        mismoCelular=compartidoPrevio;
+        if(eraCiudad){
+            mode=Mode.Ciudad;
+            AbrirCiudad();
+        }else{
+            mode=Mode.Patio;
+            sonido.Reiniciar(true);
+            VistaPatio();
+            Application.targetFrameRate=20;
+        }
+        ajustes=paused=true;
+        sonido.Pausar(true);
+    }
+    void TituloEnsayo(string juego,string detalle){
+        Button(SalirEnsayo,"SALTAR",uva,14);
+        Card(new Rect(106,16,282,51),ink,13);
+        Text(new Rect(106,16,282,27),"PRÁCTICA • "+juego,15,gold);
+        Text(new Rect(106,40,282,25),detalle,12,paper);
+    }
     Rect Ejemplo(int i)=>new Rect(65+i*144,H*.53f,126,122);
     Rect GestoPractica=>Centrar(H*.46f,280,84);
     float MetaPractica=>leccion==0?.68f:.65f;
@@ -60,10 +99,10 @@ public sealed partial class Tejo {
         Title("DETALLE GRÁFICO",H*.222f,16,paper);
         for(int i=0;i<3;i++){
             Button(Calidad(i),calidades[i],i==calidad?gold:uva,15);
-            Button(Clase(i),"PRACTICAR "+Negocio.Juegos[i],jade,16);
         }
+        for(int i=0;i<5;i++)Button(Clase(i),Negocio.Juegos[i],jade,16);
         Text(Centrar(H*.274f+66,370,30),"Ancho máximo de imagen • "+anchos[calidad]+" px",13,paper);
-        Title("APRENDE A JUGAR",H*.430f,15,gold);
+        Title("APRENDE A JUGAR",H*.445f,15,gold);
         Title(Respaldo.Recuperado?"PROGRESO RECUPERADO":"GUARDADO LOCAL AUTOMÁTICO",H*.803f,13,paper);
         Button(FinPractica,"VOLVER A LA ROCOLA",gold,17);
     }
@@ -80,7 +119,11 @@ public sealed partial class Tejo {
                 AplicarCalidad();
                 return;
             }
-            if(Clase(i).Contains(p)){Ensenar(i,true);return;}
+        }
+        for(int i=0;i<5;i++){
+            if(!Clase(i).Contains(p))continue;
+            if(i<3)Ensenar(i,true);else PracticarMesa(i,true);
+            return;
         }
     }
     void Ensenar(int juego,bool repetir=false){

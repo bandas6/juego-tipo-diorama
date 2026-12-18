@@ -222,6 +222,14 @@ public sealed partial class Tejo {
         for(int local=1;local>=0;local--){
             AccionPatio(AccesoJuego(4).center,true,true,false);
             while(EnMovimiento)yield return null;
+            if(local==1){
+                AccionPatio(EntrenarBillar.center,true,true,false);
+                Ver(mode==Mode.Parques && leccionParques,"Entrar al ensayo desde la mesa");
+                AccionParques(SalirEnsayo.center,true);
+                Ver(mode==Mode.Patio && !EnDetalle,"Salir del ensayo");
+                AccionPatio(AccesoJuego(4).center,true,true,false);
+                while(EnMovimiento)yield return null;
+            }
             Ver(lugar==EstacionesPatio.Lugar.Parques && placaParques.activeInHierarchy && !piezas.muestra.activeInHierarchy,"Mueble de parqués");
             if(local==1)AccionPatio(ElegirDos.center,true,true,false);
             if(local==1)yield return Captura("MesaParques");
@@ -433,12 +441,60 @@ public sealed partial class Tejo {
         Ver(!retoMesa && mode==Mode.Patio && JsonUtility.ToJson(liga)==original && estilo.Equals(decorado),"Perfil intacto tras dos partidas");
         Debug.Log("Visitas OK · teclado, salida, aceptación, mismo reparto y marca sin pagar premios");
     }
+    IEnumerator EnsayoClases(){
+        void Ver(bool ok,string msg){if(!ok)throw new System.Exception("Práctica · "+msg);}
+        void Billar(Vector2 p){AccionBillar(p,true,true,false);AccionBillar(p,false,false,true);}
+        void Casilla(Rect r)=>AccionParques(r.center,true);
+        var original=JsonUtility.ToJson(liga);
+        bool desdeMapa=mode==Mode.Ciudad;
+        var origen=mode;
+        paused=ajustes=true;
+        sonido.Pausar(true);
+        AccionPreferencias(Clase(3).center,true);
+        Ver(mode==Mode.Billar && !paused && leccionBillar && volverAjustes,"Entrar al billar");
+        if(desdeMapa){
+            Billar(BlancoLeccion);
+            Billar(new Vector2(32+336*.91f,BarraBillar.center.y));
+            yield return Captura("ClaseBillar");
+            Billar(BotonBillar.center);
+            for(int k=0;k<360 && faseBillar!=FaseBillar.Final;k++)ResolverBillar(.04f);
+            Ver(faseBillar==FaseBillar.Final && points[0]==1,"Tres bandas");
+            AccionBillar(BackButton.center,true,true,false);
+        }else AccionBillar(SalirEnsayo.center,true,true,false);
+        Ver(mode==origen && ajustes && paused,"Regreso de billar");
+        AccionPreferencias(Clase(4).center,true);
+        Ver(leccionParques && mode==Mode.Parques && !paused,"Abrir práctica de parqués");
+        if(desdeMapa)Casilla(SalirEnsayo);
+        else{
+            Casilla(LanzarDados);AnimarParques(1);AnimarParques(1);
+            Ver(parques.Salieron && parques.Pares && parques.Turno==0,"Pares y liberación");
+            Casilla(FichaParques(1));
+            Ver(parques.Usados==0,"Elegir primero el dado");
+            yield return Captura("ClaseDados");
+            Casilla(DadoParques(1));Casilla(FichaParques(0));
+            Ver(parques.Usados==0,"Pedir segunda ficha");
+            Casilla(FichaParques(1));AnimarParques(1);
+            Ver(parques.Avance(0,1)==3 && dadoActivo==0,"Alternar dados");
+            yield return Captura("ClasePasos");
+            Casilla(FichaParques(1));AnimarParques(1);
+            Ver(cierreParques && Parques.Seguro(Parques.Casilla(0,parques.Avance(0,1))),"Llegar a un seguro");
+            yield return Captura("ClaseSeguro");
+            Casilla(PlayButton);
+            Ver(leccionParques && parques.Tiradas==0 && !cierreParques,"Repetir práctica");
+            Casilla(SalirEnsayo);
+        }
+        Ver(mode==origen && ajustes && paused && original==JsonUtility.ToJson(liga),"Regreso sin premios");
+        ajustes=paused=false;
+        sonido.Pausar(false);
+        Debug.Log("Prácticas de mesa OK · vuelta a "+origen+" sin cambiar perfil");
+    }
     IEnumerator Ensayo(){
         void Exigir(bool ok,string msg){if(!ok)throw new System.Exception(msg);}
         bienvenida=1;
         yield return Captura("Entrada");
         bienvenida=0;
         yield return EnsayoPasaporte();
+        yield return EnsayoClases();
         ciudad.Ocultar();
         Patio();
         yield return Captura("Local");
@@ -467,6 +523,7 @@ public sealed partial class Tejo {
             AccionPractica(FinPractica.center,true,true,false);
             Exigir(leccion<0,"Volver de práctica");
         }
+        yield return EnsayoClases();
         ajustes=false;
         var viejoNegocio=liga.negocio;
         liga.negocio=new Negocio{monedas=310,reputacion=28};

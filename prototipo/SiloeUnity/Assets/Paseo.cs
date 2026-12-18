@@ -109,7 +109,9 @@ public sealed partial class Tejo {
             }else{
                 if(lugar==Lugar.Vitrina){TocarColeccion(p);return;}
                 if(lugar==Lugar.Domino && ElegirDomino(p))return;
-                if(lugar==Lugar.Billar && EntrenarBillar.Contains(p)){JugarBillar(true);return;}
+                if((lugar==Lugar.Billar || lugar==Lugar.Parques) && EntrenarBillar.Contains(p)){
+                    PracticarMesa(lugar==Lugar.Billar?3:4,false);return;
+                }
                 if(lugar==Lugar.Sapo && ElegirOpcionSapo(p))return;
                 if(lugar==Lugar.Tejo){
                     for(int i=0;i<3;i++){

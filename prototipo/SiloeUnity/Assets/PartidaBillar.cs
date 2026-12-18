@@ -117,6 +117,9 @@ public sealed partial class Tejo {
     }
     void AccionBillar(Vector2 p,bool down,bool held,bool up){
         bool fin=faseBillar==FaseBillar.Final;
+        if(leccionBillar && (Input.GetKeyDown(KeyCode.Escape) || down && SalirEnsayo.Contains(p))){
+            FinEnsayo();return;
+        }
         if(Input.GetKeyDown(KeyCode.Escape) || down && PausaMesa.Contains(p)){
             if(fin){Patio();return;}
             indicando=potenciaBillar=false;ajusteBillar=0;
@@ -125,7 +128,7 @@ public sealed partial class Tejo {
         }
         if(fin){
             if(down && PlayButton.Contains(p))JugarBillar(leccionBillar);
-            else if(down && BackButton.Contains(p))Patio();
+            else if(down && BackButton.Contains(p)){if(leccionBillar)FinEnsayo();else Patio();}
             return;
         }
         float dt=Mathf.Min(Time.deltaTime,.075f);
@@ -221,10 +224,13 @@ public sealed partial class Tejo {
             Dot(blanco,15,(dirBillar-RumboLeccion).sqrMagnitude<1e-8f?jade:gold);
             Dot(blanco,10,new Color32(16,84,146,255));
         }
-        Card(PausaMesa,ink);
-        if(fin){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}
-        else for(int i=0;i<2;i++)Fill(new Rect(30+i*12,30,6,22),paper,1);
-        MarcadorBillar();
+        if(leccionBillar)TituloEnsayo("BILLAR","3 BANDAS ANTES DE LA SEGUNDA BOLA");
+        else{
+            Card(PausaMesa,ink);
+            if(fin){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}
+            else for(int i=0;i<2;i++)Fill(new Rect(30+i*12,30,6,22),paper,1);
+            MarcadorBillar();
+        }
         if(fin){
             Card(Centrar(H*.65f,358,129),ink,19);
             if(leccionBillar){
@@ -232,7 +238,7 @@ public sealed partial class Tejo {
                 Title(carambola.Bandas+" BANDAS   •   "+carambola.Tocadas+" BOLAS",H*.65f,16,paper);
                 Title("ENSAYO SIN PREMIOS",H*.65f+36,14,gold);
                 Button(PlayButton,"REPETIR TIRO",gold,20);
-                Button(BackButton,"MI PATIO",uva,16);
+                Button(BackButton,RegresoEnsayo,uva,16);
                 return;
             }
             Title(points[0]==points[1]?"EMPATE":points[0]>points[1]?"¡GANÓ J1!":"GANÓ J2",H*.65f-37,24,gold);
@@ -258,7 +264,9 @@ public sealed partial class Tejo {
                 Button(r,i<0?"- 0,2°":"+ 0,2°",uva,14);
             }
             Button(BotonBillar,"GOLPEAR • J"+(turn+1),gold,18);
-            Title(leccionBillar?"TOCA EL ARO Y AJUSTA AL 91 %":"TOCA EL PAÑO PARA APUNTAR",H-11,12,paper);
+            string gesto=(dirBillar-RumboLeccion).sqrMagnitude>1e-8f?"1 • TOCA EL ARO DORADO":
+                Mathf.Abs(fuerzaBillar-.91f)>.001f?"2 • LLEVA LA BARRA AL 91 %":"3 • GOLPEA CON LA BLANCA";
+            Title(leccionBillar?gesto:"TOCA EL PAÑO PARA APUNTAR",H-11,12,paper);
         }else{
             bool finTiro=faseBillar==FaseBillar.Resultado;
             string texto=finTiro?(carambola.Punto?"¡CARAMBOLA!  +1":carambola.Tocadas==2?"FALTARON BANDAS":"FALTÓ CONTACTO"):

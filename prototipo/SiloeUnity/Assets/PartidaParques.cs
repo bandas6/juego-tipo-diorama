@@ -8,7 +8,7 @@ public sealed partial class Tejo {
     int dadoActivo,animado,origenPaso,destinoPaso;
     float pausaParques,tiempoPaso;
     string avisoParques;
-    bool leyendoDados,cierreParques;
+    bool leyendoDados,cierreParques,leccionParques,dadoTocado;
     float TamParques=>Mathf.Min(H-314,370);
     float Celda=>TamParques*1.26f/(13*1.36f);
     float MedioParques=>(H-109)*.5f;
@@ -61,6 +61,7 @@ public sealed partial class Tejo {
         return new Vector2(200,MedioParques)+(punto-new Vector2(6,6))*Celda;
     }
     void ReglasParques(){
+        Button(EntrenarBillar,"ENSAYAR UN TURNO",jade,15);
         var r=Centrar(Mathf.Max(110,H*.171f),346,48);
         Card(r,ink,15);Text(r,"DOS FICHAS • LLEGA CON NÚMERO EXACTO",13,gold);
         Card(Centrar(H*.697f,374,88),ink,15);
@@ -68,7 +69,9 @@ public sealed partial class Tejo {
         Title("Elige un dado y luego una ficha. Usa los dos.",H*.697f,12,paper);
         Title("Captura al caer encima. La estrella protege.",H*.697f+23,12,paper);
     }
-    void JugarParques(){
+    void JugarParques(bool practicar=false){
+        leccionParques=practicar;
+        dadoTocado=false;
         piezas.Ampliar(0,0);
         IniciarParques(UnityEngine.Random.Range(1,int.MaxValue));
     }
@@ -82,7 +85,7 @@ public sealed partial class Tejo {
         turn=0;entregar=Dos;
         leyendoDados=cierreParques=false;
         animado=-1;pausaParques=0;dadoActivo=0;
-        avisoParques="PARES PARA LIBERAR LA OTRA FICHA";
+        avisoParques=leccionParques?"1 • TIRA PARA SACAR PARES":"PARES PARA LIBERAR LA OTRA FICHA";
     }
     void EmpezarDados(){
         leyendoDados=true;
@@ -107,6 +110,13 @@ public sealed partial class Tejo {
     }
     void ConfirmarParques(){
         animado=-1;
+        if(leccionParques){
+            cierreParques=parques.Usados==3;
+            avisoParques=cierreParques?"¡LLEGASTE AL SEGURO!":parques.Usados==0?"2 • ELIGE UN DADO":"4 • USA EL OTRO DADO EN LA FICHA 2";
+            dadoTocado=parques.Usados!=0;
+            ElegirDado();
+            return;
+        }
         if(parques.Estado==Parques.Fase.Terminado){
             cierreParques=true;
             if(!Dos)Pagar(4,parques.Ganador==0?1:-1,false);
@@ -127,7 +137,7 @@ public sealed partial class Tejo {
         if(pausaParques>0)return;
         if(leyendoDados){
             leyendoDados=false;
-            parques.Tirar();
+            if(leccionParques)parques.Lanzar(3,3);else parques.Tirar();
             sonido.FichaDomino(true);
             ElegirDado();
             bool libre=parques.Estado==Parques.Fase.Mover;
@@ -139,13 +149,16 @@ public sealed partial class Tejo {
         ConfirmarParques();
     }
     void AccionParques(Vector2 p,bool down){
+        if(leccionParques && (Input.GetKeyDown(KeyCode.Escape) || down && SalirEnsayo.Contains(p))){
+            FinEnsayo();return;
+        }
         if(Input.GetKeyDown(KeyCode.Escape) || down && PausaMesa.Contains(p)){
             if(cierreParques){Patio();return;}
             paused=true;sonido.Pausar(true);return;
         }
         if(cierreParques){
-            if(down && PlayButton.Contains(p))JugarParques();
-            else if(down && BackButton.Contains(p))Patio();
+            if(down && PlayButton.Contains(p))JugarParques(leccionParques);
+            else if(down && BackButton.Contains(p)){if(leccionParques)FinEnsayo();else Patio();}
             return;
         }
         if(pausaParques>0){AnimarParques(Mathf.Min(Time.deltaTime,.1f));return;}
@@ -161,11 +174,18 @@ public sealed partial class Tejo {
         }
         for(int i=0;i<2;i++){
             if(DadoParques(i).Contains(p) && parques.Disponible(i)){
-                dadoActivo=i;avisoParques="TOCA LA FICHA QUE QUIERES MOVER";return;
+                dadoActivo=i;dadoTocado=true;
+                avisoParques=leccionParques?parques.Usados==0?"3 • MUEVE LA FICHA 2":"4 • VUELVE A MOVER LA FICHA 2":"TOCA LA FICHA QUE QUIERES MOVER";return;
             }
-            if(FichaParques(i).Contains(p)){MoverPeon(dadoActivo,i);return;}
+            if(FichaParques(i).Contains(p)){
+                if(leccionParques && (!dadoTocado || i!=1)){
+                    avisoParques=dadoTocado?"PRUEBA CON LA FICHA 2":"TOCA UNO DE LOS DADOS PRIMERO";return;
+                }
+                MoverPeon(dadoActivo,i);return;
+            }
         }
-        for(int i=0;i<2;i++){
+        if(leccionParques && !dadoTocado)return;
+        for(int i=leccionParques?1:0;i<2;i++){
             Vector2 centro=SitioParques(turn,i,parques.Avance(turn,i));
             if((p-centro).sqrMagnitude<19*19 && parques.Legal(dadoActivo,i)){MoverPeon(dadoActivo,i);return;}
         }
@@ -194,7 +214,7 @@ public sealed partial class Tejo {
     void Peones(){
         if(pausaParques<=0 && Humano){
             for(int i=0;i<2;i++){
-                if(!parques.Legal(dadoActivo,i))continue;
+                if(!parques.Legal(dadoActivo,i) || leccionParques && (!dadoTocado || i!=1))continue;
                 var destino=SitioParques(turn,i,parques.Avance(turn,i)+parques.Dado(dadoActivo));
                 for(int k=0;k<10;k++){
                     float a=k*Mathf.PI/5+Time.time;
@@ -226,7 +246,7 @@ public sealed partial class Tejo {
                     p.y-=Mathf.Sin((t-salto)*Mathf.PI)*7;
                 }
             }
-            bool legal=pausaParques<=0 && Humano && j==turn && parques.Legal(dadoActivo,i);
+            bool legal=pausaParques<=0 && Humano && j==turn && parques.Legal(dadoActivo,i) && (!leccionParques || dadoTocado && i==1);
             if(legal)Dot(p,r+3,jade);
             Dot(p+Vector2.up*1.7f,r+1.4f,ink);
             Dot(p,r+1,ink);Dot(p,r-1,j==0?gold:red);
@@ -249,10 +269,13 @@ public sealed partial class Tejo {
         }
     }
     void PintarParques(){
-        Card(PausaMesa,ink);
-        if(cierreParques){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}
-        else for(int i=0;i<2;i++)Fill(new Rect(30+i*12,30,6,22),paper,1);
-        MarcadorParques();
+        if(leccionParques)TituloEnsayo("PARQUÉS",parques.Usados==0?"CON PARES SALES DE CASA Y REPITES":"AVANZA SEIS HASTA LA ESTRELLA");
+        else{
+            Card(PausaMesa,ink);
+            if(cierreParques){Fill(PausaMesa,paper,9);Dibujo(Arte("volver"),Cuadro(PausaMesa.center,28));}
+            else for(int i=0;i<2;i++)Fill(new Rect(30+i*12,30,6,22),paper,1);
+            MarcadorParques();
+        }
         float tope=MedioParques-TamParques*.5f;
         if(tope>124){
             Title("PARQUÉS   •   TIRADA "+Mathf.Max(1,parques.Tiradas),.5f*(tope+74),16,gold);
@@ -262,6 +285,14 @@ public sealed partial class Tejo {
         Peones();
         if(cierreParques){
             Card(Centrar(H*.643f,350,128),ink,16);
+            if(leccionParques){
+                Title("¡LLEGASTE AL SEGURO!",H*.643f-33,20,gold);
+                Title("AHÍ NO PUEDEN CAPTURARTE",H*.643f,15,paper);
+                Title("ENSAYO SIN PREMIOS",H*.643f+32,14,gold);
+                Button(PlayButton,"REPETIR TURNO",gold,19);
+                Button(BackButton,RegresoEnsayo,uva,16);
+                return;
+            }
             Title("¡GANÓ J"+(parques.Ganador+1)+"!",H*.643f-33,23,gold);
             Title("PARQUÉS • "+parques.Tiradas+" TIRADAS",H*.643f,16,paper);
             Title(Dos?"PARTIDA LOCAL • SIN PREMIOS":Recibo,H*.643f+32,14,gold);
@@ -273,14 +304,14 @@ public sealed partial class Tejo {
         Title(avisoParques,H-192,14,gold);
         if(leyendoDados || mover || pausaParques>0){
             for(int i=0;i<2;i++)DadoVista(i,leyendoDados?1+(i*3+(int)(Time.time*18))%6:parques.Dado(i),
-                mover && !leyendoDados && dadoActivo==i,!leyendoDados && (parques.Usados&(1<<i))!=0);
+                mover && !leyendoDados && (!leccionParques || dadoTocado) && dadoActivo==i,!leyendoDados && (parques.Usados&(1<<i))!=0);
             if(mover && Humano && animado<0 && !leyendoDados){
                 for(int i=0;i<2;i++){
                     var r=FichaParques(i);
-                    bool legal=parques.Legal(dadoActivo,i);
+                    bool legal=parques.Legal(dadoActivo,i) && (!leccionParques || dadoTocado && i==1);
                     Card(r,legal?jade:uva,13);
                     Text(new Rect(r.x,r.y+4,r.width,29),"FICHA "+(i+1),16,paper);
-                    Text(new Rect(r.x,r.y+31,r.width,29),LeyendaPeon(i),13,legal?gold:paper);
+                    Text(new Rect(r.x,r.y+31,r.width,29),leccionParques && !legal?dadoTocado?"EN ESPERA":"ELIGE DADO":LeyendaPeon(i),13,legal?gold:paper);
                 }
             }else Title(Humano?"JUEGA J"+(turn+1):Nombres[Rival]+" JUEGA",H-61,16,paper);
         }else{
