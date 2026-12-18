@@ -178,6 +178,11 @@ public sealed class Sonidos {
     public void CelebrarDomino(int id){
         Reaccion(gesto,0,Actores[Grada.Indice(id)]+"Fiesta",.21f);
     }
+    public void ToqueBillar(float fuerza,bool bola,float x){
+        material.panStereo=Mathf.Clamp(x,-.5f,.5f);
+        material.pitch=bola?2.31f:1.56f;
+        material.PlayOneShot(clips["Madera"],Mathf.Clamp(fuerza*.19f,.11f,.78f));
+    }
     public void FichaDomino(bool colocar){
         material.panStereo=0;
         material.pitch=colocar?1.74f:1.33f;

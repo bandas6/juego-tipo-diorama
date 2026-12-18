@@ -19,6 +19,9 @@ public static class PruebasNegocio {
         Ver(!n.Completar(0,1,false,1).hoy && n.Completar(0,0,false,3).hoy,"cambio de día");
         for(int j=1;j<3;j++)Ver(n.Completar(j,1,false,3).xp==18,"XP");
         Ver(n.triunfos==7 && n.diarias==7,"tres actividades");
+        var billar=n.Completar(3,1,false,3);
+        n.Validar();
+        Ver(billar.xp==18 && billar.primera && n.triunfos==15 && n.diarias==15 && !n.Completar(3,1,false,3).hoy,"bono de billar");
         n.monedas=250;
         Ver(!n.Ampliar(2),"fama insuficiente");
         for(int i=0;i<6;i++)n.Completar(1,1,true,4);

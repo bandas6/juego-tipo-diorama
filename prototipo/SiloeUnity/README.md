@@ -66,11 +66,21 @@ En **Cali → Sapo → Ver ruta** puedes reconocer la mesa y los cinco rivales. 
 
 Cada duelo tiene dos rondas y cada final tiene tres. Cada ronda incluye seis argollas tuyas y seis del rival. Puedes salir por **Pausa → Volver a Cali**. La última ronda completa queda guardada. Si pierdes o empatas, puedes repetir el duelo. Los resultados de sapo se guardan aparte de los torneos y la experiencia de tejo. En **Mi Patio** siguen disponibles los tres muebles para practicar.
 
+### Billar de tres bandas
+
+En **Mi Patio → Billar**, la mesa de carambola ocupa el espacio de la mesa de dominó. Entra en **Ensayar un tiro**, toca el aro del paño, desliza la fuerza al 91 % y pulsa **Golpear**. El ensayo facilita ajustar la dirección y la fuerza cerca de esas marcas. Puedes repetirlo sin afectar tu perfil.
+
+Para el duelo libre elige **VS. CPU** o **2 personas**. J1 juega con la blanca y J2 con la amarilla. Toca o arrastra sobre el paño para apuntar. Los botones laterales corrigen 0,2 grados por toque. Mantenlos pulsados para seguir girando. La línea indica el tramo inicial hasta una banda, una bola o el alcance estimado del tiro.
+
+Se alternan cinco tiros por persona y se conservan las posiciones entre tiros. La bola que golpeas debe tocar las otras dos. Consigues un punto si tu bola ya había rebotado tres veces o más en las bandas cuando toca la segunda bola distinta. Los rebotes posteriores no cambian el resultado. La modalidad es una adaptación corta, con movimiento plano y sin efecto lateral. La CPU evalúa direcciones con la misma simulación. El duelo individual da monedas, fama y experiencia. Las partidas compartidas dejan intactas las ligas.
+
+[Capturas del reproductor de Windows](capturas/club/Billar-Unity.jpg) · [Mesa y piezas originales en Blender](../../arte/blender/mi-patio/README.md#mesa-de-tres-bandas)
+
 ### Mi Patio · Tejo y sapo
 
 [Recorrido en el 2201117TL](capturas/patio-d/Recorrido.mp4) · [Capturas de las tres vistas](capturas/patio-d/Patio-D.jpg) · [Escena de Blender y exportador](../../arte/blender/mi-patio/README.md)
 
-En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa de dominó para acercarte. Los tres botones debajo del diorama también abren los juegos. Deslizar gira la cámara. La flecha y el botón Atrás de Android recuperan el ángulo general.
+En **Cali → Mi Patio**, toca la caja de tejo, el mueble de sapo o la mesa de dominó para acercarte. Los botones debajo del diorama abren los juegos disponibles, incluido el billar. Deslizar gira la cámara. La flecha y el botón Atrás de Android recuperan el ángulo general.
 
 [Mi Patio en Unity](capturas/club/Mi-Patio-Unity.jpg) · [Dominó en una pantalla corta](capturas/club/Domino-Unity.jpg)
 
@@ -78,7 +88,7 @@ Las dos tiras son capturas del reproductor de pruebas de Unity en Windows. Muest
 
 ### Práctica, gráficos y recuperación
 
-La bienvenida muestra el símbolo de la tienda y el tejo sobre Cali. Toca la pantalla para omitirla. El nombre **Juegos de Casa** sigue siendo provisional. La primera vez que abras un juego individual puedes hacer una práctica sin puntaje, saltarla o repetirla desde la rocola en **Ajustes y práctica**. En el ejercicio de lanzamiento empieza en el círculo y suelta cerca del 68 % en tejo o del 65 % en sapo. El ejercicio de dominó consiste en emparejar los puntos de una ficha.
+La bienvenida muestra el símbolo de la tienda y el tejo sobre Cali. Toca la pantalla para omitirla. El nombre **Juegos de Casa** sigue siendo provisional. La primera vez que abras tejo, sapo o dominó puedes hacer una práctica sin puntaje, saltarla o repetirla desde la rocola en **Ajustes y práctica**. En el ejercicio de lanzamiento empieza en el círculo y suelta cerca del 68 % en tejo o del 65 % en sapo. El ejercicio de dominó consiste en emparejar los puntos de una ficha.
 
 En Android, **Ahorro**, **Normal** y **Nítido** limitan el ancho de imagen a 540, 720 y 900 píxeles respectivamente, dentro de la resolución disponible. El ancho predeterminado sigue en 720. Los controles mantienen sus proporciones.
 
@@ -90,7 +100,7 @@ La opción `./Verificar.ps1 -Prueba Interfaz -RecorridoLargo` añade cuarenta ci
 
 En **Mi Patio → Mi local** puedes comparar la casa, la barra de jugos y la tarima. El nivel 2 requiere 75 monedas y 5 de fama. El nivel 3 requiere otras 220 monedas y 25 de fama. Solo gastas monedas. La vista previa no cambia los adornos ni el saldo. En **Estilo** elige entre nueve nombres y tres momentos del día. El letrero cambia en la fachada.
 
-Cada partida individual terminada contra la CPU paga 10, 14 o 20 monedas por derrota, empate o victoria, respectivamente. En **Metas**, la primera partida de cada juego del día suma 10 más, el primer triunfo de cada juego suma 15 una vez y completar una copa aporta 30. Las copas previas de tejo se reconocen una vez al migrar el perfil. La fama atrae visitantes. Ninguna mejora altera las físicas.
+Cada duelo individual ordinario terminado contra la CPU paga 10, 14 o 20 monedas por derrota, empate o victoria, respectivamente. En **Metas**, la primera partida de cada juego del día suma 10 más, el primer triunfo de cada juego suma 15 una vez y completar una copa aporta 30. Las copas previas de tejo se reconocen una vez al migrar el perfil. La fama atrae visitantes. Ninguna mejora altera las físicas.
 
 En el duelo libre de tejo o sapo pulsa **VS. CPU** para cambiar a **2 personas**. El botón contiguo cambia el personaje de J2. Pasa el celular después de cada tejo o cada seis argollas y confirma con **¡Estoy listo!**. La revancha conserva el modo. Al salir vuelve a la CPU. Los duelos compartidos dejan intacta la carrera individual.
 
@@ -136,7 +146,7 @@ En todas las mesas hay **dos huecos en la pared**. Cada uno da 40 puntos. Apunta
 
 [Tanda en el 2201117TL](capturas/sapo/Tanda.mp4) · [Capturas del juego](capturas/sapo/Seis.jpg) · [Prueba de carambola en Unity a un tercio de velocidad](capturas/sapo/Carambola-Unity.mp4)
 
-En **Mi Patio → Sapo** elige una ronda rápida o cinco rondas y pulsa **¡A jugar!** Cada jugador tiene **seis argollas consecutivas por turno**. Lanzas primero desde la raya situada a 3,50 m y después juega tu rival con la mesa despejada. Puedes acelerar sus tiros con **Rival ×2**. Gana quien acumule más puntos. El duelo libre deja intactos los torneos, la experiencia y los desbloqueos. Las [referencias colombianas y las adaptaciones para móvil](../../docs/REY-DE-SILOE.md) están en la bitácora.
+En **Mi Patio → Sapo** elige una ronda rápida o cinco rondas y pulsa **¡A jugar!** Cada jugador tiene **seis argollas consecutivas por turno**. Lanzas primero desde la raya situada a 3,50 m y después juega tu rival con la mesa despejada. Puedes acelerar sus tiros con **Rival ×2**. Gana quien acumule más puntos. El duelo libre deja intactas las copas. Frente a la CPU puedes ganar experiencia y monedas. Las [referencias colombianas y las adaptaciones para móvil](../../docs/REY-DE-SILOE.md) están en la bitácora.
 
 1. Toca la mitad inferior de la pantalla y jala hacia abajo. Mueve el dedo hacia el lado contrario al que quieres lanzar.
 2. La guía muestra el efecto del pulso sobre la mira y suaviza las correcciones pequeñas. Suelta cuando la aguja cruce el centro de la franja verde. Para cancelar, baja la fuerza a menos del 12 % antes de soltar.

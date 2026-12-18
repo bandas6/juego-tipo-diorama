@@ -1,0 +1,65 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// El salón usa el mismo espacio de la mesa de dominó. La cámara superior rota
+// el eje largo para aprovechar el teléfono vertical sin deformar la mesa.
+public sealed class MuebleBillar {
+    const int Capa=26;
+    public const float Largo=3.16f;
+    readonly GameObject raiz;
+    readonly Transform taco;
+    readonly Transform[] bolas=new Transform[3],sombras=new Transform[3];
+    readonly Material material;
+    public MuebleBillar(Transform padre){
+        material=new Material(Resources.Load<Shader>("Barrio"));
+        material.SetVector("_HoraPatio",new Vector4(1,1,1,0));
+        Transform Crear(string nombre,Mesh mesh,Transform padrePieza){
+            var go=new GameObject(nombre){layer=Capa};
+            go.transform.SetParent(padrePieza,false);
+            go.AddComponent<MeshFilter>().sharedMesh=mesh;
+            var r=go.AddComponent<MeshRenderer>();
+            r.sharedMaterial=material;
+            r.shadowCastingMode=ShadowCastingMode.Off;
+            r.receiveShadows=false;
+            return go.transform;
+        }
+        raiz=Crear("Tres bandas",PiezasPatio.Pieza("Billar"),padre).gameObject;
+        raiz.transform.localPosition=EstacionesPatio.Tablero-Vector3.up*.916f;
+        var sombra=PiezasPatio.Pieza("SombraBillar");
+        string[] nombres={"BolaMarfil","BolaOro","BolaRoja"};
+        for(int i=0;i<3;i++){
+            bolas[i]=Crear(nombres[i],PiezasPatio.Pieza(nombres[i]),raiz.transform);
+            sombras[i]=Crear("Sombra",sombra,raiz.transform);
+        }
+        taco=Crear("Taco",PiezasPatio.Pieza("Taco"),raiz.transform);
+        Colocar(new TresBandas(),0,Vector2.up,-1);
+    }
+    public void Mostrar(Camera cam){
+        cam.cullingMask|=1<<Capa;
+        raiz.SetActive(true);
+    }
+    public void Ocultar(){raiz.SetActive(false);}
+    public void Encuadrar(Camera cam,float alto,float longitud,float centro){
+        cam.orthographic=true;
+        cam.orthographicSize=Largo*alto/(2*longitud);
+        cam.cullingMask=1<<Capa;
+        var origen=raiz.transform.position+Vector3.up*5+Vector3.right*((centro-alto/2)*Largo/longitud);
+        cam.transform.SetPositionAndRotation(origen,Quaternion.LookRotation(Vector3.down,Vector3.right));
+    }
+    static Vector3 Plano(Vector2 p)=>new Vector3(p.y,0,-p.x);
+    public void Colocar(TresBandas mesa,int turno,Vector2 dir,float retiro){
+        for(int i=0;i<3;i++){
+            Vector3 pos=Plano(mesa.p[i])+Vector3.up*(.8f+TresBandas.Radio);
+            var viaje=pos-bolas[i].localPosition;
+            if(viaje.sqrMagnitude>.0000001f && viaje.sqrMagnitude<.38f)
+                bolas[i].Rotate(Vector3.Cross(Vector3.up,viaje).normalized,viaje.magnitude*Mathf.Rad2Deg/TresBandas.Radio,Space.World);
+            bolas[i].localPosition=pos;
+            sombras[i].localPosition=Plano(mesa.p[i])+new Vector3(-.004f,.801f,-.004f);
+        }
+        taco.gameObject.SetActive(retiro>=0);
+        if(retiro<0)return;
+        var direccion=Plano(dir);
+        taco.localPosition=bolas[turno].localPosition-direccion*(TresBandas.Radio+retiro)+Vector3.up*.014f;
+        taco.localRotation=Quaternion.LookRotation(direccion-Vector3.up*.115f,Vector3.up);
+    }
+}

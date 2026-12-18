@@ -9,7 +9,7 @@ public sealed partial class Tejo {
     bool regresando,tocandoSolar,arrastre;
     bool EnDetalle=>lugar!=Lugar.Patio;
     bool EnMovimiento=>regresando || (EnDetalle && acercamiento<1);
-    Rect AccesoJuego(int i)=>new Rect(17+i*125,H*.708f-30,116,60);
+    Rect AccesoJuego(int i)=>new Rect(13+i*95,H*.708f-30,89,60);
     void ReiniciarPaseo(){
         Shader.SetGlobalFloat("_CarrilSapo",0);
         mismoCelular=entregar=false;
@@ -31,6 +31,7 @@ public sealed partial class Tejo {
         }
         piezas.solar.SetActive(true);
         piezas.MostrarClub(!EnCopaSapo,lugar!=Lugar.Sapo);
+        SalonVisible(lugar==Lugar.Billar);
         for(int i=0;i<3;i++)piezas.Premios(i,EnVisita?0:liga.Copas(i),EnVisita?0:ligaSapo.Copas(i));
         fondoPatio.layer=lugar==Lugar.Vitrina?EstacionesPatio.Exhibicion:EstacionesPatio.Capa;
         fondoPatio.SetActive(true);
@@ -54,6 +55,7 @@ public sealed partial class Tejo {
         if(destino==Lugar.Patio && !EnDetalle)return;
         regresando=destino==Lugar.Patio;
         if(!regresando)lugar=destino;
+        if(destino==Lugar.Billar && salon!=null)salon.Colocar(new TresBandas(),0,Vector2.up,-1);
         if(destino==Lugar.Vitrina)SugerirCopa();
         if(destino==Lugar.Domino){modalidadMesa=0;zonaMesa=LigaMesa.ultimaZona;ReunirMesa();}
         Application.targetFrameRate=30;
@@ -100,9 +102,11 @@ public sealed partial class Tejo {
                 if(AccesoJuego(0).Contains(p)){Visitar(Lugar.Tejo);return;}
                 if(AccesoJuego(1).Contains(p)){Visitar(Lugar.Sapo);return;}
                 if(AccesoJuego(2).Contains(p)){Visitar(Lugar.Domino);return;}
+                if(AccesoJuego(3).Contains(p)){Visitar(Lugar.Billar);return;}
             }else{
                 if(lugar==Lugar.Vitrina){TocarColeccion(p);return;}
                 if(lugar==Lugar.Domino && ElegirDomino(p))return;
+                if(lugar==Lugar.Billar && EntrenarBillar.Contains(p)){JugarBillar(true);return;}
                 if(lugar==Lugar.Sapo && ElegirOpcionSapo(p))return;
                 if(lugar==Lugar.Tejo){
                     for(int i=0;i<3;i++){
@@ -114,6 +118,7 @@ public sealed partial class Tejo {
                 if(PlayButton.Contains(p)){
                     if(lugar==Lugar.Sapo)JugarSapo();
                     else if(lugar==Lugar.Domino)JugarDomino();
+                    else if(lugar==Lugar.Billar)JugarBillar();
                     else Play();
                     return;
                 }
@@ -140,10 +145,10 @@ public sealed partial class Tejo {
     }
     void OpcionJuego(int i){
         var r=AccesoJuego(i);
-        Card(r,i==0?gold:i==1?jade:uva,14);
+        Card(r,i==0?gold:i==1?jade:i==2?uva:new Color32(16,87,148,255),14);
         Color c=i==0?ink:paper;
-        Text(new Rect(r.x,r.y+3,r.width,33),i==0?"TEJO":i==1?"SAPO":"DOMINÓ",20,c);
-        Text(new Rect(r.x,r.y+33,r.width,22),"DUELO LIBRE",12,c);
+        Text(new Rect(r.x,r.y+3,r.width,33),Negocio.Juegos[i],16,c);
+        Text(new Rect(r.x,r.y+33,r.width,22),i==3?"3 BANDAS":"DUELO LIBRE",10,c);
     }
     void Inicio(){
         if(!EnDetalle){
@@ -152,7 +157,7 @@ public sealed partial class Tejo {
             IconoRocola();
             RotuloNegocio();
             Button(EntradaRetos,"RETOS",jade,16);
-            for(int i=0;i<3;i++)OpcionJuego(i);
+            for(int i=0;i<4;i++)OpcionJuego(i);
             AccesoColeccion();
             EntradaTaller();
             PerfilPatio();
@@ -165,13 +170,14 @@ public sealed partial class Tejo {
         if(lugar==Lugar.Vitrina){MostrarColeccion();return;}
         bool tejo=lugar==Lugar.Tejo;
         Card(Centrar(52,184,60),ink,16);
-        Text(Centrar(40,177,28),tejo?"TEJO":lugar==Lugar.Domino?"DOMINÓ":"SAPO",22,gold);
+        Text(Centrar(40,177,28),tejo?"TEJO":lugar==Lugar.Domino?"DOMINÓ":lugar==Lugar.Billar?"BILLAR":"SAPO",22,gold);
         Text(Centrar(67,177,19),lugar==Lugar.Domino && EnCopaMesa?"COPA POR PAREJAS":lugar==Lugar.Domino && EsSala?"SALA LOCAL":Dos?"MISMO CELULAR":"DUELO LIBRE",12,paper);
         if(tejo){
             for(int i=0;i<3;i++)Button(OpcionCancha(i),barrios[i],canchaLibre==i?gold:ink,i==2?12:15);
             Title("5 RONDAS • "+barrios[canchaLibre],H*.733f,16,paper);
         }
         else if(lugar==Lugar.Domino)ReglasDomino();
+        else if(lugar==Lugar.Billar)SalidaBillar();
         else OpcionesSapo();
         Rotulo("jugar",PlayButton.center.y+2,350);
         if(lugar!=Lugar.Domino)SelectorDos();

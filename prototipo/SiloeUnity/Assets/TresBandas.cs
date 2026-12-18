@@ -1,0 +1,116 @@
+using UnityEngine;
+
+// Modelo plano de tres bolas de igual masa. Unidades en metros y segundos.
+// El contador se cierra en el primer contacto con la segunda bola distinta.
+public sealed class TresBandas {
+    public const float Radio=.03075f, X=.71f-Radio, Y=1.42f-Radio, Paso=1f/240;
+    public readonly Vector2[] p=new Vector2[3],v=new Vector2[3];
+    public int Tiradora{get;private set;}
+    public int Bandas{get;private set;}
+    public int Tocadas{get;private set;}
+    public bool Punto=>Tocadas==2 && Bandas>=3;
+    public bool Rodando{get;private set;}
+    public float Impulso{get;private set;}
+    public bool Choque{get;private set;}
+    public int Golpes{get;private set;}
+    public float DistanciaFinal{get;private set;}
+    int primera;
+    public TresBandas(){
+        p[0]=new Vector2(-.20f,-.71f);
+        p[1]=new Vector2(0,-.71f);
+        p[2]=new Vector2(0,.71f);
+    }
+    public bool Tirar(int bola,Vector2 direccion,float fuerza){
+        if(Rodando || bola<0 || bola>1 || !(fuerza>=.08f && fuerza<=1) ||
+            !(direccion.sqrMagnitude>.0001f && direccion.sqrMagnitude<10000))return false;
+        Tiradora=bola;
+        Bandas=Tocadas=Golpes=0;primera=-1;
+        DistanciaFinal=4;
+        v[bola]=direccion.normalized*(fuerza*5.1f);
+        Rodando=true;
+        return true;
+    }
+    void Impacto(float fuerza,bool bola){
+        if(fuerza>Impulso){Impulso=fuerza;Choque=bola;}
+        Golpes++;
+    }
+    void Borde(int i,float rapidez){
+        if(i==Tiradora && Tocadas<2)Bandas++;
+        Impacto(Mathf.Abs(rapidez),false);
+    }
+    void Avanzar(int i){
+        var u=v[i];
+        float rapidez=u.magnitude;
+        if(rapidez<=0)return;
+        u*=Mathf.Max(0,1-.455f*Paso/rapidez);
+        var q=p[i]+u*Paso;
+        if(q.x>X || q.x< -X){
+            float borde=q.x>0?X:-X;
+            q.x=borde-(q.x-borde)*.865f;
+            if(u.x*borde>0){Borde(i,u.x);u.x*=-.865f;}
+        }
+        if(q.y>Y || q.y< -Y){
+            float borde=q.y>0?Y:-Y;
+            q.y=borde-(q.y-borde)*.865f;
+            if(u.y*borde>0){Borde(i,u.y);u.y*=-.865f;}
+        }
+        p[i]=q;v[i]=u;
+    }
+    void Contacto(int a,int b){
+        var delta=p[b]-p[a];
+        float d2=delta.sqrMagnitude;
+        if(d2>=4*Radio*Radio)return;
+        // Reconstruir la normal en el instante de contacto, antes de que
+        // el solapamiento de un paso altere el ángulo de un roce fino.
+        var dv=v[a]-v[b];
+        float proyeccion=Vector2.Dot(dv,delta);
+        float velocidad2=dv.sqrMagnitude;
+        float resto=4*Radio*Radio-d2;
+        float tiempo=proyeccion>0 && velocidad2>1e-8f?
+            Mathf.Min(Paso,resto/(Mathf.Sqrt(proyeccion*proyeccion+velocidad2*resto)+proyeccion)):0;
+        var inicial=delta+dv*tiempo;
+        float d=inicial.magnitude;
+        var normal=d<.000001f?Vector2.right:inicial/d;
+        var apartar=normal*((2*Radio-d)*.5f);
+        p[a]-=apartar;p[b]+=apartar;
+        float relativo=Vector2.Dot(dv,normal);
+        if(relativo<=0)return;
+        var impulso=normal*(relativo*.978f);
+        v[a]-=impulso;v[b]+=impulso;
+        p[a]-=impulso*tiempo;p[b]+=impulso*tiempo;
+        Impacto(relativo,true);
+        if(Tocadas==2 || (a!=Tiradora && b!=Tiradora))return;
+        int otra=Tiradora==a?b:a;
+        if(primera==otra)return;
+        if(Tocadas==0)primera=otra;
+        Tocadas++;
+    }
+    public void Actualizar(){
+        Impulso=0;
+        if(!Rodando)return;
+        for(int i=0;i<3;i++)Avanzar(i);
+        Contacto(0,1);Contacto(0,2);Contacto(1,2);
+        Rodando=false;
+        for(int i=0;i<3;i++){
+            p[i]=new Vector2(Mathf.Clamp(p[i].x,-X,X),Mathf.Clamp(p[i].y,-Y,Y));
+            if(v[i].sqrMagnitude>.000025f)Rodando=true;else v[i]=Vector2.zero;
+        }
+        if(Tocadas==1 && Bandas>=3)DistanciaFinal=Mathf.Min(DistanciaFinal,(p[Tiradora]-p[3-Tiradora-primera]).magnitude);
+    }
+    // Evalúa un candidato sin cambiar la mesa de juego. El rival distribuye
+    // las pruebas entre fotogramas y golpea con las mismas reglas que la persona.
+    public float Ensayar(TresBandas original,int bola,int candidato,out Vector2 dir,out float fuerza){
+        for(int i=0;i<3;i++){p[i]=original.p[i];v[i]=Vector2.zero;}
+        int k=candidato/2;
+        int otra=candidato%2==0?2:1-bola;
+        var delta=p[otra]-p[bola];
+        float lado=k%2==0?1:-1;
+        float roce=.3f+.64f*((k/2)%7)/6;
+        var perpendicular=new Vector2(-delta.y,delta.x).normalized;
+        dir=(delta+lado*perpendicular*(2*Radio*roce)).normalized;
+        fuerza=k<14?.83f:.97f;
+        Tirar(bola,dir,fuerza);
+        for(int i=0;i<3900 && Rodando;i++)Actualizar();
+        return Punto?100:Mathf.Min(3,Bandas)+Tocadas*2+(4-DistanciaFinal)*2;
+    }
+}

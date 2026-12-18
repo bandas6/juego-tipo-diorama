@@ -12,7 +12,7 @@ public sealed partial class Tejo {
     int HoraVisible=>EnVisita?visita.ambiente:mode==Mode.NegocioPatio?horaLocal:Local.ambiente;
     Rect EntradaNegocio=>new Rect(17,H*.155f-23,241,46);
     float InicioLocal=>H-Mathf.Clamp(H*.38f,258,338);
-    float PasoLocal=>(H-InicioLocal-149)/3;
+    float PasoLocal=>(H-InicioLocal-149)/Negocio.Juegos.Length;
     Rect PestanaLocal(int i)=>new Rect(15+i*125,InicioLocal+11,119,46);
     Rect FilaLocal(int i)=>Centrar(InicioLocal+65+(i+.5f)*PasoLocal,365,PasoLocal);
     Rect AceptarObra=>Centrar(H*.48f+108,310,56);
@@ -133,14 +133,14 @@ public sealed partial class Tejo {
                 "Abre una barra de jugos en el costado":"Suma una tarima con música y luces",13,paper);
             if(falta)accion=salta?"VER NIVEL 2":Local.Disponible(vistaLocal)?"AMPLIAR MI LOCAL":"CÓMO GANAR MONEDAS";
         }else if(fichaLocal==1){
-            for(int i=0;i<3;i++){
+            for(int i=0;i<Negocio.Juegos.Length;i++){
                 var r=FilaLocal(i);
                 bool hecho=(Local.diarias&(1<<i))!=0;
                 bool gana=(Local.triunfos&(1<<i))!=0;
                 Text(new Rect(r.x,r.y,88,r.height),Negocio.Juegos[i],15,paper);
                 Text(new Rect(r.x+88,r.y,111,r.height),hecho?"LISTO":"JUEGA +10",13,hecho?gold:paper);
                 Text(new Rect(r.x+199,r.y,162,r.height),gana?"PRIMER TRIUNFO":"1ª VICTORIA +15",12,gana?gold:paper);
-                if(i<2)Fill(new Rect(r.x,r.yMax-1,365,1),uva);
+                if(i+1<Negocio.Juegos.Length)Fill(new Rect(r.x,r.yMax-1,365,1),uva);
             }
             accion="ELEGIR JUEGO";
         }else{

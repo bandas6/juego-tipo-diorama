@@ -38,11 +38,11 @@ public sealed partial class Tejo {
             Local.letrero=i%Negocio.Nombres.Length;
             VistaPatio();
             yield return new WaitForSeconds(.36f);
-            var destino=i%3==0?EstacionesPatio.Lugar.Sapo:i%3==1?EstacionesPatio.Lugar.Domino:EstacionesPatio.Lugar.Tejo;
+            var destino=i%4==0?EstacionesPatio.Lugar.Sapo:i%4==1?EstacionesPatio.Lugar.Domino:i%4==2?EstacionesPatio.Lugar.Tejo:EstacionesPatio.Lugar.Billar;
             Visitar(destino);
             while(EnMovimiento)yield return null;
-            if(i%3==0)AccionPatio(SelectorMesa((i/3)%3).center,true,true,false);
-            if(i%3==1)AccionPatio(ModalidadMesa(i%2).center,true,true,false);
+            if(i%4==0)AccionPatio(SelectorMesa((i/4)%3).center,true,true,false);
+            if(i%4==1)AccionPatio(ModalidadMesa((i/4)%2).center,true,true,false);
             AccionPatio(PlayButton.center,true,true,false);
             if(mode==Mode.Presentacion)SalirTarima();
             yield return new WaitForSeconds(.52f);
@@ -100,6 +100,77 @@ public sealed partial class Tejo {
         Destroy(tex);
         Debug.Log(archivo);
     }
+    IEnumerator EnsayoBillar(){
+        void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
+        void Tocar(Vector2 p){AccionBillar(p,true,true,false);AccionBillar(p,false,false,true);}
+        string perfil=JsonUtility.ToJson(liga);
+        AccionPatio(AccesoJuego(3).center,true,true,false);
+        while(EnMovimiento)yield return null;
+        Ver(lugar==EstacionesPatio.Lugar.Billar && !piezas.domino.activeSelf,"Estación de billar");
+        yield return Captura("MesaBillar");
+        AccionPatio(EntrenarBillar.center,true,true,false);
+        Ver(leccionBillar && !entregar,"Entrar en práctica de billar");
+        yield return Captura("LeccionBillar");
+        Tocar(BlancoLeccion+Vector2.right*6);
+        Tocar(new Vector2(32+336*.89f,BarraBillar.center.y));
+        Tocar(BotonBillar.center);
+        for(int j=0;j<310 && faseBillar!=FaseBillar.Final;j++)ResolverBillar(.05f);
+        Ver(faseBillar==FaseBillar.Final && points[0]==1 && perfil==JsonUtility.ToJson(liga),"Práctica de carambola sin premio");
+        yield return Captura("PracticaBillar");
+        Tocar(BackButton.center);
+        AccionPatio(AccesoJuego(3).center,true,true,false);
+        while(EnMovimiento)yield return null;
+        AccionPatio(ElegirDos.center,true,true,false);
+        AccionPatio(PlayButton.center,true,true,false);
+        for(int i=0;i<10;i++){
+            Ver(mode==Mode.Billar && faseBillar==FaseBillar.Apuntar && entregar && turn==i%2 && round==1+i/2,"Turnos de billar");
+            AccionCambio(RecibirCelular.center,true);
+            if(i==0){
+                float a=Mathf.Deg2Rad;
+                Tocar(PosBillar(carambola.p[0]+new Vector2(Mathf.Sin(a),Mathf.Cos(a))));
+                Tocar(new Vector2(32+336*.91f,BarraBillar.center.y));
+                Tocar(AjustarBillar(1).center);
+                Tocar(AjustarBillar(-1).center);
+                Ver(Mathf.Abs(fuerzaBillar-.91f)<.001f && Mathf.Abs(dirBillar.x-Mathf.Sin(a))<.0001f,"Ajuste fino");
+                yield return Captura("ApuntarBillar");
+            }
+            Tocar(BotonBillar.center);
+            for(int j=0;j<260 && faseBillar!=FaseBillar.Resultado;j++){
+                ResolverBillar(.05f);
+                if(i==0 && j==12)yield return Captura("JuegoBillar");
+            }
+            Ver(faseBillar==FaseBillar.Resultado && !carambola.Rodando,"Reposo de billar");
+            if(i==0){
+                Ver(points[0]==1 && carambola.Bandas>=3,"Punto de tres bandas");
+                yield return Captura("PuntoBillar");
+            }
+            ResolverBillar(2);
+        }
+        Ver(faseBillar==FaseBillar.Final && perfil==JsonUtility.ToJson(liga),"Fin del billar local");
+        yield return Captura("ResultadoBillar");
+        Tocar(PlayButton.center);
+        Ver(round==1 && turn==0 && points[0]+points[1]==0 && entregar,"Revancha de billar");
+        Patio();
+        Visitar(EstacionesPatio.Lugar.Billar);
+        while(EnMovimiento)yield return null;
+        AccionPatio(PlayButton.center,true,true,false);
+        Ver(!Dos && !entregar,"Billar CPU");
+        for(int i=0;i<10;i++){
+            if(turn==0)Tocar(BotonBillar.center);
+            else{
+                esperaBillar=1.1f;
+                for(int j=0;j<24 && faseBillar==FaseBillar.Apuntar;j++)PensarBillar();
+            }
+            for(int j=0;j<280 && faseBillar!=FaseBillar.Resultado;j++)ResolverBillar(.05f);
+            Ver(faseBillar==FaseBillar.Resultado,"CPU billar");
+            ResolverBillar(2);
+        }
+        Ver(faseBillar==FaseBillar.Final && (Local.jugados&8)!=0 && pago.monedas>0,"Premio de billar");
+        yield return Captura("FinBillar");
+        Patio();
+        Ver(piezas.domino.activeSelf,"Reponer dominó tras el billar");
+        Debug.Log("Billar jugable OK · carambola, dos jugadores, revancha, CPU y recompensa");
+    }
     IEnumerator EnsayoSala(){
         void Ver(bool ok,string mensaje){if(!ok)throw new System.Exception(mensaje);}
         string perfil=JsonUtility.ToJson(liga);
@@ -117,7 +188,12 @@ public sealed partial class Tejo {
                     if(m==1 && k==0)yield return Captura("PasarSala");
                     AccionCambio(RecibirCelular.center,true);
                 }
-                if(m==0 && k==1)yield return Captura("SegundoSala");
+                if(m==0 && k==1){
+                    OnApplicationPause(true);OnApplicationPause(false);
+                    Ver(entregar,"Ocultar las fichas al salir de la app");
+                    AccionCambio(RecibirCelular.center,true);
+                    yield return Captura("SegundoSala");
+                }
                 int id=sala.Version;
                 int anterior=turn;
                 int i=domino.Elegir(out bool izq);
@@ -260,6 +336,7 @@ public sealed partial class Tejo {
         yield return Captura("Noche");
         yield return EnsayoRetos();
         yield return EnsayoSala();
+        yield return EnsayoBillar();
         liga.negocio=viejoNegocio;
         Patio();
         int floresIniciales=decorado.flores;

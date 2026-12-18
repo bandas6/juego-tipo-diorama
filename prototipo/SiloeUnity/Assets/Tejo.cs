@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public sealed partial class Tejo : MonoBehaviour {
-    enum Mode { Retos, Ciudad, Patio, NegocioPatio, Sapo, Domino, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
+    enum Mode { Billar, Retos, Ciudad, Patio, NegocioPatio, Sapo, Domino, Decorar, Seleccion, Liga, Vitrina, Presentacion, Ready, Aim, RivalAim, Flying, Impact, Festejo, Finished }
     Mode mode;
     Cancha court;
     int round,turn;
@@ -170,6 +170,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(entregar){AccionCambio(p,down);return;}
         if(mode==Mode.Retos){AccionRetos(p,down,held,up);return;}
         if(mode==Mode.NegocioPatio){AccionNegocio(p,down);return;}
+        if(mode==Mode.Billar){AccionBillar(p,down,held,up);return;}
         if(mode==Mode.Domino){AccionDomino(p,down);return;}
         if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
         if(mode==Mode.Ciudad){AccionCiudad(p,down);return;}
@@ -289,7 +290,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(sonido!=null)sonido.Pausar(paused,value);
     }
     void LateUpdate(){
-        if(paused || court==null || mode==Mode.Seleccion || mode==Mode.Domino)return;
+        if(paused || court==null || mode==Mode.Seleccion || mode==Mode.Domino || mode==Mode.Billar)return;
         relojBarrio+=Time.deltaTime;
         Shader.SetGlobalFloat(TiempoBarrio,relojBarrio);
         if(mode==Mode.Ciudad || mode==Mode.Liga || mode==Mode.Vitrina)return;

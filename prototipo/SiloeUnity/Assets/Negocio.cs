@@ -9,7 +9,7 @@ public sealed class Negocio {
     public static readonly string[] Nombres={"MI PATIO","LA ESQUINA","EL PARCHE","LA CANCHA","EL SOLAR","LA VERBENA","EL CHONTADURO","LA SUCURSAL","LA TERRAZA"};
     public static readonly string[] Ambientes={"DÍA","TARDE","NOCHE"};
     public static readonly string[] Locales={"PATIO DE CASA","PUESTO DE JUGOS","TARIMA DE SALSA"};
-    public static readonly string[] Juegos={"TEJO","SAPO","DOMINÓ"};
+    public static readonly string[] Juegos={"TEJO","SAPO","DOMINÓ","BILLAR"};
     public static int Hoy=>DateTime.Today.Subtract(new DateTime(2020,1,1)).Days;
     public static int Precio(int nivel)=>nivel==1?75:nivel==2?220:0;
     public static int Requisito(int nivel)=>nivel==1?5:nivel==2?25:0;
@@ -27,7 +27,8 @@ public sealed class Negocio {
         if(letrero<0 || letrero>=Nombres.Length)letrero=0;
         if(ambiente<0 || ambiente>=Ambientes.Length)ambiente=0;
         if(dia<0 || dia>36525){dia=0;diarias=0;}
-        diarias&=7;triunfos&=7;jugados&=7;
+        int mascara=(1<<Juegos.Length)-1;
+        diarias&=mascara;triunfos&=mascara;jugados&=mascara;
     }
     public void NuevoDia(int fecha){
         if(fecha<=dia)return;

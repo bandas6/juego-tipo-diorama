@@ -49,6 +49,7 @@ public sealed partial class Tejo {
         if(anchoAnterior==Screen.width && altoAnterior==Screen.height)return;
         anchoAnterior=Screen.width;altoAnterior=Screen.height;
         if(mode==Mode.Patio || mode==Mode.Retos)VistaPatio();
+        if(mode==Mode.Billar)salon.Encuadrar(court.cam,H,LongitudBillar,CentroBillar);
         if(mode==Mode.Ciudad && entrar==0)ciudad.Mostrar(MapaH/H);
     }
     void Preferencias(){

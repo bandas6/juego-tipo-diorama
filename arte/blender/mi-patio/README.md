@@ -70,6 +70,16 @@ Para regenerar las maquetas desde la raíz del repositorio, ejecutar con Blender
 
 La opción `--boceto` guarda pruebas de menor resolución en `prototipo/SiloeUnity/Logs/Patios`. La opción `--guardar` omite el render.
 
+## Mesa de tres bandas
+
+`Billar.blend` contiene el mueble sin troneras, el taco, las tres bolas y la sombra reutilizable. El paño mide 2,84 × 1,42 m y está a 0,80 m del suelo. La malla se exporta por piezas. El origen queda centrado en el piso y el eje largo es X. La cámara superior de Unity presenta ese eje en vertical. La misma geometría aparece en la vista del patio y durante la partida.
+
+Para regenerar las seis mallas y el archivo local desde la raíz del repositorio, guarda antes cualquier retoque manual del modelo.
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/billar.py
+```
+
 ## El local jugable
 
 `Club.blend` contiene las piezas desmontables. `club.py` escribe ocho recursos de Unity y guarda el archivo de Blender. Las fichas y los vasos de muestra se retiran al jugar. Los dos tipos de premio se instancian por barrio. El juego activa los tres banderines según el perfil. En la exportación de la planta D se omite el marcador de ampliación y se deja espacio para la matera junto al perro.

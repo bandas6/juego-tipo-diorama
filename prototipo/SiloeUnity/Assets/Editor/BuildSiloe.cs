@@ -13,6 +13,7 @@ public static class BuildSiloe {
         PruebasDomino.Ejecutar();
         PruebasRetos.Ejecutar();
         PruebasSala.Ejecutar();
+        PruebasBillar.Ejecutar();
         PruebasLiga.Ejecutar();
         BalanceSiloe.Medir();
         PruebasVerbena.Ejecutar();
