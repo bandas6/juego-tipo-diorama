@@ -10,8 +10,8 @@ public sealed partial class Tejo {
     bool colocandoBlanca;
     Vector2 Tiradora=>pool!=null?pool.p[0]:carambola.p[turn];
     void ColocarBillar(float retiro){
-        if(pool!=null)salon.Colocar(pool,dirBillar,colocandoBlanca?-1:retiro);
-        else salon.Colocar(carambola,turn,dirBillar,retiro);
+        if(pool!=null)salon.Colocar(pool,dirBillar,colocandoBlanca?-1:retiro,efectoTaco);
+        else salon.Colocar(carambola,turn,dirBillar,retiro,efectoTaco);
     }
     Rect OpcionBillar(int i)=>new Rect(9+97*i,Mathf.Max(140,H*.257f-22),91,44);
     void MostrarVariante(){
@@ -135,11 +135,19 @@ public sealed partial class Tejo {
             Dot(b,r+1,color);
             Dot(b,Mathf.Max(1,r-1),salon.FondoPaño);
         }
-        if(n==0)return;
+        if(n==0){
+            if(efectoTaco.x==0)return;
+            for(int k=0;k<6;k++)if((fin-PoolBarrio.Boca(k)).sqrMagnitude<.011f)return;
+            var hacia=Mathf.Abs(fin.x)>=TresBandas.X-.0001f?
+                Vector2.left*Mathf.Sign(fin.x):Vector2.down*Mathf.Sign(fin.y);
+            var rebote=GiroBillar.Prever(dirBillar,Vector2.Distance(fin,Tiradora),fuerzaBillar,efectoTaco,hacia,true);
+            FlechaTaco(b,Pantalla(fin+rebote),gold,r);
+            return;
+        }
         var objetivo=pool.p[n];
         var normal=(objetivo-fin).normalized;
-        var salida=dirBillar-Vector2.Dot(normal,dirBillar)*normal;
-        FlechaTaco(b,Pantalla(fin+salida*.23f),paper,r);
+        var salida=GiroBillar.Prever(dirBillar,Vector2.Distance(fin,Tiradora),fuerzaBillar,efectoTaco,normal,false);
+        FlechaTaco(b,Pantalla(fin+salida),paper,r);
         FlechaTaco(Pantalla(objetivo),Pantalla(objetivo+normal*.23f),color,Radio(objetivo));
     }
     void PintarPool(bool listo){

@@ -9,7 +9,7 @@ Shader "Tejo/SalonBillar" {
    #pragma fragment frag
    #pragma target 3.0
    #include "UnityCG.cginc"
-   float _Pieza, _Pool, _Numero;
+   float _Pieza, _Pool, _Numero, _Hundida;
    sampler2D _Cifras;
    half4 _Tinte;
    float4 _Blanca, _Amarilla, _Roja;
@@ -88,6 +88,7 @@ Shader "Tejo/SalonBillar" {
            if(_Numero<.5)c=lerp(c,i.col.rgb,i.col.a*.78);
            c+=.90*pow(reflejo,45);
            c+=half3(.14,.28,.26)*pow(saturate(dot(n,half3(.51,-.72,.47))),9);
+           c*=1-.94*smoothstep(.06,.90,_Hundida);
        }else if(_Pieza<4.5){
            c*=1.12-.35*saturate(abs(i.p.x)/(.006-.007*i.p.z));
        }else if(_Pieza<5.5){

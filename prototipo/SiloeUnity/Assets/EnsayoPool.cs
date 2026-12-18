@@ -68,6 +68,7 @@ public sealed partial class Tejo {
             Ver(pool.Tiros==2 && pool.Primera>0,"CPU con blanca en mano");
             Patio();
         }
+        yield return EnsayarEfecto();
         variante=VarianteBillar.Bandas;
         Debug.Log("Variantes OK · libre, bola 8 y bola 9 con relevo y revancha");
     }

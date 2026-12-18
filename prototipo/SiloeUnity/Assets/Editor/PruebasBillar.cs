@@ -39,6 +39,7 @@ public static class PruebasBillar {
         libre.Tirar(0,Vector2.right,1);Resolver(libre);
         Ver(libre.Punto && libre.Bandas==0,"libre sin bandas");
         PruebasPool.Ejecutar();
+        PruebasEfecto.Ejecutar();
         int aciertos=0;
         var registro=new TrazoBillar();
         for(int i=0;i<720;i++){

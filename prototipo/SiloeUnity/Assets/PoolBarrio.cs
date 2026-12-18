@@ -5,6 +5,9 @@ using static TresBandas;
 public sealed class PoolBarrio {
     public readonly Vector2[] p=new Vector2[16],v=new Vector2[16];
     public readonly bool[] fuera=new bool[16];
+    public readonly CaidaTronera[] caidas=new CaidaTronera[16];
+    public float SonidoTronera{get;private set;}
+    GiroBillar giro;
     public readonly bool nueve;
     public readonly int total;
     public int Ganador{get;private set;}=-1;
@@ -48,15 +51,15 @@ public sealed class PoolBarrio {
         if(GrupoUno==0)return i!=8;
         return Restan(j)==0?i==8:Tipo(i)==Grupo(j);
     }
-    public bool Tirar(int j,Vector2 dir,float fuerza){
-        if(Rodando || Ganador>=0 || fuera[0] || !(fuerza>=.08f && fuerza<=1) || !(dir.sqrMagnitude>.0001f))return false;
+    public bool Tirar(int j,Vector2 dir,float fuerza,Vector2 toque=default){
+        if(Rodando || !GiroBillar.Valido(toque) || Ganador>=0 || fuera[0] || !(fuerza>=.08f && fuerza<=1) || !(dir.sqrMagnitude>.0001f))return false;
         turno=j;
         objetivo=nueve?Menor:GrupoUno==0?0:Restan(j)==0?8:-Grupo(j);
         Primera=Metidas=banda=primeraDentro=0;
         inicial=0;
         for(int i=1;i<=total;i++)if(fuera[i])inicial|=1<<i;
         Falta=Repite=tocoBanda=false;
-        v[0]=dir.normalized*(fuerza*5.1f);
+        v[0]=dir.normalized*giro.Iniciar(fuerza,toque);
         Tiros++;
         Rodando=true;
         return true;
@@ -72,6 +75,7 @@ public sealed class PoolBarrio {
         float velocidad=-Vector2.Dot(v[i],normal);
         if(velocidad<=0)return;
         v[i]+=normal*(1.865f*velocidad);
+        if(i==0)giro.Banda(ref v[i],normal,velocidad);
         if(Primera!=0){tocoBanda=true;if(i!=0)banda|=1<<i;}
         Impacto(velocidad,false);
     }
@@ -85,7 +89,7 @@ public sealed class PoolBarrio {
         float r=Apertura(lateral?2:0);
         if((q-boca).sqrMagnitude<(r-.024f)*(r-.024f) || x>.71f || y>1.42f){
             fuera[i]=true;
-            Impacto(.8f,true);
+            caidas[i].Entrar(q,v[i],boca);
             v[i]=Vector2.zero;
             if(i!=0){Metidas++;if(primeraDentro==0)primeraDentro=i;}
             return;
@@ -103,10 +107,14 @@ public sealed class PoolBarrio {
         }
     }
     public void Actualizar(){
-        Impulso=0;
+        Impulso=SonidoTronera=0;
         if(!Rodando)return;
         for(int i=0;i<=total;i++){
-            if(fuera[i])continue;
+            if(fuera[i]){
+                if(caidas[i].Activa && caidas[i].Avanzar())SonidoTronera=caidas[i].Posicion.x;
+                continue;
+            }
+            if(i==0)giro.Avanzar(ref v[0]);
             float rapidez=v[i].magnitude;
             if(rapidez>0){
                 v[i]*=Mathf.Max(0,1-.455f*Paso/rapidez);
@@ -118,15 +126,21 @@ public sealed class PoolBarrio {
             if(fuera[a])continue;
             for(int b=a+1;b<=total;b++){
                 if(fuera[b] || Mathf.Abs(p[a].x-p[b].x)>=2*Radio)continue;
+                var antes=v[0];
                 float f=Chocar(p,v,a,b,out _);
                 if(f<=0)continue;
-                if(a==0 && Primera==0)Primera=b;
+                if(a==0){
+                    giro.Bola(antes,v[0]);
+                    if(Primera==0)Primera=b;
+                }
                 Impacto(f,true);
             }
         }
         Rodando=false;
         for(int i=0;i<=total;i++){
-            if(v[i].sqrMagnitude>.000025f)Rodando=true;else v[i]=Vector2.zero;
+            if(caidas[i].Activa || i==0 && !fuera[0] && giro.Deslizando || v[i].sqrMagnitude>.000025f)
+                Rodando=true;
+            else v[i]=Vector2.zero;
         }
         if(!Rodando)Resolver();
     }

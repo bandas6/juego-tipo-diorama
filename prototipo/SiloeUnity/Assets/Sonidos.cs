@@ -156,6 +156,7 @@ public sealed class Sonidos {
         publico.PlayOneShot(clips["Palmas"],.32f);
     }
     public void Soltar(float fuerza){
+        viento.panStereo=0;
         viento.pitch=.87f+.24f*fuerza;
         viento.PlayOneShot(clips["Vuelo"],.54f+.46f*fuerza);
     }
@@ -185,6 +186,11 @@ public sealed class Sonidos {
         material.panStereo=Mathf.Clamp(x,-.5f,.5f);
         material.pitch=bola?2.31f:1.56f;
         material.PlayOneShot(clips["Madera"],Mathf.Clamp(fuerza*.19f,.11f,.78f));
+    }
+    public void FondoTronera(float x){
+        viento.panStereo=Mathf.Clamp(x,-.48f,.48f);
+        viento.pitch=.86f;
+        viento.PlayOneShot(clips["Madera"],.85f);
     }
     public void FichaDomino(bool colocar){
         material.panStereo=0;

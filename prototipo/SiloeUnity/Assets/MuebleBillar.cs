@@ -34,6 +34,8 @@ public sealed class MuebleBillar {
     readonly Transform taco;
     readonly Transform[] bolas=new Transform[3],numeradas=new Transform[16];
     readonly GameObject troneras;
+    readonly Material[] acabadosPool=new Material[16];
+    static readonly int hundida=Shader.PropertyToID("_Hundida");
     readonly Mesh sombras;
     readonly Material sombraMaterial;
     readonly Vector3[] verticesSombra=new Vector3[16*4];
@@ -102,7 +104,7 @@ public sealed class MuebleBillar {
         var cifras=Numeros();
         var indices=new int[16*6];
         for(int i=0;i<16;i++){
-            var pintura=Acabado(1);
+            var pintura=acabadosPool[i]=Acabado(1);
             pintura.SetFloat("_Numero",i);
             pintura.SetTexture("_Cifras",cifras);
             pintura.SetVector("_Tinte",(Color)Colores[i>8?i-8:i]);
@@ -175,35 +177,52 @@ public sealed class MuebleBillar {
         foreach(var b in bolas)b.gameObject.SetActive(!pool);
         if(!pool)foreach(var b in numeradas)b.gameObject.SetActive(false);
     }
-    public void Colocar(PoolBarrio mesa,Vector2 dir,float retiro){
+    public void Colocar(PoolBarrio mesa,Vector2 dir,float retiro,Vector2 efecto=default){
         CambiarMesa(true);
         for(int i=0;i<16;i++){
-            bool ver=i<=mesa.total && !mesa.fuera[i];
+            var caida=mesa.caidas[i];
+            bool ver=i<=mesa.total && (!mesa.fuera[i] || caida.Activa);
             var bola=numeradas[i];
-            if(bola.gameObject.activeSelf!=ver)bola.gameObject.SetActive(ver);
+            if(bola.gameObject.activeSelf!=ver){
+                bola.gameObject.SetActive(ver);
+                acabadosPool[i].SetFloat(hundida,0);
+            }
             var centro=ver?Plano(mesa.p[i])+Vector3.up*.801f:Vector3.zero;
-            if(ver)bola.localPosition=centro+Vector3.up*(TresBandas.Radio-.001f);
+            if(caida.Activa){
+                bola.localPosition=Plano(caida.Posicion)+Vector3.up*(.8f+TresBandas.Radio-caida.Descenso);
+                acabadosPool[i].SetFloat(hundida,caida.Progreso);
+            }else if(ver){
+                // La blanca y la negra pueden reponerse al terminar la caída
+                // sin que se oculte la malla entre dos fotogramas.
+                if(bola.localPosition.y<.8f+TresBandas.Radio-.00001f)acabadosPool[i].SetFloat(hundida,0);
+                var pos=centro+Vector3.up*(TresBandas.Radio-.001f);
+                if(i==0 && mesa.Rodando)Rodar(bola,pos);
+                bola.localPosition=pos;
+            }
             for(int j=0;j<4;j++){
                 var uv=new Vector3(j<2?-1:1,0,j==0 || j==3?1:-1);
-                verticesSombra[4*i+j]=ver?centro+uv*.041f:Vector3.zero;
+                verticesSombra[4*i+j]=ver && !caida.Activa?centro+uv*.041f:Vector3.zero;
             }
         }
         sombras.SetVertices(verticesSombra,0,64,MeshUpdateFlags.DontRecalculateBounds);
-        PonerTaco(mesa.p,mesa.fuera,mesa.total+1,0,dir,retiro);
+        PonerTaco(mesa.p,mesa.fuera,mesa.total+1,0,dir,retiro,efecto);
     }
-    public void Colocar(TresBandas mesa,int turno,Vector2 dir,float retiro){
+    static void Rodar(Transform bola,Vector3 pos){
+        var viaje=pos-bola.localPosition;
+        if(viaje.sqrMagnitude>.0000001f && viaje.sqrMagnitude<.38f)
+            bola.Rotate(Vector3.Cross(Vector3.up,viaje).normalized,viaje.magnitude*Mathf.Rad2Deg/TresBandas.Radio,Space.World);
+    }
+    public void Colocar(TresBandas mesa,int turno,Vector2 dir,float retiro,Vector2 efecto=default){
         CambiarMesa(false);
         for(int i=0;i<3;i++){
             Vector3 pos=Plano(mesa.p[i])+Vector3.up*(.8f+TresBandas.Radio);
-            var viaje=pos-bolas[i].localPosition;
-            if(viaje.sqrMagnitude>.0000001f && viaje.sqrMagnitude<.38f)
-                bolas[i].Rotate(Vector3.Cross(Vector3.up,viaje).normalized,viaje.magnitude*Mathf.Rad2Deg/TresBandas.Radio,Space.World);
+            Rodar(bolas[i],pos);
             bolas[i].localPosition=pos;
             mesaMaterial.SetVector(centros[i],new Vector4(mesa.p[i].x,mesa.p[i].y,0,0));
         }
-        PonerTaco(mesa.p,null,3,turno,dir,retiro);
+        PonerTaco(mesa.p,null,3,turno,dir,retiro,efecto);
     }
-    void PonerTaco(Vector2[] posiciones,bool[] fuera,int cantidad,int turno,Vector2 dir,float retiro){
+    void PonerTaco(Vector2[] posiciones,bool[] fuera,int cantidad,int turno,Vector2 dir,float retiro,Vector2 efecto){
         taco.gameObject.SetActive(retiro>=0);
         if(retiro<0)return;
         var direccion=Plano(dir);
@@ -216,7 +235,10 @@ public sealed class MuebleBillar {
             if(atras>0 && delta.sqrMagnitude-atras*atras<.0025f)
                 inclinacion=Mathf.Max(inclinacion,Mathf.Min(.8f,.034f/atras));
         }
-        taco.localPosition=Plano(posiciones[turno])+Vector3.up*(.8f+TresBandas.Radio)-direccion*(TresBandas.Radio+retiro)+Vector3.up*(.011f+inclinacion*retiro);
+        var contacto=(Plano(new Vector2(dir.y,-dir.x))*efecto.x+Vector3.up*efecto.y)*.018f;
+        float profundidad=Mathf.Sqrt(TresBandas.Radio*TresBandas.Radio-contacto.sqrMagnitude);
+        taco.localPosition=Plano(posiciones[turno])+Vector3.up*(.8f+TresBandas.Radio+inclinacion*retiro)
+            -direccion*(profundidad+retiro)+contacto;
         taco.localRotation=Quaternion.LookRotation(direccion-Vector3.up*inclinacion,Vector3.up);
     }
 }

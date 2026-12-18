@@ -32,14 +32,15 @@ public sealed class TresBandas {
         mesa.p[2].x=((semilla/2)%3-1)*.145f;
         return mesa;
     }
-    public bool Tirar(int bola,Vector2 direccion,float fuerza){
-        if(Rodando || bola<0 || bola>1 || !(fuerza>=.08f && fuerza<=1) ||
+    GiroBillar giro;
+    public bool Tirar(int bola,Vector2 direccion,float fuerza,Vector2 toque=default){
+        if(Rodando || !GiroBillar.Valido(toque) || bola<0 || bola>1 || !(fuerza>=.08f && fuerza<=1) ||
             !(direccion.sqrMagnitude>.0001f && direccion.sqrMagnitude<10000))return false;
         Tiradora=bola;
         Trazo?.Iniciar(p[bola]);
         Bandas=Tocadas=Golpes=0;primera=-1;
         DistanciaFinal=4;
-        v[bola]=direccion.normalized*(fuerza*5.1f);
+        v[bola]=direccion.normalized*giro.Iniciar(fuerza,toque);
         Rodando=true;
         return true;
     }
@@ -63,18 +64,29 @@ public sealed class TresBandas {
     }
     void Avanzar(int i){
         var u=v[i];
+        if(i==Tiradora)giro.Avanzar(ref u);
         float rapidez=u.magnitude;
         if(rapidez<=0)return;
         u*=Mathf.Max(0,1-.455f*Paso/rapidez);
         var q=p[i]+u*Paso;
         if(q.x>X || q.x< -X){
             float borde=q.x>0?X:-X;
-            if(u.x*borde>0){Borde(i,u.x,q,true,borde);u.x*=-.865f;}
+            if(u.x*borde>0){
+                float golpe=u.x;
+                Borde(i,golpe,q,true,borde);
+                u.x*=-.865f;
+                if(i==Tiradora)giro.Banda(ref u,Vector2.left*Mathf.Sign(borde),Mathf.Abs(golpe));
+            }
             q.x=borde-(q.x-borde)*.865f;
         }
         if(q.y>Y || q.y< -Y){
             float borde=q.y>0?Y:-Y;
-            if(u.y*borde>0){Borde(i,u.y,q,false,borde);u.y*=-.865f;}
+            if(u.y*borde>0){
+                float golpe=u.y;
+                Borde(i,golpe,q,false,borde);
+                u.y*=-.865f;
+                if(i==Tiradora)giro.Banda(ref u,Vector2.down*Mathf.Sign(borde),Mathf.Abs(golpe));
+            }
             q.y=borde-(q.y-borde)*.865f;
         }
         p[i]=q;v[i]=u;
@@ -105,10 +117,13 @@ public sealed class TresBandas {
         return relativo;
     }
     void Contacto(int a,int b){
+        var antes=v[Tiradora];
         float relativo=Chocar(p,v,a,b,out float tiempo);
         if(relativo<=0)return;
         Impacto(relativo,true);
-        if(Tocadas==2 || (a!=Tiradora && b!=Tiradora))return;
+        if(a!=Tiradora && b!=Tiradora)return;
+        giro.Bola(antes,v[Tiradora]);
+        if(Tocadas==2)return;
         int otra=Tiradora==a?b:a;
         Trazo?.Agregar(p[Tiradora]-v[Tiradora]*tiempo,0,primera==otra?-1:otra);
         if(primera==otra)return;
@@ -118,12 +133,15 @@ public sealed class TresBandas {
     public void Actualizar(){
         Impulso=0;
         if(!Rodando)return;
+        if(giro.Deslizando && Tocadas<2 && Trazo!=null &&
+           (Trazo[Trazo.Cuenta-1].centro-p[Tiradora]).sqrMagnitude>.0009f)
+            Trazo.Agregar(p[Tiradora]);
         for(int i=0;i<3;i++)Avanzar(i);
         Contacto(0,1);Contacto(0,2);Contacto(1,2);
-        Rodando=false;
+        Rodando=giro.Deslizando;
         for(int i=0;i<3;i++){
             p[i]=new Vector2(Mathf.Clamp(p[i].x,-X,X),Mathf.Clamp(p[i].y,-Y,Y));
-            if(v[i].sqrMagnitude>.000025f)Rodando=true;else v[i]=Vector2.zero;
+            if(v[i].sqrMagnitude>.000025f || i==Tiradora && giro.Deslizando)Rodando=true;else v[i]=Vector2.zero;
         }
         if(!Rodando && Tocadas<2)Trazo?.Agregar(p[Tiradora]);
         if(Tocadas==1 && (Libre || Bandas>=3))DistanciaFinal=Mathf.Min(DistanciaFinal,(p[Tiradora]-p[3-Tiradora-primera]).magnitude);

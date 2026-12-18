@@ -18,6 +18,7 @@ public sealed partial class Tejo {
         desdeArriba=(ajustesTaco&2)!=0;
     }
     void CancelarTaco(){
+        CerrarEfecto();
         if(potenciaBillar)fuerzaBillar=fuerzaPrevia;
         indicando=potenciaBillar=afinandoTaco=girandoTaco=false;
         recorridoTaco=0;
@@ -86,15 +87,17 @@ public sealed partial class Tejo {
     readonly Vector2[] origenGuia=new Vector2[3];
     Vector2 direccionGuia,salidaTiradora,salidaObjetivo;
     float potenciaGuia;
+    Vector2 efectoGuia;
     void CalcularGuia(){
-        if(previa.Tiradora==turn && direccionGuia.Equals(dirBillar) && potenciaGuia==fuerzaBillar &&
+        if(previa.Tiradora==turn && efectoGuia.Equals(efectoTaco) && direccionGuia.Equals(dirBillar) && potenciaGuia==fuerzaBillar &&
             origenGuia[0].Equals(carambola.p[0]) && origenGuia[1].Equals(carambola.p[1]) &&
             origenGuia[2].Equals(carambola.p[2]))return;
+        efectoGuia=efectoTaco;
         direccionGuia=dirBillar;
         potenciaGuia=fuerzaBillar;
         for(int i=0;i<3;i++)origenGuia[i]=carambola.p[i];
         previa.CopiarReposo(carambola);
-        previa.Tirar(turn,dirBillar,fuerzaBillar);
+        previa.Tirar(turn,dirBillar,fuerzaBillar,efectoTaco);
         while(previa.Rodando && previa.Golpes==0)previa.Actualizar();
         var choque=previa.Trazo[1].centro;
         int otra=previa.Trazo[1].bola;
@@ -173,28 +176,30 @@ public sealed partial class Tejo {
         Dot(new Vector2(x,punta),18,ink);
         Dot(new Vector2(x,punta),15,Cargado?jade:gold);
         for(int lado=-1;lado<=1;lado+=2)Segmento(new Vector2(x+lado*8,punta-4),new Vector2(x,punta+5),3.5f,Cargado?paper:ink);
-        if(potenciaBillar){
-            var fuerza=new Rect(barraDerecha?249:63,y-21,88,42);
-            Card(fuerza,ink,12);
-            Text(fuerza,Cargado?Mathf.RoundToInt(fuerzaBillar*100)+" %":"CANCELAR",Cargado?19:12,gold);
-        }
         Button(CambiarVista,VistaTaco?"ARRIBA":"3D",jade,VistaTaco?13:19);
         Button(CambiarMano,barraDerecha?"TACO IZQ.":"TACO DER.",uva,12);
         Button(AjustarBillar(-1),"-",uva,24);
         Button(AjustarBillar(1),"+",uva,24);
         var r=RuedaBillar;
-        Card(r,afinandoTaco?jade:uva,11);
-        float giro=Mathf.Repeat(Mathf.Atan2(dirBillar.x,dirBillar.y)*Mathf.Rad2Deg/.018f+4,8)-4;
-        for(int k=-5;k<=5;k++){
-            Fill(new Rect(r.center.x+8*k+giro-1,r.y+8,2,17),paper,1);
+        if(potenciaBillar){
+            Card(r,Cargado?jade:uva,11);
+            Text(r,Cargado?Mathf.RoundToInt(fuerzaBillar*100)+" %":"CANCELAR",Cargado?22:14,paper);
+        }else{
+            Card(r,afinandoTaco?jade:uva,11);
+            float giro=Mathf.Repeat(Mathf.Atan2(dirBillar.x,dirBillar.y)*Mathf.Rad2Deg/.018f+4,8)-4;
+            for(int k=-5;k<=5;k++){
+                Fill(new Rect(r.center.x+8*k+giro-1,r.y+8,2,17),paper,1);
+            }
+            Fill(new Rect(r.center.x-2,r.y+4,4,25),gold,2);
+            Text(new Rect(r.x,r.y+28,r.width,24),"AFINAR",13,paper);
         }
-        Fill(new Rect(r.center.x-2,r.y+4,4,25),gold,2);
-        Text(new Rect(r.x,r.y+28,r.width,24),"AFINAR",13,paper);
         string ayuda=potenciaBillar?(Cargado?"SUELTA PARA TIRAR • SUBE PARA CANCELAR":"BAJA EL TACO PARA CARGAR"):
             leccionBillar?((dirBillar-RumboLeccion).sqrMagnitude>1e-8f?"1 • TOCA EL ARO DORADO":"2 • BAJA EL TACO AL 91 % Y SUELTA"):
             afinandoTaco || ajusteBillar!=0?"DESLIZA PARA AFINAR • PASOS DE 0,2°":
             VistaTaco?"DESLIZA PARA GIRAR • BAJA EL TACO Y SUELTA":"TOCA PARA APUNTAR • BAJA EL TACO Y SUELTA";
+        if(!potenciaBillar && !afinandoTaco && efectoTaco!=Vector2.zero)ayuda=TipoEfecto(efectoTaco)+"   •   BAJA EL TACO Y SUELTA";
         Title(ayuda,H-11,12,paper);
+        if(!leccionBillar)DibujarEfecto();
     }
     void LucesTaco(bool contar){
         float y=H-63;

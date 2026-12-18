@@ -74,6 +74,7 @@ public sealed partial class Tejo {
         mirandoBillar=elevarBillar=false;
         faseBillar=FaseBillar.Apuntar;
         CancelarTaco();
+        efectoTaco=Vector2.zero;
         esperaBillar=bancoBillar=0;
         ajusteBillar=ensayoCPU=0;
         puntajeCPU=-1;
@@ -125,7 +126,7 @@ public sealed partial class Tejo {
             if(!elevarBillar && Humano && !CamaraEstable)ActualizarVistaBillar();
             ColocarBillar(RetiroTaco*(1-Mathf.Pow(1-esperaBillar/.17f,2)));
             if(esperaBillar>0)return;
-            if(!(pool?.Tirar(turn,dirBillar,fuerzaBillar) ?? carambola.Tirar(turn,dirBillar,fuerzaBillar))){TurnoBillar();return;}
+            if(!(pool?.Tirar(turn,dirBillar,fuerzaBillar,efectoTaco) ?? carambola.Tirar(turn,dirBillar,fuerzaBillar,efectoTaco))){TurnoBillar();return;}
             faseBillar=FaseBillar.Rodar;
             if(CamaraEstable || Vector2.Dot(dirBillar,Vector2.up)<0)elevarBillar=false;
             ActualizarVistaBillar();
@@ -140,14 +141,18 @@ public sealed partial class Tejo {
                 ActualizarVistaBillar();
             }
             bancoBillar+=dt*1.55f;
-            float mayor=0;bool bola=false;
+            float mayor=0,caida=0;bool bola=false;
             bool Rodando()=>pool?.Rodando ?? carambola.Rodando;
             while(bancoBillar>=TresBandas.Paso && Rodando()){
                 bancoBillar-=TresBandas.Paso;
-                if(pool!=null)pool.Actualizar();else carambola.Actualizar();
+                if(pool!=null){
+                    pool.Actualizar();
+                    if(pool.SonidoTronera!=0)caida=pool.SonidoTronera;
+                }else carambola.Actualizar();
                 float f=pool?.Impulso ?? carambola.Impulso;
                 if(f>mayor){mayor=f;bola=pool?.Choque ?? carambola.Choque;}
             }
+            if(caida!=0)sonido.FondoTronera(caida);
             if(mayor>.2f)sonido.ToqueBillar(mayor,bola,Tiradora.x);
             ColocarBillar(-1);
             if(!Rodando()){
@@ -191,6 +196,7 @@ public sealed partial class Tejo {
         if(leccionBillar && (Input.GetKeyDown(KeyCode.Escape) || down && SalirEnsayo.Contains(p))){
             FinEnsayo();return;
         }
+        if(eligiendoEfecto && Input.GetKeyDown(KeyCode.Escape)){CerrarEfecto();return;}
         if(Input.GetKeyDown(KeyCode.Escape) || down && PausaMesa.Contains(p)){
             if(fin){Patio();return;}
             CancelarTaco();
@@ -219,6 +225,13 @@ public sealed partial class Tejo {
             CancelarTaco();return;
         }
         if(colocandoBlanca){MoverBlanca(p,down,held);return;}
+        if(eligiendoEfecto){TocarEfecto(p,down,held,up);return;}
+        if(!leccionBillar && down && BotonEfecto.Contains(p)){
+            CancelarTaco();
+            eligiendoEfecto=true;
+            borradorEfecto=efectoTaco;
+            return;
+        }
         ControlarTaco(p,down,held,up,dt);
     }
     void MarcadorBillar(){
