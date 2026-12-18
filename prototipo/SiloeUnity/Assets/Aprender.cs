@@ -82,7 +82,7 @@ public sealed partial class Tejo {
         Text(new Rect(106,40,282,25),detalle,12,paper);
     }
     Rect Ejemplo(int i)=>new Rect(65+i*144,H*.53f,126,122);
-    Rect GestoPractica=>Centrar(H*.485f,280,84);
+    Rect GestoPractica=>Centrar(H*.515f,280,84);
     float MetaPractica=>leccion==0?.68f:.65f;
     void CargarCalidad(){
         LeerAyudas();
@@ -159,6 +159,7 @@ public sealed partial class Tejo {
     void ReiniciarEjemplo(){
         ensayada=ladoClase=0;
         resultadoClase=null;
+        marcasClase=0;fueraClase=false;
         pulsoClase=RitmoClase.Desvio(0);
         consejo=leccion==2?"TOCA LA FICHA QUE ENCAJA":"EMPIEZA EN EL CÍRCULO";
     }
@@ -215,7 +216,7 @@ public sealed partial class Tejo {
             var blanco=Tiro.Apuntar(ladoClase+pulsoClase,ensayada);
             var origen=ajustes?new Vector3(0,.58f,-3.1f):SalidaFisica;
             var muestra=new Tiro(Tiro.Vuelo.Crear(origen,blanco),15,new Tiro.Disco{fuera=true});
-            muestra.Avanzar(4);
+            MedirEjemplo(muestra);
             return muestra.Premio==9?"MOÑONA • 9":muestra.Premio==6?"EMBOCINADA • 6":muestra.Premio==3?"MECHA • 3":
                 muestra.actual.fuera?"FUERA DE LA CAJA":"EN LA GREDA";
         }
@@ -223,14 +224,14 @@ public sealed partial class Tejo {
         var ejemplo=new TandaSapo();
         ejemplo.Recoger(mesa);
         ejemplo.Lanzar(Argolla.ApuntarJugador(ladoClase,ensayada,pulsoClase,guiaSapo,mesa));
-        ejemplo.Avanzar(4);
+        MedirEjemplo(ejemplo,mesa);
         return ejemplo.Puntos>=50?"¡SAPO! • "+ejemplo.Puntos:ejemplo.Puntos==40?"PARED • 40":
             ejemplo.Puntos>0?"HUECO • "+ejemplo.Puntos:"SIN PUNTOS";
     }
     void PintarPractica(){
         Fill(new Rect(0,0,400,H),new Color(.065f,.024f,.105f,.91f));
         Title("PRÁCTICA • "+Negocio.Juegos[leccion],H*.089f,23,gold);
-        Text(Centrar(H*.151f,380,29),"SIN PREMIOS • SIN GASTAR TURNOS",13,paper);
+        Text(Centrar(H*.151f,380,29),resultadoClase!=null?"DIAGRAMA • VISTA SUPERIOR":"SIN PREMIOS • SIN GASTAR TURNOS",13,paper);
         if(leccion==2){
             Title(acierto?"QUEDAN EL 3 Y EL 1":"BUSCA UN CINCO",H*.221f,17,paper);
             DibujarFicha(new Domino.Ficha(3,5),new Vector2(acierto?150:200,H*.306f),48,false,paper);
@@ -243,6 +244,8 @@ public sealed partial class Tejo {
                 Card(r,elegidaClase && i==1?jade:uva,18);
                 DibujarFicha(i==0?new Domino.Ficha(2,4):new Domino.Ficha(5,1),r.center,49,true,elegidaClase && i==1?gold:paper);
             }
+        }else if(resultadoClase!=null){
+            DibujoEnsayo();
         }else{
             var ritmo=RitmoClase;
             Title("JALA HACIA ABAJO HASTA EL "+Mathf.RoundToInt(MetaPractica*100)+" %",H*.23f,16,paper);
@@ -264,7 +267,7 @@ public sealed partial class Tejo {
         }
         Title(consejo,H*.775f,16,gold);
         string ayuda=leccion==2?(acierto?"Gana quien se quede sin fichas.":"Primero la ficha y luego el extremo."):
-            resultadoClase!=null?"ENSAYO • "+resultadoClase+" • PUEDES REPETIR":
+            resultadoClase!=null?"Práctica sin premios ni gasto de turnos.":
             RitmoClase.Guiado?"La aguja aparece en la tercera ronda.":"Suelta cuando la aguja cruce el centro.";
         Text(Centrar(H*.826f,385,26),ayuda,13,paper);
         Button(FinPractica,acierto?(ajustes?VolverDeClase:"¡A JUGAR!"):"SALTAR PRÁCTICA",acierto?gold:uva,18);

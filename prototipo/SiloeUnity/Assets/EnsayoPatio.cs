@@ -1161,6 +1161,45 @@ public sealed partial class Tejo {
         AbrirNegocio();CambiarPaginaLocal(1);actualizarMetas=0;
         Debug.Log("Cometas OK · bloqueo, tres premios, ahorro, cancelar, ocultar y retirar");
     }
+    IEnumerator EnsayoDiagrama(int juego){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Diagrama · "+caso);}
+        int ayudas=preferenciasVista;
+        var previo=JsonUtility.ToJson(liga)+JsonUtility.ToJson(ligaSapo);
+        var partida=(mode,turn,round,points[0],points[1],tiro,tanda);
+        for(int k=0;k<4;k++){
+            if(k==2)preferenciasVista|=1;
+            var inicio=GestoPractica.center;
+            float f=k==0?.23f:k==1?.98f:MetaPractica;
+            float x=k<2?0:k==2?97:-97;
+            var fin=inicio+new Vector2(x,H*.24f*f);
+            AccionPractica(inicio,true,true,false);
+            Ver(resultadoClase==null && marcasClase==0,"Limpiar");
+            inicioPulso-=.48*RitmoClase.semiperiodo;
+            AccionPractica(fin,false,true,false);
+            AccionPractica(fin,false,false,true);
+            Ver(marcasClase>0 && !acierto && resultadoClase!=null,"Soltar "+k);
+            if(juego==0){
+                var blanco=Tiro.Apuntar(ladoClase+pulsoClase,ensayada);
+                var origen=ajustes?new Vector3(0,.58f,-3.1f):SalidaFisica;
+                var comparacion=new Tiro(Tiro.Vuelo.Crear(origen,blanco),15,new Tiro.Disco{fuera=true});
+                comparacion.Avanzar(4);
+                Ver(FinDeTiro==comparacion.actual.p && fueraClase==comparacion.actual.fuera,"Tejo "+k);
+            }else{
+                var lote=new TandaSapo();
+                lote.Recoger(mesaClase);
+                var aro=lote.Lanzar(Argolla.ApuntarJugador(ladoClase,ensayada,pulsoClase,guiaSapo,mesaClase));
+                lote.Avanzar(4);
+                var pos=aro.puntos>0?aro.impacto:aro.posicion;
+                Ver(FinDeTiro==new Vector2(pos.x,pos.z) && fueraClase==(aro.puntos==0 && !aro.EnMesa),"Sapo "+k);
+            }
+            if(k>1)Ver(FinDeTiro.x*x<0,"Dirección horizontal");
+            yield return Captura("Plano"+juego+"Caso"+k);
+        }
+        preferenciasVista=ayudas;
+        Ver(previo==JsonUtility.ToJson(liga)+JsonUtility.ToJson(ligaSapo) &&
+            partida.Equals((mode,turn,round,points[0],points[1],tiro,tanda)),"Partida intacta");
+        Debug.Log("Plano OK · "+Negocio.Juegos[juego]+" · corto, largo, izquierda y derecha");
+    }
     IEnumerator EnsayoAbonos(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Monedas · "+caso);}
         void Tocar(Rect r)=>AccionNegocio(r.center,true);
@@ -1555,7 +1594,8 @@ public sealed partial class Tejo {
                 var soltar=inicio+Vector2.up*(H*.24f*MetaPractica);
                 AccionPractica(inicio,true,true,false);
                 AccionPractica(inicio,false,false,true);
-                Exigir(!acierto && resultadoClase==null,"Soltar sin fuerza");
+                Exigir(!acierto && resultadoClase==null && marcasClase==0,"Soltar sin fuerza");
+                yield return EnsayoDiagrama(i);
                 AccionPractica(inicio,true,true,false);
                 AccionPractica(soltar,false,true,false);
                 AccionPractica(soltar,false,false,true);
