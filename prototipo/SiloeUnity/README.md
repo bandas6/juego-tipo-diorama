@@ -138,6 +138,8 @@ La [mesa de Siloé](../../arte/blender/mi-patio/README.md#mesa-de-tres-bandas) t
 
 [Ver el mismo tiro en la mesa anterior, la nueva y la prueba de cámara detrás del taco](capturas/club/MesaSiloe-Unity.png). Las tres capturas proceden de Unity para Windows. Android usa la vista cenital.
 
+La beta Android `245D37A7` se instaló en el 2201117TL. Se verificaron la entrada desde Mi Patio y el encuadre de práctica en vertical. [Capturas del teléfono](capturas/club/MesaSiloe-Android.png) a escala reducida y sin la barra de estado.
+
 Tras el golpe, toca **Ver recorrido** para detener el cambio de turno y leer la trayectoria. Los números indican en orden las bandas que contaron y los puntos de color marcan los choques con las otras bolas. El trazo termina al tocar la segunda bola distinta o al detenerse el tiro si faltó un contacto. **Seguir** mantiene el resultado y las posiciones de la mesa. [Recorridos en el reproductor de Unity](capturas/club/Recorrido-Unity.jpg).
 
 En **Mi Patio → Billar**, la mesa de carambola ocupa el espacio de la mesa de dominó. Entra en **Ensayar un tiro**, toca el aro del paño, desliza la fuerza al 91 % y pulsa **Golpear**. El ensayo facilita ajustar la dirección y la fuerza cerca de esas marcas. Puedes repetirlo sin afectar tu perfil.
