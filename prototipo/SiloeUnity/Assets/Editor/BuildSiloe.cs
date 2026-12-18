@@ -45,7 +45,9 @@ public static class BuildSiloe {
         PlayerSettings.colorSpace=ColorSpace.Gamma;
         // La escena se monta en ejecución. Conservar los tipos nativos de la interfaz IMGUI.
         PlayerSettings.stripEngineCode=false;
-        PlayerSettings.Android.renderOutsideSafeArea=false;
+        PlayerSettings.Android.startInFullscreen=true;
+        PlayerSettings.Android.fullscreenMode=FullScreenMode.FullScreenWindow;
+        PlayerSettings.Android.renderOutsideSafeArea=true;
         PlayerSettings.SplashScreen.show=false;
         EditorUserBuildSettings.buildAppBundle=false;
         Directory.CreateDirectory("Build");

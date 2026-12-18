@@ -72,8 +72,8 @@ public sealed partial class Tejo {
     void VistaViaje(){
         var cam=court.cam;
         cam.orthographic=false;
-        cam.rect=new Rect(0,PieViaje/H,1,AlturaViaje/H);
-        cam.aspect=400/AlturaViaje;
+        cam.rect=new Rect(0,PieViaje/AltoPantalla,1,1-PieViaje/AltoPantalla);
+        cam.aspect=400/(AlturaViaje+margenUI.y);
         float t=Mathf.SmoothStep(0,1,llegadaViaje);
         if(viajeMesa){PresentarMesa(t);return;}
         if(viajeTejo){

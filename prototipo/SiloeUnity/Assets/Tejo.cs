@@ -35,13 +35,16 @@ public sealed partial class Tejo : MonoBehaviour {
     static readonly int TiempoBarrio=Shader.PropertyToID("_TiempoBarrio");
     float relojBarrio;
     float Unit=>(BillarAncho?Screen.height:Screen.width)/400f;
-    float H=>Screen.height/Unit;
+    float AltoPantalla=>Screen.height/Unit;
+    float H=>AltoPantalla-margenUI.y;
     Transform Disc=>court.discs[turn];
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot(){new GameObject("El Patio").AddComponent<Tejo>();}
     void Start(){
         QualitySettings.antiAliasing=0;
+        PantallaCompleta();
+        AjustarMargen(Screen.safeArea);
         CargarCalidad();
 #if PRUEBA_PATIO
         practicados=7;
@@ -188,7 +191,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(!Application.isFocused)return;
 #endif
         Vector2 p=Input.mousePosition;
-        p=new Vector2(p.x,Screen.height-p.y)/Unit;
+        p=new Vector2(p.x,Screen.height-p.y)/Unit-margenUI;
         bool down=Input.GetMouseButtonDown(0),held=Input.GetMouseButton(0),up=Input.GetMouseButtonUp(0);
         if(down && mode!=Mode.Aim && !(mode==Mode.Sapo && faseSapo==FaseSapo.Apunte))press=p;
         if(!paused)sonido.Actualizar(Time.deltaTime,mode==Mode.Aim || mode==Mode.RivalAim || mode==Mode.Flying || (mode==Mode.Sapo && (faseSapo==FaseSapo.Apunte || faseSapo==FaseSapo.Vuelo)));

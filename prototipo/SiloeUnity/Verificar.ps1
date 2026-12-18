@@ -27,7 +27,7 @@ function Invoke-PruebaUnity {
     $fallo=Select-String -LiteralPath $rutaLog -Pattern 'error CS\d+|Shader error|\w*Exception:|BuildFailedException' | Select-Object -First 1
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
     $marcas=if($Registro -like 'paisaje*'){
-        'Billar horizontal OK'
+        'Billar horizontal OK','Pantalla completa OK'
     }elseif($Registro -like 'billar*'){
         'Billar jugable OK','Pausa de billar OK','Taco OK','Perspectiva OK','Variantes OK','Control de giro OK','Ensayo de billar completo'
     }elseif($Registro -eq 'perfiles'){

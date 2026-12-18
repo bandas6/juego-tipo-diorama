@@ -16,6 +16,12 @@ public sealed partial class Tejo {
         type=new GUIStyle{font=Resources.Load<Font>("Bungee"),alignment=TextAnchor.MiddleCenter};
     }
     void Fill(Rect r,Color c,float radius=0){
+        // Los velos y las bandas de fondo sí se extienden bajo el recorte.
+        if(radius==0 && r.x==0 && r.width>=AnchoVista-.01f && margenUI!=Vector2.zero){
+            r.xMin-=margenUI.x;
+            r.xMax+=margenUI.x;
+            if(r.y==0)r.yMin-=margenUI.y;
+        }
         GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,0,radius);
     }
     // IMGUI recorta primitivas con origen local negativo incluso antes del giro.
@@ -77,7 +83,7 @@ public sealed partial class Tejo {
     }
     Vector2 Project(Vector3 pos){
         Vector3 v=court.cam.WorldToViewportPoint(pos);
-        return new Vector2(v.x*AnchoVista,(1-v.y)*H);
+        return DesdeViewport(v);
     }
     void Dot(Vector2 center,float r,Color c){
         Fill(new Rect(center.x-r,center.y-r,r*2,r*2),c,r);
@@ -210,7 +216,7 @@ public sealed partial class Tejo {
     }
     void OnGUI(){
         if(Event.current.type!=EventType.Repaint || court==null)return;
-        GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1));
+        GUI.matrix=Matrix4x4.Scale(new Vector3(Unit,Unit,1))*Matrix4x4.Translate(margenUI);
         if(EnGiroPantalla){Fill(new Rect(0,0,AnchoVista,H),ink);return;}
         if(BillarAncho){PintarBillarAncho();return;}
         PintarVista();

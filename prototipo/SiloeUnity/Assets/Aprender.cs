@@ -124,7 +124,12 @@ public sealed partial class Tejo {
         if(Screen.width!=w)Screen.SetResolution(w,Mathf.RoundToInt(w*(float)Screen.height/Screen.width),true);
     }
     void RevisarFormato(){
-        if(anchoAnterior==Screen.width && altoAnterior==Screen.height)return;
+        var segura=Screen.safeArea;
+#if PRUEBA_PATIO && UNITY_STANDALONE_WIN
+        segura=recortePrueba??segura;
+#endif
+        bool cambioMargen=AjustarMargen(segura);
+        if(!cambioMargen && anchoAnterior==Screen.width && altoAnterior==Screen.height)return;
         anchoAnterior=Screen.width;altoAnterior=Screen.height;
         DatosDePantalla();
         if(viendoRecuerdo){MostrarRecuerdo();return;}
@@ -132,7 +137,7 @@ public sealed partial class Tejo {
         if(mode==Mode.Viaje)VistaViaje();
         if(mode==Mode.Parques)SobreParques();
         if(mode==Mode.Billar){CancelarTaco();ActualizarVistaBillar();}
-        if(mode==Mode.Ciudad && entrar==0)ciudad.Mostrar(MapaH/H);
+        if(mode==Mode.Ciudad && entrar==0)ciudad.Mostrar(ProporcionMapa);
     }
     void Preferencias(){
         Fill(new Rect(0,0,400,H),new Color(.08f,.035f,.128f,.95f));

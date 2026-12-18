@@ -53,7 +53,7 @@ public sealed partial class Tejo {
         if(tocandoSolar && (p-press).sqrMagnitude>64)arrastre=true;
         if(up){
             if(tocandoSolar && !arrastre && !cercaVisita){
-                var rayo=court.cam.ViewportPointToRay(new Vector3(p.x/400,1-p.y/H,0));
+                var rayo=court.cam.ViewportPointToRay(AlViewport(p));
                 var objetivo=visita.juego>=2?Lugar.Domino:LugarVisita;
                 cercaVisita=EstacionesPatio.Tocar(rayo,EtapaVisible)==objetivo;
             }

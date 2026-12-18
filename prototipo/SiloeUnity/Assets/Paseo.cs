@@ -193,7 +193,7 @@ public sealed partial class Tejo {
         if(!up)return;
         tocandoSolar=false;
         if(arrastre || EnDetalle)return;
-        var rayo=court.cam.ViewportPointToRay(new Vector3(p.x/400,1-p.y/H,0));
+        var rayo=court.cam.ViewportPointToRay(AlViewport(p));
         var destino=EstacionesPatio.Tocar(rayo,Local.etapa);
         Visitar(destino==Lugar.Domino?MesaDeCasa:destino);
     }

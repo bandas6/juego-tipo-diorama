@@ -2,28 +2,54 @@ using UnityEngine;
 
 public sealed partial class Tejo {
     bool BillarAncho=>mode==Mode.Billar && Screen.width>Screen.height;
-    float AnchoVista=>BillarAncho?Screen.width/Unit:400;
+    float AnchoVista=>BillarAncho?Screen.width/Unit-2*margenUI.x:400;
     Rect CentroAncho(float y,float ancho,float alto)=>new Rect((AnchoVista-ancho)*.5f,y-alto*.5f,ancho,alto);
     float limiteGiro;
     bool reintentarGiro;
+    bool ladoDerecho;
+    float estableDesde=-1;
+    bool CambiarLado(DeviceOrientation lado,bool ocupado,float ahora){
+        if(ocupado || lado!=(ladoDerecho?DeviceOrientation.LandscapeLeft:DeviceOrientation.LandscapeRight)){
+            estableDesde=-1;
+            return false;
+        }
+        if(estableDesde<0)estableDesde=ahora;
+        if(ahora-estableDesde<.45f)return false;
+        estableDesde=-1;
+        ladoDerecho=!ladoDerecho;
+        return true;
+    }
     bool EnGiroPantalla=>Application.platform==RuntimePlatform.Android && Time.unscaledTime<limiteGiro &&
         (mode==Mode.Billar)!=(Screen.width>Screen.height);
     void OrientarPantalla(){
         if(mode!=Mode.Billar && court!=null)court.cam.nearClipPlane=.04f;
 #if UNITY_ANDROID && !UNITY_EDITOR
-        limiteGiro=Time.unscaledTime+2;
-        reintentarGiro=true;
-        bool derecha=Input.deviceOrientation==DeviceOrientation.LandscapeRight;
-        Screen.orientation=mode!=Mode.Billar?ScreenOrientation.Portrait:
-            derecha?ScreenOrientation.LandscapeRight:ScreenOrientation.LandscapeLeft;
+        estableDesde=-1;
+        ladoDerecho=Input.deviceOrientation==DeviceOrientation.LandscapeRight;
+        PedirOrientacion();
 #endif
     }
+#if UNITY_ANDROID && !UNITY_EDITOR
+    void PedirOrientacion(){
+        limiteGiro=Time.unscaledTime+2;
+        reintentarGiro=true;
+        Screen.orientation=mode!=Mode.Billar?ScreenOrientation.Portrait:
+            ladoDerecho?ScreenOrientation.LandscapeRight:ScreenOrientation.LandscapeLeft;
+    }
+#endif
     void ComprobarGiro(){
 #if UNITY_ANDROID && !UNITY_EDITOR
+        if(BillarAncho && Application.isFocused){
+            bool ocupado=Input.touchCount!=0 || Input.GetMouseButton(0) || potenciaBillar ||
+                faseBillar==FaseBillar.Impulsar || faseBillar==FaseBillar.Rodar;
+            if(CambiarLado(Input.deviceOrientation,ocupado,Time.unscaledTime))PedirOrientacion();
+        }
         if(!reintentarGiro || Time.unscaledTime<limiteGiro-1.5f)return;
         reintentarGiro=false;
+        PantallaCompleta();
         bool horizontal=mode==Mode.Billar;
-        if(horizontal==(Screen.width>Screen.height))return;
+        string tipo=!horizontal?"SCREEN_ORIENTATION_PORTRAIT":
+            ladoDerecho?"SCREEN_ORIENTATION_REVERSE_LANDSCAPE":"SCREEN_ORIENTATION_LANDSCAPE";
         // Algunos Android conservan la orientación inicial de GameActivity.
         // Pedir el cambio solo para la actividad del juego.
         using(var player=new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
@@ -34,8 +60,8 @@ public sealed partial class Tejo {
                 using(var actual=unity.GetStatic<AndroidJavaObject>("currentActivity"))
                 using(var info=new AndroidJavaClass("android.content.pm.ActivityInfo")){
                     if(actual==null)return;
-                    string tipo=horizontal?"SCREEN_ORIENTATION_SENSOR_LANDSCAPE":"SCREEN_ORIENTATION_PORTRAIT";
-                    actual.Call("setRequestedOrientation",info.GetStatic<int>(tipo));
+                    int pedido=info.GetStatic<int>(tipo);
+                    if(actual.Call<int>("getRequestedOrientation")!=pedido)actual.Call("setRequestedOrientation",pedido);
                 }
             }));
         }
@@ -114,7 +140,7 @@ public sealed partial class Tejo {
         float botones=fin?(pool==null?(EsperarBillar?281:182):EsperarBillar?144:0):0;
         string estado=fin?(pool!=null?pool.Motivo:MotivoBillar()):listo?Nombres[Rival]+" APUNTA":"BOLAS EN JUEGO";
         string detalle=pool==null?
-            (carambola.Libre?"LIBRE":carambola.Bandas+" BANDAS")+"    •    "+carambola.Tocadas+" DE 2 BOLAS":
+            (carambola.Libre?"LIBRE":carambola.Bandas==1?"1 BANDA":carambola.Bandas+" BANDAS")+"    •    "+carambola.Tocadas+" DE 2 BOLAS":
             fin && pool.Falta && pool.Ganador<0?"FALTA  •  BLANCA EN MANO":
             listo?ObjetivoPool(turn):"PRIMER TOQUE  "+(pool.Primera>0?pool.Primera.ToString():"—")+"     •     ENTRARON  "+pool.Metidas;
         Text(new Rect(0,348,AnchoVista-botones,27),estado,16,gold);

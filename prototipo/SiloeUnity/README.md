@@ -134,7 +134,13 @@ En dominó el rival puede preferir dobles, soltar puntos altos, cerrar las punta
 
 ### Billar en los tres barrios
 
-[Tiro de práctica en el 2201117TL](capturas/club/BillarHorizontal-Android.png) · Beta `E73A9D4E`. Las dos capturas del mismo tiro muestran la puntería y las bolas en movimiento. La cámara se aleja en 3D para incluir la mesa completa. En el teléfono también se comprobó el regreso a Mi Patio en vertical y la entrada a bola 8 en horizontal. El registro de Unity pasó de 720 × 1538 en el patio a 1538 × 720 en la mesa.
+El escenario se dibuja hasta los bordes. El marcador y los controles dejan libre el recorte de la cámara frontal. En Android puedes deslizar desde el borde para consultar las barras del sistema.
+
+La beta `73BBE91E` se verificó en el 2201117TL con Android 13. [Bola 8 en Siloé](capturas/club/BillarCompleto-Android.png) y [Cali y Mi Patio](capturas/club/PatioCompleto-Android.png) muestran la pantalla completa, reducida sin recortar. Unity dibujó a 1600 × 720 en horizontal y 720 × 1600 en vertical sobre el panel de 2400 × 1080. En el saque, antes de tirar, se midieron 120 cuadros en 4,01 s.
+
+Puedes sostener el teléfono con la cámara a la izquierda o a la derecha. Para invertir la mesa, mantén el teléfono del otro lado durante 0,45 segundos. Si tienes el dedo en la pantalla o las bolas siguen en movimiento, el juego espera a que termines. Si apoyas el teléfono sobre una mesa, conserva la última orientación. El ajuste de mano del taco sigue siendo independiente.
+
+[Tiro de práctica en el 2201117TL](capturas/club/BillarHorizontal-Android.png) · Beta anterior `E73A9D4E`. Las dos capturas del mismo tiro muestran la puntería y las bolas en movimiento. La cámara se aleja en 3D para incluir la mesa completa. En el teléfono también se comprobó el regreso a Mi Patio en vertical y la entrada a bola 8 en horizontal. El registro de Unity pasó de 720 × 1538 en el patio a 1538 × 720 en la mesa.
 
 [Capturas horizontales en San Antonio](capturas/club/BillarHorizontal-Unity.png) · [Saque de bola 8 en perspectiva](capturas/club/TiroHorizontal-Unity.mp4). Son pruebas en Unity para Windows. La imagen inferior derecha muestra la vista superior seleccionada por el jugador en otro momento.
 
@@ -483,7 +489,7 @@ En el 2201117TL, la partida de prueba con colisiones terminó 15 a 9. En la segu
 
 ## Prueba del 17 de diciembre de 2026
 
-Capturas directas del 2201117TL con Android 13, sin retoque. Android guarda la pantalla completa a 1080 × 2400, incluida la barra de estado. La resolución de la tabla corresponde a la superficie que dibuja Unity.
+Capturas anteriores del 2201117TL con Android 13, sin retoque. En esa versión Android guardaba la pantalla completa a 1080 × 2400, incluida la barra de estado. La resolución de la tabla corresponde a la superficie que dibuja Unity.
 
 | Variante | Resolución interna | FPS observados en partida | Capturas del teléfono |
 | --- | --- | --- | --- |

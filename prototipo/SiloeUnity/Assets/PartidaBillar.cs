@@ -18,8 +18,9 @@ public sealed partial class Tejo {
             var p=carambola.p[0]+RumboLeccion*1.86f;
             if(!VistaTaco)return PosBillar(p);
             var v=court.cam.WorldToViewportPoint(salon.Mundo(p));
-            return new Vector2(v.z<=0?AnchoVista*.5f:Mathf.Clamp(v.x*AnchoVista,76,AnchoVista-76),
-                v.z<=0?107:Mathf.Clamp((1-v.y)*H,BillarAncho?74:105,H-(BillarAncho?80:164)));
+            var marca=DesdeViewport(v);
+            return new Vector2(v.z<=0?AnchoVista*.5f:Mathf.Clamp(marca.x,76,AnchoVista-76),
+                v.z<=0?107:Mathf.Clamp(marca.y,BillarAncho?74:105,H-(BillarAncho?80:164)));
         }
     }
     float LongitudBillar=>BillarAncho?Mathf.Min(AnchoVista-130,514):Mathf.Min(H-225,590);

@@ -37,6 +37,7 @@ public sealed partial class Tejo {
     static float PanelCali(float h)=>Mathf.Clamp(.326f*h,222,292);
     const float SelectorH=54;
     float MapaH=>H-PanelCali(H)-SelectorH;
+    float ProporcionMapa=>(MapaH+margenUI.y)/AltoPantalla;
     Rect JuegoCali(int i)=>new Rect(19+i*121,MapaH+5,120,44);
     Rect PerfilCali=>new Rect(10,14,106,50);
     Rect JugarZona{
@@ -66,8 +67,8 @@ public sealed partial class Tejo {
         fondoPatio.SetActive(false);
         sonido.Reiniciar(true);
         Application.targetFrameRate=volver?30:20;
-        if(volver)ciudad.Viajar(MapaH/H,H,destinoCali,1);
-        else ciudad.Mostrar(MapaH/H);
+        if(volver)ciudad.Viajar(ProporcionMapa,AltoPantalla,destinoCali,1);
+        else ciudad.Mostrar(ProporcionMapa);
     }
     void AccionCiudad(Vector2 p,bool down){
         bool atras=Input.GetKeyDown(KeyCode.Escape);
@@ -88,13 +89,13 @@ public sealed partial class Tejo {
                     return;
                 }
             }
-            ciudad.Viajar(MapaH/H,H,destinoCali,Mathf.Abs(entrar));
+            ciudad.Viajar(ProporcionMapa,AltoPantalla,destinoCali,Mathf.Abs(entrar));
             return;
         }
         if(verDuelos){TocarDuelos(p,down,atras);return;}
         if(down && cantidadDuelos>0 && BotonDuelos.Contains(p)){paginaDuelos=0;verDuelos=true;return;}
         if(atras)zona=0;
-        ciudad.Mostrar(MapaH/H);
+        ciudad.Mostrar(ProporcionMapa);
         if(!down)return;
         if(PerfilCali.Contains(p)){
             seleccionCiudad=true;
@@ -131,7 +132,7 @@ public sealed partial class Tejo {
             if(!Disponible){zona=ZonaPrevia;return;}
             Viajar(zona,true);return;
         }
-        int lugar=BarrioEn(p,MapaH);
+        int lugar=BarrioEn(p+margenUI,MapaH+margenUI.y);
         if(lugar==3){Viajar(3);}
         else if(lugar==zona && Disponible){Viajar(zona);}
         else if(lugar>=0)zona=lugar;
@@ -142,7 +143,7 @@ public sealed partial class Tejo {
     void LetreroBarrio(int i){
         bool activo=i==zona;
         Vector2 pos=rotulos[i];
-        pos.y=Mathf.Min(pos.y*MapaH/Cali.Alto,MapaH-37);
+        pos.y=Mathf.Min(pos.y*(MapaH+margenUI.y)/Cali.Alto-margenUI.y,MapaH-37);
         float w=i==2?153:i==1?131:119;
         float h=activo?41:34;
         var matrix=GUI.matrix;

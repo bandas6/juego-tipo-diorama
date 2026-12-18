@@ -40,7 +40,8 @@ public sealed partial class Tejo {
                 ancho=Mathf.Max(ancho,lateral/(distancia*Mathf.Cos(angulo)+altura*Mathf.Sin(angulo)));
             }
             float margen=BillarAncho?.70f:.59f;
-            float final=2*Mathf.Atan(Mathf.Max(ancho/(cam.aspect*.92f),Mathf.Tan((cerca-lejos)*.5f)/margen));
+            float aspectoSeguro=BillarAncho?AnchoVista/H:cam.aspect;
+            float final=2*Mathf.Atan(Mathf.Max(ancho/(aspectoSeguro*.92f),Mathf.Tan((cerca-lejos)*.5f)/margen));
             fov=Mathf.Lerp(fov,final,t);
             a=Mathf.Lerp(a,angulo,t);
             frente=eje*Mathf.Cos(a)-Vector3.up*Mathf.Sin(a);
@@ -53,7 +54,7 @@ public sealed partial class Tejo {
         cam.transform.SetPositionAndRotation(posicion,Quaternion.LookRotation(frente,arriba));
     }
     void ApuntarEnSala(Vector2 p){
-        var ray=court.cam.ViewportPointToRay(new Vector3(p.x/AnchoVista,1-p.y/H,0));
+        var ray=court.cam.ViewportPointToRay(AlViewport(p));
         var centro=salon.Mundo(Tiradora);
         if(!new Plane(Vector3.up,centro).Raycast(ray,out float d))return;
         var delta=ray.GetPoint(d)-centro;

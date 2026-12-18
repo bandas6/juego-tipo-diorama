@@ -2,12 +2,18 @@
 using UnityEngine;
 using System.Collections;
 public sealed partial class Tejo {
+    Rect? recortePrueba;
     IEnumerator EnsayoHorizontal(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Horizontal · "+caso);}
         void Pulso(Vector2 p,bool down,bool held,bool up){
             if(!AccionPanelAncho(p,down,held,up))AccionBillar(p,down,held,up);
         }
         void Tocar(Vector2 p){Pulso(p,true,true,false);Pulso(p,false,false,true);}
+        var derecha=DeviceOrientation.LandscapeRight;
+        Ver(!CambiarLado(derecha,true,1) && !CambiarLado(derecha,false,2),"sin girar durante la carga");
+        Ver(!CambiarLado(derecha,false,2.3f) && !CambiarLado(DeviceOrientation.FaceUp,false,2.4f),"inclinación breve");
+        Ver(!CambiarLado(derecha,false,3) && CambiarLado(derecha,false,3.5f),"giro a la derecha");
+        Ver(!CambiarLado(DeviceOrientation.LandscapeLeft,false,4) && CambiarLado(DeviceOrientation.LandscapeLeft,false,4.5f),"regreso a la izquierda");
         lugar=EstacionesPatio.Lugar.Billar;
         acercamiento=1;
         VistaPatio();
@@ -16,8 +22,15 @@ public sealed partial class Tejo {
             variante=(VarianteBillar)i;
             barrioBillar=i%3;
             mismoCelular=i==1;
+            int corte=Screen.width>900?42:0;
+            recortePrueba=new Rect(i%2==0?corte:0,0,Screen.width-corte,Screen.height);
+            AjustarMargen(recortePrueba.Value);
             JugarBillar();
             Ver(BillarAncho && AnchoVista>=599,"formato");
+            Ver(Mathf.Abs(margenUI.x*Unit-corte)<.1f && margenUI.y==0,"margen seguro");
+            Ver(BarraBillar.xMin>=0 && BarraBillar.xMax<=AnchoVista && CambiarMano.xMax<=AnchoVista,"controles sin recorte");
+            var marca=new Vector2(221,197);
+            Ver(Vector2.Distance(marca,DesdeViewport(AlViewport(marca)))<.01f,"correspondencia entre dedo y pantalla");
             if(entregar){
                 yield return Captura("PaseAncho");
                 Tocar(RecibirCelular.center);
@@ -55,12 +68,12 @@ public sealed partial class Tejo {
             if(i==3){dirBillar=Vector2.down;ActualizarVistaBillar();}
             yield return Captura("TacoAncho"+i);
             enabled=false;
-            if(i==2 && AnchoVista>800)yield return Captura("TiroCompleto000_");
+            if(i==2 && Screen.width>900)yield return Captura("TiroCompleto000_");
             SoltarEnsayo(.94f);
             for(int k=0;k<480 && faseBillar!=FaseBillar.Resultado;k++){
                 ResolverBillar(1f/30);
                 Ver(!cam.orthographic,"sin salto a cenital");
-                if(i==2 && AnchoVista>800)yield return Captura("TiroCompleto"+(k+1).ToString("D3")+"_");
+                if(i==2 && Screen.width>900)yield return Captura("TiroCompleto"+(k+1).ToString("D3")+"_");
                 if(k==11 || k==30)yield return Captura("RodarAncho"+i+"F"+k+"_");
             }
             enabled=true;
@@ -103,6 +116,9 @@ public sealed partial class Tejo {
         Ver(!cam.orthographic && points[0]==1 && faseBillar==FaseBillar.Final,"práctica completa en perspectiva");
         Tocar(OpcionFinAncha(0).center);
         Ver(mode==Mode.Patio && !BillarAncho,"salir");
+        recortePrueba=null;
+        AjustarMargen(Screen.safeArea);
+        Debug.Log("Pantalla completa OK · recorte, toque y giro estable");
         Debug.Log("Billar horizontal OK · cuatro modalidades, vistas, 12 rumbos, pausa, efecto y relevo");
     }
 }
