@@ -44,7 +44,7 @@ public sealed partial class Tejo {
         new Rect(i==0 || i==3?25:204,H*.526f+(i>2?122:0)-25,171,50);
     Rect RegresarPracticaMesa=>new Rect(13,H-65,202,54);
     Rect RepetirPracticaMesa=>new Rect(222,H-65,165,54);
-    Rect SalirEnsayo=>BillarAncho?new Rect(7,5,82,44):new Rect(12,16,86,51);
+    Rect SalirEnsayo=>ParquesAncho?new Rect(ColumnaParques.x,12,78,46):BillarAncho?new Rect(7,5,82,44):new Rect(12,16,86,51);
     bool volverAjustes,eraCiudad,compartidoPrevio;
     string RegresoEnsayo=>volverAjustes?VolverDeClase:"MI PATIO";
     void PracticarMesa(int juego,bool desdeAjustes){
@@ -135,7 +135,14 @@ public sealed partial class Tejo {
         if(viendoRecuerdo){MostrarRecuerdo();return;}
         if(mode==Mode.Patio || mode==Mode.Retos || mode==Mode.NegocioPatio)VistaPatio();
         if(mode==Mode.Viaje)VistaViaje();
-        if(mode==Mode.Parques)SobreParques();
+        if(mode==Mode.Parques){
+            CancelarGestoParques();
+            SobreParques();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            PantallaCompleta();
+            Debug.Log("Siloe formato parqués "+Screen.width+"x"+Screen.height+" tirada "+parques.Tiradas+" turno "+turn);
+#endif
+        }
         if(mode==Mode.Domino){
             CancelarArrastreFicha();
             AjustarMano();

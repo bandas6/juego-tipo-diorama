@@ -20,6 +20,15 @@ public sealed partial class Tejo {
         yield return null;
         yield return null;
         var juego=FindFirstObjectByType<Tejo>();
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloParques")>=0){
+            juego.bienvenida=0;
+            juego.ciudad.Ocultar();
+            juego.Patio();
+            if(Screen.width<Screen.height)yield return juego.EnsayoParques();
+            yield return juego.EnsayarGestoParques();
+            Application.Quit();
+            yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloDomino")>=0){
             juego.bienvenida=0;
             juego.ciudad.Ocultar();
@@ -269,7 +278,7 @@ public sealed partial class Tejo {
             Destroy(owner);
             GL.PopMatrix();
         }
-        string archivo=Path.GetFullPath("Logs/Club/"+(DominoAncho || PanelDomino?"Ancha":"")+nombre+Mathf.RoundToInt(VistaAncha?AnchoVista:H)+".png");
+        string archivo=Path.GetFullPath("Logs/Club/"+(VistaAncha && !BillarAncho?"Ancha":"")+nombre+Mathf.RoundToInt(VistaAncha?AnchoVista:H)+".png");
         var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
         RenderTexture.active=rt;
         tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);

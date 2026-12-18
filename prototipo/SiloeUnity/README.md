@@ -112,15 +112,27 @@ Cada duelo tiene dos rondas y cada final tiene tres. Cada ronda incluye seis arg
 
 ### Parqués rápido para dos
 
-Después de elegir el dado puedes tocar el botón numerado, la ficha en el tablero o su destino marcado. Los puntos señalan las casillas intermedias. Si las dos fichas llegan al mismo sitio, el juego pide elegir una por número. Si la meta señalada coincide con otra ficha tuya, el toque en el tablero elige la ficha que ya está allí. [Fichas en la misma casilla y recorrido en Unity](capturas/club/Pasos-Unity.jpg).
+La beta `0D8CBE14` se instaló en el 2201117TL. En el [duelo contra Doña Marleny en Android](capturas/club/ParquesArrastre-Android.png), la primera ficha avanzó dos pasos al arrastrarla y el segundo dado quedó activo. Una muestra de 120 cuadros de juego a 720 × 1600 duró 4,01 s, con 34 ms en el percentil 95.
+
+Durante la cuarta tirada se comprobó el giro físico de 720 × 1600 a 1600 × 720 y de vuelta a 720 × 1600. El registro de Unity conservó la tirada y el turno en ambos cambios.
+
+El tablero usa la misma malla de Blender en el patio y en la partida. El paño, las fichas numeradas y los dados se dibujan en Unity. [Antes y después de la misma tirada](capturas/club/ParquesComparacion-Unity.png) y [partida horizontal](capturas/club/ParquesHorizontal-Unity.png) son capturas del reproductor de Unity para Windows.
+
+En vertical, los dados y los botones de cada peón quedan bajo el tablero. Si giras el teléfono, pasan a la derecha. El giro espera a que sueltes el dedo. El resultado y la pausa conservan el formato vertical centrado. Las dos marcas de cada retrato se llenan a medida que coronas.
 
 En **Mi Patio → Parqués**, puedes enfrentarte a la CPU o compartir un celular. Esta variante de la casa usa dos fichas por persona. Empiezas con una en la salida y otra en casa. Gana quien lleve las dos al centro con el número exacto.
 
-1. Tira ambos dados. Si sacas pares, las fichas en casa salen al tablero. Usa los dados y repite el turno. Si todas tus fichas pendientes están en casa, tienes hasta tres intentos para sacar pares.
-2. Toca un dado. Los círculos indican los destinos posibles. Pulsa el botón de una ficha o tócala sobre el tablero. Puedes mover la misma dos veces o repartir los dados entre las dos. Los dados que ya no caben se descartan.
+1. Pulsa **Tirar dados** o toca uno de los dados para lanzar ambos. Si sacas pares, las fichas en casa salen al tablero. Usa los dados y repite el turno. Si todas tus fichas pendientes están en casa, tienes hasta tres intentos para sacar pares.
+2. Elige un dado. El activo se ilumina y el usado lleva una marca. Toca la ficha, el destino o el botón numerado. También puedes arrastrar el peón hasta su destino. Si lo sueltas fuera, conservas el dado. Puedes mover la misma ficha dos veces o repartir los dados entre las dos. Los dados que ya no caben se descartan.
 3. Si caes sobre un rival lo devuelves a casa, salvo en las estrellas. Dos fichas pueden compartir una casilla. El recorrido tiene 44 casillas comunes y un pasillo de cinco pasos hasta el centro.
 
 El duelo libre contra la CPU cuenta para la meta diaria. Los duelos compartidos dejan intacto el progreso. Salir abandona la partida libre.
+
+Los puntos muestran los pasos intermedios. **Juntar** indica que ya hay una ficha propia en el destino. Para juntarlas, arrastra la que quieres mover o pulsa su botón. Si las dos llegan al mismo sitio, elige una por número. **Captura** señala cuándo puedes devolver un peón rival a casa. **Cámara estable** evita los saltos de los peones y los giros de los dados.
+
+Como referencias de Google Play se revisaron el tablero clásico y el juego local de [Ludo King](https://play.google.com/store/apps/details?id=com.ludo.king), los dos dados y los recorridos de [Parchisi STAR](https://play.google.com/store/apps/details?id=com.superking.parchisi.star) y la adaptación colombiana para jugar sin conexión de [3D Parqués](https://play.google.com/store/apps/details?id=air.com.A3dlogical.A3dparques). Se mantienen las reglas de la casa, la progresión y el arte de Verbena.
+
+Desde esta carpeta, `.\Verificar.ps1 -Prueba Parques` comprueba el tablero en 480 × 720 y 480 × 1025 y en los dos formatos horizontales equivalentes. Incluye la alineación de la salida con la malla, el arrastre, la cancelación, la captura, la pausa y los destinos de un paso. También se juegan partidas completas contra la CPU y en el mismo teléfono en vertical.
 
 [Parqués en el reproductor de Windows](capturas/club/Parques-Unity.jpg) · [Tablero original y peones de Blender](../../arte/blender/mi-patio/README.md#tablero-de-parqués)
 
@@ -310,7 +322,7 @@ Referencias de Google Play para las tres modalidades tradicionales y el formato 
 | Juego | Decisión propuesta | Prueba que vale la pena hacer |
 | --- | --- | --- |
 | Dominó | Giro automático durante la partida. | Comprobar la selección al girar con varias páginas y la privacidad del relevo. El ensayo de dominó recorre 100 manos de parejas por formato y revisa el encaje de las fichas después de cada jugada. |
-| Parqués | Opcional, con menor prioridad. | El tablero cuadrado ya ocupa el ancho. En horizontal, mover dados y acciones a los lados y comprobar si mejora el toque entre dos peones juntos. |
+| Parqués | Giro automático durante el juego. | Girar tras seleccionar el dado, comprobar el destino de dos peones juntos y volver a vertical antes de usar el segundo dado. |
 | Tejo y sapo | Mantener vertical. | Los dos usan hasta el 24 % de la altura para cargar el tiro. Una vista apaisada acorta el recorrido físico y reduce el espacio entre el gesto y el blanco. |
 
 #### Conteo de dominó

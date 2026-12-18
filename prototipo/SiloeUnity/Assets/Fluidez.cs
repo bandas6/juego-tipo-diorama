@@ -105,7 +105,7 @@ public sealed partial class Tejo {
                 return Fluidez.Vista.Billar;
             case Mode.Parques:
                 if(cierreParques || leccionParques)break;
-                activo=leyendoDados || animado>=0;
+                activo=leyendoDados || animado>=0 || llevandoPeon;
                 return Fluidez.Vista.Parques;
         }
         return Fluidez.Vista.Ninguna;

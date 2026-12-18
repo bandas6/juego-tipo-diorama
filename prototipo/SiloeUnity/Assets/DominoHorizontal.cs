@@ -5,8 +5,6 @@ public sealed partial class Tejo {
     bool PanelDomino=>mode==Mode.Domino && VistaAncha && (paused || entregar || ajustes ||
         leccion>=0 || domino.Estado!=Domino.Fin.EnJuego || AnchoVista<520);
     bool DominoAncho=>mode==Mode.Domino && VistaAncha && !PanelDomino;
-    const float EscalaPanelDomino=400f/600f;
-    Vector2 OrigenPanelDomino=>Vector2.right*(AnchoVista-400*EscalaPanelDomino)*.5f;
     int porPagina=7;
     float PasoMano=>DominoAncho?Mathf.Min(59,(AnchoVista-183)/Mathf.Max(7,Mathf.Min(porPagina,ManoVisible.Count-pagina*porPagina))):54;
     void AjustarMano(){

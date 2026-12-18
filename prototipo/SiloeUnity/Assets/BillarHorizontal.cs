@@ -2,7 +2,8 @@ using UnityEngine;
 
 public sealed partial class Tejo {
     bool BillarAncho=>mode==Mode.Billar && Screen.width>Screen.height;
-    bool MesaGiratoria=>mode==Mode.Billar || mode==Mode.Domino;
+    static bool AdmiteGiro(Mode m)=>m==Mode.Billar || m==Mode.Domino || m==Mode.Parques;
+    bool MesaGiratoria=>AdmiteGiro(mode);
     bool VistaAncha=>MesaGiratoria && Screen.width>Screen.height;
     float AnchoVista=>VistaAncha?Screen.width/Unit-2*margenUI.x:400;
     Rect CentroAncho(float y,float ancho,float alto)=>new Rect((AnchoVista-ancho)*.5f,y-alto*.5f,ancho,alto);

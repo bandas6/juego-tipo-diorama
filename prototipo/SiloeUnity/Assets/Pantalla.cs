@@ -5,6 +5,10 @@ public sealed partial class Tejo {
     // El margen simétrico mantiene alineados la blanca y el centro del paño
     // incluso si el teléfono gira 180 grados sin cambiar de resolución.
     Vector2 margenUI;
+    bool PanelVertical=>PanelDomino || (mode==Mode.Parques && VistaAncha &&
+        (paused || entregar || cierreParques || AnchoVista<536));
+    const float EscalaPanelVertical=400f/600f;
+    Vector2 OrigenPanelVertical=>Vector2.right*(AnchoVista-400*EscalaPanelVertical)*.5f;
     bool AjustarMargen(Rect segura){
         var margen=Vector2.zero;
         if(segura.width>0 && segura.height>0){

@@ -72,6 +72,8 @@ La opción `--boceto` guarda pruebas de menor resolución en `prototipo/SiloeUni
 
 ## Tablero de parqués
 
+El generador `parques.py` crea los biseles, los seguros con estrella, las rosetas y los huecos de casa con geometría y color de vértice. El tablero exportado tiene 3.014 vértices y 2.042 triángulos. Los peones de muestra usan las mismas posiciones de salida y de casa que las fichas numeradas de la partida.
+
 `Parques.blend` contiene el tablero pintado y los cuatro peones de muestra. La placa se monta sobre la mesa de Club. En la vista cenital se conserva esa placa de Blender y se proyectan los indicadores y las fichas numeradas desde el motor. La cuadrícula de 13 × 13 ocupa 1,26 m. El primer cuadrante se prolonga por rotación hasta formar el circuito de 44 casillas. Las entradas de cada persona están separadas por 22 posiciones.
 
 Para volver a exportar desde la raíz del proyecto, guarda antes los retoques manuales.
