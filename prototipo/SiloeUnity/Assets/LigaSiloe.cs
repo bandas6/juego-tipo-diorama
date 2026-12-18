@@ -9,6 +9,7 @@ public sealed class LigaSiloe {
     static readonly int[] orden={2,3,4,5,1,0};
     public int experiencia,copas,campeones,acabado;
     public Negocio negocio;
+    public LigaDomino dominos;
     public Ruta[] rutas=new Ruta[Total];
     public Ruta[] plaza,terraza;
     public int copasTerraza,campeonesTerraza,ultimaZona;
@@ -154,6 +155,8 @@ public sealed class LigaSiloe {
             l.negocio=new Negocio{reputacion=copasPrevias*5,monedas=copasPrevias*30,jugados=l.experiencia>0?1:0};
         }
         l.negocio.Validar();
+        if(l.dominos==null)l.dominos=new LigaDomino();
+        l.dominos.Validar();
         return l;
     }
     public static LigaSiloe Cargar()=>Leer(PlayerPrefs.GetString(Clave,""));

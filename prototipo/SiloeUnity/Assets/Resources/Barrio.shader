@@ -31,7 +31,16 @@ Shader "Tejo/Barrio" {
       if(id>=6 && id<=9)p.x+=_PasoPatio[id-6];
       // El reloj de partida se detiene al pausar. Solo los vértices marcados
       // desde Blender reciben viento o luz variable.
-      if(id>=15){
+      if(id>=30 && id<=34){
+          float n=id-30;
+          float fase=fmod(_TiempoBarrio,12.0);
+          float entrada=smoothstep(0.,.41,fase-n*1.83);
+          float recoger=smoothstep(11.1,11.72,fase);
+          p.x+=(1.-entrada)*.38*(fmod(n,2.)<1.?-1.:1.);
+          p.y+=.43*entrada*(1.-entrada)-.12*recoger;
+          if(entrada<.001 || recoger>.99)p=float3(0,0,0);
+      }
+      if(id>=15 && id<30){
           float u=_TiempoBarrio;
           float brisa=sin(u*1.83+p.x*1.38)+.32*sin(u*3.91+p.z);
           if(id==15)p+=float3(.054,.021*brisa,.109)*brisa;

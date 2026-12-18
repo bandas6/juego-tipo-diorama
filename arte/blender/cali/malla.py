@@ -6,9 +6,10 @@ import bpy, bmesh, struct, sys
 
 BASE=Path(__file__).resolve().parent
 RECURSOS=BASE.parents[2]/'prototipo/SiloeUnity/Assets/Resources'
-def exportar(*nombres):
+def exportar(*nombres,marcas=None):
     for pieza in nombres:
         obj=bpy.data.objects[pieza]
+        etiqueta=(marcas or {}).get(pieza)
         m=obj.data
         col=m.color_attributes['Tinta']
         indices=[]
@@ -17,7 +18,7 @@ def exportar(*nombres):
             for i in tri.loops:
                 v=obj.matrix_world @ m.vertices[m.loops[i].vertex_index].co
                 c=col.data[i].color_srgb
-                data=struct.pack('<fff4B',v.x,v.z,v.y,*(round(t*255) for t in c[:3]),5 if c[3]<.5 else 0)
+                data=struct.pack('<fff4B',v.x,v.z,v.y,*(round(t*255) for t in c[:3]),etiqueta(v) if etiqueta else (5 if c[3]<.5 else 0))
                 indices.append(vertices.setdefault(data,len(vertices)))
         with (RECURSOS/(pieza+'.bytes')).open('wb') as f:
             f.write(struct.pack('<4sII',b'CAL1',len(vertices),len(indices)))

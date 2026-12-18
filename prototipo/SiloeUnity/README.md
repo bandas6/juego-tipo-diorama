@@ -74,7 +74,15 @@ En el duelo libre de tejo o sapo pulsa **VS. CPU** para cambiar a **2 personas**
 
 Desde **Mi Patio → Dominó** puedes cambiar el rival y empezar una mano. Usamos reglas de casa. Hay 28 fichas del doble seis, siete para cada participante y catorce en el pozo. Abres tú y la salida se alterna en las revanchas. Toca una ficha clara y luego el extremo dorado donde quieres pegarla. Si tienes más de siete fichas, usa las flechas de abajo para recorrer tu mano.
 
-Cuando no hay jugada, roba una ficha y sigue robando mientras haga falta. Si el pozo está vacío, pasa. Sale quien se queda sin fichas. Dos pases seguidos cierran la partida y gana quien tenga menos puntos en la mano. Un empate en puntos al cierre da empate. El rival decide con su mano y los extremos visibles. El dominó es libre y al salir al patio se descarta la mano en curso.
+Cuando no hay jugada, roba una ficha y sigue robando mientras haga falta. Si el pozo está vacío, pasa. Sale quien se queda sin fichas. Dos pases seguidos cierran la partida y gana quien tenga menos puntos en la mano. Un empate en puntos al cierre da empate. El rival decide con su mano y los extremos visibles. En el modo individual se descarta la mano en curso al salir al patio.
+
+### Parejas y copa de dominó
+
+En **Mi Patio → Dominó**, selecciona **Individual**, **Parejas** o **Copa**. En parejas juegas con un socio controlado por el teléfono contra otros dos personajes. Cada puesto recibe siete fichas. Juega en orden rival, socio y rival después de ti. Cada casilla muestra cuántas fichas quedan. El dorado marca el turno. La persona que sale da la victoria a su pareja. Cuatro pases consecutivos cierran la mano. Se suman los puntos de las dos manos de cada equipo y gana la suma menor. Los empates se repiten.
+
+Cada barrio tiene cinco duelos de copa. Para llevarte un duelo gana dos manos. Las victorias del duelo se conservan al salir. La mano incompleta comienza desde el mismo reparto al regresar, con el mismo primer jugador. El marcador de la ruta corresponde al personaje seleccionado. El acceso al siguiente barrio y los paños vinotinto, azul y violeta se comparten en el dispositivo. Las seis copas de la vitrina siguen siendo de tejo y sapo. La pestaña de copa de dominó muestra sus propios premios.
+
+[Capturas de dominó por parejas en Unity](capturas/club/Parejas-Unity.jpg)
 
 ### La vitrina
 

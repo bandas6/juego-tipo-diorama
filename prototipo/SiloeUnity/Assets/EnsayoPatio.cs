@@ -257,6 +257,42 @@ public sealed partial class Tejo {
         Exigir(Dos && entregar && turn==0 && points[0]+points[1]==0,"Revancha de sapo");
         Patio();
         Exigir(!Dos && !entregar && JsonUtility.ToJson(liga)==perfilAntes,"Sin recompensas ni copas locales");
+        Visitar(EstacionesPatio.Lugar.Domino);
+        while(EnMovimiento)yield return null;
+        AccionPatio(ModalidadMesa(1).center,true,true,false);
+        yield return Captura("MesaCuatro");
+        AccionPatio(ModalidadMesa(2).center,true,true,false);
+        yield return Captura("CopaMesa");
+        RutaMesa.semilla=78;
+        AccionPatio(PlayButton.center,true,true,false);
+        Exigir(EnCopaMesa && domino.Jugadores==4,"Abrir copa");
+        for(int k=0;k<3;k++){
+            for(int n=0;n<120 && domino.Estado==Domino.Fin.EnJuego;n++){
+                if(k==0 && n==7)yield return Captura("Socio");
+                if(domino.Turno!=0){esperaCPU=0;AccionDomino(default,false);continue;}
+                int i=domino.Elegir(out bool izq);
+                if(i<0){AccionDomino(CentroMesa.center,true);continue;}
+                AccionDomino(LugarFicha(i).center,true);
+                if(k==0 && n>=4 && n<12)yield return Captura("Parejas");
+                AccionDomino(domino.Mesa.Count==0?CentroMesa.center:Extremo(izq).center,true);
+            }
+            Exigir(domino.Estado!=Domino.Fin.EnJuego,"Terminar pareja");
+            if(k==0)yield return Captura("FinParejas");
+            if(pasoMesa!=LigaDomino.Ruta.Resultado.Sigue)break;
+            RutaMesa.semilla=331+k;
+            AccionDomino(PlayButton.center,true);
+        }
+        Patio();
+        var rutaEnsayo=LigaMesa.Actual(jugador,0);
+        rutaEnsayo.copas=1;
+        Visitar(EstacionesPatio.Lugar.Domino);
+        while(EnMovimiento)yield return null;
+        AccionPatio(CambiarTela.center,true,true,false);
+        Exigir(tela==1,"Premio dominó");
+        AccionPatio(PlayButton.center,true,true,false);
+        yield return Captura("PremioMesa");
+        Exigir(LigaSiloe.Leer(JsonUtility.ToJson(liga)).dominos.pano==1,"Conservar premio");
+        Patio();
         Debug.Log("Dos OK · tejo 10 lanzamientos, sapo 12 argollas, cambio, empate y revancha");
     }
 }

@@ -149,7 +149,15 @@ for j,c in enumerate([fresa,jade,'754ac4']):
         cara([(.24-w,y,.79),(.24+w,y,.79),(.24+w,y,h+.156),(.24,y,h),(.24-w,y,h+.156)],t)
     estrella(V((.24,-.043,.524)),.136,marfil)
     guardar('Gallardete'+str(j))
-exportar(*muebles)
+# El canal de selección permite animar la cadena completa en un solo dibujo.
+def marca_ficha(p):
+    if p.z<.99 and -.20<p.y<.23:
+        return 30+sum(p.x>t for t in (-.279,-.009,.129,.4))
+    return 0
+if '--solo-fichas' in sys.argv:
+    exportar('FichasDomino',marcas={'FichasDomino':marca_ficha})
+else:
+    exportar(*muebles,marcas={'FichasDomino':marca_ficha})
 for name,pos in zip(muebles,[(0,0,0),(0,0,0),(0,2,0),(0,1.81,.89),(0,1.81,.177),(-1,2,1.69),(-.25,2,1.69),(.5,2,1.69)]):
     bpy.data.objects[name].location=pos
 for area in bpy.context.screen.areas:
@@ -159,4 +167,5 @@ for area in bpy.context.screen.areas:
         v.shading.color_type='VERTEX'
         v.region_3d.view_location=(0,.5,1.35)
         v.region_3d.view_distance=5
-bpy.ops.wm.save_as_mainfile(filepath=str(base/'Club.blend'),compress=True)
+if '--solo-fichas' not in sys.argv:
+    bpy.ops.wm.save_as_mainfile(filepath=str(base/'Club.blend'),compress=True)

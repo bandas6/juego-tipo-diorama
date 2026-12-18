@@ -1,0 +1,68 @@
+using System;
+using UnityEngine;
+
+[Serializable]
+public sealed class LigaDomino {
+    [Serializable]
+    public class Ruta {
+        public int victorias,nuestro,rivales,copas,salida,semilla;
+        public bool Valida=>victorias>=0 && victorias<5 && nuestro>=0 && nuestro<2 && rivales>=0 && rivales<2 &&
+            copas>=0 && copas<1000000 && salida>=0 && salida<4;
+        public int Repartir(int nueva){
+            if(semilla==0)semilla=Math.Max(1,nueva);
+            return semilla;
+        }
+        public enum Resultado { Sigue, Derrota, Victoria, Copa }
+        public Resultado Cerrar(int ganador){
+            if(ganador< -1 || ganador>1)throw new ArgumentOutOfRangeException(nameof(ganador));
+            semilla=0;
+            salida=(salida+1)%4;
+            if(ganador==0)nuestro++;
+            if(ganador==1)rivales++;
+            if(nuestro<2 && rivales<2)return Resultado.Sigue;
+            nuestro=rivales=0;
+            if(ganador==1)return Resultado.Derrota;
+            if(++victorias<5)return Resultado.Victoria;
+            victorias=0;copas++;
+            return Resultado.Copa;
+        }
+    }
+    public Ruta[] rutas;
+    public int ultimaZona,pano;
+    public Ruta Actual(int id,int zona)=>rutas[zona*LigaSiloe.Total+id];
+    public bool Campeon(int zona){
+        for(int i=0;i<LigaSiloe.Total;i++)if(Actual(i,zona).copas>0)return true;
+        return false;
+    }
+    public bool Abierta(int zona)=>zona==0 || (zona>=1 && zona<=2 && Campeon(zona-1));
+    public void Validar(){
+        Array.Resize(ref rutas,LigaSiloe.Total*3);
+        for(int i=0;i<rutas.Length;i++){
+            if(rutas[i]==null || !rutas[i].Valida || !Abierta(i/LigaSiloe.Total))rutas[i]=new Ruta();
+        }
+        if(!Abierta(ultimaZona))ultimaZona=0;
+        if(pano<0 || pano>3 || (pano>0 && !Campeon(pano-1)))pano=0;
+    }
+    // Los rivales rotan entre las cinco parejas locales. El compañero se elige
+    // entre los seis fundadores y todos ocupan asientos distintos.
+    public static void Sentar(int[] ids,int jugador,int rival,int zona,int paso){
+        ids[0]=jugador;
+        int usados=1<<jugador;
+        for(int i=1;i<4;i++){
+            int id;
+            if(i==2){
+                id=(jugador+1)%6;
+                while((usados&(1<<id))!=0)id=(id+1)%6;
+            }else if(zona<0){
+                id=i==1?rival:(rival+1)%6;
+                while((usados&(1<<id))!=0)id=(id+1)%6;
+            }else{
+                int k=(paso+(i==1?0:2))%5;
+                int Candidato(int j)=>zona==0?(j+1)%6:LigaSiloe.Invitado((zona-1)*5+j);
+                id=Candidato(k);
+                while((usados&(1<<id))!=0){k=(k+1)%5;id=Candidato(k);}
+            }
+            ids[i]=id;usados|=1<<id;
+        }
+    }
+}

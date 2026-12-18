@@ -175,6 +175,9 @@ public sealed class Sonidos {
         canal.PlayDelayed(demora);
         Debug.Log($"Audio grada {canal.clip.name}");
     }
+    public void CelebrarDomino(int id){
+        Reaccion(gesto,0,Actores[Grada.Indice(id)]+"Fiesta",.21f);
+    }
     public void FichaDomino(bool colocar){
         material.panStereo=0;
         material.pitch=colocar?1.74f:1.33f;
