@@ -1596,6 +1596,7 @@ public sealed partial class Tejo {
                 AccionPractica(inicio,false,false,true);
                 Exigir(!acierto && resultadoClase==null && marcasClase==0,"Soltar sin fuerza");
                 yield return EnsayoDiagrama(i);
+                yield return EnsayoBlancos(i);
                 AccionPractica(inicio,true,true,false);
                 AccionPractica(soltar,false,true,false);
                 AccionPractica(soltar,false,false,true);

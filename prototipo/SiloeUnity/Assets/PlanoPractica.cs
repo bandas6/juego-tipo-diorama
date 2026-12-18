@@ -54,6 +54,7 @@ public sealed partial class Tejo {
             Dot(centro,.089f*escala,ink);
             for(int i=0;i<4;i++){
                 var m=Plano(Tiro.Mecha(i));
+                if(LateralClase && i==MechaClase)Dot(m,12,jade);
                 Dot(m,7,red);Dot(m,4,paper);
             }
         }else{
@@ -64,6 +65,7 @@ public sealed partial class Tejo {
             for(int lado=-1;lado<=1;lado+=2){
                 var pared=Argolla.Pared(lado);
                 var p=Plano(new Vector2(pared.x,pared.z));
+                if(ladoObjetivo==lado)Fill(new Rect(p.x-15,p.y-9,30,18),jade,7);
                 Fill(new Rect(p.x-12,p.y-6,24,12),gold,5);
                 Fill(new Rect(p.x-10,p.y-4,20,8),ink,4);
             }
@@ -94,12 +96,12 @@ public sealed partial class Tejo {
         Dot(final,11,ink);Dot(final,9,gold);Dot(final,5,ink);
         if(tejo)Dot(final,3,paper);
         void Linea(float altura,string texto,int tam,Color tinte)=>Text(new Rect(238,y+h*altura-15,152,30),texto,tam,tinte);
-        Linea(-.365f,"TU FUERZA",13,paper);
+        Linea(-.37f,ElegirBlanco?"DIAGRAMA":"TU FUERZA",13,paper);
         Linea(-.185f,Mathf.RoundToInt(ensayada*100)+" %",24,gold);
         Linea(.03f,"META "+Mathf.RoundToInt(MetaPractica*100)+" %",14,paper);
         Linea(.245f,fueraClase?"FUERA":"POSICIÓN",13,gold);
         int cm=Mathf.RoundToInt(Mathf.Abs(FinDeTiro.x)*100);
-        Linea(.39f,cm<3?"AL CENTRO":cm+" CM "+(FinDeTiro.x<0?"IZQ.":"DER."),13,paper);
+        Linea(.39f,cm<3?"EN LÍNEA":cm+" CM "+(FinDeTiro.x<0?"IZQ.":"DER."),13,paper);
         var c=GestoPractica.center;
         Dot(c,26,gold);Dot(c,20,ink);
         Dibujo(Arte("flecha"),Cuadro(c,27));

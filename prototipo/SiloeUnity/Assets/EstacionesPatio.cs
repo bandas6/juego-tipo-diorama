@@ -37,7 +37,7 @@ public static class EstacionesPatio {
         if(nivel>1 && tarima.IntersectRay(dedo))return Lugar.Tarima;
         return Lugar.Patio;
     }
-    public static void Encuadrar(Camera cam,Lugar sitio,float avance,float giro,float giroDetalle,bool taller=false,int nivel=0,bool visita=false){
+    public static void Encuadrar(Camera cam,Lugar sitio,float avance,float giro,float giroDetalle,bool taller=false,int nivel=0,bool visita=false,float topeMetas=0){
         bool vitrina=sitio==Lugar.Vitrina,domino=sitio==Lugar.Domino || sitio==Lugar.Parques || sitio==Lugar.Billar;
         bool anexo=sitio==Lugar.Jugos || sitio==Lugar.Tarima;
         cam.cullingMask=anexo && avance>=1?1<<Anexos:
@@ -76,6 +76,15 @@ public static class EstacionesPatio {
         float centro=taller?(espacio*.5f+76)/alto:Mathf.Lerp(.422f,barra || baile?.391f:vitrina?.387f:esTejo?.396f:.446f,f);
         if(visita)centro=Mathf.Lerp(.422f,domino?Mathf.Lerp(.408f,.383f,Mathf.InverseLerp(640,854,alto)):.423f,f);
         if(!visita && domino && !taller)centro=Mathf.Lerp(.422f,sitio==Lugar.Domino?.495f:.456f,f);
+        if(topeMetas>0){
+            // Entre el saldo y el rótulo de las metas. Si apenas queda
+            // una línea de aire, dejar el patio detrás del panel opaco.
+            float arriba=116,abajo=topeMetas-48;
+            if(abajo-arriba>=100){
+                centro=(arriba+abajo)*.5f/alto;
+                cam.orthographicSize=Mathf.Max(escala,400*(11.3f+.04f*Mathf.Abs(giro))/(abajo-arriba))/(2*cam.aspect);
+            }else centro=.74f;
+        }
         var punto=Vector3.Lerp(new Vector3(nivel==1?-1:0,1.02f,0),barra?Barra:baile?Escenario:vitrina?Repisa:domino?Tablero:esTejo?caja:mesa,f);
         punto+=rot*Vector3.up*((centro-.5f)*2*cam.orthographicSize);
         cam.transform.SetPositionAndRotation(punto-rot*Vector3.forward*19,rot);

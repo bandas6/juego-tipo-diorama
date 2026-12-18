@@ -17,12 +17,15 @@ public sealed partial class Tejo {
             revelar=0;
             Ver(leccion==juego && !ajustes && RitmoClase.Guiado==(juego==0),"misma ayuda que en la partida");
             string guardado=JsonUtility.ToJson(liga)+JsonUtility.ToJson(ligaSapo);
+            Ver(!ElegirBlanco && !LateralClase,"Enseñar solo el centro al empezar");
             if(juego==0){
                 yield return Captura("ClaseGuiada");
                 var inicio=GestoPractica.center;
                 AccionPractica(inicio,true,true,false);
                 AccionPractica(inicio+Vector2.up*(H*.24f*.68f),false,false,true);
                 Ver(acierto && resultadoClase=="EMBOCINADA • 6" && mode==Mode.Ready,"soltar sin barrido");
+                Ver(marcasClase>0 && !fueraClase,"Resultado en el plano");
+                yield return Captura("PlanoGuiado");
             }else yield return Captura("ClaseAguja");
             AccionPractica(FinPractica.center,true,true,false);
             Ver(leccion<0 && round==1 && turn==0 && points[0]==0 && points[1]==0,"turno y marcador intactos");

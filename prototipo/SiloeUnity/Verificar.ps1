@@ -30,7 +30,7 @@ function Invoke-PruebaUnity {
     }elseif($Registro -like 'prueba*'){
         'Guardado aislado OK','Perfiles en memoria OK','Ensayo completo','Seguir jugando OK','Tejo en curso OK','Sapo en curso OK','Reglas en pausa OK','Recuerdo 3D OK','Escuela OK'
         'Serie local OK','Balances OK','Lectura OK','Pausa de billar OK'
-        'Revancha postal OK','Teclado OK','Relevo OK','Sapo en visita OK','Peones OK','Peones de muestra OK','Metas del patio OK','Abonos OK','Plano OK'
+        'Revancha postal OK','Teclado OK','Relevo OK','Sapo en visita OK','Peones OK','Peones de muestra OK','Metas del patio OK','Abonos OK','Plano OK','Blancos OK'
         ('Domin'+[char]0xF3+' en curso OK')
         if($Argumentos -match '-recorridoLargo'){ '40 ciclos completos','Ritmo local OK' }
     }else{

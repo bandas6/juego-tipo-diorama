@@ -31,8 +31,17 @@ public sealed partial class Tejo {
             Text(new Rect(26,y+1,260,20),detalle,11,paper);
             Text(new Rect(282,y-21,94,42),tiene && !ganado?"0":"+"+valor,19,gold);
         }
-        Fila(0,tiene?pago.resultado>0?"VICTORIA":pago.resultado==0?"EMPATE":"PARTIDA TERMINADA":"PARTIDA TERMINADA",
-            tiene?"Por el resultado del duelo":"Victoria +"+Negocio.PorJugar(1)+" o empate +"+Negocio.PorJugar(0),tiene?pago.porJugar:Negocio.PorJugar(-1),true);
+        if(tiene){
+            Fila(0,pago.resultado>0?"VICTORIA":pago.resultado==0?"EMPATE":"DERROTA",
+                "Por el resultado del duelo",pago.porJugar,true);
+        }else{
+            for(int i=0;i<3;i++){
+                float y=H*.239f,x=18+i*123;
+                Fill(new Rect(x,y-(paso-5)*.5f,118,paso-5),uva,11);
+                Text(new Rect(x,y-21,118,20),i==0?"GANAS":i==1?"EMPATAS":"PIERDES",12,paper);
+                Text(new Rect(x,y-3,118,25),"+"+Negocio.PorJugar(1-i),17,gold);
+            }
+        }
         Fila(1,"JUEGO DEL DÍA","Una vez al día en cada juego",Negocio.BonoDia,pago.hoy);
         Fila(2,"PRIMERA VICTORIA","Una sola vez por juego",Negocio.BonoVictoria,pago.primera);
         Fila(3,"MECHA DEL DÍA","La primera en tejo",Negocio.BonoMecha,pago.mecha);

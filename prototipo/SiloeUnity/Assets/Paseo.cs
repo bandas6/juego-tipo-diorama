@@ -26,7 +26,8 @@ public sealed partial class Tejo {
         var cam=court.cam;
         var encuadre=EnVisita?LugarVisita:lugar;
         float avance=EnVisita?zoomVisita:acercamiento;
-        EstacionesPatio.Encuadrar(cam,encuadre,avance,EnVisita?giroVisita:orbit,EnVisita?giroJuegoVisita:giroDetalle,mode==Mode.Decorar,EtapaVisible,EnVisita);
+        EstacionesPatio.Encuadrar(cam,encuadre,avance,EnVisita?giroVisita:orbit,EnVisita?giroJuegoVisita:giroDetalle,mode==Mode.Decorar,EtapaVisible,EnVisita,
+            mode==Mode.NegocioPatio && fichaLocal==1?InicioLocal:0);
         piezas.CambiarAviso(EnVisita?visita.nombre:mode==Mode.NegocioPatio?nombreLocal:Local.letrero,!EstadioSapo);
         piezas.Ampliar(EtapaVisible,EstadioSapo?0:HoraVisible);
         if(EtapaVisible>0){
