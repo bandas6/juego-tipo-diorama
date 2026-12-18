@@ -85,7 +85,7 @@ public sealed partial class Tejo {
         });
         return mascotas[indice];
     }
-    void MedallonPeon(int j,int i,Vector2 p,float r,bool legal){
+    void MedallonPeon(int j,int i,Vector2 p,float r,bool legal,float fase=-1){
         var equipo=EquipoPeon(j);
         bool chico=r<8;
         bool parpadeo=!CamaraEstable && Mathf.Repeat(Time.time+j*1.06f+i*.69f,4.1f)<.115f;
@@ -95,7 +95,7 @@ public sealed partial class Tejo {
         Dot(p,r+1,ink);Dot(p,r,equipo);
         float alto=r*(chico?1.93f:2.04f);
         Vector2 cara=p-Vector2.up*(r*.22f);
-        Dibujo(Efigie(liga.fichasParques,IndicePeon(i),parpadeo),Cuadro(cara,alto));
+        BailarFicha(liga.fichasParques,IndicePeon(i),cara,alto,parpadeo,fase);
         if(!chico && r>=10 && !llevandoPeon){
             var n=p+new Vector2(.68f,.65f)*r;
             Dot(n,r*.47f,ink);
@@ -116,7 +116,7 @@ public sealed partial class Tejo {
         float ancho=Mathf.Min(col.width,292);
         var r=new Rect(col.center.x-ancho*.5f,H-86,ancho,67);
         Card(r,ink,15);
-        MedallonPeon(turn,animado,new Vector2(r.x+33,r.center.y),23,false);
+        MedallonPeon(turn,animado,new Vector2(r.x+33,r.center.y),23,false,FaseDePaso);
         Text(new Rect(r.x+60,r.y+4,ancho-65,29),NombrePeon(animado)+"   "+actual+" / "+pasos,14,paper);
         for(int i=0;i<pasos;i++){
             var p=new Vector2(r.center.x+26+(i-(pasos-1)*.5f)*19,r.yMax-18);

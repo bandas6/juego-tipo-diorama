@@ -96,6 +96,7 @@ public sealed partial class Tejo {
         Text(BackButton,"VOLVER A CALI",15,paper);
     }
     void ResultadoCopaSapo(){
+        if(copaSapo)PresentarPremio(H*.284f);
         bool gana=points[0]>points[1];
         if(copaSapo)Button(PremioArgolla,(ligaSapo.Acabado==zona+1?"EQUIPADA • ":"VER ARGOLLA • ")+FichaSapo.Nombres[zona+1],jade,15);
         string titulo=copaSapo?"¡COPA DE "+barrios[zona]+"!":gana?"¡DUELO GANADO!":points[0]==points[1]?"¡EMPATE!":"GANÓ "+Nombres[Rival];

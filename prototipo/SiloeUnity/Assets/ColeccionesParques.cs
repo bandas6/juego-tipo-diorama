@@ -12,7 +12,6 @@ public sealed partial class Tejo {
     string NombrePeon(int i)=>nombresPeon[liga.fichasParques,IndicePeon(i)];
     bool viendoFichas,otroDuo;
     int muestraFichas,premioFichas;
-    float finFichas;
     // Sapo tiene su propio respaldo. Consultar las tres ligas después de cargarlas
     // permite reconocer copas antiguas sin duplicar el inventario ni los pagos.
     int CopasBarrio(int z)=>liga.Copas(z)+ligaSapo.Copas(z)+LigaMesa.Copas(z);
@@ -37,6 +36,11 @@ public sealed partial class Tejo {
     bool CambioDeSerie=>muestraFichas!=liga.fichasParques || !mesaTradicional && otroDuo!=liga.segundoDuo;
     Rect DuoRapido(int duo)=>new Rect(22+182*duo,InicioSeries-133,174,123);
     void TocarFichas(Vector2 p){
+        if(EnRepeticion){inicioRepeticion=-1;return;}
+        if(muestraFichas>0 && TengoSerie(muestraFichas) && RepetirFiesta.Contains(p)){
+            inicioRepeticion=Time.time;
+            return;
+        }
         if(Volver.Contains(p)){viendoFichas=false;return;}
         for(int s=0;s<=3;s++)if(FilaSerie(s).Contains(p)){muestraFichas=s;return;}
         if(!mesaTradicional && TengoSerie(muestraFichas)){
@@ -77,6 +81,11 @@ public sealed partial class Tejo {
         Dibujo(Arte("volver"),Cuadro(Volver.center,31));
         Title("MIS FICHAS",43,26,gold);
         int s=muestraFichas,total=0;
+        if(s>0 && TengoSerie(s)){
+            Card(RepetirFiesta,gold,14);
+            IconoCiudad("copa",RepetirFiesta.center-Vector2.up*10,24,ink);
+            Text(new Rect(312,48,73,21),"FIESTA",12,ink);
+        }
         for(int k=1;k<=3;k++)if(TengoSerie(k))total++;
         Title(total+" DE 3 COLECCIONES GANADAS",67,12,paper);
         bool elegirDuo=!mesaTradicional && TengoSerie(s);
@@ -96,7 +105,7 @@ public sealed partial class Tejo {
             Dot(p+Vector2.up*4,36,ink);
             Dot(p,35,paper);Dot(p,32,esmalte[i]);Dot(p,28,ink);
             bool guino=!CamaraEstable && Mathf.Repeat(Time.time+i*.83f,4.1f)<.115f;
-            Dibujo(Efigie(s,i,guino),Cuadro(p-Vector2.up*4,71));
+            BailarFicha(s,i,p-Vector2.up*4,71,guino,FaseDeAlbum(i));
             Text(new Rect(x-45,y+(elegirDuo?36:39),90,22),nombresPeon[s,i],12,paper,true);
         }
         for(int k=0;k<4;k++){
@@ -115,6 +124,11 @@ public sealed partial class Tejo {
             Card(UsarSerie,ink,16);
             Title("GANA UNA COPA EN "+barrios[s-1],H-59,16,gold);
             Title("TEJO, SAPO O DOMINÓ POR PAREJAS",H-36,13,paper);
+        }
+        if(EnRepeticion){
+            Fundir(.82f);
+            FiestaFichas(s,H*.47f,Time.time-inicioRepeticion,true);
+            Title("TOCA PARA VOLVER",H*.47f+108,14,paper);
         }
     }
 }

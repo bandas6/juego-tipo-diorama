@@ -185,8 +185,10 @@ public sealed partial class Tejo {
         Rotulo(estado>0?"victoria":estado<0?"derrota":"empate",H*.145f-6*entrada,390*Escala);
         float lado=235*Escala;
         float y=H*.37f;
-        Medalla(estado<0?Rival:jugador,y,lado,elapsed);
-        if(estado!=0)Rotulo("corona",y-lado*.52f-8*entrada,69*Escala);
+        if(!premio.copa || !PresentarPremio(y)){
+            Medalla(estado<0?Rival:jugador,y,lado,elapsed);
+            if(estado!=0)Rotulo("corona",y-lado*.52f-8*entrada,69*Escala);
+        }
         float linea=H*.600f;
         int size=Mathf.RoundToInt(60*Escala);
         Text(new Rect(64,linea-44,112,88),points[0].ToString(),size,paper,true);

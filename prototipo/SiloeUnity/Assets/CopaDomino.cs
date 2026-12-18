@@ -139,6 +139,7 @@ public sealed partial class Tejo {
         if(EsSala){ResultadoSala();return;}
         var d=domino;
         bool copa=EnCopaMesa && pasoMesa==LigaDomino.Ruta.Resultado.Copa;
+        if(copa)PresentarPremio(H*.35f);
         Card(Centrar(H*(retoMesa?.626f:.658f),350,142),ink,22);
         string titulo=copa?"¡COPA DE "+barrios[zonaMesa]+"!":d.Ganador<0?"EMPATE":d.Ganador==0?
             (PorParejas?"¡GANARON!":"¡GANASTE!"):PorParejas?"GANARON LOS RIVALES":"GANÓ "+Nombres[Rival];

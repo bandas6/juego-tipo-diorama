@@ -50,7 +50,21 @@ public sealed partial class Tejo {
                 elapsed=2;AccionSapo(default,false,false,false);
             }
             Ver(faseSapo==FaseSapo.Final && copaSapo && ligaSapo.Disponible(z+1) && ligaSapo.Copas(z)==1,"premio de la copa");
+            Ver(premioFichas==z+1,"primera colección del barrio");
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-videoFichas")>=0){
+                float escala=Time.timeScale;
+                Time.timeScale=0;
+                for(int n=0;n<96;n++){
+                    inicioFiesta=Time.time-n/30f;
+                    yield return Captura("Premio"+(z+1)+"_"+n.ToString("D3")+"_");
+                    Ver(Mathf.Abs(Time.time-inicioFiesta-n/30f)<.001f,"reloj del festejo");
+                }
+                Time.timeScale=escala;
+            }
+            inicioFiesta=Time.time-1.05f;
             yield return Captura("FinalArgolla"+z);
+            inicioFiesta=Time.time-DuracionFiesta-.1f;
+            yield return Captura("TrasFiesta"+z);
             var saldo=Local.monedas;
             var mascara=court.cam.cullingMask;
             AccionSapo(PremioArgolla.center,true,true,false);

@@ -3,6 +3,7 @@ param(
     [ValidateSet('Todo','Interfaz','Android','Perfiles','Compacta','Billar','Domino','Parques')][string]$Prueba='Todo',
     [switch]$RecorridoLargo,
     [switch]$PantallasExtra,
+    [switch]$VideoFichas,
     [string]$Unity='C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe'
 )
 $ErrorActionPreference='Stop'
@@ -28,7 +29,7 @@ function Invoke-PruebaUnity {
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
     $marcas=if($Registro -like 'parques*'){
         'Arrastre de peones OK','Familia OK'
-        if($Registro -notlike 'parquesAncho*'){'Peones OK','Colecciones OK',('Parqu'+[char]0xE9+'s jugable OK')}
+        if($Registro -notlike 'parquesAncho*'){'Peones OK','Colecciones OK','Fiestas OK',('Parqu'+[char]0xE9+'s jugable OK')}
     }elseif($Registro -like 'domino*'){
         ('Selector de domin'+[char]0xF3+' OK'),'Trazado OK'
     }elseif($Registro -like 'paisaje*'){
@@ -108,6 +109,7 @@ try {
             if($Prueba -eq 'Billar'){$registro="billar$id";$extra='-soloBillar'}
             if($Prueba -eq 'Domino'){$registro="domino$id";$extra='-soloDomino'}
             if($Prueba -eq 'Parques'){$registro="parques$id";$extra='-soloParques'}
+            if($Prueba -eq 'Parques' -and $VideoFichas -and $id -eq 600){$extra+=' -videoFichas'}
             Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "$extra -screen-fullscreen 0 -screen-width $ancho -screen-height $alto -force-d3d11 -batchmode -noaudio" $registro
             if($Prueba -eq 'Billar'){
                 Invoke-PruebaUnity (Join-Path $logs 'Ensayo/Patio.exe') "-billarHorizontal -screen-fullscreen 0 -screen-width $alto -screen-height $ancho -force-d3d11 -batchmode -noaudio" "paisaje$id"

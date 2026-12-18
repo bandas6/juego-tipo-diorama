@@ -3,6 +3,29 @@ using UnityEngine;
 using System.Collections;
 
 public sealed partial class Tejo {
+    IEnumerator EnsayarFiesta(int s){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Fiesta · "+caso);}
+        void Tocar(Rect r)=>AccionPatio(r.center,true,true,false);
+        for(int i=0;i<4;i++){
+            var baseFicha=new Vector3(0,1,1);
+            Ver(GestoSerie(s,i,0)==baseFicha && GestoSerie(s,i,.25f)!=baseFicha,"gesto propio");
+        }
+        string perfil=JsonUtility.ToJson(liga);
+        int ajustesPrevios=preferenciasVista;
+        Tocar(RepetirFiesta);
+        Ver(EnRepeticion,"repetición de colección ganada");
+        inicioRepeticion=Time.time-1.2f;
+        yield return Captura("RepetirFiesta"+s);
+        Tocar(UsarSerie);
+        Ver(!EnRepeticion && viendoFichas && perfil==JsonUtility.ToJson(liga),"cerrar sin equipar ni cobrar");
+        preferenciasVista|=1;
+        Tocar(RepetirFiesta);
+        yield return Captura("FiestaQuieta"+s);
+        inicioRepeticion=Time.time-DuracionFiesta-.01f;
+        Ver(!EnRepeticion,"final automático");
+        preferenciasVista=ajustesPrevios;
+        Ver(perfil==JsonUtility.ToJson(liga),"repetición solo visual");
+    }
     IEnumerator EnsayarSeries(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Colecciones · "+caso);}
         void Tocar(Rect r)=>AccionPatio(r.center,true,true,false);
@@ -18,7 +41,8 @@ public sealed partial class Tejo {
         Ver(liga.fichasParques==0,"selección guardada sin copa");
         Tocar(EntradaFichas);
         yield return Captura("AlbumCasa");
-        Tocar(FilaSerie(3));Tocar(UsarSerie);
+        Tocar(FilaSerie(3));Tocar(RepetirFiesta);Tocar(UsarSerie);
+        Ver(!EnRepeticion,"fiesta bloqueada");
         Ver(viendoFichas && liga.fichasParques==0,"solo previsualizar");
         yield return Captura("AlbumBloqueado");
         Tocar(Volver);
@@ -44,6 +68,7 @@ public sealed partial class Tejo {
             Tocar(EntradaFichas);
             Ver(muestraFichas==z+1 && SerieNueva(z+1),"copas previas y aviso");
             yield return Captura("AlbumPremio"+(z+1));
+            yield return EnsayarFiesta(z+1);
             Tocar(UsarSerie);
             liga=LigaSiloe.Cargar();
             ValidarFichasParques();
@@ -76,6 +101,31 @@ public sealed partial class Tejo {
         Tocar(UsarSerie);Tocar(PlayButton);
         Ver(PartidaLarga && NombrePeon(0)=="AREPA" && NombrePeon(3)=="AGUACATE","cuatro fichas sin desplazar");
         yield return Captura("TradicionalComida");
+        for(int s=1;s<=3;s++){
+            liga.fichasParques=s;
+            IniciarParques(312);
+            float escala=Time.timeScale;
+            Time.timeScale=0;
+            int cuadro=0;
+            for(int i=0;i<4;i++){
+                if(i%2==0){Ver(parques.Lanzar(6,6),"pares");ElegirDado();avisoParques="¡PARES! TURNO EXTRA";}
+                AccionParques(FichaParques(i).center,true);
+                Ver(animado==i && Mathf.Abs(tiempoPaso-6*SegundosPeon(i))<.001f,"tiempo de cada puesto");
+                if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-videoFichas")>=0){
+                    while(animado>=0){
+                        yield return Captura("Ritmo"+s+"_"+(cuadro++).ToString("D3")+"_");
+                        AnimarParques(1f/30);
+                    }
+                }else{
+                    AnimarParques(.32f);
+                    yield return Captura("Gesto"+s+"_"+i+"_");
+                    AnimarParques(2);
+                }
+                Ver(parques.Avance(0,i)==6,"mismo destino con otra colección");
+            }
+            Time.timeScale=escala;
+        }
+        Debug.Log("Fiestas OK · 12 gestos, tiempo por puesto, cancelación, cámara estable, bloqueo y saldo");
         mesaTradicional=false;
         liga=perfil;ligaSapo=sapoAnterior;
         GuardarLocal();

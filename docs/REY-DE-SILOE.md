@@ -6,7 +6,9 @@ La primera copa de cada barrio abre una colección completa para **Mi Patio → 
 
 El juego lee las copas del perfil y del guardado de sapo al cargar. Guarda la colección elegida, el dúo de rápida y qué colecciones se han equipado. La colección inicial sigue disponible. El número, el color de equipo, los tiempos de movimiento y las reglas permanecen iguales para todos.
 
-En la [prueba de las tres finales de sapo en Unity para Windows](../prototipo/SiloeUnity/capturas/club/PremiosSapoParques-Unity.png), el nombre de la colección aparece debajo del botón de la argolla durante tres segundos. El aviso de fichas nuevas en Mi Patio permanece hasta que se equipa cada colección.
+La beta `512A73E7` mostraba [un aviso de texto en las tres finales de sapo](../prototipo/SiloeUnity/capturas/club/PremiosSapoParques-Unity.png). En la beta `E004F557` las cuatro fichas aparecen una por una en la pantalla de resultado. La celebración dura 3,2 segundos. El recibo queda visible y las acciones siguen disponibles. El aviso de fichas nuevas en Mi Patio permanece hasta equipar la colección. En el 2201117TL se comprobó el botón [Fiesta con Fauna y Cultura de barrio](../prototipo/SiloeUnity/capturas/club/FiestasParques-Android.png). [Grabación de prueba de las tres colecciones en Unity para Windows](../prototipo/SiloeUnity/capturas/club/FiestasParques-Unity.mp4).
+
+La [propuesta de ruta vertical entre ciudades](RUTA-VERTICAL.md) mantiene separados los premios de barrio y los del pasaporte. El mapa actual sigue en uso.
 
 El ensayo `Verificar.ps1 -Prueba Parques` recorre las nueve combinaciones de copa y barrio en memoria. Comprueba la vista previa, el bloqueo, los premios anteriores, las copas repetidas, la vuelta a las fichas originales y el cambio de dúo después de recargar. [Colecciones en Unity para Windows](../prototipo/SiloeUnity/capturas/club/ColeccionesParques-Unity.png) y [fichas en la mesa](../prototipo/SiloeUnity/capturas/club/FichasEnJuego-Unity.png).
 

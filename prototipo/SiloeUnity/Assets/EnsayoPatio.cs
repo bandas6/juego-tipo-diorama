@@ -22,6 +22,12 @@ public sealed partial class Tejo {
         var juego=FindFirstObjectByType<Tejo>();
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-soloParques")>=0){
             juego.bienvenida=0;
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-videoFichas")>=0){
+                // Al muestrear la fiesta hacia atrás el inicio debe seguir siendo
+                // positivo. Un valor negativo indicaría el primer cuadro de juego.
+                while(Time.time<DuracionFiesta+.2f)yield return null;
+                yield return juego.EnsayoArgollas();
+            }
             juego.ciudad.Ocultar();
             juego.Patio();
             if(Screen.width<Screen.height)yield return juego.EnsayoParques();

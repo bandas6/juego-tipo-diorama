@@ -97,7 +97,10 @@ public sealed partial class Tejo {
     }
     void AccionPatio(Vector2 p,bool down,bool held,bool up){
         if(viendoFichas){
-            if(Input.GetKeyDown(KeyCode.Escape))viendoFichas=false;
+            if(Input.GetKeyDown(KeyCode.Escape)){
+                if(EnRepeticion)inicioRepeticion=-1;
+                else viendoFichas=false;
+            }
             else if(down && Input.touchCount<=1)TocarFichas(p);
             return;
         }

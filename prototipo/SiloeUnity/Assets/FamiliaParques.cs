@@ -27,6 +27,7 @@ public sealed partial class Tejo {
     bool ElegirParques(Vector2 p){
         if(EntradaFichas.Contains(p)){
             viendoFichas=true;
+            inicioRepeticion=-1;
             muestraFichas=FichasNuevas!=0?FichasNuevas:liga.fichasParques;
             otroDuo=liga.segundoDuo;
             return true;

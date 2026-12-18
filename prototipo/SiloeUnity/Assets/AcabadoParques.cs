@@ -140,7 +140,7 @@ public sealed partial class Tejo {
             if(llevandoPeon && j==turn && i==peonEnMano)Dot(p,r*.74f,ink);
             else MedallonPeon(j,i,p,r,mostrar && j==turn && PuedePeon(i));
         }
-        if(radioVuelo>0)MedallonPeon(turn,animado,enVuelo,radioVuelo,false);
+        if(radioVuelo>0)MedallonPeon(turn,animado,enVuelo,radioVuelo,false,FaseDePaso);
         if(llevandoPeon){
             MedallonPeon(turn,peonEnMano,dedoPeon+Vector2.down*34,18,SobreDestino);
             Dot(dedoPeon,5,SobreDestino?gold:ink);

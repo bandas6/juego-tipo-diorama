@@ -144,6 +144,16 @@ Los tiempos corresponden al puesto en la mesa y se conservan al cambiar el dise�
 
 Son tiempos propios de Mi Patio. El recorrido anterior tardaba 88 ms por casilla. Las cuatro fichas aplican las mismas reglas. El ajuste **Cámara estable** omite los saltos, el balanceo y los parpadeos. [Comparación de seis pasos por mascota](capturas/club/MascotasParques-Unity.mp4) en el reproductor de Unity para Windows, sin sonido y con tiradas de prueba iguales para comparar.
 
+#### Animaciones y celebración de las colecciones
+
+En la beta `E004F557` la primera copa de cada barrio presenta las cuatro fichas durante 3,2 segundos. Las recompensas del duelo y los botones siguen visibles. En **Mi Patio → Parqués → Mis fichas**, elige una colección ganada y toca **Fiesta** para volver a verla. Puedes cerrar la repetición con un toque o con Atrás. Repetir la fiesta conserva las monedas, las copas y la selección.
+
+Cada diseño tiene un gesto en el álbum y durante su recorrido. La guacamaya aletea, el balón rueda y el pocillo de tinto suelta vapor. El movimiento afecta al dibujo dentro del aro. Se conservan el número, la casilla de destino, la velocidad por puesto y la zona de toque. Con **Cámara estable** el premio se presenta quieto.
+
+[Fiesta en el 2201117TL](capturas/club/FiestasParques-Android.png) · [Las tres finales y los doce movimientos en Unity para Windows](capturas/club/FiestasParques-Unity.mp4)
+
+La prueba `Verificar.ps1 -Prueba Parques -VideoFichas` genera los fotogramas `Premio` y `Ritmo` en `Logs/Club`. Son partidas de prueba con perfiles en memoria, sin sonido, a 30 cuadros por segundo. En sapo el perfil comienza en la última ronda de cada final. En parqués se usan pares de seis para comparar los recorridos.
+
 #### Tradicional con reglas de casa
 
 Las cuatro fichas empiezan en casa. Hay tres intentos cuando no quedan fichas en el recorrido. Con pares salen todas las pendientes, juegas los dos dados y vuelves a tirar. Cada color recorre 68 casillas comunes y después ocho casillas privadas y el centro. Las doce estrellas son seguros. Fuera de los seguros, caer en una casilla ocupada por rivales devuelve a casa todas sus fichas de esa casilla. Las fichas propias pueden juntarse. Gana quien lleve sus cuatro fichas al centro con el número exacto. Esta versión no incluye soplo ni penalización por tres pares. Las partidas compartidas son locales y no conceden premios.
