@@ -975,6 +975,20 @@ public sealed partial class Tejo {
         yield return Captura("VisitaDetalle"+juego);
         Girar();
         Ver(giroJuegoVisita>0 && orbit==vista.orbit,"Giro de detalle");
+        if(juego==1){
+            for(int angulo=-14;angulo<=14;angulo+=2){
+                giroJuegoVisita=angulo;
+                VistaPatio();
+                var pasos=Shader.GetGlobalVector("_PasoPatio");
+                for(int vecino=0;vecino<4;vecino++){
+                    var pie=Grada.PosicionPatio(vecino,pasos);
+                    float u=court.cam.WorldToViewportPoint(pie).x;
+                    Ver(u<-.22f || u>1.22f,"Vecino fuera de cuadro "+vecino+" a "+angulo);
+                }
+                if(Mathf.Abs(angulo)==14)yield return Captura(angulo<0?"VisitaIzq":"VisitaDer");
+            }
+            Debug.Log("Sapo en visita OK · cuatro vecinos y sombras en quince ángulos");
+        }
         if(juego>=2){
             for(int lado=-1;lado<=1;lado+=2){
                 giroJuegoVisita=lado*14;
@@ -991,7 +1005,7 @@ public sealed partial class Tejo {
         }
         preferenciasVista|=1;
         Alternar();
-        Ver(zoomVisita==0,"Regreso con cámara fija");
+        Ver(zoomVisita==0 && Shader.GetGlobalVector("_PasoPatio")==Vector4.zero,"Regreso con cámara fija y vecinos en su sitio");
         Alternar();
         Ver(zoomVisita==1 && vista.Equals((orbit,lugar,acercamiento,giroDetalle,tipoMesa)) &&
             perfil==JsonUtility.ToJson(liga),"Acercamiento instantáneo sin tocar la casa");

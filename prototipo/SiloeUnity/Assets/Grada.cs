@@ -515,16 +515,18 @@ public sealed class Grada {
         new Vector3(3.437f,.052f,-1.104f),new Vector3(.518f,.052f,.786f)
     };
     static readonly int PasoPatio=Shader.PropertyToID("_PasoPatio");
-    public void EnPatio(Quaternion camara,float cerca,bool sapo,bool copa=false){
+    internal static Vector3 PosicionPatio(int i,Vector4 pasos)=>patio[i]+Vector3.right*pasos[i];
+    public void EnPatio(Quaternion camara,float cerca,bool sapo,bool copa=false,bool visita=false){
         var pasos=(sapo?new Vector4(0,-.24f,.45f,0):new Vector4(0,0,0,.24f))*cerca;
         // Dejar un vecino a cada lado del carril. Los otros dos permanecen
         // fuera de cuadro como en la vista de detalle de la mesa.
         if(copa)pasos+=new Vector4(0,.29f*(1-cerca),.04f*(1-cerca),-3.6f);
+        // En la visita el plano más ancho y el giro dejan entrar a los vecinos
+        // por los dos bordes. Apartar cada cuerpo y su sombra en el mismo paso.
+        if(visita && sapo)pasos=new Vector4(0,-1.76f,1.64f,-1.12f)*cerca;
         Shader.SetGlobalVector(PasoPatio,pasos);
         for(int i=0;i<4;i++){
-            var p=patio[i];
-            // Dar paso a la cámara sin tapar los blancos con el primer plano.
-            p.x+=pasos[i];
+            var p=PosicionPatio(i,pasos);
             actores[i].Ubicar(i==0 || i==1,p,1.88f,camara,EstacionesPatio.Capa);
         }
     }

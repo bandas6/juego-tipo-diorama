@@ -69,7 +69,7 @@ public sealed partial class Tejo {
         if((mode==Mode.Patio || mode==Mode.NegocioPatio) && (!EnDetalle || EnTerraza))
             court.grada.Recibir(jugador,Rival,Local.reputacion,EtapaVisible);
         else court.grada.RetirarClientes();
-        court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,avance),encuadre==Lugar.Sapo,EstadioSapo);
+        court.grada.EnPatio(cam.transform.rotation,Mathf.SmoothStep(0,1,avance),encuadre==Lugar.Sapo,EstadioSapo,EnVisita);
     }
     void OcultarSolar(){
         court.grada.RetirarClientes();

@@ -92,6 +92,17 @@ Shader "Tejo/Barrio" {
           half3 luzLocal=_HoraPatio.rgb;
           float foco=saturate(1.0-length(p.xz-float2(.4,2.4))*.29);
           luzLocal+=half3(.4,.16,.01)*foco*_HoraPatio.a;
+          // La luz de las mesas se calcula en el patio, también para mallas
+          // cuyo origen es el tablero. Solo de noche y sin luces dinámicas.
+          if(_HoraPatio.a>.9){
+             float3 lugar=mul(unity_ObjectToWorld,float4(p,1)).xyz;
+             float2 d=abs(lugar.xz-float2(2.3,.55));
+             d.y=min(d.y,abs(lugar.z+3.57));
+             float2 caja=lugar.xz-float2(-1.23,.45);
+             float r2=min(dot(d,d),dot(caja,caja));
+             half lampara=saturate(1.38-r2*.51)*saturate(lugar.y*2.4);
+             luzLocal=lerp(luzLocal,half3(1,.94,.92),lampara);
+          }
           v.c.rgb*=id==5?half3(1.25,1.14,1.01):id==40?lerp(luzLocal,half3(1,1,1),.56):luzLocal;
       }
       o.c=v.c.rgb*luz;
