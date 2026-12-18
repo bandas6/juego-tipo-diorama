@@ -16,6 +16,12 @@ Los fragmentos empiezan en 0, 10 y 20 segundos. Contienen los primeros cuatro co
 
 Las melodías y arreglos son originales. Los MP3 son interpretaciones con instrumentos virtuales del banco [GeneralUser GS de S. Christian Collins](https://schristiancollins.com/generaluser). Cada MIDI tiene las partes por separado. El timbre puede cambiar si se reproduce con otro banco.
 
+## Música y ambientes de los barrios
+
+Siloé abre con *Verbena de barrio*, Alameda con [Son de galería](E-Son-de-galeria.mp3) y San Antonio con [Luna del mirador](F-Luna-del-mirador.mp3). La quinta canción de la rocola se inspira en el pasillo. En sus 32 compases de 3/4 a 144 pulsos por minuto, la guitarra y la flauta se turnan sobre el contrabajo. El [MIDI](F-Luna-del-mirador.mid) conserva el compás y los instrumentos por separado. El bucle de 40 segundos integra la reverberación final en el primer compás.
+
+[Tres ambientes aislados](../Ambientes.mp3) reúne siete segundos de cada lugar en orden de copa. El generador sintetiza los sonidos sin voces ni grabaciones externas. Cada bucle mono dura 24 segundos y se controla desde **Ambiente**.
+
 ## Regenerar las maquetas
 
 Se usaron Node 24, FFmpeg, SpessaSynth Core 4.4.16 y [GeneralUser-GS.sf2](https://github.com/mrbumpy409/GeneralUser-GS). Para reproducir la mezcla, guarda el banco en `prototipo/SiloeUnity/Logs/musica`. El SHA-256 del archivo usado es `9575028c7a1f589f5770fccc8cff2734566af40cd26ed836944e9a5152688cfe`. El sintetizador y el banco quedan fuera del juego. Con FFmpeg disponible en el PATH, ejecuta desde la raíz del repositorio lo siguiente.
@@ -27,6 +33,8 @@ node arte/audio/siloe/musica/verbena.mjs
 node arte/audio/siloe/musica/caricatura.mjs
 node arte/audio/siloe/musica/comparar.mjs
 node arte/audio/siloe/musica/juego.mjs
+node arte/audio/siloe/musica/mirador.mjs
+node arte/audio/siloe/ambientes.mjs
 ```
 
 Los valores de posición y duración en las partituras están en semicorcheas. La mezcla usa normalización en dos pasadas. `comparar.mjs` mide los MP3 exportados. `juego.mjs` parte de las tres mezclas estéreo sin comprimir en Logs/musica y exporta los bucles y remates Ogg Vorbis a Assets/Resources/Musica. Usa 16 compases en la A y la B y 18 en la C.

@@ -13,7 +13,7 @@ const vlq=x=>{let a=[x&127];while((x>>=7)>0)a.unshift(128|(x&127));return a;};
 const bytes=(n,k)=>Array.from({length:k},(_,i)=>n>>>8*(k-1-i)&255);
 const trozo=(id,d)=>Buffer.concat([Buffer.from(id),Buffer.from(bytes(d.length,4)),Buffer.from(d)]);
 const sort=(a,b)=>a.t-b.t;
-export function pieza(nombre,bpm,canales){
+export function pieza(nombre,bpm,canales,pulsos=4){
     let seed=5417+bpm;
     const rnd=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296-.5)*2;
     const ev=[];
@@ -36,11 +36,11 @@ export function pieza(nombre,bpm,canales){
         datos(u+d+.09,c,224+c,0,64);
     }
     function bloque(b){
-        const tocar=(c,t,k,d=.72,v=86)=>toca(c,b*16+t,k,d,v);
+        const tocar=(c,t,k,d=.72,v=86)=>toca(c,b*pulsos*4+t,k,d,v);
         const linea=(c,notas,vol=1,trans=0,offset=0)=>notas.forEach(([t,k,d=1.35,v=90])=>tocar(c,t+offset,k+trans,d,v*vol));
         const acorde=(c,t,notas,d,v,separacion=.026)=>notas.forEach((k,i)=>tocar(c,t+i*separacion,k,d,v-i*1.35));
         const golpe=(k,t,v)=>tocar(9,t,k,.56,v);
-        const deslizar=(c,t,a,z,d)=>curva(c,t+b*16,a,z,d);
+        const deslizar=(c,t,a,z,d)=>curva(c,t+b*pulsos*4,a,z,d);
         return {tocar,linea,acorde,golpe,deslizar};
     }
     async function exportar(){
@@ -48,7 +48,7 @@ export function pieza(nombre,bpm,canales){
         ev.sort(sort);
         const meta=(k,s)=>[255,k,...vlq(Buffer.byteLength(s)),...Buffer.from(s)];
         const tempo=Math.round(60000000/bpm);
-        const tracks=[trozo('MTrk',[0,...meta(3,nombre),0,255,81,3,...bytes(tempo,3),0,255,88,4,4,2,24,8,0,255,47,0])];
+        const tracks=[trozo('MTrk',[0,...meta(3,nombre),0,255,81,3,...bytes(tempo,3),0,255,88,4,pulsos,2,24,8,0,255,47,0])];
         for(const [c,canal] of canales.entries()){
             const lista=ev.filter(e=>e.c===c);
             if(!lista.some(e=>e.d[0]===144+c))continue;

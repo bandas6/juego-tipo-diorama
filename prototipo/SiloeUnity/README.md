@@ -44,6 +44,8 @@ En **Cali → Mi Patio**, pulsa la caja, el carril o la mesa de sapo para acerca
 
 **Tejo** y **Sapo** permiten elegir rival y jugar un duelo libre. El selector de personaje confirma la elección y vuelve al patio. Para cambiar el toldo y las piezas decorativas, abre el taller desde la vista general.
 
+En **Mi Patio → Tejo**, elige **Siloé**, **Alameda** o **San Antonio** antes de tocar **¡A jugar!**. La cámara sigue en tu patio hasta la presentación del duelo. Puedes probar las tres canchas desde el inicio. Las copas de tejo siguen en Siloé y Alameda. [Comparar los tres barrios en tejo y la copa de sapo](capturas/sapo/Vida-Barrios.mp4) en el editor de Unity, sin interfaz y con una mezcla de los audios del juego.
+
 ### Sapo · duelo de argollas
 
 [Las tres mesas en Android](capturas/sapo/Proporcion.jpg) · [Doble desde la raya](capturas/sapo/Doble.jpg)
@@ -136,7 +138,9 @@ La versión C cubría al Flaco, el Mono, Don Gilberto y Marleny. La muestra C re
 
 Las comparaciones alternan la versión anterior y la siguiente de cada personaje. Se oyen el festejo del Flaco, la sorpresa del Mono, el lamento de Don Gilberto y el festejo de Marleny. La partida de 26 segundos se grabó directamente en Android con la versión B y su audio de juego.
 
-La nota musical del patio abre **La rocola**. En la cancha se abre con **Pausa**. Usa las flechas para escuchar las cuatro canciones y elegir la que quieres en cada lugar. El patio comienza con *Salsa de esquina*, Siloé con *Verbena de barrio* y Alameda con [Son de galería](../../arte/audio/siloe/musica/E-Son-de-galeria.mp3). Puedes seleccionar *Salsa caricaturesca* en los tres espacios. [Escuchar los temas de Siloé](../../arte/audio/siloe/musica/README.md).
+La nota musical del patio abre **La rocola**. En la cancha se abre con **Pausa**. Usa las flechas para elegir entre cinco canciones. El patio comienza con *Salsa de esquina*, Siloé con *Verbena de barrio*, Alameda con [Son de galería](../../arte/audio/siloe/musica/E-Son-de-galeria.mp3) y San Antonio con [Luna del mirador](../../arte/audio/siloe/musica/F-Luna-del-mirador.mp3). También puedes poner *Salsa caricaturesca*. [Escuchar los temas de Siloé](../../arte/audio/siloe/musica/README.md).
+
+La elección se recuerda por barrio y se comparte entre juegos. En sapo libre la mesa selecciona el ambiente y la música del barrio correspondiente, mientras conservas la vista de tu patio. [Escuchar los tres ambientes sin música](../../arte/audio/siloe/Ambientes.mp3).
 
 La música baja al apuntar y durante el vuelo, los golpes y las reacciones. Al terminar las cinco rondas suena un remate distinto para victoria, derrota o empate. [Escucha los tres remates en ese orden](capturas/sonido/Remates.mp3). En la pausa puedes preescuchar la música mientras los efectos y la partida siguen detenidos.
 

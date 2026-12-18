@@ -53,10 +53,29 @@ def cielo_y_lomas(zona):
         rod(None,(3.54,9.9,3.18),(3.54,9.9,4.56),.037,ink)
         star(None,(3.54,9.83,4.53),.46,light)
 
-def mosaico(zona):
+def mosaico(zona,tejo=False):
     section('01 · Piso y cenefas')
     oscuro,claro,medio=[('913e33','cf774b','c56140'),('826350','e4bb80','f2d298'),
                         ('44233d','924250','803943')][zona]
+    if tejo:
+        # El tejo conserva su arena, bordes y línea de tiro.
+        for lado in [-1,1]:
+            for i in range(10):
+                y=.618-.37*i
+                x=lado*1.11
+                tinta=('962640','126462','2b3767')[zona]
+                box(None,(x,y,.002),(.283,.352,.003),tinta,0)
+                if zona==0:
+                    star(None,(x,y,.005),.103,gold,None)
+                elif zona==1:
+                    box(None,(x,y,.005),(.151,.151,.002),lemon,0,(0,0,pi/4))
+                    cyl(None,(x,y,.008),.056,.002,'f37227',m=8)
+                else:
+                    for j in range(4):
+                        a=j*pi/2
+                        cyl(None,(x+cos(a)*.068,y+sin(a)*.068,.005),.045,.002,'e59553',m=8)
+                    cyl(None,(x,y,.007),.042,.002,white,m=8)
+        return
     box(None,(0,-1.7,-.117),(11,12,.20),oscuro,0)
     grid(None,0,-1.7,11,12,22,24,[claro,medio,claro],-.009)
     borde,centro,detalle=[(wine,'9a3634',gold),('145c63','107b7c',lemon),('172552','30447a','e59553')][zona]
@@ -324,7 +343,40 @@ def mirador():
     sarta((-4,4.42,4.911),(3.55,4.183,4.78),16,.416)
 
 
-def montar(zona,mesa,rotulo,ruta):
+def puestos_tejo(zona):
+    section('02 · Al fondo de la cancha')
+    if zona==0:
+        patio.rocola(1.424,.331,-.216)
+        for o in patio.group.objects:
+            if o.name.startswith('Rocola'):
+                o.scale=(.698,)*3
+    elif zona==1:
+        for lado in [-1,1]:
+            racimo=root('Racimo',lado*1.422,-1.021,1.682)
+            rod(racimo,(0,0,.096),(0,0,-.34),.022,jade)
+            for i in range(5):
+                ball(racimo,(.03*lado*(i%2),0,-.065-i*.083),
+                     (.144-.013*i,.067,.061),gold if i%2 else lemon,2,(0,.27*lado,0))
+    else:
+        cielo_y_lomas(zona)
+        mirador()
+
+def tinta(o,tipo):
+    # Códigos de vértice del material Barrio. Las partes rígidas del mueble no se animan.
+    if o.name.startswith('Banderín'):return 15
+    if o.parent:
+        n=o.parent.name
+        if n.startswith('Rocola') and tipo==5:return 20
+        if n.startswith('Farol de forja') and o.parent.scale.x>.85:return 19
+        if n.startswith('Racimo'):return 21
+        if n.startswith('Matera') and o.location.z>.43:return 18
+    if o.type=='MESH' and o.data.name.startswith('Hoja'):return 18
+    if abs(o.location.y-1.444)<.001 and abs(o.location.z-2.186)<.001:return 16
+    if tipo==5 and o.location.y>7:return 17
+    if tipo==5:return 22
+    return o.get('tinta',tipo)
+
+def montar(zona,mesa,rotulo,ruta,tejo=False,guardar=True):
     global rng
     rng=patio.rng=random.Random(231+zona)
     patio.mats={}
@@ -334,13 +386,17 @@ def montar(zona,mesa,rotulo,ruta):
     bpy.context.window.scene=sc
     section('00 · Mueble de competición')
     ancla=rotulo.parent
-    for o in [ancla]+mesa:patio.group.objects.link(o)
+    if not tejo:
+        for o in [ancla]+mesa:patio.group.objects.link(o)
     # Cada decorado comparte las coordenadas locales de la física del sapo.
-    mosaico(zona)
-    cielo_y_lomas(zona)
-    (siloe,alameda,mirador)[zona]()
+    mosaico(zona,tejo)
+    if tejo:
+        puestos_tejo(zona)
+    else:
+        cielo_y_lomas(zona)
+        (siloe,alameda,mirador)[zona]()
     section('90 · Cámara de la raya y luz de trabajo')
-    eje=root('Centro del escenario',*ancla.location,ancla.rotation_euler.z,ancla.scale.x)
+    eje=root('Centro del escenario') if tejo else root('Centro del escenario',*ancla.location,ancla.rotation_euler.z,ancla.scale.x)
     for o in list(sc.objects):
         if o==ancla or o==eje or o.parent:continue
         o.parent=eje
@@ -362,6 +418,10 @@ def montar(zona,mesa,rotulo,ruta):
     cam.lens=cam.sensor_height*focal/alto
     sc.camera=obj('Desde la raya',cam,(0,-7.9*cos(ang),1.11+7.9*sin(ang)),eje,
                   (pi/2-ang-atan(.084*alto/focal),0,0))
+    if tejo:
+        cam.lens=cam.sensor_height*400/(.9*alto)
+        sc.camera.location=(0,-4.65,1.58)
+        sc.camera.rotation_euler=(pi/2-atan(1.11/4.65),0,0)
     sc.render.resolution_x=720
     sc.render.resolution_y=1538
     sc.render.resolution_percentage=100
@@ -386,5 +446,5 @@ def montar(zona,mesa,rotulo,ruta):
     for otra in list(bpy.data.scenes):
         if otra!=sc:bpy.data.scenes.remove(otra)
     bpy.context.preferences.filepaths.save_version=0
-    bpy.ops.wm.save_as_mainfile(filepath=str(ruta),copy=True,compress=True)
+    if guardar:bpy.ops.wm.save_as_mainfile(filepath=str(ruta),copy=True,compress=True)
     return sc,[o for o in sc.objects if o.type in ('MESH','FONT')]

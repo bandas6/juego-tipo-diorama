@@ -3,7 +3,19 @@ public static class PruebasVerbena {
     static void Exigir(bool ok,string caso){
         if(!ok)throw new System.Exception("Verbena: "+caso);
     }
+    static void ProbarMovimiento(string nombre,int marca,int limite){
+        var m=Cali.Leer(Resources.Load<TextAsset>(nombre).bytes);
+        try{
+            Exigir(m.subMeshCount==1 && m.vertexCount<limite,"geometría "+nombre);
+            Exigir(System.Array.Exists(m.colors32,c=>c.a==marca),"falta animación "+nombre);
+        }finally{Object.DestroyImmediate(m);}
+    }
     static void ProbarSolar(){
+        int[] marcasTejo={20,21,19},marcasSapo={15,16,19};
+        for(int z=0;z<LigaSapo.Zonas;z++){
+            ProbarMovimiento(Cancha.Entornos[z],marcasTejo[z],60000);
+            ProbarMovimiento(PiezasPatio.Escenarios[z],marcasSapo[z],125000);
+        }
         var go=new GameObject("Probar estaciones");
         var cam=go.AddComponent<Camera>();
         cam.enabled=false;

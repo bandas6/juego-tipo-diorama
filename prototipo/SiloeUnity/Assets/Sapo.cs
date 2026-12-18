@@ -57,7 +57,7 @@ public sealed partial class Tejo {
         Shader.SetGlobalFloat("_CarrilSapo",1);
         mode=Mode.Sapo;
         giroDetalle=0;
-        sonido.Reiniciar(false,tipoMesa==MesaSapo.Alameda);
+        sonido.Reiniciar(false,tipoMesa==MesaSapo.Alameda?1:tipoMesa==MesaSapo.Doble?2:0);
         Application.targetFrameRate=30;
         points[0]=points[1]=turn=0;
         round=1;

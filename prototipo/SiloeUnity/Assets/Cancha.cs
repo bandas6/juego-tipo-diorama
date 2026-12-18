@@ -79,21 +79,31 @@ public sealed class Cancha {
         mr.sharedMaterial=mat;
     }
 
+    public static readonly string[] Entornos={"EntornoTejoSiloe","EntornoTejoAlameda","EntornoTejoSanAntonio"};
+    readonly GameObject[] fondos=new GameObject[3];
     GameObject mercado;
-    public void Plaza(bool activa){
-        if(activa && !mercado){
-            mercado=new GameObject("Galería Alameda");
-            mercado.transform.SetParent(pivot,false);
-            mercado.AddComponent<MeshFilter>().sharedMesh=PiezasPatio.Pieza("Alameda");
-            var r=mercado.AddComponent<MeshRenderer>();
-            r.sharedMaterial=new Material(Resources.Load<Shader>("Barrio"));
-            r.shadowCastingMode=ShadowCastingMode.Off;
-        }
-        if(mercado)mercado.SetActive(activa);
-        groups["Tienda"].SetActive(!activa);
+    Material barrio;
+    int zona;
+    GameObject Fondo(string nombre){
+        var go=new GameObject(nombre);
+        go.transform.SetParent(pivot,false);
+        go.AddComponent<MeshFilter>().sharedMesh=PiezasPatio.Pieza(nombre);
+        var r=go.AddComponent<MeshRenderer>();
+        if(!barrio)barrio=new Material(Resources.Load<Shader>("Barrio"));
+        r.sharedMaterial=barrio;
+        r.shadowCastingMode=ShadowCastingMode.Off;
+        return go;
+    }
+    public void Escenario(int indice){
+        zona=indice;
+        if(!fondos[zona])fondos[zona]=Fondo(Entornos[zona]);
+        for(int i=0;i<fondos.Length;i++)if(fondos[i])fondos[i].SetActive(i==zona);
+        if(zona==1 && !mercado)mercado=Fondo("Alameda");
+        if(mercado)mercado.SetActive(zona==1);
+        groups["Tienda"].SetActive(zona==0);
     }
     public void Diorama(bool on,float orbit=0) {
-        groups["Cielo"].SetActive(!on && (!mercado || !mercado.activeSelf));
+        groups["Cielo"].SetActive(!on && zona==0);
         cam.orthographic=on;
         if(on){
             cam.orthographicSize=Mathf.Max(4.34f/cam.aspect,7.6f);

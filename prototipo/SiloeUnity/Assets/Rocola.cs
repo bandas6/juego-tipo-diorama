@@ -2,12 +2,12 @@ using UnityEngine;
 
 // La rocola sigue sonando en los ajustes, pero respeta la suspensión del teléfono.
 public sealed class Rocola {
-    public enum Pista { Esquina, Verbena, Caricatura, Galeria, Victoria, Derrota, Empate }
-    public static readonly string[] Titulos={"SALSA DE ESQUINA","VERBENA DE BARRIO","SALSA CARICATURESCA","SON DE GALERÍA"};
-    static readonly string[] preferencias={"siloe.patio.cancion","siloe.cancha.cancion","alameda.cancha.cancion"};
+    public enum Pista { Esquina, Verbena, Caricatura, Galeria, Mirador, Victoria, Derrota, Empate }
+    public static readonly string[] Titulos={"SALSA DE ESQUINA","VERBENA DE BARRIO","SALSA CARICATURESCA","SON DE GALERÍA","LUNA DEL MIRADOR"};
+    static readonly string[] preferencias={"siloe.patio.cancion","siloe.cancha.cancion","alameda.cancha.cancion","sanantonio.cancha.cancion"};
     readonly AudioSource[] fuentes=new AudioSource[System.Enum.GetValues(typeof(Pista)).Length];
     readonly float[] mezcla;
-    readonly int[] elegidas=new int[3];
+    readonly int[] elegidas=new int[preferencias.Length];
     int zona,actual=-1;
     float nivel,atenuacion=1;
     public string Titulo=>Titulos[elegidas[zona]];
@@ -17,7 +17,7 @@ public sealed class Rocola {
     public Rocola(GameObject camara){
         mezcla=new float[fuentes.Length];
         for(int i=0;i<elegidas.Length;i++)
-            elegidas[i]=Mathf.Clamp(PlayerPrefs.GetInt(preferencias[i],i==2?3:i),0,Titulos.Length-1);
+            elegidas[i]=Mathf.Clamp(PlayerPrefs.GetInt(preferencias[i],i>=2?i+1:i),0,Titulos.Length-1);
         for(int i=0;i<fuentes.Length;i++){
             var pista=(Pista)i;
             var fuente=camara.AddComponent<AudioSource>();
@@ -30,8 +30,8 @@ public sealed class Rocola {
             fuentes[i]=fuente;
         }
     }
-    public void Entrar(bool patio,bool plaza=false){
-        zona=patio?0:plaza?2:1;
+    public void Entrar(int espacio){
+        zona=espacio;
         atenuacion=1;
         Poner((Pista)elegidas[zona]);
     }
@@ -47,6 +47,7 @@ public sealed class Rocola {
     void Poner(Pista pista){
         int i=(int)pista;
         if(i==actual && fuentes[i].loop)return;
+        if(actual>=0 && mezcla[actual]==0)fuentes[actual].Stop();
         actual=i;
         if(!fuentes[i].isPlaying || !fuentes[i].loop){
             mezcla[i]=fuentes[i].loop?0:1;

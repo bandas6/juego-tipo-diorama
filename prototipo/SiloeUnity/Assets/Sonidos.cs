@@ -7,6 +7,10 @@ public sealed class Sonidos {
     static readonly string[] claves={"efectos","grada","ambiente","musica"};
     static readonly int[] defecto={4,4,3,3};
     public readonly Rocola musica;
+    public static readonly string[] Fondos={"Audio/Patio","Ambientes/Loma","Ambientes/Plaza","Ambientes/Terraza"};
+    readonly AudioSource[] fondos=new AudioSource[Fondos.Length];
+    readonly float[] mezcla=new float[Fondos.Length];
+    int espacio;
     // En orden de los archivos de animación de la grada.
     public static readonly string[] Actores={"Flaco","Mono","Gilberto","Marleny","Efra","Calena","Nina","Lucho","Coste","Tureno","Javier"};
     static readonly string[] reacciones={"Fiesta","Susto","Pena"};
@@ -25,7 +29,7 @@ public sealed class Sonidos {
     readonly Variantes variantes=new Variantes();
     readonly int[] lado={0,1};
     int siguiente,aciertos;
-    readonly AudioSource viento,material,polvora,gesto,publico,noche,eco,barra;
+    readonly AudioSource viento,material,polvora,gesto,publico,eco,barra;
     readonly System.Random azar=new System.Random();
     float tiempoBarra=4.5f,duck=1,tiempoGolpe;
     bool botella;
@@ -64,23 +68,25 @@ public sealed class Sonidos {
         polvora=Canal();
         gesto=Canal();
         publico=Canal(.12f);
-        noche=Canal(.23f);
+        for(int i=0;i<fondos.Length;i++){
+            var a=fondos[i]=Canal(.12f);
+            a.volume=0;
+            a.loop=true;
+            a.clip=Resources.Load<AudioClip>(Fondos[i]);
+            if(!a.clip)throw new System.IO.InvalidDataException("Falta "+Fondos[i]);
+        }
         eco=Canal();
         barra=Canal(-.48f);
         musica=new Rocola(camara);
         Mezclar();
-        Bucle(noche,"Patio");
+
     }
     void Cargar(string nombre){
         var clip=Resources.Load<AudioClip>("Audio/"+nombre);
         if(!clip)throw new System.IO.InvalidDataException("Falta el clip "+nombre);
         clips.Add(nombre,clip);
     }
-    void Bucle(AudioSource a,string nombre){
-        a.loop=true;
-        a.clip=clips[nombre];
-        a.Play();
-    }
+
     void Mezclar(){
         float escala=Silencio?0:1f/Pasos;
         float efectos=niveles[0]*escala,grada=niveles[1]*escala,ambiente=niveles[2]*escala;
@@ -91,14 +97,19 @@ public sealed class Sonidos {
         gesto.volume=.49f*grada;
         eco.volume=.27f*grada;
         publico.volume=.39f*grada;
-        noche.volume=.104f*ambiente*duck;
+        for(int i=0;i<fondos.Length;i++)fondos[i].volume=(i==0?.104f:.15f)*ambiente*duck*mezcla[i];
         barra.volume=.157f*ambiente*duck;
     }
-    public void Reiniciar(bool patio,bool plaza=false){
+    public void Reiniciar(bool patio,int barrio=0){
         tiempoGolpe=0;
         gesto.Stop();eco.Stop();publico.Stop();polvora.Stop();material.Stop();viento.Stop();
         Pausar(false);
-        musica.Entrar(patio,plaza);
+        int destino=patio?0:1+barrio;
+        if(espacio!=destino && mezcla[espacio]==0)fondos[espacio].Stop();
+        espacio=destino;
+        barra.Stop();
+        if(!fondos[espacio].isPlaying)fondos[espacio].Play();
+        musica.Entrar(espacio);
         duck=1;
         Mezclar();
     }
@@ -112,7 +123,16 @@ public sealed class Sonidos {
         bool foco=concentrado || tiempoGolpe>0 || gesto.isPlaying || eco.isPlaying;
         musica.Actualizar(dt,foco);
         float nivel=Mathf.MoveTowards(duck,foco?.24f:1f,dt*(foco?7:1.12f));
-        if(nivel!=duck){duck=nivel;Mezclar();}
+        bool cambio=nivel!=duck;
+        for(int i=0;i<mezcla.Length;i++){
+            float valor=Mathf.MoveTowards(mezcla[i],i==espacio?1:0,dt*1.75f);
+            if(valor==mezcla[i])continue;
+            mezcla[i]=valor;
+            cambio=true;
+            if(valor==0)fondos[i].Stop();
+        }
+        if(cambio){duck=nivel;Mezclar();}
+        if(espacio>1)return;
         tiempoBarra-=dt;
         if(tiempoBarra<=0 && !foco){
             barra.pitch=.96f+(float)azar.NextDouble()*.08f;
@@ -122,7 +142,7 @@ public sealed class Sonidos {
         }
     }
     public void Entrada(bool cierre,int ganador,bool izquierda){
-        if(!cierre){material.PlayOneShot(clips["Vasos"],.44f);return;}
+        if(!cierre){if(espacio<2)material.PlayOneShot(clips["Vasos"],.44f);return;}
         publico.PlayOneShot(clips["Palmas"],.53f);
         if(ganador<0)return;
         publico.PlayOneShot(clips["Turno"+ganador],.59f);

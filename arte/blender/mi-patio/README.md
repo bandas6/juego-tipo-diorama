@@ -25,6 +25,12 @@ $blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
 & $blender -b --factory-startup --python-exit-code 1 --python arte/blender/mi-patio/exportar.py -- --copa --doble
 ```
 
+## Canchas de tejo y movimiento
+
+Los tres archivos de tejo se suman a la cancha base en Unity. [Siloé](EntornoTejoSiloe.blend) aporta la rocola y las estrellas, [Alameda](EntornoTejoAlameda.blend) los racimos y las baldosas, y [San Antonio](EntornoTejoSanAntonio.blend) la terraza, el horizonte y los balcones. [Comparar las seis vistas de Unity en movimiento](../../../prototipo/SiloeUnity/capturas/sapo/Vida-Barrios.mp4).
+
+Añade `--tejo` después de `--copa` en los tres comandos anteriores para generar estos complementos. La opción `--solo-malla` regenera el recurso de Unity desde el código sin guardar el archivo de Blender. El canal alfa de cada vértice identifica qué partes mueve o ilumina `Barrio.shader`. Las marcas 15 a 22 corresponden a banderines, toldos, ventanas, hojas, faroles, rocola, racimos y bombillas. Las pruebas de Unity comprueban que siga presente la animación principal de cada escena.
+
 ## Estudios iniciales
 
 | Propuesta | Escenario | Juegos representados | Blender |

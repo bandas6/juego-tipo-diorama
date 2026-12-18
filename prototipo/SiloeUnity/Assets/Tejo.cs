@@ -25,6 +25,8 @@ public sealed partial class Tejo : MonoBehaviour {
     bool vuelco;
     bool Decisiva=>round==Rounds && Mathf.Abs(points[0]-points[1])<=9;
     int frames;
+    static readonly int TiempoBarrio=Shader.PropertyToID("_TiempoBarrio");
+    float relojBarrio;
     float seconds;
     float Unit=>Screen.width/400f;
     float H=>Screen.height/Unit;
@@ -52,7 +54,7 @@ public sealed partial class Tejo : MonoBehaviour {
         paused=false;
         sonido.Reiniciar(true);
         mode=Mode.Patio;
-        court.Plaza(false);
+        court.Escenario(0);
         piezas.Aplicar(decorado);
         ResetShot();
         Application.targetFrameRate=20;
@@ -71,13 +73,14 @@ public sealed partial class Tejo : MonoBehaviour {
     }
     void Play(){
         OcultarSolar();
-        court.Plaza(enLiga && Alameda);
+        int barrio=enLiga?zona:canchaLibre;
+        court.Escenario(barrio);
         piezas.Aplicar(enLiga?default:decorado);
         court.cam.cullingMask=-1;
         fondoPatio.SetActive(false);
         LlenarGrada();
         resumen.Reiniciar();
-        sonido.Reiniciar(false,enLiga && Alameda);
+        sonido.Reiniciar(false,barrio);
         Application.targetFrameRate=30;
         points[0]=points[1]=round=0;
         if(enLiga){
@@ -264,6 +267,8 @@ public sealed partial class Tejo : MonoBehaviour {
     }
     void LateUpdate(){
         if(paused || court==null || mode==Mode.Seleccion)return;
+        relojBarrio+=Time.deltaTime;
+        Shader.SetGlobalFloat(TiempoBarrio,relojBarrio);
         if(mode==Mode.Ciudad || mode==Mode.Liga || mode==Mode.Vitrina)return;
         if(mode==Mode.Presentacion || mode==Mode.Festejo){
             court.grada.AnimarPareja(Time.deltaTime,elapsed,H);

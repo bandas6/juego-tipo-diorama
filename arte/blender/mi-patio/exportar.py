@@ -210,9 +210,10 @@ if copa:
     sys.path.insert(0,str(base))
     import escenarios
     zona=2 if doble else 1 if alameda else 0
-    nombre='Copa'+('Siloe','Alameda','SanAntonio')[zona]
+    tejo='--tejo' in sys.argv
+    nombre=('EntornoTejo' if tejo else 'Copa')+('Siloe','Alameda','SanAntonio')[zona]
     destino=destino.with_name(nombre+'.bytes')
-    escena,objetos=escenarios.montar(zona,objetos,rotulo,base/(nombre+'.blend'))
+    escena,objetos=escenarios.montar(zona,objetos,rotulo,base/(nombre+'.blend'),tejo,'--solo-malla' not in sys.argv)
 dg = bpy.context.evaluated_depsgraph_get()
 sol = Vector((-.54,-.62,1)).normalized()
 rayos = [Vector(d).normalized() for d in [(-.6,-.38,1),(-.34,-.83,1),(.74,-.6,1),(.36,.71,1),(-.76,.6,1)]]
@@ -251,7 +252,7 @@ for original in objetos:
         if not variante and not copa and padre and padre.name.startswith('Sapo'):
             tipo=11  # retirar la mesa local al elegir la de Alameda
         if copa:
-            tipo=original.get('tinta',tipo)
+            tipo=escenarios.tinta(original,tipo)
         if sombra:
             # Cuatro sombras de contacto en el mismo orden que Grada.EnPatio.
             x,y,_=obj.matrix_world.translation
@@ -276,7 +277,7 @@ for (ia,ib,ic),(color,tipo) in zip(caras,datos):
         if indice in suaves:
             normal=suaves[indice]
             k=.73+.35*max(0,normal.dot(sol))+.076*normal.z
-        if tipo==5:
+        if tipo in (5,17,20,22):
             k=1.22
         elif normal.z>-.6 and max((a-b).length_squared,(b-c).length_squared,(c-a).length_squared)<2.4:
             origen=v+normal*.004
@@ -288,7 +289,11 @@ for (ia,ib,ic),(color,tipo) in zip(caras,datos):
         rgb=[min(255,max(0,round(x*k))) for x in color]
         if copa and tipo==14:
             rgb=escenarios.cielo(zona,v.z)
-        data=struct.pack('<fff4B',v.x,v.z,v.y,*rgb,tipo)
+        # Fijar al cable los vértices superiores de los banderines y al toldo su dobladillo.
+        codigo=tipo
+        if tipo==15 and v.z>min(a.z,b.z,c.z)+.06:codigo=0
+        if tipo==16 and v.z>2.50:codigo=0
+        data=struct.pack('<fff4B',v.x,v.z,v.y,*rgb,codigo)
         indices.append(vertices.setdefault(data,len(vertices)))
 assert 0<len(vertices)<200000
 with destino.open('wb') as f:

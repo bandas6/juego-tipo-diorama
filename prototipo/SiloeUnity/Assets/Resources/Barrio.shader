@@ -9,7 +9,7 @@ Shader "Tejo/Barrio" {
    #pragma target 3.0
    #include "UnityCG.cginc"
    float4 _ColorToldo, _PasoPatio;
-   float _CarrilSapo, _MesaAlterna;
+   float _CarrilSapo, _MesaAlterna, _TiempoBarrio;
    struct entrada { float4 p:POSITION; float4 c:COLOR; };
    struct salida { float4 pos:SV_POSITION; half3 c:COLOR; };
    salida vert(entrada v) {
@@ -29,6 +29,24 @@ Shader "Tejo/Barrio" {
       if(id==4 && _ColorToldo.a>.5) v.c.rgb=_ColorToldo.rgb*v.c.r;
       if(id==5) luz=1.03+.19*sin(t*4.1+p.x*3.1);
       if(id>=6 && id<=9)p.x+=_PasoPatio[id-6];
+      // El reloj de partida se detiene al pausar. Solo los vértices marcados
+      // desde Blender reciben viento o luz variable.
+      if(id>=15){
+          float u=_TiempoBarrio;
+          float brisa=sin(u*1.83+p.x*1.38)+.32*sin(u*3.91+p.z);
+          if(id==15)p+=float3(.054,.021*brisa,.109)*brisa;
+          if(id==16)p.z+=.032*brisa;
+          if(id==17)luz=.88+.19*sin(u*1.12+p.x*13.+p.y*4.);
+          if(id==18)p.x+=.028*brisa;
+          if(id==19 || id==21){
+              // Oscilación alrededor del punto de suspensión en el plano frontal.
+              float ang=(id==19?.065:.103)*sin(u*2.28+sign(p.x)*1.7);
+              float h=(id==19?(p.z>2.61?3.46:3.03):1.78)-p.y;
+              p.xy+=float2(h*ang,.5*h*ang*ang);
+          }
+          if(id==20)luz=.85+.33*sin(u*5.03+p.y*4.8);
+          if(id==22)luz=.98+.08*sin(u*2.7+p.x*2.1);
+      }
       o.pos=UnityObjectToClipPos(float4(p,1));
       o.c=v.c.rgb*luz;
       return o;

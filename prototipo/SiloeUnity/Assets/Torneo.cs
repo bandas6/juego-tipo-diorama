@@ -209,7 +209,8 @@ public sealed partial class Tejo {
         Banderas(-20);
         Title(cierre?(premio.copa?(Alameda?"¡COPA ALAMEDA!":"¡REY DE SILOÉ!"):"FIN DEL DUELO"):
               enLiga?(paso==4?"LA FINAL":"DUELO "+(paso+1)+" DE 5"):"DUELO LIBRE",.12f*H,29,gold);
-        Title(cierre?points[0]+"   -   "+points[1]:enLiga?(Alameda?Rival>=8?"COPA ALAMEDA  •  "+Rivales.Origen[Rival-6]:"COPA ALAMEDA":"EL REY DE SILOÉ"):"EL PATIO DE SILOÉ",.177f*H,cierre?28:enLiga && Alameda?14:17,paper);
+        string sede=enLiga?(Alameda?Rival>=8?"COPA ALAMEDA  •  "+Rivales.Origen[Rival-6]:"COPA ALAMEDA":"EL REY DE SILOÉ"):barrios[canchaLibre];
+        Title(cierre?points[0]+"   -   "+points[1]:sede,.177f*H,cierre?28:enLiga && Alameda?14:17,paper);
         if(!cierre){
             Dot(new Vector2(200,.424f*H),27,ink);
             Dot(new Vector2(200,.424f*H),23,red);

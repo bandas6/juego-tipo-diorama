@@ -1,5 +1,23 @@
 # El Rey de Siloé
 
+## Movimiento, sonido y canchas de barrio · 18 de diciembre de 2026
+
+[Selector y primer turno en el 2201117TL](../prototipo/SiloeUnity/capturas/sapo/Terraza-Android.jpg) · [Video de los seis escenarios en Unity](../prototipo/SiloeUnity/capturas/sapo/Vida-Barrios.mp4) · [Fuentes de Blender](../arte/blender/mi-patio/README.md#canchas-de-tejo-y-movimiento)
+
+En **Mi Patio → Tejo** se puede elegir una de las tres canchas para un duelo libre. Se conserva la decoración ganada y la presentación indica el barrio elegido. El torneo de tejo mantiene las copas de Siloé y Alameda. En sapo las tres sedes aparecen en la copa y el duelo libre conserva el patio personal.
+
+| Lugar | Movimiento y sonido | Música inicial |
+| --- | --- | --- |
+| Siloé | Luces de rocola, puntas de banderines, aves y pasos | Verbena de barrio |
+| Alameda | Toldos y racimos en movimiento, madera, ruedas y timbre de bicicleta | Son de galería |
+| San Antonio | Faroles que se balancean, ventanas, grillos y campanas lejanas | [Luna del mirador](../arte/audio/siloe/musica/F-Luna-del-mirador.mp3) |
+
+Los [ambientes](../arte/audio/siloe/Ambientes.mp3) se funden al cambiar de lugar y bajan al apuntar o al sonar una reacción. La música elegida se guarda por barrio. La malla de cada complemento de tejo se carga al visitarlo y se reutiliza. El material mueve únicamente los vértices marcados en la exportación. Las piezas de puntería y colisión permanecen fijas.
+
+**Pruebas.** Unity comprobó las marcas de movimiento, las cinco canciones, los tres ambientes, la geometría de las mesas y la progresión. Los 400 turnos simulados de sapo produjeron 1.001 choques. En el 2201117TL se verificaron la selección libre, la entrada de la música de San Antonio y el primer turno a 720 × 1538. Se midieron entre 29,6 y 29,9 FPS a la espera del lanzamiento. No se efectuó el tiro de la persona que juega.
+
+**Video.** `VistasSiloe.RevisarBarrios` captura en el editor cinco segundos por zona a 24 cuadros por segundo, con tejo a la izquierda y copa de sapo a la derecha. Omite interfaz y ficha en mano. La pista sonora combina por separado la música y el ambiente de cada lugar. Las dos capturas del teléfono sí incluyen la interfaz y la decoración del perfil.
+
 ## Escenarios de la copa de sapo · 18 de diciembre de 2026
 
 [Siloé en Android](../prototipo/SiloeUnity/capturas/sapo/Estadero-Android.jpg) · [Comparación en el editor de Unity](../prototipo/SiloeUnity/capturas/sapo/Barrios-Unity.jpg) · [Acercamiento del editor](../prototipo/SiloeUnity/capturas/sapo/Detalle-Unity.jpg) · [Escenas editables en Blender](../arte/blender/mi-patio/README.md#escenarios-de-la-copa-de-sapo)

@@ -95,7 +95,7 @@ public static class VistasSiloe {
         c.enabled=false;c.allowHDR=false;
         var rt=new RenderTexture(480,984,24,RenderTextureFormat.ARGB32);
         c.targetTexture=rt;c.aspect=480f/984;
-        court.Plaza(true);
+        court.Escenario(1);
         court.discs[1].gameObject.SetActive(false);
         Shader.SetGlobalVector("_Discos",new Vector4(9,9,9,9));
         for(int etapa=0;etapa<5;etapa++){
@@ -225,6 +225,55 @@ public static class VistasSiloe {
             throw new System.Exception("La segunda argolla debe empujar a la primera y sumar 30 + 30");
         Debug.Log($"Carambola verificada · {cuadro} cuadros a 90 Hz");
     }
+    // Cinco segundos de cada cancha y carril. Dos secuencias sin interfaz a 24 fps.
+    public static void RevisarBarrios(){
+        PruebasSonido.Ejecutar();
+        destino="Logs/Vida";
+        Directory.CreateDirectory(destino);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var go=new GameObject("Barrios");
+        var cancha=new Cancha(go.transform);
+        var c=cancha.cam;
+        var ciudad=new Cali(go.transform,c);
+        var piezas=new PiezasPatio(go.transform,ciudad.Maqueta);
+        var rt=new RenderTexture(432,924,24,RenderTextureFormat.ARGB32);
+        c.enabled=false;c.allowHDR=false;c.targetTexture=rt;c.aspect=432f/924;
+        cancha.discs[1].gameObject.SetActive(false);
+        cancha.discs[0].position=new Vector3(0,.02f,-2.68f);
+        Shader.SetGlobalVector("_Discos",new Vector4(9,9,9,9));
+        var mesa=new GameObject("Sapo").transform;
+        mesa.SetParent(piezas.solar.transform,false);
+        mesa.localPosition=EstacionesPatio.BaseSapo;
+        mesa.localRotation=EstacionesPatio.GiroSapo;
+        mesa.localScale=Vector3.one*EstacionesPatio.EscalaSapo;
+        var carril=CarrilSapo.Desplegar(mesa);
+        for(int z=0;z<LigaSapo.Zonas;z++){
+            cancha.Escenario(z);
+            piezas.EscenarioCopa(z);
+            CarrilSapo.Colorear(carril,z);
+            for(int juego=0;juego<2;juego++){
+                bool sapo=juego==1;
+                piezas.solar.SetActive(sapo);
+                Shader.SetGlobalFloat("_CarrilSapo",sapo?1:0);
+                cancha.grada.EnCancha(1,LigaSapo.Oponente(1,z,0),14,z*5,z==1);
+                if(sapo){
+                    EstacionesPatio.Encuadrar(c,EstacionesPatio.Lugar.Sapo,1,0,0);
+                    CarrilSapo.Encuadrar(c,mesa,0);
+                    cancha.grada.EnPatio(c.transform.rotation,0,true,true);
+                }else{
+                    c.cullingMask=-1;
+                    cancha.Diorama(false);
+                }
+                for(int i=0;i<120;i++){
+                    Shader.SetGlobalFloat("_TiempoBarrio",(i+1)/24f);
+                    cancha.ambiente.Actualizar(1/24f);
+                    cancha.grada.Actualizar(1/24f,0,0);
+                    Foto(c,(sapo?"Sapo":"Tejo")+(z*120+i).ToString("D3"));
+                }
+            }
+        }
+        c.targetTexture=null;rt.Release();
+    }
     public static void RevisarPatio(){
         destino="Logs/miPatio";
         Directory.CreateDirectory(destino);
@@ -249,12 +298,20 @@ public static class VistasSiloe {
             Foto(c,"cancha"+valor);
         }
         piezas.Aplicar(default);
-        cancha.Plaza(true);
+        for(int i=0;i<3;i++){
+            cancha.Escenario(i);
+            cancha.Diorama(false);
+            Shader.SetGlobalFloat("_TiempoBarrio",.72f);
+            Foto(c,"Tejo"+i);
+            cancha.Zoom(1);
+            Foto(c,"TejoCerca"+i);
+        }
+        cancha.Escenario(1);
         cancha.Diorama(false);
         Foto(c,"alameda");
         cancha.Zoom(1);
         Foto(c,"apuntar");
-        cancha.Plaza(false);
+        cancha.Escenario(0);
         piezas.Aplicar(Decoracion.Leer(61,1,1));
         cancha.Diorama(false);
         Foto(c,"canastas");

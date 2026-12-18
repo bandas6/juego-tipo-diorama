@@ -3,6 +3,8 @@ using Lugar=EstacionesPatio.Lugar;
 
 public sealed partial class Tejo {
     Lugar lugar;
+    int canchaLibre;
+    Rect OpcionCancha(int i)=>new Rect(14+i*126,Mathf.Max(94,H*.139f),118,47);
     float acercamiento,giroDetalle,origenGiro,hastaAviso;
     bool regresando,tocandoSolar,arrastre;
     bool EnDetalle=>lugar!=Lugar.Patio;
@@ -81,6 +83,13 @@ public sealed partial class Tejo {
                 if(AccesoJuego(false).Contains(p)){Visitar(Lugar.Sapo);return;}
             }else{
                 if(lugar==Lugar.Sapo && ElegirOpcionSapo(p))return;
+                if(lugar==Lugar.Tejo){
+                    for(int i=0;i<3;i++){
+                        if(!OpcionCancha(i).Contains(p))continue;
+                        canchaLibre=i;
+                        return;
+                    }
+                }
                 if(PlayButton.Contains(p)){
                     if(lugar==Lugar.Sapo)JugarSapo();else Play();
                     return;
@@ -134,7 +143,10 @@ public sealed partial class Tejo {
         Card(Centrar(52,184,60),ink,16);
         Text(Centrar(40,177,28),tejo?"TEJO":"SAPO",22,gold);
         Text(Centrar(67,177,19),"DUELO LIBRE",12,paper);
-        if(tejo)Title("DESLIZA PARA GIRAR",H*.733f,16,paper);
+        if(tejo){
+            for(int i=0;i<3;i++)Button(OpcionCancha(i),barrios[i],canchaLibre==i?gold:ink,i==2?12:15);
+            Title("JUGARÁS EN "+barrios[canchaLibre],H*.733f,16,paper);
+        }
         else OpcionesSapo();
         Rotulo("jugar",PlayButton.center.y+2,350);
         RivalPatio();
