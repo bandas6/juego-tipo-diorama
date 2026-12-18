@@ -124,6 +124,7 @@ public sealed partial class Tejo {
         court.cam.rect=new Rect(0,0,1,1);
         court.cam.ResetAspect();
         if(desdeVitrina){
+            int local=destino==Pasaporte.Altagracia?0:destino==Pasaporte.Caldas?1:-1;
             if(destino>=Pasaporte.Total)destino=0;
             desdeVitrina=false;
             Patio();
@@ -131,7 +132,9 @@ public sealed partial class Tejo {
             acercamiento=1;
             estante=juegoGira==2?PiezasPatio.Estante.Gira:PiezasPatio.Estante.Viajes;
             casilla=juegoGira==1?3+destino:destino;
+            if(local>=0){estante=PiezasPatio.Estante.Viajes;casilla=0;}
             VistaPatio();
+            if(local>=0)VerNorte(local);
         }else AbrirCiudad();
         revelar=DuracionLlegada;
     }
@@ -165,6 +168,8 @@ public sealed partial class Tejo {
         if(TocarPieRuta(p))return;
         if(cantidadDuelos>0 && BotonDuelos.Contains(p)){paginaDuelos=0;verDuelos=true;return;}
         if(PlazaNorte){
+            if(EnVera && dentroZaguan && llegadaViaje==0 && EnsayoBolas.Contains(p)){IniciarCanicas(false,true);return;}
+            if((EnVera || EnMauro) && llegadaViaje==0 && FichaNorte.Contains(p)){VerNorte(EnVera?1:0);return;}
             if(SalidaViaje.Contains(p)){
                 if(!dentroZaguan)EntrarZaguan();
                 else if(llegadaViaje==0)IniciarEscala();
@@ -260,6 +265,7 @@ public sealed partial class Tejo {
     }
     void AccionResultadoViaje(Vector2 p,bool down){
         if(PlazaNorte){
+            if(EnMauro && down && Local.victoriasMauro>0 && RegaloMauro.Contains(p)){VerNorte(0);return;}
             if(Input.GetKeyDown(KeyCode.Escape) || down && VerCiudades.Contains(p))CambiarEscala(escalaViaje);
             else if(down && RepetirCiudad.Contains(p))IniciarEscala();
             else if(down && SiguienteEscala.Contains(p))MoverRuta(Pasaporte.Posicion(escalaViaje)+1);

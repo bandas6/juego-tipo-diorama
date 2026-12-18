@@ -1,5 +1,21 @@
 # Una ruta vertical entre ciudades, pueblos y corregimientos
 
+## El molino de Mauro y la matera de Vera
+
+En Altagracia, Mauro marca el ritmo de las argollas por parejas. En la segunda tanda, si va perdiendo, busca las bocas laterales de 80 en sus últimos tres lanzamientos. En Caldas, Vera estudia el primer choque desde tres posiciones antes de tirar. Si encuentra una segunda bola en esa dirección, da preferencia a la carambola. Su puntería conserva un margen de error. Ambos usan las mismas colisiones y reglas que quien juega.
+
+**Juegos → Canicas → Practicar** permite repetir un tiro a la roja. La barra lateral mide la fuerza. La línea de puntos termina donde se espera el primer choque o donde se detendría la tiradora si falta fuerza. La flecha indica hacia dónde arranca la primera bola golpeada. Un segundo contacto puede desviar esa trayectoria. La práctica no suma visitas ni altera los récords. En el duelo, los colores que salen del círculo se acumulan al lado de quien anotó.
+
+El primer triunfo en cada patio coloca su miniatura sobre la vitrina de casa. En **Mi Patio → Vitrina → Viajes → Patios** se puede girar cada pieza, guardarla o volver a exhibirla. Si está pendiente, desde ahí se puede visitar al rival. Los modelos se hicieron en [Blender](../arte/blender/mi-patio/Recuerdos-Norte.blend) con [este generador](../arte/blender/mi-patio/recuerdos_norte.py). Los gestos están en [Grada Norte](../arte/blender/cancha-siloe/Grada-Norte.blend).
+
+Se mantienen los contadores de victorias del perfil. Solo se guarda aparte qué objetos se retiraron de la repisa. Los dos premios cuentan para la vitrina de 20 piezas y quedan fuera de las nueve casillas del pasaporte. No modifican las físicas, los puntos ni las probabilidades de acierto.
+
+[Ver los dos recuerdos y la repisa en Unity para Windows](../prototipo/SiloeUnity/capturas/club/Recuerdos-Unity.png). Las capturas se tomaron con una partida de prueba. En 480 × 720 y 480 × 1025 se verificaron la práctica, el giro de una pieza pendiente, los premios de ambos jugadores y la persistencia al retirar y volver a colocar la matera. Se forzaron tiros en los duelos de interfaz para alcanzar los dos desenlaces ganadores. Las pruebas de simulación independientes cubren 400 duelos con turnos invertidos, contacto doble, empate y alcance insuficiente.
+
+[Ver la terraza y ambos premios en el 2201117TL](../prototipo/SiloeUnity/capturas/club/Recuerdos-Android.png). En la beta 35C84C2F se reconoció una victoria previa contra Vera, se giró su matera y se pasó de la vista previa del molino pendiente a la terraza de Mauro. No se completaron duelos en el perfil del teléfono.
+
+[Ver la práctica de canicas en Android](../prototipo/SiloeUnity/capturas/club/Canicas-Android.png). En la beta **43885CCB** se distinguió el tiro corto de un fallo de dirección y se movió la punta de la flecha al extremo. Se comprobó el APK instalado por SHA-256. En el 2201117TL se probaron dos tiros con la misma puntería. El primero quedó corto y el segundo sacó la roja. A 720 × 1600 internos, las dos muestras con movimiento registraron 120 cuadros en 4,010 y 4,009 segundos respectivamente, unos 29,9 FPS con un percentil 95 de 34 ms. Son mediciones breves durante la práctica.
+
 ## De Salento al valle de Aburrá
 
 El mapa recorre Cali, Salento, Altagracia, Caldas y Medellín. Representa un viaje con desvíos. Las distancias son de juego. Bogotá y Cartagena siguen disponibles mediante las señales y el menú **Viajar**. El dedo trae la siguiente parada al deslizar hacia abajo. Se puede volver hacia arriba o usar Cámara estable para cambiar de destino al soltar.

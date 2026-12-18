@@ -34,7 +34,9 @@ Este acceso reúne tejo, sapo y dominó de las copas de Cali en el mismo disposi
 
 En **Altagracia**, corregimiento de Pereira, toca a Mauro o la terraza y elige **Jugar sapo con Mauro**. Se alternan dos tandas de seis argollas por persona en el mueble de tres bocas.
 
-En **Caldas**, Antioquia, entra al taller de Vera y toca **Jugar canicas con Vera**. Pon el dedo en la línea amarilla para ubicar la tiradora, hala hacia abajo y suelta. Vuelve al inicio del gesto para cancelar. Cada bola que sale por completo vale un punto. Quien saca cuatro gana. Si nadie llega a cuatro en seis tiros por persona, vence quien lleva más puntos o se declara empate. La revancha cambia quién empieza.
+En **Caldas**, Antioquia, entra al taller de Vera. **Practicar** ofrece un tiro repetible para sacar la roja sin alterar tu récord. **Jugar canicas con Vera** abre el duelo de siete bolas. Pon el dedo en la línea amarilla para ubicar la tiradora, hala hacia abajo y suelta. La barra lateral indica la fuerza. El círculo anticipa el primer contacto y la flecha señala la dirección inicial de la bola golpeada. Si aparece **Falta fuerza**, hala un poco más. Vuelve al inicio del gesto para cancelar. Cada bola que sale por completo vale un punto. Quien saca cuatro gana. Si nadie llega a cuatro en seis tiros por persona, vence quien lleva más puntos o se declara empate. La revancha cambia quién empieza.
+
+Gana a Mauro en sapo para llevarte el molino de café y a Vera en canicas para conseguir la matera esmaltada. Las victorias anteriores también cuentan. En **Mi Patio → Vitrina → Viajes → Patios** puedes ver las miniaturas, girarlas y elegir cuáles quedan en la repisa. Si te falta alguna, toca su botón de juego para visitar al anfitrión.
 
 Al llegar a **Medellín**, toca **Entrar al patio** para escoger tejo, sapo o dominó en el Mirador de Flores. Puedes viajar sin ganar los duelos anteriores. [Escenas y pruebas del tramo norte](../../docs/RUTA-VERTICAL.md).
 

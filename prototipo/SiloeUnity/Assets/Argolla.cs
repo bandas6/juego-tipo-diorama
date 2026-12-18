@@ -91,6 +91,18 @@ public sealed class Argolla {
     public static Vector2 Rival(System.Random azar,int rival,int diferencia,int ronda,MesaSapo mesa=MesaSapo.Siloe,int dificultad=-1)=>
         Rival(azar,rival,diferencia,ronda,mesa,dificultad,out _);
     public enum Plan { Centro, Alta, Lateral, Pared, Hueco }
+    // Mauro abre por parejas de huecos. Si va perdiendo al cierre arriesga las bocas laterales.
+    public static Vector2 TiroMauro(System.Random azar,int ventaja,int tiro,int ronda,int dificultad,out Plan plan){
+        bool remontar=ventaja>0 && ronda==2 && tiro>=3;
+        if(!remontar && tiro>=2)
+            return Rival(azar,Grada.Mauro,ventaja,ronda,MesaSapo.Alameda,dificultad,out plan);
+        int lado=(tiro+ronda)%2;
+        plan=remontar?Plan.Lateral:Plan.Hueco;
+        var blanco=remontar?alameda[1+lado].objetivo:Hueco(9+lado,MesaSapo.Alameda);
+        float Error()=>(float)(azar.NextDouble()+azar.NextDouble()-1);
+        float dispersion=LigaSapo.Dispersion(dificultad)*(remontar?.72f:.86f);
+        return blanco+dispersion*new Vector2(Error()*(remontar?.20f:.086f),Error()*(remontar?.154f:.088f));
+    }
     public static Vector2 Rival(System.Random azar,int rival,int diferencia,int ronda,MesaSapo mesa,int dificultad,out Plan plan){
         // El rival que necesita remontar arriesga más tiros a la boca.
         bool boca=azar.Next(100)<(diferencia>=30 && ronda>=4?73:21+5*(rival%4));

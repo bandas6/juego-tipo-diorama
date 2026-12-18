@@ -62,6 +62,7 @@ public sealed partial class Tejo {
         }
         piezas.solar.SetActive(true);
         piezas.MostrarClub(!EstadioSapo,lugar!=Lugar.Sapo);
+        piezas.ExponerNorte(EnVisita || EstadioSapo?0:Local.EnRepisa);
         // La mesa del patio es local. Las postales y los torneos conservan su propia preparación.
         var mesa=EnVisita?LugarVisita:!EnDetalle && (mode==Mode.Patio || mode==Mode.NegocioPatio || mode==Mode.Decorar)?MesaDeCasa:lugar;
         SalonVisible(mesa==Lugar.Billar);

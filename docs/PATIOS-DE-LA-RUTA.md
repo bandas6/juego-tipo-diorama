@@ -4,7 +4,7 @@ Propuesta de primera versión para evaluar. Los personajes, sus oficios, las cas
 
 ## Estado de la primera prueba jugable
 
-[La ruta vertical en Unity](RUTA-VERTICAL.md) llega hasta Medellín. Ya se puede jugar tejo con Inés, sapo con Mauro y canicas con Vera. La terraza y el pasaje tienen modelos de Blender propios. Los récords y victorias de las dos nuevas visitas se guardan por separado. Los recuerdos decorativos de Mauro y Vera, el ensayo con una sola bola y los gestos específicos de cada oficio siguen como propuestas.
+[La ruta vertical en Unity](RUTA-VERTICAL.md) llega hasta Medellín. Ya se puede jugar tejo con Inés, sapo con Mauro y canicas con Vera. La terraza y el pasaje tienen modelos de Blender propios. Los récords y victorias de las dos nuevas visitas se guardan por separado. La práctica con una bola roja, el molino de Mauro y la matera de Vera ya funcionan. Los dos recuerdos se pueden girar y exhibir por separado en Mi Patio.
 
 ## Qué incluiría
 
@@ -28,7 +28,7 @@ Mantener Cali y el pasaporte. Probar **tres patios visitables, tres anfitriones 
 
 **Del mapa a la mesa.** Alero de zinc con canaleta, cafetales en pendiente y una terraza abierta hacia el paisaje. El sapo va a contraluz con una pared mate detrás para que se lean las bocas. Al empezar, se apaga el molino y queda el sonido de las argollas. Se conserva la distancia de tiro.
 
-**Mauro, el del mirador.** Alto, de rizos recogidos, camisa verde y paño al hombro. Antes del tiro ordena las argollas por parejas. Aplaude dos veces si le ganan con la última. Cuando pierde por poco deja el paño sobre los ojos. Su recuerdo es un molino de café en miniatura.
+**Mauro, el del mirador.** Alto, de rizos recogidos, camisa verde y paño al hombro. Marca el ritmo por parejas con los hombros y la cabeza. Sus dos primeras argollas buscan huecos seguros. Si necesita remontar, apunta a las bocas laterales en los últimos tres tiros. Queda como idea que se tape los ojos con el paño si pierde por poco. Su recuerdo es un molino de café en miniatura.
 
 **Prueba.** Dos tandas de seis argollas por jugador en el mueble de tres bocas. El rival empieza buscando huecos seguros y arriesga si está perdiendo. Probar si una partida de esa duración invita a la revancha. Conservar física, puntuación y turnos de sapo.
 
@@ -38,11 +38,11 @@ Mantener Cali y el pasaporte. Probar **tres patios visitables, tres anfitriones 
 
 **Del mapa al suelo.** El toldo de una tienda de loza protege un tramo plano de cemento seco. Fuera del alero hay charcos y gotea la canaleta. La cámara baja al círculo de tiza. No poner reflejos ni gotas sobre la superficie de puntería.
 
-**Vera, la ceramista.** Trenza alta, chaqueta corta color mora y un lápiz tras la oreja. Examina una canica a contraluz y golpea suavemente dos veces el piso antes de tirar. Si falla, sigue la bola con todo el cuerpo. Busca carambolas. Su recuerdo es una matera esmaltada con el mismo dibujo que lleva en su taller.
+**Vera, la ceramista.** Trenza alta, chaqueta corta color mora y un lápiz tras la oreja. Se inclina al apuntar y busca carambolas desde tres posiciones de la raya. Tiene gestos propios para celebrar y lamentarse. Su recuerdo es una matera esmaltada con flores. Queda como idea examinar una canica a contraluz.
 
 **Prueba de canicas.** La [Universidad Autónoma de Occidente, tabla 6](https://red.uao.edu.co/bitstream/10614/12217/5/T09039.pdf#page=127) recoge una variante de círculo con línea de tiro. Las siguientes son reglas de casa para móvil. No se han verificado como reglas del campeonato de Caldas.
 
-1. Un ensayo libre permite sacar una bola grande cerca del borde. En el duelo hay siete canicas objetivo dentro del círculo. Cada participante usa una tiradora que se retira al terminar el tiro.
+1. Un ensayo libre permite sacar una bola roja cerca del borde. En el duelo hay siete canicas objetivo dentro del círculo. Cada participante usa una tiradora que se retira al terminar el tiro.
 2. Tocar la línea para ubicar la tiradora, arrastrar hacia atrás y soltar. Permitir cancelar volviendo al origen. Mostrar el primer contacto y mantener despejada la zona bajo el dedo.
 3. Cada objetivo que cruza por completo la raya suma un punto y se retira. La tiradora nunca puntúa. Las demás bolas conservan su posición. Alternar un tiro por persona. Gana quien llegue a cuatro. Tras seis tiros por persona, gana la mayor puntuación o se declara empate. La revancha alterna quién empieza.
 4. Reutilizar el cálculo de contactos de `TresBandas.Chocar` solo después de separar el radio y la respuesta del material. En `PoolBarrio` también hay lógica de bandas, paño, giro y troneras que aquí sobra. Probar rodamiento, salida tangente, doble choque, empate y simetría al invertir los turnos.

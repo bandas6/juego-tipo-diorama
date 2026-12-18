@@ -137,6 +137,11 @@ public sealed partial class Tejo {
         }
         Ver(faseSapo==FaseSapo.Final && Local.visitasMauro==1 && Local.marcaMauro==points[0],"resultado de Mauro");
         yield return Captura("RutaFinMauro");
+        Ver(premioNorte && Local.EnRepisa==1,"molino por victoria");
+        AccionResultadoViaje(RegaloMauro.center,true);
+        Ver(viendoRecuerdo && piezaNorte==0 && recuerdoGrande.sharedMesh,"molino 3D");
+        yield return Captura("MolinoMauro");
+        AccionRecuerdo(CerrarNorte.center,true,true,false);
         AccionResultadoViaje(SiguienteEscala.center,true);
         Ver(CalleRuta && EnVera && Rival==Grada.Vera,"Caldas");
         yield return Captura("RutaCaldas");
@@ -149,8 +154,21 @@ public sealed partial class Tejo {
         AccionViaje(SalidaViaje.center,true);
         while(llegadaViaje>0)yield return null;
         yield return Captura("RutaPasaje");
-        AccionViaje(SalidaViaje.center,true);
+        AccionViaje(FichaNorte.center,true);
+        Ver(viendoRecuerdo && piezaNorte==1 && !TengoRecuerdo,"vista previa sin desbloquear");
+        var dedo=new Vector2(105,H*.33f);
+        AccionRecuerdo(dedo,true,true,false);
+        AccionRecuerdo(dedo+Vector2.right*90,false,true,false);
+        Ver(anguloRecuerdo>0 && Local.EnRepisa==1,"rotación independiente del perfil");
+        AccionRecuerdo(CerrarNorte.center,true,true,false);
+        AccionViaje(EnsayoBolas.center,true);
+        Ver(canicas!=null && canicas.practica,"práctica");
         var linea=EnTiza(canicas.p[0]);
+        AccionViaje(linea,true);AccionViaje(linea+Vector2.up*84,false,true);
+        for(int n=0;canicas.rodando && n<5000;n++)AccionCanicas(default,false,false,false);
+        Ver(canicas.fin && canicas.puntos[0]==1 && Local.visitasVera==0 && Local.EnRepisa==1,"ensayo sin premio");
+        AccionViaje(VerCiudades.center,true);
+        Ver(!canicas.practica,"duelo desde práctica");
         AccionViaje(linea,true);AccionViaje(linea,false,true);
         Ver(!canicas.rodando && canicas.tiros==0,"cancelación");
         yield return Captura("RutaCanicas");
@@ -158,12 +176,25 @@ public sealed partial class Tejo {
         AccionViaje(linea+Vector2.up*84,false,true);
         Ver(canicas.rodando,"soltar");
         for(int n=0;!canicas.fin && n<50000;n++){
-            if(!canicas.rodando)canicas.ApuntarCPU(azarCanicas);
+            if(!canicas.rodando){
+                if(canicas.turno==1)canicas.Lanzar(Vector2.down,.16f);
+                else{
+                    int j=1;
+                    while(canicas.fuera[j])j++;
+                    canicas.p[0]=new Vector2(Mathf.Clamp(canicas.p[j].x,-140,140),Canicas.Linea);
+                    canicas.Lanzar(canicas.p[j]-canicas.p[0],1);
+                }
+            }
             AccionCanicas(default,false,false,false);
         }
         Ver(canicas.fin && Local.visitasVera==1 && canicas.tiros<=12,"final de canicas");
         Ver(sellos==JsonUtility.ToJson(liga.pasaporte),"nueve sellos independientes");
         yield return Captura("RutaFinVera");
+        Ver(premioNorte && Local.EnRepisa==3,"matera por victoria");
+        AccionViaje(RegaloVera.center,true);
+        Ver(viendoRecuerdo && piezaNorte==1 && recuerdoGrande.sharedMesh,"matera 3D");
+        yield return Captura("MateraVera");
+        AccionRecuerdo(CerrarNorte.center,true,true,false);
         AccionViaje(RepetirCiudad.center,true);
         Ver(canicas.turno==1,"abre Vera");
         AccionViaje(RegresarCali.center,true);
@@ -250,6 +281,23 @@ public sealed partial class Tejo {
         Tocar(PieCali(2));AccionCiudad(default,true);
         Ver(mode==Mode.Patio && !EnDetalle && !desdeJuegos,"entrada propia");
         revelar=0;
+        VistaPatio();
+        yield return Captura("AmbosPatio");
+        Visitar(EstacionesPatio.Lugar.Vitrina);
+        acercamiento=1;VistaPatio();
+        TocarColeccion(PaginaVitrina(PiezasPatio.Estante.Viajes).center);
+        yield return Captura("AmbosViajes");
+        TocarColeccion(SubPatios.center);
+        Ver(viendoRecuerdo && piezaNorte==0,"abrir vitrina de patios");
+        AccionRecuerdo(OpcionNorte(1).center,true,true,false);
+        Ver(piezaNorte==1,"cambiar de recuerdo");
+        AccionRecuerdo(AccionNorte.center,true,true,false);
+        Ver(LigaSiloe.Leer(JsonUtility.ToJson(liga)).negocio.EnRepisa==1,"guardar la matera");
+        AccionRecuerdo(AccionNorte.center,true,true,false);
+        Ver(Local.EnRepisa==3,"exhibir ambos");
+        AccionRecuerdo(CerrarNorte.center,true,true,false);
+        ReiniciarPaseo();
+        Debug.Log("Recuerdos OK · práctica, premios, vitrina y guardado");
         AbrirCiudad();entrar=0;ciudad.Mostrar(ProporcionMapa);
         ElegirCopa(original);zona=origen;
         Debug.Log("Navegacion OK");

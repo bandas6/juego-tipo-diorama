@@ -6,7 +6,9 @@ public sealed partial class Tejo {
     Estante estante;
     bool giraMesa=>estante==Estante.Gira;
     bool recuerdos=>estante==Estante.Viajes || giraMesa;
-    Rect SubViajes(bool mesa)=>new Rect(mesa?204:15,72,181,44);
+    Rect SubViajes(bool mesa)=>new Rect(mesa?157:14,76,mesa?109:137,44);
+    Rect SubPatios=>new Rect(272,76,114,44);
+    int TotalNorte=>(Local.victoriasMauro>0?1:0)+(Local.victoriasVera>0?1:0);
     bool dobles=>estante==Estante.Domino;
     Rect PaginaVitrina(Estante id)=>new Rect(75+(int)id*85,19,81,49);
     static readonly string[] seccionesVitrina={"COPAS","DOMINÓ","VIAJES"};
@@ -23,7 +25,7 @@ public sealed partial class Tejo {
         IconoCiudad("copa",new Vector2(r.x+26,r.center.y),32,Color.white);
         int total=Expuestas+liga.pasaporte.Sellos+liga.pasaporteTejo.Sellos+liga.pasaporteDomino.Sellos;
         for(int i=0;i<3;i++)if(LigaMesa.Campeon(i))total++;
-        Text(new Rect(r.x+42,r.y,130,r.height),"VITRINA "+total+"/18",13,gold);
+        Text(new Rect(r.x+42,r.y,130,r.height),"VITRINA "+(total+TotalNorte)+"/20",13,gold);
     }
     int Victorias(int i)=>dobles?LigaMesa.Actual(jugador,i%3).victorias:i<3?liga.Actual(jugador,i).victorias:ligaSapo.Actual(jugador,i-3).victorias;
     bool Alcanzable(int i)=>dobles?LigaMesa.Abierta(i%3):i<3?liga.Abierta(i):ligaSapo.Abierta(i-3);
@@ -59,6 +61,10 @@ public sealed partial class Tejo {
             estante=(Estante)j;
             SugerirCopa();
             VistaPatio();
+            return;
+        }
+        if(recuerdos && SubPatios.Contains(p)){
+            VerNorte(Local.RecuerdosNorte==2?1:0);
             return;
         }
         if(recuerdos && SubViajes(!giraMesa).Contains(p)){
@@ -104,8 +110,9 @@ public sealed partial class Tejo {
     void MostrarColeccion(){
         for(int i=0;i<3;i++)Button(PaginaVitrina((Estante)i),seccionesVitrina[i],(int)estante==i || i==2 && recuerdos?gold:uva,12);
         if(recuerdos){
-            Button(SubViajes(false),"TEJO Y SAPO  "+(liga.pasaporte.Sellos+liga.pasaporteTejo.Sellos)+"/6",giraMesa?uva:gold,13);
-            Button(SubViajes(true),"DOMINÓ  "+liga.pasaporteDomino.Sellos+"/3",giraMesa?gold:uva,13);
+            Button(SubViajes(false),"TEJO Y SAPO  "+(liga.pasaporte.Sellos+liga.pasaporteTejo.Sellos)+"/6",giraMesa?uva:gold,11);
+            Button(SubViajes(true),"DOMINÓ  "+liga.pasaporteDomino.Sellos+"/3",giraMesa?gold:uva,11);
+            Button(SubPatios,"PATIOS "+TotalNorte+"/2",jade,12);
         }else Title(dobles?Expuestas+"/3 COPAS • PAÑO "+telas[tela]:Expuestas==6?"¡LAS SEIS COPAS!":Expuestas+" DE 6 • TOCA UN PUESTO",87,14,paper);
         float y=H*.387f;
         for(int i=0;i<6;i++){

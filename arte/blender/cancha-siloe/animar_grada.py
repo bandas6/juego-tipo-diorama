@@ -224,6 +224,31 @@ def build(index,actor):
         p.keyframe_insert('rotation_quaternion',frame=f,group=label)
         p.keyframe_insert('location',frame=f,group=label)
     for clip,keys in clips.items():
+        if norte:
+            # Mauro mantiene los brazos cruzados y marca dos golpes con los hombros.
+            # Vera se inclina para leer la trayectoria y se balancea al celebrar.
+            reposo=(0,0,0,0,0,0,0,0)
+            if index==0:
+                if clip=='Asentir':
+                    keys=[reposo,(4,11,2,8,1,0,0,6),(8,1,0,-5,0,0,0,-5),
+                          (13,12,2,9,0,0,0,6),(17,2,-1,-4,0,0,0,-4),(23,*reposo[1:])]
+                if clip=='Festejar':
+                    keys=[reposo,(4,21,5,6,0,0,0,6),(8,1,-4,-5,-5,0,.067,-5),
+                          (13,18,3,5,4,0,0,5),(18,1,-4,-6,4,0,.054,-4),
+                          (23,15,0,4,0,0,0,4),(32,*reposo[1:])]
+                if clip=='Lamento':
+                    keys=[reposo,(8,17,8,11,-3,0,0,8),(17,13,5,5,-12,0,0,7),
+                          (23,11,3,4,9,0,0,3),(32,*reposo[1:])]
+            else:
+                if clip=='Seguir':
+                    keys=[reposo,(7,10,3,5,4,0,0,2),(17,20,10,6,10,0,0,6)]
+                if clip=='Festejar':
+                    keys=[reposo,(3,17,5,5,2,0,0,4),(7,1,-7,-5,-7,1,.092,-5),
+                          (12,18,-3,6,2,1,0,4),(17,3,7,5,6,1,0,-3),
+                          (24,4,-5,-4,-4,0,0,1),(32,*reposo[1:])]
+                if clip=='Lamento':
+                    keys=[reposo,(5,9,6,7,5,1,0,4),(11,20,11,4,8,1,0,7),
+                          (18,14,-6,-9,-7,1,0,-5),(25,5,-2,3,1,0,0,2),(32,*reposo[1:])]
         for k,bend,lean,nod,turn,arms,jump,pitch in keys:
             f=starts[clip]+k
             bend*=strength

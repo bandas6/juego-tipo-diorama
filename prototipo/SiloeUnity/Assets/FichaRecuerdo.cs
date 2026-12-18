@@ -15,9 +15,9 @@ public sealed partial class Tejo {
     Rect InsigniaViaje=>new Rect(307,17,79,48);
     Rect FichaDelViaje=>Centrar(AlturaViaje-32,364,46);
     Rect PremioDelViaje=>Centrar(H*(viajeMesa?.653f:.661f),350,viajeMesa?135:117);
-    int IdRecuerdo=>3*juegoGira+escalaViaje;
+    int IdRecuerdo=>piezaNorte>=0?9+piezaNorte:3*juegoGira+escalaViaje;
     void VerRecuerdo(){
-        if(viendoRecuerdo || !EnGira)return;
+        if(viendoRecuerdo || (!EnGira && piezaNorte<0))return;
         var cam=court.cam;
         marcoPrevio=cam.rect;aspectoPrevio=cam.aspect;
         ortograficaPrevia=cam.orthographic;altoPrevio=cam.orthographicSize;
@@ -45,16 +45,17 @@ public sealed partial class Tejo {
         cam.orthographic=true;
         cam.orthographicSize=H*.005f;
         cam.aspect=400/H;
-        cam.backgroundColor=Color.Lerp(ink,tintasGira[escalaViaje],.39f);
+        cam.backgroundColor=Color.Lerp(ink,piezaNorte>=0?(piezaNorte==0?jade:uva):tintasGira[escalaViaje],.39f);
         var m=recuerdoGrande.transform;
         var b=recuerdoGrande.sharedMesh.bounds;
-        float escala=Mathf.Min(2.63f,H*.00294f)/Mathf.Max(.001f,b.size.magnitude);
+        float escala=Mathf.Min(2.63f,H*(piezaNorte>=0?.0037f:.00294f))/Mathf.Max(.001f,b.size.magnitude);
         m.localScale=Vector3.one*escala;
         m.localRotation=Quaternion.Euler(-14,0,0)*Quaternion.Euler(0,anguloRecuerdo,0);
-        m.localPosition=new Vector3(0,H*.00184f,6)-m.localRotation*b.center*escala;
+        m.localPosition=new Vector3(0,H*(piezaNorte>=0?.00156f:.00184f),6)-m.localRotation*b.center*escala;
     }
     void CerrarRecuerdo(){
         viendoRecuerdo=girandoRecuerdo=false;
+        piezaNorte=-1;
         recuerdoGrande.gameObject.SetActive(false);
         var cam=court.cam;
         cam.backgroundColor=fondoPrevio;
@@ -65,7 +66,8 @@ public sealed partial class Tejo {
     }
     void AccionRecuerdo(Vector2 p,bool down,bool held,bool up){
         if(Input.GetKeyDown(KeyCode.Escape) || down && Volver.Contains(p)){CerrarRecuerdo();return;}
-        if(down && SalidaViaje.Contains(p)){
+        if(down && piezaNorte>=0 && TocarRecuerdoNorte(p))return;
+        if(down && piezaNorte<0 && SalidaViaje.Contains(p)){
             CerrarRecuerdo();
             if(mode==Mode.Viaje)IniciarEscala();
             return;
@@ -81,6 +83,7 @@ public sealed partial class Tejo {
         MostrarRecuerdo();
     }
     void FichaRecuerdo(){
+        if(piezaNorte>=0){PintarRecuerdoNorte();return;}
         int id=escalaViaje;
         bool ganado=Libreta.triunfos[id]>0;
         Banderas(-34);

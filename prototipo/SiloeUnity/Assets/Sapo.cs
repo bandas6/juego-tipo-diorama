@@ -100,7 +100,9 @@ public sealed partial class Tejo {
         punteria=new Punteria(EstadioSapo?dificultad/3:0,1+tanda.Cantidad+(round-1)*TandaSapo.Capacidad,false,false,retoIndividual?semillaReto+1:0);
         if(!Humano){
             int tramo=round==rondasSapo && tanda.Cantidad>=3?5:Mathf.Min(round,3);
-            target=Argolla.Rival(EnCopaSapo?RutaSapo.AzarRival():azarSapo,Rival,points[0]-points[1],tramo,tipoMesa,dificultad,out planSapo);
+            if(EnMauro)target=Argolla.TiroMauro(azarSapo,points[0]-points[1],tanda.Cantidad,round,dificultad,out planSapo);
+            else target=Argolla.Rival(EnCopaSapo?RutaSapo.AzarRival():azarSapo,Rival,points[0]-points[1],tramo,tipoMesa,dificultad,out planSapo);
+            if(EnMauro && tanda.Cantidad%2==0)court.grada.PrepararLocal();
             if(tanda.Cantidad==0)sonido.Turno(Rival,round);
         }
     }
@@ -165,7 +167,7 @@ public sealed partial class Tejo {
                 float f=Mathf.SmoothStep(0,1,elapsed/.55f);
                 power=f*Argolla.Fuerza(target.y);
                 lateral=f*target.x/.006f;
-                if(elapsed>=.62f)SoltarArgolla();
+                if(elapsed>=(EnMauro && tanda.Cantidad%2==0?.91f:.62f))SoltarArgolla();
                 break;
             case FaseSapo.Vuelo:
                 tanda.Avanzar(dt);
@@ -187,7 +189,7 @@ public sealed partial class Tejo {
                         }
                     }
                     if(!Dos && turn==1 && tanda.Completa && round==rondasSapo){
-                        if(EnMauro)Local.RegistrarNorte(false,points[0],points[1]);
+                        if(EnMauro)premioNorte=Local.RegistrarNorte(false,points[0],points[1]);
                         else if(EnGira)selloNuevo=Libreta.Registrar(escalaViaje,points[0],points[1]);
                         Pagar(1,points[0].CompareTo(points[1]),EnCopaSapo && copaSapo);
                     }
@@ -370,7 +372,7 @@ public sealed partial class Tejo {
             if(plan){
                 Fill(Centrar(156,288,55),ink,13);
                 Text(Centrar(144,280,24),tirador,16,paper);
-                Text(Centrar(168,280,22),IntencionSapo,13,gold);
+                Text(Centrar(168,280,22),EnMauro && planSapo==Argolla.Plan.Lateral?"¡SE LA JUEGA POR 80!":IntencionSapo,13,gold);
             }else Title(tirador,alto,18,paper);
             if(faseSapo==FaseSapo.Resultado){
                 string marca=tanda.Premio==0?(tanda.Choques>0?"¡CHOQUE!":"SIN PUNTOS"):

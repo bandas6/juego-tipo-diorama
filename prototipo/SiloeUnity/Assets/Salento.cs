@@ -43,20 +43,29 @@ public sealed partial class Tejo {
         Dibujo(medallas[Rival],Cuadro(new Vector2(51,y),62));
         Text(new Rect(84,y-24,299,20),EnMauro?"SAPO  •  2 RONDAS DE 6":EnVera?"CANICAS  •  PRIMERO A 4":plazaMedellin?"TEJO  •  SAPO  •  DOMINÓ":"TEJO  •  5 RONDAS",13,gold);
         Text(new Rect(84,y-4,299,28),Pasaporte.Lugares[escalaViaje],EnMauro?17:19,paper);
-        var info=Centrar(H-141,362,32);
-        Fill(info,uva,13);
-        Text(info,EnMauro?(Local.visitasMauro==0?"CORREGIMIENTO  •  TRES BOCAS":"RÉCORD "+Local.marcaMauro+"  •  VICTORIAS "+Local.victoriasMauro):
-            EnVera?(Local.visitasVera==0?"SACA LAS BOLAS DEL CÍRCULO":"RÉCORD "+Local.marcaVera+"  •  VICTORIAS "+Local.victoriasVera):
-            plazaMedellin?"GANA UN SELLO POR JUEGO":Local.victoriasSalento==0?"GANA EL LETRERO «EL ZAGUÁN»":"RÉCORD  "+Local.marcaSalento+"   •   VICTORIAS  "+Local.victoriasSalento,14,gold);
+        if(EnMauro || EnVera){
+            bool premio=EnVera?Local.victoriasVera>0:Local.victoriasMauro>0;
+            var r=FichaNorte;
+            if(EnVera && dentroZaguan){
+                r.width=219;
+                Button(EnsayoBolas,"PRACTICAR",jade,13);
+            }
+            Fill(r,uva,13);
+            Text(r,(premio?"VER EN 3D • ":"PREMIO • ")+(EnVera?"MATERA":"MOLINO DE CAFÉ")+"  ›",14,gold);
+        }else{
+            var info=Centrar(H-141,362,32);
+            Fill(info,uva,13);
+            Text(info,plazaMedellin?"GANA UN SELLO POR JUEGO":Local.victoriasSalento==0?"GANA EL LETRERO «EL ZAGUÁN»":"RÉCORD  "+Local.marcaSalento+"   •   VICTORIAS  "+Local.victoriasSalento,14,gold);
+        }
         Button(SalidaViaje,!dentroZaguan?"ENTRAR AL PATIO":llegadaViaje>0?"AL PATIO...":EnMauro?"JUGAR SAPO CON MAURO":EnVera?"JUGAR CANICAS CON VERA":"JUGAR TEJO CON INÉS",gold,EnVera?17:19);
         PintarPieRuta();
         GUI.matrix=matriz;
     }
     void ResultadoMauro(){
         float y=H*.668f;
-        Card(Centrar(y,354,88),ink,17);
-        Title(points[0]>points[1]?"¡GANASTE!":points[0]==points[1]?"EMPATE":"GANÓ MAURO",y-17,21,gold);
-        Title("ALTAGRACIA  •  RÉCORD "+Local.marcaMauro,y+16,16,paper);
+        Card(RegaloMauro,premioNorte?jade:ink,17);
+        Title(premioNorte?"¡GANASTE EL MOLINO!":points[0]>points[1]?"¡GANASTE!":points[0]==points[1]?"EMPATE":"GANÓ MAURO",y-17,20,gold);
+        Title(Local.victoriasMauro>0?"VER MOLINO EN 3D  ›":"ALTAGRACIA  •  RÉCORD "+Local.marcaMauro,y+16,16,paper);
         Button(SiguienteEscala,"IR A CALDAS",gold,18);
         Button(RepetirCiudad,"REVANCHA",jade,15);
         Button(VerCiudades,"VER PATIO",uva,15);

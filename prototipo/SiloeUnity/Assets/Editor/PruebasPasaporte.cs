@@ -88,6 +88,23 @@ public static class PruebasPasaporte {
         Ver(copia.pasaporte.Sellos==3 && copia.pasaporteTejo.Sellos==3,"nueve sellos independientes");
     }
     static void ProbarCanicas(){
+        var mauro=new System.Random(82);
+        Argolla.TiroMauro(mauro,20,0,1,1,out var seguro);
+        Argolla.TiroMauro(mauro,20,5,2,1,out var apuesta);
+        Ver(seguro==Argolla.Plan.Hueco && apuesta==Argolla.Plan.Lateral,"Mauro al remontar");
+        var previa=LigaSiloe.Leer("{\"negocio\":{\"visitasMauro\":1,\"victoriasMauro\":1}}").negocio;
+        Ver(previa.EnRepisa==1 && !previa.RegistrarNorte(false,100,90),"victoria anterior y premio único");
+        Ver(!previa.RegistrarNorte(true,2,2) && previa.RegistrarNorte(true,4,3) && previa.EnRepisa==3,"empate y primer triunfo");
+        var ensayo=new Canicas(0,true);
+        ensayo.Guia(Vector2.down,.16f,out var id,out var corta);
+        Ver(id==-1 && corta,"falta fuerza");
+        ensayo.Lanzar(Vector2.down,.16f);
+        ensayo.Avanzar(3);
+        Ver(ensayo.fin && ensayo.quedoCorta && ensayo.contactos==0 && ensayo.tiros==1,"alcance");
+        var desvio=new Canicas(0,true);
+        desvio.Lanzar(new Vector2(.7f,-1),1);
+        desvio.Avanzar(3);
+        Ver(desvio.fin && !desvio.quedoCorta && desvio.contactos==0,"distinguir desvío de falta de fuerza");
         var par=new Canicas(0);
         par.Lanzar(Vector2.down,0);
         Ver(!par.rodando,"cancelar");
@@ -98,7 +115,7 @@ public static class PruebasPasaporte {
         Ver(Mathf.Abs(par.Contacto(Vector2.down).y-72)<.01f,"primer contacto");
         par.Lanzar(Vector2.down,1);
         par.Avanzar(3);
-        Ver(par.fuera[2] && par.puntos[0]==1 && !par.rodando,"doble choque");
+        Ver(par.fuera[2] && par.puntos[0]==1 && par.autor[2]==1 && par.contactos>=2 && !par.rodando,"doble choque");
         var cero=new Canicas(0);
         for(int i=0;i<12;i++){
             cero.Lanzar(Vector2.down,.16f);

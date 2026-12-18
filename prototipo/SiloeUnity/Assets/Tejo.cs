@@ -392,8 +392,9 @@ public sealed partial class Tejo : MonoBehaviour {
         }
         if(mode==Mode.Ciudad || mode==Mode.Liga || mode==Mode.Vitrina)return;
         if(mode==Mode.Viaje){
-            court.grada.Espera(Time.deltaTime,false);
-            court.grada.Actualizar(Time.deltaTime,0,0);
+            bool sigue=canicas!=null && !canicas.fin && (apuntandoCanica || canicas.rodando || veraLista);
+            if(!sigue)court.grada.Espera(Time.deltaTime,false);
+            court.grada.Actualizar(Time.deltaTime,sigue?1:0,sigue?Mathf.Clamp(canicas.p[0].x/145,-1,1):0);
             return;
         }
         if(mode==Mode.Presentacion || mode==Mode.Festejo){

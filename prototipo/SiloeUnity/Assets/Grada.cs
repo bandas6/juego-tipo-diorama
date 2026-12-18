@@ -347,11 +347,16 @@ public sealed partial class Grada {
         }
         Debug.Log($"Grada {golpe} +{premio}: {actores[0].gesto}, {actores[1].gesto}, {actores[2].gesto}, {actores[3].gesto}");
     }
+    bool ApoyaJugador(int i)=>puestos[2]==Mauro || puestos[2]==Vera?i==1 || i==0:i%2==0;
+    public void PrepararLocal(){
+        espera=0;
+        actores[2].Gesticular(Gesto.Asentir,.39f);
+    }
     public void ReaccionSapo(int turno,int puntos,bool boca,bool choque,bool cerca){
         espera=0;
         for(int i=0;i<actores.Length;i++){
-            bool local=puestos[2]==Mauro || puestos[2]==Vera;
-            bool aliado=(local && (i==1 || i==2)?i-1:i%2)==turno;
+            bool aliado=ApoyaJugador(i)==(turno==0);
+            if(puestos[2]==Vera && i==2 && turno==1 && puntos==0)cerca=true;
             Gesto g;
             if(boca || (choque && puntos>0))g=aliado?Gesto.Festejar:Gesto.Asombro;
             else if(puntos>0)g=aliado?Gesto.Festejar:Gesto.Asentir;
@@ -381,7 +386,7 @@ public sealed partial class Grada {
     public void Final(int resultado){
         for(int i=0;i<actores.Length;i++){
             actores[i].gesto=resultado==0?Gesto.Asentir:
-                ((i%2==0)==(resultado>0)?Gesto.Festejar:Gesto.Lamento);
+                (ApoyaJugador(i)==(resultado>0)?Gesto.Festejar:Gesto.Lamento);
             actores[i].fase=.26f;
         }
     }

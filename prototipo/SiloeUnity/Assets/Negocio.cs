@@ -9,7 +9,12 @@ public sealed class Negocio {
     public static readonly string[] Nombres={"MI PATIO","LA ESQUINA","EL PARCHE","LA CANCHA","EL SOLAR","LA VERBENA","EL CHONTADURO","LA SUCURSAL","LA TERRAZA","EL ZAGUÁN"};
     public int visitasSalento,victoriasSalento,marcaSalento;
     public int visitasMauro,victoriasMauro,marcaMauro,visitasVera,victoriasVera,marcaVera;
-    public void RegistrarNorte(bool vera,int propio,int rival){
+    // Derivar la propiedad de las victorias incorpora también perfiles de la primera ruta.
+    public int recuerdosGuardados;
+    public int RecuerdosNorte=>(victoriasMauro>0?1:0)|(victoriasVera>0?2:0);
+    public int EnRepisa=>RecuerdosNorte & ~recuerdosGuardados;
+    public bool RegistrarNorte(bool vera,int propio,int rival){
+        int anteriores=RecuerdosNorte;
         if(vera){
             visitasVera++;
             if(propio>rival)victoriasVera++;
@@ -20,6 +25,7 @@ public sealed class Negocio {
             marcaMauro=Math.Max(marcaMauro,propio);
         }
         Validar();
+        return anteriores!=RecuerdosNorte;
     }
     public int AvisosDisponibles=>victoriasSalento>0?Nombres.Length:Nombres.Length-1;
     public bool RegistrarSalento(int propio,int rival){
@@ -57,6 +63,7 @@ public sealed class Negocio {
         visitasVera=Mathf.Clamp(visitasVera,0,1000000);
         victoriasVera=Mathf.Clamp(victoriasVera,0,visitasVera);
         marcaVera=Mathf.Clamp(marcaVera,0,7);
+        recuerdosGuardados&=RecuerdosNorte;
         if(letrero<0 || letrero>=AvisosDisponibles)letrero=0;
         if(ambiente<0 || ambiente>=Ambientes.Length)ambiente=0;
         int mascara=(1<<Juegos.Length)-1;
