@@ -80,7 +80,7 @@ public sealed partial class Tejo {
                 if(corto && detalle=="¡LLEGAS A META!")detalle="¡META!";
                 MedallonPeon(turn,i,new Vector2(r.x+(corto?19:27),r.center.y),corto?14:20,false);
                 float dx=corto?33:47;
-                Text(new Rect(r.x+dx,r.y+4,r.width-dx,28),nombrePeon[i],corto?11:15,legal?paper:apagada);
+                Text(new Rect(r.x+dx,r.y+4,r.width-dx,28),NombrePeon(i),corto?10:15,legal?paper:apagada);
                 Text(new Rect(r.x+dx,r.y+32,r.width-dx,26),detalle,corto?9:12,legal?gold:paper);
             }
         }else{

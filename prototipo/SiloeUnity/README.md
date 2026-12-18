@@ -116,7 +116,24 @@ En la beta `ECC983D3` se verificaron el selector tradicional y la partida de cua
 
 En **Mi Patio → Parqués** elige **Rápida** para un duelo de dos fichas o **Tradicional** para una partida de cuatro fichas por color. En la segunda, elige dos, tres o cuatro participantes. El botón inferior izquierdo alterna entre jugar contra la CPU y pasar el celular. El selector de personaje cambia al segundo participante. Los demás puestos se completan con personajes disponibles. La práctica y los retos usan siempre la modalidad rápida.
 
-Las fichas de Verbena son un tucán, una rana, un jaguar y un oso de anteojos. El borde distingue el equipo. La insignia distingue el número y los botones grandes permiten elegir una mascota cuando coinciden en la misma casilla. En la modalidad rápida juegan el tucán y la rana.
+#### Mis fichas
+
+La beta `512A73E7` se verificó en el 2201117TL. [Capturas de las tres vistas previas en Android](capturas/club/ColeccionesParques-Android.png). El perfil del teléfono ya tenía copas de Siloé y Alameda. Las dos colecciones quedaron disponibles al actualizar, con las fichas de la casa todavía en uso.
+
+En **Mi Patio → Parqués → Mis fichas**, toca una colección para ver sus cuatro diseños. Puedes mirar las bloqueadas. Gana una copa de **tejo, sapo o dominó por parejas** en el barrio indicado para conseguir las cuatro juntas. Cuentan también las copas guardadas antes de la actualización.
+
+| Colección | Se consigue en | Primer dúo | Segundo dúo |
+| --- | --- | --- | --- |
+| De la casa | Desde el inicio | Tucán y rana | Jaguar y oso de anteojos |
+| Fauna colombiana | Siloé | Guacamaya y chigüiro | Tortuga y tití |
+| Cultura de barrio | Alameda | Radio y trompo | Cometa y balón |
+| Gastronomía | San Antonio | Arepa y tinto | Empanada y aguacate |
+
+En **Rápida**, toca el dúo que quieres llevar al tablero. En **Tradicional** se usan las cuatro fichas. Pulsa **Usar estas fichas** para guardar la selección en el dispositivo. La flecha de regreso descarta la vista previa. La misma colección viste a todos los equipos. El borde indica el color de cada jugador y el número identifica la ficha cuando varias comparten casilla.
+
+[Las tres colecciones](capturas/club/ColeccionesParques-Unity.png) y [partidas rápida y tradicional](capturas/club/FichasEnJuego-Unity.png) en el reproductor de Unity para Windows con perfiles de prueba.
+
+Los tiempos corresponden al puesto en la mesa y se conservan al cambiar el diseño. En rápida, cada dúo usa los tiempos de los dos primeros puestos.
 
 | Ficha | Tiempo por casilla | Seis pasos | Movimiento |
 | --- | --- | --- | --- |

@@ -3,7 +3,6 @@ using UnityEngine;
 // Miniaturas de esmalte. El mismo dibujo en el tablero, el selector y los
 // botones. Las cuatro siluetas y sus parpadeos se generan una vez por sesión.
 public sealed partial class Tejo {
-    static readonly string[] nombrePeon={"TUCÁN","RANA","JAGUAR","OSO"};
     static readonly Texture2D[] mascotas=new Texture2D[8];
     static readonly Color[] esmalte={new Color32(255,202,36,255),new Color32(0,190,157,255),
         new Color32(237,48,69,255),new Color32(69,147,255,255)};
@@ -96,7 +95,7 @@ public sealed partial class Tejo {
         Dot(p,r+1,ink);Dot(p,r,equipo);
         float alto=r*(chico?1.93f:2.04f);
         Vector2 cara=p-Vector2.up*(r*.22f);
-        Dibujo(Mascota(i,parpadeo),Cuadro(cara,alto));
+        Dibujo(Efigie(liga.fichasParques,IndicePeon(i),parpadeo),Cuadro(cara,alto));
         if(!chico && r>=10 && !llevandoPeon){
             var n=p+new Vector2(.68f,.65f)*r;
             Dot(n,r*.47f,ink);
@@ -118,7 +117,7 @@ public sealed partial class Tejo {
         var r=new Rect(col.center.x-ancho*.5f,H-86,ancho,67);
         Card(r,ink,15);
         MedallonPeon(turn,animado,new Vector2(r.x+33,r.center.y),23,false);
-        Text(new Rect(r.x+60,r.y+4,ancho-65,29),nombrePeon[animado]+"   "+actual+" / "+pasos,15,paper);
+        Text(new Rect(r.x+60,r.y+4,ancho-65,29),NombrePeon(animado)+"   "+actual+" / "+pasos,14,paper);
         for(int i=0;i<pasos;i++){
             var p=new Vector2(r.center.x+26+(i-(pasos-1)*.5f)*19,r.yMax-18);
             Dot(p,6,i<actual?EquipoPeon(turn):uva);

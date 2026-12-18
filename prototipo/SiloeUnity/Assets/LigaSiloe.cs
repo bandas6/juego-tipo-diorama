@@ -8,6 +8,8 @@ public sealed class LigaSiloe {
     const string Clave="siloe.liga.v1";
     static readonly int[] orden={2,3,4,5,1,0};
     public int experiencia,copas,campeones,acabado;
+    public int fichasParques,fichasVistas;
+    public bool segundoDuo;
     public Negocio negocio;
     public Pasaporte pasaporte,pasaporteTejo,pasaporteDomino;
     public LigaDomino dominos;

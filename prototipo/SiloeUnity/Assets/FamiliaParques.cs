@@ -25,6 +25,12 @@ public sealed partial class Tejo {
     Rect ReglaParques(int i)=>new Rect(13+191*i,94,183,44);
     Rect PlazasParques(int n)=>new Rect(14+126*(n-2),Mathf.Max(147,H*.238f-24),118,44);
     bool ElegirParques(Vector2 p){
+        if(EntradaFichas.Contains(p)){
+            viendoFichas=true;
+            muestraFichas=FichasNuevas!=0?FichasNuevas:liga.fichasParques;
+            otroDuo=liga.segundoDuo;
+            return true;
+        }
         for(int i=0;i<2;i++)if(ReglaParques(i).Contains(p)){
             mesaTradicional=i==1;VestirParques(mesaTradicional);serieLocal=default;
             return true;
@@ -41,10 +47,7 @@ public sealed partial class Tejo {
         if(mesaTradicional){
             for(int n=2;n<=4;n++)Button(PlazasParques(n),n+" JUGADORES",plazasParques==n?jade:ink,12);
         }else Button(EntrenarBillar,"ENSAYAR UN TURNO",jade,15);
-        Card(Centrar(H*.697f,374,88),ink,15);
-        Title(mesaTradicional?"4 FICHAS  •  68 CASILLAS":"2 FICHAS  •  44 CASILLAS",H*.697f-24,15,gold);
-        Title(mesaTradicional?"Con pares salen todas y repites.":"Una ficha afuera. Saca pares para liberar la otra.",H*.697f,12,paper);
-        Title("La estrella protege. Llega con número exacto.",H*.697f+23,12,paper);
+        AccesoFichas();
     }
     Vector2 CeldaFamilia(int j,int i,int avance){
         Vector2 p;

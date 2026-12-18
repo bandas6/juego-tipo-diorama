@@ -3,12 +3,93 @@ using UnityEngine;
 using System.Collections;
 
 public sealed partial class Tejo {
+    IEnumerator EnsayarSeries(){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Colecciones · "+caso);}
+        void Tocar(Rect r)=>AccionPatio(r.center,true,true,false);
+        var perfil=liga;
+        var sapoAnterior=ligaSapo;
+        liga=LigaSiloe.Leer("");
+        ligaSapo=LigaSapo.Leer("");
+        liga.fichasParques=99;
+        ValidarFichasParques();
+        Ver(liga.fichasParques==0 && FichasNuevas==0,"datos inválidos");
+        liga.fichasParques=1;
+        ValidarFichasParques();
+        Ver(liga.fichasParques==0,"selección guardada sin copa");
+        Tocar(EntradaFichas);
+        yield return Captura("AlbumCasa");
+        Tocar(FilaSerie(3));Tocar(UsarSerie);
+        Ver(viendoFichas && liga.fichasParques==0,"solo previsualizar");
+        yield return Captura("AlbumBloqueado");
+        Tocar(Volver);
+        Ver(!viendoFichas && !EnMovimiento,"volver al selector");
+        liga.Finalizar(0,false,5,1);
+        for(int z=0;z<3;z++){
+            // Torneos completos en tres perfiles limpios, también sin pasar por la vitrina.
+            for(int j=0;j<4;j++)liga.Finalizar(0,true,5,1,z);
+            Ver(!TengoSerie(z+1),"un duelo libre o cuatro victorias no dan premio");
+            Ver(liga.Finalizar(0,true,5,1,z).copa && PremioDeFichas(z)==z+1,"copa de tejo");
+        }
+        liga=LigaSiloe.Leer("");
+        for(int z=0;z<3;z++){
+            var ruta=ligaSapo.Actual(0,z);
+            for(int n=0;n<100 && ruta.copas==0;n++)ruta.Registrar(50,0);
+            Ver(TengoSerie(z+1) && PremioDeFichas(z)==z+1,"copa de sapo");
+        }
+        ligaSapo=LigaSapo.Leer("");
+        for(int z=0;z<3;z++){
+            for(int j=0;j<10;j++)LigaMesa.Actual(0,z).Cerrar(0);
+            Ver(TengoSerie(z+1) && PremioDeFichas(z)==z+1,"copa de dominó");
+            liga=LigaSiloe.Leer(JsonUtility.ToJson(liga));
+            Tocar(EntradaFichas);
+            Ver(muestraFichas==z+1 && SerieNueva(z+1),"copas previas y aviso");
+            yield return Captura("AlbumPremio"+(z+1));
+            Tocar(UsarSerie);
+            liga=LigaSiloe.Cargar();
+            ValidarFichasParques();
+            Ver(!viendoFichas && liga.fichasParques==z+1 && FichasNuevas==0,"equipar y recargar");
+            for(int j=0;j<5;j++)liga.Finalizar(0,true,5,1,z);
+            Ver(PremioDeFichas(z)==0 && FichasNuevas==0,"otra copa del mismo barrio");
+        }
+        Tocar(EntradaFichas);Tocar(FilaSerie(0));Tocar(UsarSerie);
+        Ver(liga.fichasParques==0,"restaurar originales");
+        Tocar(EntradaFichas);Tocar(FilaSerie(2));Tocar(UsarSerie);
+        Ver(liga.fichasParques==2,"reequipar");
+        yield return Captura("SelectorBarrio");
+        JugarParques();
+        parques.Lanzar(2,3);ElegirDado();
+        yield return Captura("RapidaBarrio");
+        Ver(NombrePeon(0)=="RADIO" && NombrePeon(1)=="TROMPO","primer dúo");
+        Patio();Tocar(AccesoJuego(4));
+        while(EnMovimiento)yield return null;
+        Tocar(EntradaFichas);Tocar(DuoRapido(1));Tocar(Volver);
+        Ver(!liga.segundoDuo,"cancelación del cambio");
+        Tocar(EntradaFichas);Tocar(DuoRapido(1));Tocar(UsarSerie);
+        liga=LigaSiloe.Cargar();
+        JugarParques();
+        Ver(NombrePeon(0)=="COMETA" && NombrePeon(1)=="BALÓN","otro dúo tras recargar");
+        Patio();Tocar(AccesoJuego(4));
+        while(EnMovimiento)yield return null;
+        Tocar(ReglaParques(1));Tocar(PlazasParques(4));
+        Tocar(EntradaFichas);Tocar(FilaSerie(3));
+        yield return Captura("AlbumComida");
+        Tocar(UsarSerie);Tocar(PlayButton);
+        Ver(PartidaLarga && NombrePeon(0)=="AREPA" && NombrePeon(3)=="AGUACATE","cuatro fichas sin desplazar");
+        yield return Captura("TradicionalComida");
+        mesaTradicional=false;
+        liga=perfil;ligaSapo=sapoAnterior;
+        GuardarLocal();
+        Patio();Tocar(AccesoJuego(4));
+        while(EnMovimiento)yield return null;
+        Debug.Log("Colecciones OK · nueve copas, perfil, bloqueos y medallones");
+    }
     IEnumerator EnsayarFamilia(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Familia · "+caso);}
         bool horizontal=ParquesAncho;
         if(!horizontal){
             Patio();AccionPatio(AccesoJuego(4).center,true,true,false);
             while(EnMovimiento)yield return null;
+            yield return EnsayarSeries();
             AccionPatio(ReglaParques(1).center,true,true,false);
             AccionPatio(PlazasParques(4).center,true,true,false);
             yield return Captura("SelectorFamilia");

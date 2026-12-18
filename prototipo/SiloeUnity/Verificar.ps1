@@ -28,7 +28,7 @@ function Invoke-PruebaUnity {
     if($fallo){ throw "Error en $Registro. $($fallo.Line)" }
     $marcas=if($Registro -like 'parques*'){
         'Arrastre de peones OK','Familia OK'
-        if($Registro -notlike 'parquesAncho*'){'Peones OK',('Parqu'+[char]0xE9+'s jugable OK')}
+        if($Registro -notlike 'parquesAncho*'){'Peones OK','Colecciones OK',('Parqu'+[char]0xE9+'s jugable OK')}
     }elseif($Registro -like 'domino*'){
         ('Selector de domin'+[char]0xF3+' OK'),'Trazado OK'
     }elseif($Registro -like 'paisaje*'){

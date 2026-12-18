@@ -27,6 +27,7 @@ public sealed partial class Tejo {
     void PrepararLiga(){
         liga=LigaSiloe.Cargar();
         ligaSapo=LigaSapo.Cargar();
+        ValidarFichasParques();
         liga.invitadosSapo=ligaSapo.Invitados();
         juegoCali=DatosLocales.GetInt(ClaveJuego,0);
         if(juegoCali<0 || juegoCali>2)juegoCali=0;

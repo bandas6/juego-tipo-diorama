@@ -14,6 +14,7 @@ public sealed partial class Tejo {
     bool EnMovimiento=>regresando || (EnDetalle && acercamiento<1);
     Rect AccesoJuego(int i)=>new Rect(10+i*78,H*.708f-30,69,60);
     void ReiniciarPaseo(){
+        viendoFichas=false;
         Shader.SetGlobalFloat("_CarrilSapo",0);
         mismoCelular=recibiendo=manoOculta=entregar=false;
         serieLocal=default;
@@ -95,6 +96,11 @@ public sealed partial class Tejo {
         Application.targetFrameRate=30;
     }
     void AccionPatio(Vector2 p,bool down,bool held,bool up){
+        if(viendoFichas){
+            if(Input.GetKeyDown(KeyCode.Escape))viendoFichas=false;
+            else if(down && Input.touchCount<=1)TocarFichas(p);
+            return;
+        }
         if(Input.GetKeyDown(KeyCode.Escape) || (down && (EnDetalle?Volver:EntradaTorneo).Contains(p))){
             if(EnDetalle)Visitar(Lugar.Patio);else AbrirCiudad();
             return;
@@ -203,9 +209,11 @@ public sealed partial class Tejo {
         Card(r,i==0?gold:i==1?jade:i==2?uva:i==3?new Color32(16,87,148,255):new Color32(181,41,76,255),12);
         Color c=i==0?ink:paper;
         Text(new Rect(r.x,r.y+3,r.width,33),Negocio.Juegos[i],i==4?11:13,c);
-        Text(new Rect(r.x,r.y+33,r.width,22),i==3?"4 MODOS":i==4?"RÁPIDO":"DUELO",10,c);
+        bool nuevas=i==4 && FichasNuevas!=0;
+        Text(new Rect(r.x,r.y+33,r.width,22),nuevas?"¡FICHAS!":i==3?"4 MODOS":i==4?"2 MODOS":"DUELO",10,nuevas?gold:c);
     }
     void Inicio(){
+        if(viendoFichas){MostrarFichas();return;}
         if(!EnDetalle){
             Banderas(-26);
             InsigniaTorneo();

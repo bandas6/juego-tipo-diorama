@@ -1,5 +1,15 @@
 # El Rey de Siloé
 
+## Fichas de parqués por ganar copas · 18 de diciembre de 2026
+
+La primera copa de cada barrio abre una colección completa para **Mi Patio → Parqués → Mis fichas**. Siloé entrega Fauna colombiana, Alameda entrega Cultura de barrio y San Antonio entrega Gastronomía. El jugador puede ganar la copa en tejo, sapo o dominó por parejas. Las siguientes copas del mismo barrio conservan sus premios habituales. Los sellos de viaje y los duelos libres quedan fuera del conteo.
+
+El juego lee las copas del perfil y del guardado de sapo al cargar. Guarda la colección elegida, el dúo de rápida y qué colecciones se han equipado. La colección inicial sigue disponible. El número, el color de equipo, los tiempos de movimiento y las reglas permanecen iguales para todos.
+
+En la [prueba de las tres finales de sapo en Unity para Windows](../prototipo/SiloeUnity/capturas/club/PremiosSapoParques-Unity.png), el nombre de la colección aparece debajo del botón de la argolla durante tres segundos. El aviso de fichas nuevas en Mi Patio permanece hasta que se equipa cada colección.
+
+El ensayo `Verificar.ps1 -Prueba Parques` recorre las nueve combinaciones de copa y barrio en memoria. Comprueba la vista previa, el bloqueo, los premios anteriores, las copas repetidas, la vuelta a las fichas originales y el cambio de dúo después de recargar. [Colecciones en Unity para Windows](../prototipo/SiloeUnity/capturas/club/ColeccionesParques-Unity.png) y [fichas en la mesa](../prototipo/SiloeUnity/capturas/club/FichasEnJuego-Unity.png).
+
 ## Copa San Antonio y viajes desde Cali · 18 de diciembre de 2026
 
 [Elenco en Unity](../prototipo/SiloeUnity/capturas/mirador/Elenco-Unity.jpg) · [Animaciones de entrada](../prototipo/SiloeUnity/capturas/mirador/Tarima-Unity.mp4) · [Estrellas en el editor](../prototipo/SiloeUnity/capturas/mirador/Estrellas-Unity.jpg) · [Fuentes de los personajes y reproducción del arte](../arte/krita/grada/Mirador.md) · [Guirnalda de Blender](../arte/blender/cali/Estrellas.blend)

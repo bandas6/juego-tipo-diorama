@@ -10,6 +10,10 @@ public sealed partial class Tejo {
     float hastaBono=-1,actualizarMetas;
     string Recibo{
         get{
+            if(premioFichas!=0){
+                if(finFichas<0)finFichas=Time.unscaledTime+3;
+                if(Time.unscaledTime<finFichas)return "¡PARQUÉS • "+seriesPeon[premioFichas]+"!";
+            }
             if(pago.mecha || pago.vuelta){
                 if(hastaBono<0)hastaBono=Time.unscaledTime+2.3f;
                 if(Time.unscaledTime<hastaBono)return pago.mecha && pago.vuelta?"MECHA +5 • SEMANA +40":
@@ -34,6 +38,8 @@ public sealed partial class Tejo {
         liga.Guardar();
     }
     void Pagar(int juego,int resultado,bool copa){
+        premioFichas=copa?PremioDeFichas(juego==2?zonaMesa:zona):0;
+        finFichas=-1;
         hastaBono=-1;
         pago=Local.Completar(juego,resultado,copa,Negocio.Hoy,juego==0 && resumen.Mecha);
         liga.experiencia=Mathf.Min(Negocio.Maximo,liga.experiencia+pago.xp);
