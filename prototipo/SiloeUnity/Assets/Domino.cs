@@ -20,6 +20,8 @@ public sealed class Domino {
     readonly List<Ficha> cadena=new List<Ficha>();
     readonly Stack<Ficha> pozo=new Stack<Ficha>();
     int pases;
+    // Solo se recuerda un pase sin pozo. Ya nadie puede robar esos números.
+    readonly int[] faltan=new int[4];
     public IReadOnlyList<Ficha> Mano=>manos[0];
     internal IReadOnlyList<Ficha> VerMano(int puesto)=>manos[puesto];
     public IReadOnlyList<Ficha> Mesa=>cadena;
@@ -83,11 +85,14 @@ public sealed class Domino {
     public bool RobarOPasar(){
         if(Estado!=Fin.EnJuego || PuedeJugar)return false;
         if(Reservas>0)manos[Turno].Add(pozo.Pop());
-        else if(++pases==Jugadores){
-            Estado=Fin.Cierre;
-            int a=PuntosEquipo(0),b=PuntosEquipo(1);
-            Ganador=a==b?-1:a<b?0:1;
-        }else Turno=(Turno+1)%Jugadores;
+        else {
+            faltan[Turno]|=(1<<Izq)|(1<<Der);
+            if(++pases==Jugadores){
+                Estado=Fin.Cierre;
+                int a=PuntosEquipo(0),b=PuntosEquipo(1);
+                Ganador=a==b?-1:a<b?0:1;
+            }else Turno=(Turno+1)%Jugadores;
+        }
         return true;
     }
     static int Valor(IReadOnlyList<Ficha> mano,int i,int union,int nivel){
@@ -99,12 +104,33 @@ public sealed class Domino {
         for(int j=0;j<mano.Count;j++)if(i!=j && mano[j].Tiene(libre))valor+=2;
         return valor;
     }
-    public int Elegir(out bool izquierda,int nivel=2){
-        int mejor=-1,valor=-1;
+    int Plan(int i,bool izq,int nivel,TalentoMesa.Estilo estilo){
+        var mano=manos[Turno];
+        var f=mano[i];
+        int une=izq?Izq:Der,otro=izq?Der:Izq;
+        int libre=une==f.a?f.b:f.a;
+        int gusto=estilo==TalentoMesa.Estilo.Calma?(f.a==f.b?5:0):
+            estilo==TalentoMesa.Estilo.Ataque?(otro==libre?6:0):
+            estilo==TalentoMesa.Estilo.Carrera?f.Puntos/2:0;
+        if(nivel==0)return gusto;
+        int v=Valor(mano,i,une,nivel)+gusto;
+        if(nivel==1)return v;
+        int enlaces=0;
+        for(int j=0;j<mano.Count;j++)if(j!=i && (mano[j].Tiene(libre) || mano[j].Tiene(otro)))enlaces++;
+        if(estilo==TalentoMesa.Estilo.Calculo)v+=2*enlaces;
+        if(otro<0)return v;
+        int extremos=(1<<libre)|(1<<otro);
+        if((faltan[(Turno+1)%Jugadores]&extremos)==extremos)v+=13;
+        if(Jugadores==4 && (faltan[(Turno+2)%4]&extremos)==extremos)v-=7;
+        return v;
+    }
+    public int Elegir(out bool izquierda,int nivel=2,int personaje=-1){
+        int mejor=-1,valor=int.MinValue;
         izquierda=false;
         for(int i=0;i<manos[Turno].Count;i++)for(int d=0;d<2;d++){
             if(!Cabe(i,d==0))continue;
-            int v=Valor(manos[Turno],i,d==0?Izq:Der,nivel);
+            int v=personaje<0?Valor(manos[Turno],i,d==0?Izq:Der,nivel):
+                Plan(i,d==0,nivel,TalentoMesa.Tipo(personaje));
             if(v<=valor)continue;
             mejor=i;valor=v;izquierda=d==0;
         }

@@ -76,6 +76,7 @@ public sealed partial class Tejo {
         IniciarParques(UnityEngine.Random.Range(1,int.MaxValue));
     }
     void IniciarParques(int semilla){
+        SilencioMesa();
         mode=Mode.Parques;
         parques=new Parques(semilla);
         peonesParques.SetActive(false);
@@ -99,6 +100,7 @@ public sealed partial class Tejo {
     void MoverPeon(int d,int i){
         int desde=parques.Avance(turn,i);
         if(!parques.Mover(d,i))return;
+        ReaccionPeon();
         origenPaso=desde;destinoPaso=parques.Avance(turn,i);
         animado=i;tiempoPaso=.078f*(destinoPaso-origenPaso);
         pausaParques=tiempoPaso+.16f;
@@ -141,6 +143,7 @@ public sealed partial class Tejo {
             if(leccionParques)parques.Lanzar(3,3);else parques.Tirar();
             sonido.FichaDomino(true);
             ElegirDado();
+            if(parques.Pares && !leccionParques)Expresar(turn==0?jugador:Rival,Animo.Susto);
             bool libre=parques.Estado==Parques.Fase.Mover;
             avisoParques=parques.Salieron?"¡PARES! SALISTE DE CASA":libre?(parques.Pares?"¡PARES! JUEGAS DE NUEVO":"ELIGE DADO Y FICHA"):
                 parques.Intentos>0?"BUSCA PARES • QUEDAN "+(3-parques.Intentos):"SIN MOVIMIENTOS";
@@ -166,7 +169,7 @@ public sealed partial class Tejo {
         if(pausaParques>0){AnimarParques(Mathf.Min(Time.deltaTime,.1f));return;}
         if(!Humano){
             if(parques.Estado==Parques.Fase.Tirar)EmpezarDados();
-            else{int d=parques.Elegir(out int i);MoverPeon(d,i);}
+            else{int d=retoIndividual?parques.Elegir(out int i):parques.Decidir(out i,Rival);MoverPeon(d,i);}
             return;
         }
         if(!down)return;
@@ -237,7 +240,7 @@ public sealed partial class Tejo {
         for(int j=0;j<2;j++){
             var r=new Rect(75+j*157,16,147,55);
             Card(r,turn==j?(j==0?gold:red):uva,15);
-            Dibujo(caras[j==0?jugador:Rival],Cuadro(new Vector2(r.x+26,r.center.y),44),22);
+            RetratoMesa(j==0?jugador:Rival,Cuadro(new Vector2(r.x+26,r.center.y),44),cierreParques && parques.Ganador==j);
             var c=turn==0 && j==0?ink:paper;
             Text(new Rect(r.x+48,r.y+2,93,26),"J"+(j+1)+"  •  "+parques.EnMeta(j)+"/2",15,c);
             Text(new Rect(r.x+48,r.y+27,93,24),j==0?"AMARILLO":"ROJO",11,c);

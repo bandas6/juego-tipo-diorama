@@ -17,6 +17,11 @@ public sealed partial class Tejo {
     void Fill(Rect r,Color c,float radius=0){
         GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,0,radius);
     }
+    // IMGUI recorta primitivas con origen local negativo incluso antes del giro.
+    // Un ancla positiva permite dibujar el retrato y los destellos completos.
+    static void GirarUI(Matrix4x4 baseUI,Vector2 centro,float grados,Vector2 ancla){
+        GUI.matrix=baseUI*Matrix4x4.TRS(centro,Quaternion.Euler(0,0,grados),Vector3.one)*Matrix4x4.Translate(-ancla);
+    }
     void Segmento(Vector2 a,Vector2 b,float grosor,Color color,bool flecha=false){
         var d=b-a;
         var m=GUI.matrix;
@@ -140,10 +145,10 @@ public sealed partial class Tejo {
             float h=Mathf.Sin(t*Mathf.PI)*12;
             for(int j=-1;j<=1;j++){
                 // El pivote está en unidades de la interfaz antes de aplicar la escala del teléfono.
-                GUI.matrix=matrix*Matrix4x4.TRS(p,Quaternion.Euler(0,0,j*31),Vector3.one);
-                var y=p.y-7-6*t;
-                Fill(new Rect(-3,y-p.y-h-1,6,h+3),ink,2);
-                Fill(new Rect(-1.6f,y-p.y-h,3.2f,h),gesto==Grada.Gesto.Festejar?gold:paper,1.5f);
+                GirarUI(matrix,p,j*31,new Vector2(12,36));
+                var y=36-7-6*t;
+                Fill(new Rect(9,y-h-1,6,h+3),ink,2);
+                Fill(new Rect(10.4f,y-h,3.2f,h),gesto==Grada.Gesto.Festejar?gold:paper,1.5f);
                 GUI.matrix=matrix;
             }
         }
@@ -154,12 +159,12 @@ public sealed partial class Tejo {
         float x=200+255*(1-Mathf.SmoothStep(0,1,t*6));
         float y=Mathf.Max(168,H*.232f);
         var previo=GUI.matrix;
-        GUI.matrix=previo*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.Euler(0,0,-3),Vector3.one);
-        Card(new Rect(-101,-24,219,48),red,8);
-        Text(new Rect(-59,-24,176,23),Nombres[Rival],Rival==10?12:14,paper);
-        Text(new Rect(-59,-3,176,23),Rivales.Intencion[(int)decision.plan],15,gold);
+        GirarUI(previo,new Vector2(x,y),-3,new Vector2(150,60));
+        Card(new Rect(49,36,219,48),red,8);
+        Text(new Rect(91,36,176,23),Nombres[Rival],Rival==10?12:14,paper);
+        Text(new Rect(91,57,176,23),Rivales.Intencion[(int)decision.plan],15,gold);
         float latido=79+Mathf.Sin(t*Mathf.PI)*6;
-        Dibujo(medallas[Rival],Cuadro(new Vector2(-90,-1),latido));
+        Dibujo(medallas[Rival],Cuadro(new Vector2(60,59),latido));
         GUI.matrix=previo;
     }
     void Board(){

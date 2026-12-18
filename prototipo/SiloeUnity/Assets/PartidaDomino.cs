@@ -16,6 +16,7 @@ public sealed partial class Tejo {
         return new Rect(200-27*n+54*(i%7),H-151,54,89);
     }
     void JugarDomino(bool revancha=false){
+        SilencioMesa();
         contandoMesa=false;
         NuevaMano(revancha);
         Ensenar(2);
@@ -50,6 +51,7 @@ public sealed partial class Tejo {
             esperaCPU=.79f;
         }
         elegida=-1;
+        ReaccionFicha(actor,i,roba);
         pagina=Mathf.Max(0,Mathf.Min(pagina,Paginas-1));
         if(d.Estado!=Domino.Fin.EnJuego){
             CerrarMano();
@@ -96,8 +98,9 @@ public sealed partial class Tejo {
         if(!EsSala && domino.Turno!=0){
             esperaCPU-=Time.deltaTime;
             if(esperaCPU<=0){
-                int nivel=EnCopaMesa && domino.Turno!=2?Mathf.Min(2,zonaMesa+dueloMesa/3):2;
-                int i=domino.Elegir(out bool izq,nivel);
+                int id=sillas[domino.Turno];
+                int nivel=EnCopaMesa?(domino.Turno==2?2:TalentoMesa.Copa(zonaMesa,dueloMesa)):TalentoMesa.Nivel(id);
+                int i=retoMesa?domino.Elegir(out bool izq):domino.Elegir(out izq,nivel,id);
                 JugarFicha(i,izq);
             }
             return;
@@ -134,7 +137,7 @@ public sealed partial class Tejo {
         if(PorParejas)MarcadorParejas();
         else{
         Card(new Rect(76,14,219,55),ink,19);
-        Dibujo(caras[otro],new Rect(79,16,51,51),25);
+        RetratoMesa(otro,new Rect(79,16,51,51),!EsSala && fin && d.Ganador==1);
         Text(new Rect(129,17,163,26),Nombres[otro],otro==10?13:15,paper);
         Text(new Rect(130,41,162,22),d.Cantidad(1-PuestoVisible)+(d.Cantidad(1-PuestoVisible)==1?" FICHA":" FICHAS"),13,gold);
         Card(new Rect(307,14,78,55),uva,12);
@@ -152,7 +155,7 @@ public sealed partial class Tejo {
             !visible?"HAY JUGADA EN LA PÁGINA "+(1+d.Elegir(out _)/7):elegida<0?"TOCA UNA FICHA CLARA":
             d.Mesa.Count==0?"CONFIRMA TU SALIDA":"TOCA UN EXTREMO DORADO";
         Title(pista,H-243,15,paper);
-        if(!yo)Button(CentroMesa,"PENSANDO...",ink,15);
+        if(!yo)Button(CentroMesa,retoMesa?"PENSANDO...":TalentoMesa.Pista(sillas[d.Turno],2)+" • PENSANDO",ink,14);
         else if(!puede)Button(CentroMesa,d.Reservas>0?"ROBAR UNA":"PASAR",gold);
         else if(d.Mesa.Count==0)Button(CentroMesa,"ABRIR MESA",elegida<0?ink:gold,18);
         else for(int k=0;k<2;k++){
@@ -168,7 +171,7 @@ public sealed partial class Tejo {
         }
         if(pagina>0){Button(Pagina(-1),"ATRÁS",gold,13);}
         if(pagina+1<Paginas){Button(Pagina(1),"MÁS",gold,14);}
-        Dibujo(caras[sillas[PuestoVisible]],new Rect(86,H-54,40,40),20);
+        RetratoMesa(sillas[PuestoVisible],new Rect(86,H-54,40,40));
         Text(new Rect(128,H-54,184,40),Paginas>1?"MANO "+(pagina+1)+" / "+Paginas:(EsSala?"J"+(PuestoVisible+1):"TÚ")+" • "+d.Puntos(PuestoVisible)+" PUNTOS",15,paper,true);
     }
     static readonly Color apagada=new Color32(114,166,154,255);

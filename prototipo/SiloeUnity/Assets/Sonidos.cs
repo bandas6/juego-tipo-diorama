@@ -175,6 +175,9 @@ public sealed class Sonidos {
         canal.PlayDelayed(demora);
         Debug.Log($"Audio grada {canal.clip.name}");
     }
+    public void SorpresaMesa(int id,bool derecha){
+        Reaccion(gesto,derecha?3:0,Actores[Grada.Indice(id)]+"Susto",.16f);
+    }
     public void CelebrarDomino(int id){
         Reaccion(gesto,0,Actores[Grada.Indice(id)]+"Fiesta",.21f);
     }

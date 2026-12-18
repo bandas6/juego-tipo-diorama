@@ -82,6 +82,58 @@ public sealed class Parques {
         Revisar();
         return true;
     }
+    // No se tiran dados durante la búsqueda. El rival experto compara también
+    // el destino tras el segundo dado y descuenta a los peones ya capturados.
+    int Posicion(int p,int bajas,TalentoMesa.Estilo estilo){
+        if(p<0)return 0;
+        if(p==Meta)return 190;
+        if(p>=Vuelta)return 34;
+        int c=Casilla(Turno,p);
+        if(Seguro(c))return estilo==TalentoMesa.Estilo.Calma?24:9;
+        int peligro=0;
+        for(int k=0;k<2;k++){
+            int a=Avance(1-Turno,k);
+            if((bajas&(1<<k))!=0 || a<0 || a>=Vuelta)continue;
+            int distancia=(c-Casilla(1-Turno,a)+Vuelta)%Vuelta;
+            if(distancia>0 && distancia<=12 && a+distancia<Vuelta)
+                peligro+=distancia<=6?8+p/3:3+p/6;
+        }
+        return estilo==TalentoMesa.Estilo.Ataque?-peligro/2:-peligro;
+    }
+    int Ganancia(int primero,int segundo,int bajas,TalentoMesa.Estilo estilo){
+        int total=Posicion(primero,bajas,estilo)+Posicion(segundo,bajas,estilo);
+        for(int k=0;k<2;k++)if((bajas&(1<<k))!=0)
+            total+=42+2*Avance(1-Turno,k)+(estilo==TalentoMesa.Estilo.Ataque?70:0);
+        if(estilo==TalentoMesa.Estilo.Carrera)total+=Math.Max(primero,segundo);
+        return total;
+    }
+    public int Decidir(out int ficha,int personaje)=>Decidir(out ficha,TalentoMesa.Tipo(personaje),TalentoMesa.Nivel(personaje));
+    public int Decidir(out int ficha,TalentoMesa.Estilo estilo,int nivel){
+        int mejor=-1,maximo=int.MinValue;
+        ficha=-1;
+        for(int d=0;d<2;d++)for(int i=0;i<2;i++){
+            if(!Legal(d,i))continue;
+            int p=Avance(Turno,i)+dados[d],otro=Avance(Turno,1-i);
+            int bajas=Caza(p);
+            bool seguro=Seguro(Casilla(Turno,p));
+            int v=(p==Meta?200:0)+dados[d]+(p>=Vuelta?15:0);
+            if(estilo==TalentoMesa.Estilo.Calma && seguro)v+=30;
+            if(estilo==TalentoMesa.Estilo.Ataque && bajas!=0)v+=120;
+            if(estilo==TalentoMesa.Estilo.Carrera)v+=p;
+            if(nivel==1)v+=(bajas!=0?90:0)+(seguro?22:0);
+            if(nivel>=2){
+                int siguiente=dados[1-d];
+                bool mismo=Usados==0 && p+siguiente<=Meta;
+                bool dividir=Usados==0 && Legal(1-d,1-i);
+                int valor=mismo?Ganancia(p+siguiente,otro,bajas|Caza(p+siguiente),estilo):int.MinValue;
+                if(dividir)valor=Math.Max(valor,Ganancia(p,otro+siguiente,bajas|Caza(otro+siguiente),estilo));
+                if(!mismo && !dividir)valor=Ganancia(p,otro,bajas,estilo)-(Usados==0?siguiente*5:0);
+                v=valor*10+dados[d];
+            }
+            if(v>maximo){maximo=v;mejor=d;ficha=i;}
+        }
+        return mejor;
+    }
     public int Elegir(out int ficha){
         int mejor=-1,valor=int.MinValue;
         ficha=-1;

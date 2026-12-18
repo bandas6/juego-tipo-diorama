@@ -110,13 +110,21 @@ El duelo libre contra la CPU cuenta para la meta diaria. Los duelos compartidos 
 
 [Parqués en el reproductor de Windows](capturas/club/Parques-Unity.jpg) · [Tablero original y peones de Blender](../../arte/blender/mi-patio/README.md#tablero-de-parqués)
 
+### Rivales en las mesas
+
+En billar y parqués, toca el retrato de abajo para cambiar de rival antes de jugar. El Flaco corre a la meta. La Caleña busca capturas. El Tureño estudia qué puede pasar con los dos dados. En billar la CPU compara 8, 24 o 36 tiros y aplica un margen de error antes del golpe. Durante la jugada no cambia la física. El nivel se anuncia junto a la mesa.
+
+En dominó el rival puede preferir dobles, soltar puntos altos, cerrar las puntas o conservar enlaces. En las copas influye también el avance por los barrios. Los rivales más atentos recuerdan los pases públicos cuando ya no queda pozo. Las postales de dominó y parqués conservan la estrategia neutral para que cambiar de personaje no cambie el reto. En la sala local los retratos no hacen señas. **Cámara fija** elimina los movimientos de los retratos.
+
+[Gestos y estilos en Unity para Windows](capturas/club/Rivales-Unity.jpg) · [Retrato de tejo, grada y rocola en pantalla alta](capturas/club/Rotulos-Unity.jpg)
+
 ### Billar de tres bandas
 
 Tras el golpe, toca **Ver recorrido** para detener el cambio de turno y leer la trayectoria. Los números indican en orden las bandas que contaron y los puntos de color marcan los choques con las otras bolas. El trazo termina al tocar la segunda bola distinta o al detenerse el tiro si faltó un contacto. **Seguir** mantiene el resultado y las posiciones de la mesa. [Recorridos en el reproductor de Unity](capturas/club/Recorrido-Unity.jpg).
 
 En **Mi Patio → Billar**, la mesa de carambola ocupa el espacio de la mesa de dominó. Entra en **Ensayar un tiro**, toca el aro del paño, desliza la fuerza al 91 % y pulsa **Golpear**. El ensayo facilita ajustar la dirección y la fuerza cerca de esas marcas. Puedes repetirlo sin afectar tu perfil.
 
-Para el duelo libre elige **VS. CPU** o **2 personas**. J1 juega con la blanca y J2 con la amarilla. Toca o arrastra sobre el paño para apuntar. Los botones laterales corrigen 0,2 grados por toque. Mantenlos pulsados para seguir girando. La línea indica el tramo inicial hasta una banda, una bola o el alcance estimado del tiro.
+Para el duelo libre elige **CPU** o **2 personas**. J1 juega con la blanca y J2 con la amarilla. Toca o arrastra sobre el paño para apuntar. Los botones laterales corrigen 0,2 grados por toque. Mantenlos pulsados para seguir girando. La línea indica el tramo inicial hasta una banda, una bola o el alcance estimado del tiro.
 
 Se alternan cinco tiros por persona y se conservan las posiciones entre tiros. La bola que golpeas debe tocar las otras dos. Consigues un punto si tu bola ya había rebotado tres veces o más en las bandas cuando toca la segunda bola distinta. Los rebotes posteriores no cambian el resultado. La modalidad es una adaptación corta, con movimiento plano y sin efecto lateral. La CPU evalúa direcciones con la misma simulación. El duelo individual da monedas, fama y experiencia. Las partidas compartidas dejan intactas las ligas.
 

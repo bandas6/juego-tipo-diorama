@@ -280,10 +280,15 @@ public sealed partial class Tejo {
                     PositionDisc();Fire();
                 }else{
                     Ver(mode==Mode.RivalAim,"Turno CPU");
+                    if(i==0 && k==1){
+                        elapsed=Rivales.Ritmo[Rival]*.32f;
+                        yield return Captura("AnimoTejo");
+                    }
                     elapsed=3;yield return null;
                 }
                 for(int j=0;mode==Mode.Flying && j<3000;j++)Simulate();
                 Ver(mode==Mode.Impact,"Impacto de tejo en viaje");
+                if(i==0 && k==0){elapsed=.31f;yield return Captura("GradaViaje");}
                 elapsed=2;yield return null;
             }
             Ver(mode==Mode.Festejo && Libreta.jugadas[i]==1 && Libreta.marcas[i]==points[0],"Fin del duelo de tejo");
@@ -324,6 +329,12 @@ public sealed partial class Tejo {
             Ver(lugar==EstacionesPatio.Lugar.Parques && placaParques.activeInHierarchy && !piezas.muestra.activeInHierarchy,"Mueble de parqués");
             if(local==1)AccionPatio(ElegirDos.center,true,true,false);
             if(local==1)yield return Captura("MesaParques");
+            else{
+                int antes=Rival;
+                AccionPatio(SegundoActor.center,true,true,false);
+                Ver(Rival!=antes && Rival!=jugador && liga.Disponible(Rival),"Cambiar rival de parqués");
+                yield return Captura("EstiloParques");
+            }
             AccionPatio(PlayButton.center,true,true,false);
             if(local==1){
                 IniciarParques(311);
@@ -347,6 +358,7 @@ public sealed partial class Tejo {
             IniciarParques(311+local);
             Ver(mode==Mode.Parques && entregar==(local==1),"Abrir parqués");
             int cambios=0,acciones=0;
+            bool gestoVisto=false;
             while(!cierreParques && acciones<1200){
                 if(entregar){AccionCambio(RecibirCelular.center,true);cambios++;}
                 if(pausaParques>0){AnimarParques(1);acciones++;continue;}
@@ -361,10 +373,16 @@ public sealed partial class Tejo {
                     if(local==0 && parques.Tiradas>=12 && parques.Tiradas<17 && parques.Usados==0)yield return Captura("MitadParques");
                     AccionParques(FichaParques(ficha).center,true);
                 }
+                if(!gestoVisto && animado>=0 && (parques.Corono || parques.Capturas>0)){
+                    Ver(mesaAnimo[turn==0?jugador:Rival]==Animo.Aplauso,"Festejo en parqués");
+                    yield return new WaitForSeconds(.32f);
+                    yield return Captura("AnimoParques"+local);
+                    gestoVisto=true;
+                }
                 Ver(pausaParques>0,"El control responde");
                 acciones++;
             }
-            Ver(cierreParques && parques.EnMeta(parques.Ganador)==2,"Fin de parqués");
+            Ver(gestoVisto && cierreParques && parques.EnMeta(parques.Ganador)==2,"Fin de parqués");
             if(local==1){
                 Ver(cambios>1 && original==JsonUtility.ToJson(liga),"Dos jugadores sin premios");
                 yield return Captura("FinLocalParques");
@@ -421,6 +439,8 @@ public sealed partial class Tejo {
             Ver(faseBillar==FaseBillar.Resultado && !carambola.Rodando,"Reposo de billar");
             if(i==0){
                 Ver(points[0]==1 && carambola.Bandas>=3,"Punto de tres bandas");
+                Ver(mesaAnimo[jugador]==Animo.Aplauso && mesaAnimo[Rival]==Animo.Susto,"Reacción en billar");
+                yield return new WaitForSeconds(.31f);
                 yield return Captura("PuntoBillar");
             }
             if(i<=2){
@@ -446,6 +466,7 @@ public sealed partial class Tejo {
         for(int i=0;i<10;i++){
             if(turn==0)Tocar(BotonBillar.center);
             else{
+                if(i==1)yield return Captura("PlanBillar");
                 esperaBillar=1.1f;
                 for(int j=0;j<24 && faseBillar==FaseBillar.Apuntar;j++)PensarBillar();
             }
@@ -484,6 +505,7 @@ public sealed partial class Tejo {
             Ver(EsSala && sala!=null && sala.Ronda==m+1 && entregar && turn==m,"Inicio sala");
             bool recibir=true;
             for(int k=0;k<120 && domino.Estado==Domino.Fin.EnJuego;k++){
+                Ver(mesaAnimo[jugador]==Animo.Quieto && mesaAnimo[Rival]==Animo.Quieto,"Sin señales en local");
                 Ver(turn==domino.Turno && recibir==entregar && ManoVisible.Count==puestos[turn].Ver().mano.Length,"Privacidad del turno");
                 if(entregar){
                     if(m==1 && k==0)yield return Captura("PasarSala");
@@ -832,6 +854,7 @@ public sealed partial class Tejo {
         yield return Captura("Ayudas");
         Tocar(FinPractica);Tocar(FinPractica);
         Ver(!viendoAyudas && !ajustes,"Volver a la rocola");
+        yield return Captura("ListaMusica");
         paused=false;mapaSapo=false;
         AbrirPasaporte();
         Ver(llegadaViaje==0,"Sin giro de llegada");
@@ -1257,7 +1280,11 @@ public sealed partial class Tejo {
                 AccionDomino(domino.Mesa.Count==0?CentroMesa.center:Extremo(izq).center,true);
             }
             Exigir(domino.Estado!=Domino.Fin.EnJuego,"Terminar pareja");
-            if(k==0)yield return Captura("FinParejas");
+            if(k==0){
+                for(int a=0;a<4;a++)Exigir(mesaAnimo[sillas[a]]!=Animo.Quieto,"Reacción de las parejas");
+                yield return new WaitForSeconds(.32f);
+                yield return Captura("FinParejas");
+            }
             yield return EnsayoConteo("SumaParejas"+k);
             if(pasoMesa!=LigaDomino.Ruta.Resultado.Sigue)break;
             RutaMesa.semilla=331+k;

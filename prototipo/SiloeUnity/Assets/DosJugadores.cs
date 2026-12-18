@@ -9,11 +9,13 @@ public sealed partial class Tejo {
     Rect SegundoActor=>new Rect(183,H*.944f-24,199,48);
     Rect RecibirCelular=>Centrar(H*.808f,330,62);
     void SelectorDos(){
-        Button(ElegirDos,Dos?"2 PERSONAS":"VS. CPU",Dos?gold:ink,15);
+        bool nivel=!Dos && (lugar==EstacionesPatio.Lugar.Parques || lugar==EstacionesPatio.Lugar.Billar);
+        Button(ElegirDos,Dos?"2 PERSONAS":nivel?"CPU • "+TalentoMesa.Nombre(TalentoMesa.Nivel(Rival)):"VS. CPU",Dos?gold:ink,nivel?13:15);
         var r=SegundoActor;
         Card(r,uva,14);
         Dibujo(caras[Rival],Cuadro(new Vector2(r.x+23,r.center.y),39),20);
-        Text(new Rect(r.x+46,r.y,120,r.height),Nombres[Rival],Rival==10?11:13,paper);
+        Text(new Rect(r.x+46,r.y,120,nivel?27:r.height),Nombres[Rival],Rival==10?11:13,paper);
+        if(nivel)Text(new Rect(r.x+44,r.y+22,131,22),TalentoMesa.Pista(Rival,lugar==EstacionesPatio.Lugar.Billar?3:4),11,gold);
         Dibujo(Arte("cambio"),Cuadro(new Vector2(r.xMax-19,r.center.y),21));
     }
     void AvisarCambio(){

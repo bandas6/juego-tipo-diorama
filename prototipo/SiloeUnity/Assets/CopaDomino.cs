@@ -55,9 +55,9 @@ public sealed partial class Tejo {
         float y=(EnCopaMesa?BarrioMesa(0):ModalidadMesa(0)).yMax+26;
         Card(Centrar(y,366,34),ink,13);
         Text(Centrar(y,366,34),EnCopaMesa?"DUELO "+(RutaMesa.victorias+1)+" / 5  •  "+RutaMesa.nuestro+" A "+RutaMesa.rivales+"  •  GANA 2 MANOS":
-            EsSala?"DOS PERSONAS • UN CELULAR":PorParejas?"TÚ Y TU SOCIO CONTRA DOS RIVALES":"ABRES TÚ • UNE NÚMEROS IGUALES",14,gold);
+            EsSala?"DOS PERSONAS • UN CELULAR":PorParejas?"TÚ Y TU SOCIO CONTRA DOS RIVALES":TalentoMesa.Nombre(TalentoMesa.Nivel(Rival))+" • "+TalentoMesa.Pista(Rival,2),14,gold);
         Card(Centrar(H*.707f,370,76),ink,16);
-        Text(Centrar(H*.707f-21,362,24),EsSala?"PÁSENSE EL CELULAR EN CADA TURNO":PorParejas?"CON "+Nombres[sillas[2]]+" VS.":"GANA QUIEN SE QUEDE SIN FICHAS",14,gold);
+        Text(Centrar(H*.707f-21,362,24),EsSala?"PÁSENSE EL CELULAR EN CADA TURNO":PorParejas?"CON "+Nombres[sillas[2]]+" VS.":"UNE NÚMEROS Y QUÉDATE SIN FICHAS",14,gold);
         Text(Centrar(H*.707f+2,362,22),EsSala?"Solo quien juega ve sus fichas.":PorParejas?Nombres[sillas[1]]+" Y "+Nombres[sillas[3]]:"Si no encajas, roba hasta poder jugar.",13,paper);
         Text(Centrar(H*.707f+22,362,22),EsSala?"3 por ganar y 1 por empatar. Sin monedas ni copas.":PorParejas?"7 por persona. 4 pases cierran. Gana la menor suma.":"Sin pozo, pasa. Al cierre gana la menor suma.",11,paper);
         if(EnCopaMesa){
@@ -112,8 +112,7 @@ public sealed partial class Tejo {
             bool festejo=fin && domino.Ganador==asiento%2;
             Card(r,juega?gold:aliado?jade:uva,12);
             var c=juega?ink:paper;
-            float salto=festejo?4*Mathf.Abs(Mathf.Sin(Time.time*6)):0;
-            Dibujo(caras[sillas[asiento]],new Rect(r.x+4,r.y+3-salto,34,34),17);
+            RetratoMesa(sillas[asiento],new Rect(r.x+4,r.y+3,34,34),festejo);
             Text(new Rect(r.x+38,r.y+4,60,31),(aliado?"SOCIO ":"RIVAL ")+domino.Cantidad(asiento),11,c);
             Text(new Rect(r.x+1,r.y+34,98,21),Nombres[sillas[asiento]],Nombres[sillas[asiento]].Length>=12?9:11,c);
         }

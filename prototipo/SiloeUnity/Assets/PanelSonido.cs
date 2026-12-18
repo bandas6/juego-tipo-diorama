@@ -25,8 +25,8 @@ public sealed partial class Tejo {
     void Punta(Vector2 centro,bool siguiente){
         var baseUI=GUI.matrix;
         for(int i=-1;i<=1;i+=2){
-            GUI.matrix=baseUI*Matrix4x4.TRS(centro+new Vector2(0,i*5),Quaternion.Euler(0,0,i*(siguiente?-45:45)),Vector3.one);
-            Fill(new Rect(-9,-2.5f,18,5),ink,2);
+            GirarUI(baseUI,centro+new Vector2(0,i*5),i*(siguiente?-45:45),new Vector2(16,16));
+            Fill(new Rect(7,13.5f,18,5),ink,2);
         }
         GUI.matrix=baseUI;
     }

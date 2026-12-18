@@ -33,6 +33,7 @@ public sealed partial class Tejo {
         salon.Mostrar(court.cam);
     }
     void JugarBillar(bool practicar=false){
+        SilencioMesa();
         leccionBillar=practicar;
         if(practicar)mismoCelular=false;
         carambola=retoIndividual?TresBandas.Postal(semillaReto):new TresBandas();
@@ -65,14 +66,18 @@ public sealed partial class Tejo {
     void PensarBillar(){
         // Dos soluciones por fotograma. Se dispone del mismo paño, sin cambiar
         // el movimiento final según el marcador.
-        for(int prueba=0;prueba<2 && ensayoCPU<36;prueba++){
-            float v=calculoBillar.Ensayar(carambola,turn,ensayoCPU++,out var dir,out var fuerza);
+        int nivel=TalentoMesa.Nivel(Rival);
+        int limite=TalentoMesa.Candidatas(nivel);
+        for(int prueba=0;prueba<2 && ensayoCPU<limite;prueba++){
+            int corte=TalentoMesa.Corte(ensayoCPU++,TalentoMesa.Tipo(Rival));
+            float v=calculoBillar.Ensayar(carambola,turn,corte,out var dir,out var fuerza);
             if(v<=puntajeCPU)continue;
             puntajeCPU=v;dirBillar=dir;fuerzaBillar=fuerza;
         }
         salon.Colocar(carambola,turn,dirBillar,.14f);
-        if(ensayoCPU>=36 && esperaBillar>=1.04f){
-            dirBillar=GirarBillar(dirBillar,Random.Range(-.42f,.42f));
+        if(ensayoCPU>=limite && esperaBillar>=.74f+.28f*Rivales.Ritmo[Rival]){
+            float margen=TalentoMesa.Margen(nivel);
+            dirBillar=GirarBillar(dirBillar,Random.Range(-margen,margen));
             DarTaco();
         }
     }
@@ -99,6 +104,7 @@ public sealed partial class Tejo {
             salon.Colocar(carambola,turn,dirBillar,-1);
             if(!carambola.Rodando){
                 if(carambola.Punto){points[turn]++;sonido.CelebrarDomino(turn==0?jugador:Rival);}
+                ReaccionBolas();
                 faseBillar=FaseBillar.Resultado;
                 esperaBillar=1.52f;
             }
@@ -188,7 +194,7 @@ public sealed partial class Tejo {
         Card(new Rect(72,13,314,55),ink,15);
         for(int i=0;i<2;i++){
             float x=104+i*173;
-            Dibujo(caras[i==0?jugador:Rival],Cuadro(new Vector2(x-6,40),40),20);
+            RetratoMesa(i==0?jugador:Rival,Cuadro(new Vector2(x-6,40),40),faseBillar==FaseBillar.Final && points[i]>points[1-i]);
             Dot(new Vector2(x+22,40),8,i==0?paper:gold);
             Text(new Rect(x+32,14,57,52),"J"+(i+1)+"  "+points[i],16,i==turn?gold:paper);
         }
@@ -301,7 +307,7 @@ public sealed partial class Tejo {
             Title(texto,H-103,20,gold);
             bool contar=faseBillar==FaseBillar.Rodar;
             Title("BANDAS  "+(contar?carambola.Bandas:0)+" / 3     •     BOLAS  "+(contar?carambola.Tocadas:0)+" / 2",H-63,16,paper);
-            Title("TOCA LA SEGUNDA TRAS TRES BANDAS",H-27,13,paper);
+            Title(listo?TalentoMesa.Pista(Rival,3)+" • "+TalentoMesa.Nombre(TalentoMesa.Nivel(Rival)):"TOCA LA SEGUNDA TRAS TRES BANDAS",H-27,13,paper);
         }
     }
 }
