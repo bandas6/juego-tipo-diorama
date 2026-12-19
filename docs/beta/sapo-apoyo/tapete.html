@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sapo · Apuntar sobre el tapete</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#20132c;color:#fff4d1;font:600 16px system-ui}
+main{max-width:1080px;margin:auto;padding:20px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:25px;color:#ffcc32;margin:0}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:17px 0}
+article{border-radius:18px;overflow:hidden;background:#392145;text-align:center}
+h2{font-size:18px;margin:12px}
+svg{display:block;width:100%}
+article:last-child{touch-action:none;cursor:grab}
+button{background:#ffcc32;color:#20132c;border:0;border-radius:12px;padding:11px 16px;font:inherit}
+input{accent-color:#ffca32;width:34%;margin:0}
+@media(max-width:680px){article:not(:last-child){display:none}section{display:block}main{max-width:410px;padding:12px}footer{font-size:14px}input{width:45%}}
+</style>
+<main>
+<header><h1>D · La raya de tiro</h1><small>MAQUETA SOBRE CAPTURA REAL · SAPO</small></header>
+<section></section>
+<footer><label for="angle">Dirección</label><input id="angle" type="range" min="-18" max="18" value="14"><button id="demo">Ver el pulso</button><span>Arrastra la argolla para apuntar</span></footer>
+</main>
+<script>
+const area=document.querySelector('section'),angle=document.querySelector('input'),button=document.querySelector('button')
+for(const [i,label] of ['En reposo','Al centro','Al apuntar'].entries()){
+ const marks=[0,1,2].map(j=>{
+   const w=27-j*4, path='M -'+w+' 9 L 0 -2 L '+w+' 9'
+   return '<g transform="translate(0 '+(-112-25*j)+')" opacity="'+[.70,.89,1][j]+'"><path d="'+path+'" stroke="#112c32" stroke-width="12"/><path d="'+path+'" stroke="'+(j===2?'#ffcd35':'#fff3ca')+'" stroke-width="7"/></g>'
+ }).join('')
+ area.insertAdjacentHTML('beforeend','<article><h2>'+label+'</h2><svg viewBox="0 268 405 490"><image href="carril.jpg" width="405" height="900"/>'+
+ (i?'<rect x="162" y="568" width="81" height="54" fill="#04776a"/><g class="aim" transform="translate(202.5 712)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M -12 -74 H 12" stroke="#20132c" stroke-width="13"/><path d="M -10 -74 H 10" stroke="#ffcb2d" stroke-width="7"/>'+marks+'</g>':'')+'</svg></article>')
+}
+const pad=area.lastElementChild.querySelector('svg'),aim=pad.querySelector('.aim')
+let moving=false,start=0,base=0
+function draw(a){aim.setAttribute('transform','translate(202.5 712) rotate('+a+')')}
+function frame(t){if(moving){draw(+angle.value+2*Math.sin(t*.00452));requestAnimationFrame(frame)}}
+button.onclick=()=>{moving=!moving;button.textContent=moving?'Pausar pulso':'Ver el pulso';if(moving)requestAnimationFrame(frame);else draw(angle.value)}
+angle.oninput=()=>draw(angle.value)
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);start=e.clientX;base=+angle.value}
+pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId)){angle.value=base-(e.clientX-start)*48/pad.clientWidth;draw(angle.value)}}
+draw(angle.value)
+</script>
+</html>

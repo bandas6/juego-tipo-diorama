@@ -134,6 +134,21 @@ public sealed class Argolla {
     public float entrada {get;private set;}
     Vector3 v,p=Inicio,destino;
     float quieta,ultimo=-1;
+    const float RadioHueco=.092f;
+    // Distancia entre centros que deja media corona (radio interior .54 R) sin apoyo.
+    const float MediaCorona=.08329f;
+    Vector3 ejeCaida;
+    public Quaternion Inclinacion=>ejeCaida==Vector3.zero?Quaternion.identity:
+        Quaternion.AngleAxis(72f*Mathf.SmoothStep(0,1,entrada/.81f),ejeCaida);
+    public static bool Vuelca(Vector2 desdeCentro,Vector2 velocidad){
+        float d2=desdeCentro.sqrMagnitude;
+        if(d2>MediaCorona*MediaCorona || velocidad.sqrMagnitude>.36f*.36f)return false;
+        // El centro de masa queda fuera del arco de apoyo cuando la cuerda
+        // de intersección pasa detrás del centro de la argolla.
+        float radial=Vector2.Dot(desdeCentro,velocidad);
+        if(d2+Radio*Radio<RadioHueco*RadioHueco)return radial<=.08f*Mathf.Sqrt(d2);
+        return radial<-.025f*Mathf.Sqrt(d2);
+    }
     public bool EnMesa=>!fuera && puntos==0 && p.y>=Tabla;
     public bool TocoBronce {get;private set;}
     bool fuera;
@@ -148,15 +163,32 @@ public sealed class Argolla {
         edad+=Paso;
         if(puntos>0){
             entrada=Mathf.Min(1,entrada+Paso/.18f);
-            posicion=Vector3.Lerp(p,destino,entrada);
+            posicion=Vector3.Lerp(p,destino,ejeCaida==Vector3.zero?entrada:entrada*entrada);
             fin=entrada>=1;
             return;
         }
         Simular();
         posicion=p;
         quieta=rebotes>0 && v.sqrMagnitude<.025f?quieta+Paso:0;
-        if(quieta>.08f)fin=true;
-        if(fin)v=Vector3.zero;
+        if(quieta>.08f && puntos==0)fin=true;
+        if(!fin)return;
+        v=Vector3.zero;
+        // El rozamiento puede agotar el impulso de salida en este mismo paso.
+        if(EnMesa && p.y<=Base+.001f && edad<3){
+            var pos=new Vector2(p.x,p.z);
+            for(int i=0;i<NumeroHuecos(mesa);i++){
+                var centro=Hueco(i,mesa);
+                if(!Vuelca(pos-centro,Vector2.zero))continue;
+                fin=false;
+                Volcar(centro,i);
+                break;
+            }
+        }
+    }
+    void Volcar(Vector2 centro,int cercano){
+        var dentro=new Vector3(centro.x-p.x,0,centro.y-p.z).normalized;
+        ejeCaida=Vector3.Cross(dentro,Vector3.down);
+        Anotar(Valor(cercano),p+dentro*.038f+Vector3.down*.10f);
     }
     // Dos arandelas de igual masa. El espesor limita los contactos en altura.
     // Separamos los cantos aun si ya se alejan, pero sólo hay impulso al acercarse.
@@ -297,9 +329,13 @@ public sealed class Argolla {
             if(distancia<d){d=distancia;cercano=i;}
         }
         var centro=Hueco(cercano,mesa);
-        const float margen=.092f-Radio;
+        const float margen=RadioHueco-Radio;
         if(d<=margen*margen){
             Anotar(Valor(cercano),new Vector3(centro.x,1.056f,centro.y));
+            return;
+        }
+        if(v.y>=-.19f && Vuelca(pos-centro,new Vector2(v.x,v.z))){
+            Volcar(centro,cercano);
             return;
         }
         if(d<.145f*.145f && v.y<-.55f){

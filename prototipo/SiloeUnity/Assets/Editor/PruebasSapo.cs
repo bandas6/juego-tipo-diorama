@@ -42,6 +42,24 @@ public static class PruebasSapo {
         }finally{UnityEngine.Object.DestroyImmediate(m);}
     }
     static void VerificarRaya(){
+        var m=new Mesh();
+        try{
+            m.vertices=new Vector3[40];
+            m.triangles=new int[60];
+            CarrilSapo.OcultarMarcas(m,true);
+            Comprobar(m.GetIndexCount(0)==24,"ocultar solo los tres pares de franjas");
+            CarrilSapo.OcultarMarcas(m,false);
+            Comprobar(m.GetIndexCount(0)==60,"restaurar el tapete");
+        }finally{UnityEngine.Object.DestroyImmediate(m);}
+        Comprobar(CarrilSapo.Ritmo(.12f)<CarrilSapo.Ritmo(1),"ritmo según fuerza");
+        foreach(float fuerza in new[]{.12f,.65f,.94f,1f})
+        foreach(float lado in new[]{-170f,0,170})
+        foreach(float pulso in new[]{-44f,0,44}){
+            var meta=Argolla.ApuntarJugador(lado,fuerza,pulso,false);
+            float x=CarrilSapo.Pendiente(lado,fuerza,pulso)*(meta.y-Argolla.Inicio.z);
+            Comprobar(Mathf.Abs(x-meta.x)<.0001f,"rumbo sin asistencia");
+        }
+        Debug.Log("Sapo · 36 rumbos, ritmo y retorno del tapete OK");
         var mesa=new GameObject("Mesa de prueba").transform;
         var cam=new GameObject("Raya de prueba").AddComponent<Camera>();
         try{
@@ -258,6 +276,16 @@ public static class PruebasSapo {
         VerificarRaya();
         VerificarMesa();
         ProbarRebotes();
+        var mitad=new Vector2(.082f,0);
+        Comprobar(Argolla.Vuelca(new Vector2(.075f,0),Vector2.zero),"sin apoyo");
+        Comprobar(!Argolla.Vuelca(mitad,Vector2.zero) && Argolla.Vuelca(mitad,Vector2.left*.12f),"impulso entrante");
+        Comprobar(!Argolla.Vuelca(mitad,Vector2.right*.12f) && !Argolla.Vuelca(mitad,Vector2.left),"salida o cruce rápido");
+        var bordeReal=Argolla.Apuntar(-123,.40f,0);
+        foreach(int fps in new[]{30,60}){
+            var ficha=Tirar(bordeReal,fps);
+            Comprobar(ficha.puntos==20 && ficha.Inclinacion!=Quaternion.identity,"caída tras rebote "+fps);
+        }
+        Debug.Log("Sapo · apoyo y caída OK");
         int directos=0;
         for(int i=0;i<Argolla.Huecos;i++){
             var p=Argolla.Hueco(i);

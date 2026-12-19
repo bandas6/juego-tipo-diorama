@@ -3,6 +3,18 @@ using System.Collections.Generic;
 using UnityEngine.Rendering;
 
 public static class CarrilSapo {
+    const int FranjasFlechas=6;
+    public static float Pendiente(float lateral,float fuerza,float pulso){
+        var tiro=Argolla.Apuntar(lateral,fuerza,pulso);
+        return tiro.x/(tiro.y-Argolla.Inicio.z);
+    }
+    public static float Ritmo(float fuerza)=>Mathf.Lerp(.8f,1.85f,fuerza);
+    // Las seis franjas finales forman las tres marcas de reposo del tapete.
+    public static void OcultarMarcas(Mesh m,bool ocultar){
+        var tramo=m.GetSubMesh(0);
+        tramo.indexCount=(m.vertexCount/4-(ocultar?FranjasFlechas:0))*6;
+        m.SetSubMesh(0,tramo,MeshUpdateFlags.DontRecalculateBounds);
+    }
     public static void Encuadrar(Camera cam,Transform mesa,float viaje){
         // Mantener la raya en pantalla al cambiar de proporción. La cámara
         // recorre un arco hasta el borde superior para revelar las entradas.
@@ -44,9 +56,10 @@ public static class CarrilSapo {
             Franja(lado*.93f,-3.86f,.025f,5.39f,.019f,oro);
             for(int i=0;i<5;i++)
                 Franja(lado*.824f,linea+.5f*(i+1),.183f,.032f,.021f,tiza);
-            for(int i=0;i<3;i++)
-                Franja(lado*.107f,linea+.81f-.232f*i,.214f,.07f,.022f,i==0?oro:tiza,-lado*.117f);
         }
+        for(int lado=-1;lado<=1;lado+=2)
+            for(int i=0;i<3;i++)
+                Franja(lado*.107f,linea+.81f-.232f*i,.214f,.07f,.022f,Color32.Lerp(jade,tiza,.22f),-lado*.117f);
         var o=new GameObject("Raya de tiro · 3,50 m");
         o.transform.SetParent(mesa,false);
         o.layer=EstacionesPatio.Capa;
@@ -57,12 +70,14 @@ public static class CarrilSapo {
         r.receiveShadows=false;
         return o.GetComponent<MeshFilter>().sharedMesh;
     }
-    // Solo cambian los dos paños de base. La raya y la escala son comunes.
+    // Las flechas quedan tono sobre tono para no competir con el rumbo del tiro.
     public static void Colorear(Mesh carril,int zona){
         var c=carril.colors32;
         Color32 fondo=zona==0?new Color32(101,28,52,0):zona==2?new Color32(23,32,72,0):new Color32(7,86,80,0);
         Color32 frente=zona==0?new Color32(154,46,52,0):zona==2?new Color32(49,63,120,0):new Color32(5,118,107,0);
         for(int i=0;i<4;i++){c[i]=fondo;c[i+4]=frente;}
+        var flecha=Color32.Lerp(frente,new Color32(255,241,195,0),.22f);
+        for(int i=c.Length-FranjasFlechas*4;i<c.Length;i++)c[i]=flecha;
         carril.colors32=c;
     }
 }

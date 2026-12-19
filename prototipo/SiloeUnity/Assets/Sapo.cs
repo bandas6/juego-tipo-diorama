@@ -142,6 +142,7 @@ public sealed partial class Tejo {
                 if(down && p.y>.36f*H && p.y<H-.125f*H){
                     recorrido=Mathf.Min(.24f*H,H-press.y-28);
                     inicioApunte=Time.unscaledTimeAsDouble;
+                    cicloRumbo=0;
                     desvio=punteria.Desvio(0);
                     faseSapo=FaseSapo.Apunte;
                 }
@@ -153,6 +154,7 @@ public sealed partial class Tejo {
                     break;
                 }
                 power=Mathf.Clamp01((p.y-press.y)/recorrido);
+                if(MostrarFlechas)cicloRumbo=Mathf.Repeat(cicloRumbo+dt*CarrilSapo.Ritmo(power),1);
                 lateral=Mathf.Clamp(press.x-p.x,-170,170);
                 if(!up)desvio=punteria.Desvio((float)(Time.unscaledTimeAsDouble-inicioApunte));
                 if(up){
@@ -231,6 +233,10 @@ public sealed partial class Tejo {
         p+(salidaVisual-Argolla.Inicio)*(1-Mathf.SmoothStep(0,1,t/.245f));
 
     void VistaSapo(bool conservarZoom=false){
+        if(rumboVisible!=MostrarFlechas){
+            rumboVisible=MostrarFlechas;
+            CarrilSapo.OcultarMarcas(carril,rumboVisible);
+        }
         var cam=court.cam;
         float edad=argolla?.edad??0;
         float original=zoom;
@@ -263,7 +269,7 @@ public sealed partial class Tejo {
             if(!mostrar)continue;
             obj.localPosition=vieja.posicion;
             obj.localScale=Vector3.one*(1-vieja.entrada*.62f);
-            obj.localRotation=Quaternion.Euler(0,vieja.edad*790,0);
+            obj.localRotation=vieja.Inclinacion*Quaternion.Euler(0,vieja.edad*790,0);
         }
         float entrada=argolla?.entrada??0;
         Vector3 pos=argolla==null?salidaVisual:PosicionVuelo(argolla.posicion,edad);
@@ -275,12 +281,45 @@ public sealed partial class Tejo {
         fichaSapo.localScale=Vector3.one*escala*(1-entrada*.62f);
         float giro=argolla==null?Time.time*60:edad*790;
         float balanceo=argolla==null?-lateral*.12f:Mathf.Sin(edad*31)*Mathf.Clamp01((pos.y-Argolla.Tabla)*4)*13;
-        fichaSapo.localRotation=Quaternion.Euler(-27*enMano,0,balanceo)*Quaternion.Euler(0,giro,0);
+        fichaSapo.localRotation=(argolla?.Inclinacion??Quaternion.identity)*Quaternion.Euler(-27*enMano,0,balanceo)*Quaternion.Euler(0,giro,0);
         bool sombra=entrada==0 && pos.y>=Argolla.Tabla && Mathf.Abs(pos.x)<.65f && pos.z>-.56f && pos.z<.46f;
         sombraSapo.gameObject.SetActive(!puntosAbiertos && sombra && faseSapo!=FaseSapo.Final);
         if(sombra)sombraSapo.localPosition=new Vector3(pos.x,Argolla.Tabla+.003f,pos.z);
     }
 
+    bool rumboVisible;
+    float cicloRumbo;
+    bool MostrarFlechas=>faseSapo==FaseSapo.Apunte && !guiaSapo && power>=.12f;
+    void MarcaRumbo(Vector2 centro,float giro,float ancho,float grosor,Color color){
+        var m=GUI.matrix;
+        GirarUI(m,centro,giro,new Vector2(32,12));
+        Fill(new Rect(32-ancho*.5f,12-grosor*.5f,ancho,grosor),color,grosor*.5f);
+        GUI.matrix=m;
+    }
+    void MostrarRumbo(){
+        // Anclar la marca a la raya real, incluso en pantallas cortas.
+        var raya=PantallaMesa(new Vector3(0,.032f,Argolla.Linea));
+        float pendiente=CarrilSapo.Pendiente(lateral,power,desvio);
+        float giro=Mathf.Atan(pendiente)*Mathf.Rad2Deg;
+        float escala=Mathf.Clamp(H/850f,.74f,1);
+        raya.x+=pendiente*74*escala;
+        MarcaRumbo(raya,giro,30*escala,13*escala,ink);
+        MarcaRumbo(raya,giro,24*escala,7*escala,gold);
+        for(int i=0;i<3;i++){
+            float luz=.5f+.5f*Mathf.Cos(2*Mathf.PI*(cicloRumbo-i*.24f));
+            float y=(37+i*25)*escala;
+            var centro=raya+new Vector2(pendiente*y,-y);
+            float largo=(30-3*i)*escala;
+            var color=Color.Lerp(paper,gold,i==2?1:.65f*luz);
+            color.a=.55f+.12f*i+.21f*luz;
+            for(int capa=0;capa<2;capa++)for(int lado=-1;lado<=1;lado+=2){
+                float angulo=giro+lado*(23+3*i);
+                var tramo=Quaternion.Euler(0,0,angulo)*Vector3.right;
+                MarcaRumbo(centro+(Vector2)tramo*(lado*largo*.5f),angulo,
+                    largo+(capa==0?12:7)*escala,(capa==0?12:7)*escala,capa==0?ink:color);
+            }
+        }
+    }
     int NumeroSapo=>tanda.Cantidad+(argolla==null?1:0);
     void ContadorSapo(){
         int n=NumeroSapo;
@@ -330,6 +369,7 @@ public sealed partial class Tejo {
         float alto=Mathf.Max(149,H*.193f);
         if(faseSapo==FaseSapo.Apunte){
             Medidor(Mathf.Clamp(H*.46f-181,138,alto),power<.29f || power>.97f);
+            if(MostrarFlechas)MostrarRumbo();
             if(guiaSapo && power>=.12f){
                 var mira=Argolla.ApuntarJugador(lateral,power,desvio,true,tipoMesa);
                 for(int i=1;i<=8;i++){

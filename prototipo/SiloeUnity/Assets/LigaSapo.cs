@@ -9,9 +9,9 @@ public sealed class LigaSapo {
     static readonly MesaSapo[] mesas={MesaSapo.Siloe,MesaSapo.Alameda,MesaSapo.Doble};
     // Calibración por mueble y rival medida con tandas de seis, de menor a mayor puntería.
     static readonly float[] errores={
-        1.86f,1.74f,1.65f,1.54f,1.47f,
-        1.06f,.99f,.91f,.87f,.78f,
-        .78f,.72f,.69f,.64f,.56f
+        2.42f,2.18f,2.06f,1.70f,1.62f,
+        1.10f,1.02f,.94f,.90f,.81f,
+        .80f,.74f,.71f,.66f,.58f
     };
     public static float Dispersion(int dificultad)=>errores[dificultad];
     static readonly int[] mirador={5,8,10,1,0,7};
