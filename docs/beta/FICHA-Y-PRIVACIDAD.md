@@ -1,14 +1,12 @@
-# De Patio en Patio · borradores para revisar
+# De Patio en Patio · ficha, prueba y privacidad
 
 ## Ficha de Google Play
 
-**Nombre actual en la consola** · De Patio en Patio
+**Nombre guardado en Google Play** · De Patio en Patio: Tejo y Sapo
 
-**Título propuesto para la tienda** · De Patio en Patio: Tejo y Sapo
+**Nombre en el teléfono** · De Patio en Patio
 
-Ocupa 30 caracteres. Conserva la marca y permite reconocer dos juegos tradicionales desde el título. La variante **Tejo y Sapo: De Patio en Patio** también ocupa 30 y da prioridad a quienes buscan un juego concreto si se corta el título en pantalla. Ninguna variante se ha aplicado. Mantener el nombre corto en el teléfono.
-
-Comparar ambas variantes con jugadores distintos antes de elegir. Mostrar el título junto al mismo icono durante cinco segundos. Preguntar qué esperan jugar, si creen que hay más juegos y qué nombre recuerdan después. Comprobar si la descripción y las primeras capturas dejan clara la variedad. La prueba mide comprensión y recuerdo, sin presuponer volumen de búsquedas ni posición en la tienda. [Límites de la ficha](https://support.google.com/googleplay/android-developer/answer/9859152?hl=es-419) · [Política de metadatos](https://support.google.com/googleplay/android-developer/answer/9898842?hl=es-419)
+El título de la tienda ocupa 30 caracteres. La galería abre con los dos juegos que aparecen en él. Durante la prueba, mostrar el título y el icono durante cinco segundos y preguntar qué esperan jugar. Después de ver las capturas, comprobar si identifican los otros juegos y recuerdan la marca. [Límites de la ficha](https://support.google.com/googleplay/android-developer/answer/9859152?hl=es-419) · [Política de metadatos](https://support.google.com/googleplay/android-developer/answer/9898842?hl=es-419)
 
 **Desarrollador público** · Bandsoft Group
 
@@ -32,7 +30,7 @@ Practica el lanzamiento, juega contra los rivales del barrio y participa en las 
 
 Gana recuerdos en el camino y ponlos en Mi Patio. Juega sin conexión y conserva el progreso en tu dispositivo.
 
-**Selección de imágenes para la candidata** · Abrir con la cancha durante un tiro. Después incluir el mapa, el sapo con argollas, una mano de dominó, el billar en horizontal, una partida de parqués, la finca y Mi Patio con un premio conseguido. Capturar el juego real con el idioma, identificador y versión finales. [Referencia de la beta USB](../../prototipo/SiloeUnity/capturas/club/Sabana-Android.png).
+**[Ocho capturas de teléfono](PRUEBA-CERRADA.md#galería-de-google-play)** · PNG de 1080 × 1920 de la beta USB, sin retoque. Comparar con la entrega de Play antes de la publicación pública.
 
 ## Notas de la versión 1.0 para testers
 
@@ -65,5 +63,5 @@ Para actualizar, editar el JSON, ejecutar `./docs/beta/ExportarPrivacidad.ps1`, 
 ## Revisión previa a la publicación
 
 - Comprobar en el AAB final los permisos, las dependencias de Unity, la configuración de copias de Android y el funcionamiento sin conexión. Verificar que la descripción coincide con la compilación distribuida.
-- Revisar los flujos de Google Play, la lista de participantes y el canal de soporte por separado. Completar la [declaración de seguridad de datos](https://support.google.com/googleplay/android-developer/answer/10787469?hl=es) a partir de los flujos reales y la audiencia elegida.
+- Revisar los flujos de Google Play, la lista de participantes y el canal de soporte por separado. Actualizar la [declaración de seguridad de datos](https://support.google.com/googleplay/android-developer/answer/10787469?hl=es) si cambian los flujos reales o la audiencia. Para la versión 1.0 (3) se guardó que el juego no recopila ni comparte datos.
 - Mantener direcciones y comentarios privados fuera del repositorio. Revisar la política si se incorporan servicios, anuncios o estadísticas en otra versión.

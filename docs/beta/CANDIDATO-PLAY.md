@@ -44,3 +44,12 @@ Para una compilación posterior, elegir un código nuevo. Este ejemplo reserva e
 ```
 
 Los archivos de compilación de `Build` quedan fuera del control de versiones. Un archivo con sufijo `sin-firma`, `revision` o `Ensayo-local` no se utiliza para distribuir.
+
+## Símbolos para diagnóstico
+
+El código 3 se compiló sin minificación en Gradle. No se generó un mapa de R8 o ProGuard. Los [símbolos nativos de Unity](https://docs.unity3d.com/6000.3/Documentation/Manual/android-symbols.html) permiten identificar las funciones de una traza de fallo en [Google Play](https://support.google.com/googleplay/android-developer/answer/9848633?hl=es-419).
+
+Ejecutar `./docs/beta/SimbolosPlay.ps1 -Codigo 3` antes de recompilar Unity. El script coteja el identificador de compilación ELF de libmain, libunity y libil2cpp con cada biblioteca del AAB firmado. Se detiene si los símbolos no coinciden. Empaqueta solo las tres tablas públicas para arm64-v8a, sin archivos .dbg.so. Conservar el ZIP fuera de Git junto al AAB de la misma versión.
+
+- Archivo local `prototipo/SiloeUnity/Build/Play/DePatioEnPatio-3-simbolos.zip`.
+- SHA-256 `4F969D46EBEDAA462DEC2D1E9E1414D5193FA1E69D35492912BD9C35C39F9CD6`.
