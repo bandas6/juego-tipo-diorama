@@ -2,7 +2,13 @@
 
 ## Ficha de Google Play
 
-**Nombre** · De Patio en Patio
+**Nombre actual en la consola** · De Patio en Patio
+
+**Título propuesto para la tienda** · De Patio en Patio: Tejo y Sapo
+
+Ocupa 30 caracteres. Conserva la marca y permite reconocer dos juegos tradicionales desde el título. La variante **Tejo y Sapo: De Patio en Patio** también ocupa 30 y da prioridad a quienes buscan un juego concreto si se corta el título en pantalla. Ninguna variante se ha aplicado. Mantener el nombre corto en el teléfono.
+
+Comparar ambas variantes con jugadores distintos antes de elegir. Mostrar el título junto al mismo icono durante cinco segundos. Preguntar qué esperan jugar, si creen que hay más juegos y qué nombre recuerdan después. Comprobar si la descripción y las primeras capturas dejan clara la variedad. La prueba mide comprensión y recuerdo, sin presuponer volumen de búsquedas ni posición en la tienda. [Límites de la ficha](https://support.google.com/googleplay/android-developer/answer/9859152?hl=es-419) · [Política de metadatos](https://support.google.com/googleplay/android-developer/answer/9898842?hl=es-419)
 
 **Desarrollador público** · Bandsoft Group
 
@@ -14,7 +20,7 @@
 
 **Descripción breve**
 
-Recorre Colombia, juega tejo, sapo y otros cinco juegos y decora tu patio.
+Juega tejo, sapo, dominó, billar, parqués, canicas y cucunubá sin conexión.
 
 **Descripción completa**
 
@@ -32,12 +38,6 @@ Gana recuerdos en el camino y ponlos en Mi Patio. Juega sin conexión y conserva
 
 Prueba siete juegos en tu recorrido por Colombia. Al arrancar, el sapo te acompaña mientras carga el mapa. Puedes consultar las reglas con el signo de interrogación en Juegos. Prueba también cerrar y volver a abrir el juego. Si algo falla, cuéntanos en qué pantalla ocurrió y qué modelo de teléfono usaste.
 
-## Invitación a la prueba interna
-
-Estamos probando De Patio en Patio en Android antes de abrir la prueba cerrada. Entra desde [enlace de participación] con la cuenta invitada. Descarga la versión de Google Play, abre Juegos y comprueba si encuentras Privacidad. Elige un minijuego y juega una ronda. Cierra el juego y vuelve a entrar para revisar qué se conserva.
-
-Envíanos tus comentarios a admin@bandsoft.dev. Si algo falla, incluye el modelo, la versión de Android y los pasos para reproducirlo. No envíes credenciales ni pantallas con datos personales.
-
 ## Invitación a la prueba cerrada
 
 Te invito a probar De Patio en Patio en Android. Son siete juegos de barrio en una ruta por Colombia. Si quieres participar, abre [enlace de participación] con la cuenta invitada, acepta la prueba y descarga el juego desde Google Play. Por favor, mantén la inscripción al menos 14 días y vuelve a jugar en distintos momentos.
@@ -46,11 +46,11 @@ La primera vez elige un juego sin pedir pistas. Después cuéntanos qué te cost
 
 ## Política de privacidad de De Patio en Patio
 
-[Aviso HTML autónomo para el sitio de Bandsoft Group](privacidad.html) · [Fuente incluida en el juego](../../prototipo/SiloeUnity/Assets/Resources/Privacidad.json)
+[Política pública de Bandsoft Group](https://bandsoft.dev/de-patio-en-patio/privacidad) · [HTML generado](privacidad.html) · [Fuente incluida en el juego](../../prototipo/SiloeUnity/Assets/Resources/Privacidad.json)
 
 En **Juegos → Privacidad** y **Rocola → Ajustes → Privacidad** se puede consultar el texto completo sin red. Está vigente desde el 18 de diciembre de 2026. El soporte autorizado de Bandsoft Group y su proveedor de correo pueden acceder a las consultas. Se eliminan los mensajes y adjuntos dentro de los 90 días siguientes a la resolución, salvo obligación legal. Aplicar este plazo en el buzón y en cualquier sistema que conserve copias de los mensajes.
 
-Para actualizar, editar el JSON, ejecutar `./docs/beta/ExportarPrivacidad.ps1`, comprobar con `./docs/beta/ExportarPrivacidad.ps1 -Comprobar` y generar otra versión del juego. Publicar el HTML en una dirección estable, de libre acceso y sin edición para el visitante. Comprobar el enlace en una sesión sin autenticar antes de registrarlo en la ficha. [Política de Datos de Usuario de Google Play](https://support.google.com/googleplay/android-developer/answer/10144311?hl=es-419).
+Para actualizar, editar el JSON, ejecutar `./docs/beta/ExportarPrivacidad.ps1`, comprobar con `./docs/beta/ExportarPrivacidad.ps1 -Comprobar` y generar otra versión del juego. El servicio `depatio-privacidad` de Cloudflare publica ese mismo HTML en una ruta de bandsoft.dev. La URL está guardada en el borrador de Play Console. Para actualizar la web con autorización, ejecutar `wrangler deploy --config docs/beta/sitio/wrangler.toml` desde la raíz y comprobar la respuesta anónima con `./docs/beta/sitio/ComprobarSitio.ps1`. [Política de Datos de Usuario de Google Play](https://support.google.com/googleplay/android-developer/answer/10144311?hl=es-419).
 
 ### Flujos observados en la versión 1.0
 

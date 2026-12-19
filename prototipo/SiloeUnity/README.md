@@ -2,7 +2,7 @@
 
 La prueba de Unity 6000.3.28f1 reúne siete juegos de **De Patio en Patio**. Se puede jugar tejo, sapo, dominó, billar, parqués, canicas y cucunubá. Incluye tres barrios de Cali, una gira por Salento, Altagracia, Caldas, Medellín, Cucunubá, Bogotá y Cartagena, dieciséis personajes seleccionables, cuatro personajes locales y un patio que se puede ampliar.
 
-**Privacidad** · El aviso de Bandsoft Group está en **Juegos → Privacidad** y **Rocola → Ajustes → Privacidad**. Se puede leer sin conexión. [Pantallas de prueba en Unity](capturas/club/Privacidad-Unity.png) · [Texto para la web](../../docs/beta/privacidad.html) · [Preparación de la prueba interna](../../docs/beta/PRUEBA-INTERNA.md).
+**Privacidad** · El aviso de Bandsoft Group está en **Juegos → Privacidad** y **Rocola → Ajustes → Privacidad**. Se puede leer sin conexión. [Pantallas de prueba en Unity](capturas/club/Privacidad-Unity.png) · [Política pública](https://bandsoft.dev/de-patio-en-patio/privacidad) · [Borrador de prueba cerrada](../../docs/beta/PRUEBA-CERRADA.md).
 
 **Bienvenida** · Android presenta la tienda y el sapo mientras carga la ciudad. Cuando aparece el mapa, basta un toque para saltar el último segundo de bienvenida. [Arranque en frío en Android](capturas/club/Arranque-Android.png). El sapo de latón también identifica las guías de los siete juegos. Cámara fija desactiva el salto de la mascota. [Identidad elegida y pruebas](../../docs/beta/identidad-patio/README.md).
 

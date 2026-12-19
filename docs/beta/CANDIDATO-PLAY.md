@@ -1,6 +1,6 @@
 # De Patio en Patio · Candidato de Google Play
 
-**Bandsoft Group** · [admin@bandsoft.dev](mailto:admin@bandsoft.dev) · [Primera prueba interna](PRUEBA-INTERNA.md) · [Ficha e invitaciones](FICHA-Y-PRIVACIDAD.md) · [Política de privacidad](privacidad.html)
+**Bandsoft Group** · [admin@bandsoft.dev](mailto:admin@bandsoft.dev) · [Primera prueba cerrada](PRUEBA-CERRADA.md) · [Ficha e invitaciones](FICHA-Y-PRIVACIDAD.md) · [Política de privacidad](https://bandsoft.dev/de-patio-en-patio/privacidad)
 
 ## Paquete de carga
 
@@ -12,7 +12,7 @@
 | SHA-256 del archivo firmado | `E37E9EBA8EC2530D5635F3E2517B6022FB9BD3ABC7DFFE5384C937BB59E1CBF6` |
 | Tamaño | 58 431 575 bytes |
 | SHA-256 del certificado de carga | `6B5C0AA594FF6C9D254264866DFA5B857AB8A1D3B67DC83A60381E9490A3CF0F` |
-| Estado | Firmado y verificado localmente. Sin subir ni distribuir. La creación en Play Console queda en manos del titular. |
+| Estado | Firmado y verificado. Google Play procesó el AAB y guardó la versión con sus notas en Prueba cerrada – Alpha. Pendiente de enviar a revisión. Sin distribuir. |
 
 El código 1 era un ensayo local sin firma. El código 2 era una versión de trabajo anterior a la confirmación del nombre público. Usar únicamente el archivo de carga del código 3. La beta USB de `co.juegosdecasa.siloe.prueba` constituye una instalación independiente.
 
