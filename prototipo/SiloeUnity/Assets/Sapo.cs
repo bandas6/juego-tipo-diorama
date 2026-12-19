@@ -154,7 +154,7 @@ public sealed partial class Tejo {
                     break;
                 }
                 power=Mathf.Clamp01((p.y-press.y)/recorrido);
-                if(MostrarFlechas)cicloRumbo=Mathf.Repeat(cicloRumbo+dt*CarrilSapo.Ritmo(power),1);
+                if(MostrarFlechas)AnimarRumbo(dt);
                 lateral=Mathf.Clamp(press.x-p.x,-170,170);
                 if(!up)desvio=punteria.Desvio((float)(Time.unscaledTimeAsDouble-inicioApunte));
                 if(up){
@@ -288,14 +288,7 @@ public sealed partial class Tejo {
     }
 
     bool rumboVisible;
-    float cicloRumbo;
     bool MostrarFlechas=>faseSapo==FaseSapo.Apunte && !guiaSapo && power>=.12f;
-    void MarcaRumbo(Vector2 centro,float giro,float ancho,float grosor,Color color){
-        var m=GUI.matrix;
-        GirarUI(m,centro,giro,new Vector2(32,12));
-        Fill(new Rect(32-ancho*.5f,12-grosor*.5f,ancho,grosor),color,grosor*.5f);
-        GUI.matrix=m;
-    }
     void MostrarRumbo(){
         // Anclar la marca a la raya real, incluso en pantallas cortas.
         var raya=PantallaMesa(new Vector3(0,.032f,Argolla.Linea));
@@ -305,20 +298,7 @@ public sealed partial class Tejo {
         raya.x+=pendiente*74*escala;
         MarcaRumbo(raya,giro,30*escala,13*escala,ink);
         MarcaRumbo(raya,giro,24*escala,7*escala,gold);
-        for(int i=0;i<3;i++){
-            float luz=.5f+.5f*Mathf.Cos(2*Mathf.PI*(cicloRumbo-i*.24f));
-            float y=(37+i*25)*escala;
-            var centro=raya+new Vector2(pendiente*y,-y);
-            float largo=(30-3*i)*escala;
-            var color=Color.Lerp(paper,gold,i==2?1:.65f*luz);
-            color.a=.55f+.12f*i+.21f*luz;
-            for(int capa=0;capa<2;capa++)for(int lado=-1;lado<=1;lado+=2){
-                float angulo=giro+lado*(23+3*i);
-                var tramo=Quaternion.Euler(0,0,angulo)*Vector3.right;
-                MarcaRumbo(centro+(Vector2)tramo*(lado*largo*.5f),angulo,
-                    largo+(capa==0?12:7)*escala,(capa==0?12:7)*escala,capa==0?ink:color);
-            }
-        }
+        FlechasRumbo(raya,pendiente,37*escala,escala);
     }
     int NumeroSapo=>tanda.Cantidad+(argolla==null?1:0);
     void ContadorSapo(){

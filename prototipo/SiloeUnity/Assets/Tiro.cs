@@ -25,6 +25,10 @@ public sealed class Tiro {
             return new Vuelo{inicio=desde,velocidad=delta/t+Vector3.up*(Gravedad*t*.5f),duracion=t};
         }
     }
+    public static float Pendiente(Vector3 salida,Vector2 blanco){
+        var v=Vuelo.Crear(salida,blanco).velocidad;
+        return v.x/v.z;
+    }
     public static Vector2 Apuntar(float lateral,float fuerza){
         // La pendiente suave cerca del centro conserva el control fino al soltar.
         float x=Mathf.Max(0,Mathf.Abs(lateral)-2f)/150f;

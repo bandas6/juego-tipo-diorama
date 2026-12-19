@@ -51,7 +51,7 @@ public static class PruebasSapo {
             CarrilSapo.OcultarMarcas(m,false);
             Comprobar(m.GetIndexCount(0)==60,"restaurar el tapete");
         }finally{UnityEngine.Object.DestroyImmediate(m);}
-        Comprobar(CarrilSapo.Ritmo(.12f)<CarrilSapo.Ritmo(1),"ritmo según fuerza");
+        Comprobar(Tejo.RitmoRumbo(.12f)<Tejo.RitmoRumbo(1),"ritmo según fuerza");
         foreach(float fuerza in new[]{.12f,.65f,.94f,1f})
         foreach(float lado in new[]{-170f,0,170})
         foreach(float pulso in new[]{-44f,0,44}){

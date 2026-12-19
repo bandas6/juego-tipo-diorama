@@ -296,6 +296,7 @@ public sealed partial class Tejo : MonoBehaviour {
                 if(down && p.y>.36f*H && p.y<H-.125f*H){
                     recorrido=Mathf.Min(.24f*H,H-press.y-28);
                     inicioApunte=Time.unscaledTimeAsDouble;
+                    cicloRumbo=0;
                     desvio=punteria.Desvio(0);
                     mode=Mode.Aim;
                 }
@@ -311,6 +312,7 @@ public sealed partial class Tejo : MonoBehaviour {
                 // Al soltar se conserva la última posición visible de la aguja.
                 if(!up)desvio=punteria.Desvio((float)(Time.unscaledTimeAsDouble-inicioApunte));
                 target=Tiro.Apuntar(lateral+desvio,power);
+                if(!assist && power>=.12f)AnimarRumbo(Time.deltaTime);
                 zoom=Mathf.MoveTowards(zoom,Mathf.SmoothStep(0,1,Mathf.Clamp01(power*2.8f)),Time.deltaTime*4);
                 PositionDisc();
                 if(up){

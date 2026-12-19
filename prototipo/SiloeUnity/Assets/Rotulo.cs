@@ -95,7 +95,40 @@ public sealed partial class Tejo {
     void Dot(Vector2 center,float r,Color c){
         Fill(new Rect(center.x-r,center.y-r,r*2,r*2),c,r);
     }
+    float cicloRumbo;
+    public static float RitmoRumbo(float fuerza)=>Mathf.Lerp(.8f,1.85f,fuerza);
+    void AnimarRumbo(float dt)=>cicloRumbo=Mathf.Repeat(cicloRumbo+dt*RitmoRumbo(power),1);
+    void MarcaRumbo(Vector2 centro,float giro,float ancho,float grosor,Color color){
+        var m=GUI.matrix;
+        GirarUI(m,centro,giro,new Vector2(32,12));
+        Fill(new Rect(32-ancho*.5f,12-grosor*.5f,ancho,grosor),color,grosor*.5f);
+        GUI.matrix=m;
+    }
+    void FlechasRumbo(Vector2 origen,float pendiente,float distancia,float escala){
+        float giro=Mathf.Atan(pendiente)*Mathf.Rad2Deg;
+        for(int i=0;i<3;i++){
+            float luz=.5f+.5f*Mathf.Cos(2*Mathf.PI*(cicloRumbo-i*.24f));
+            float y=distancia+i*25*escala;
+            var centro=origen+new Vector2(pendiente*y,-y);
+            float largo=(30-3*i)*escala;
+            var color=Color.Lerp(paper,gold,i==2?1:.65f*luz);
+            color.a=.55f+.12f*i+.21f*luz;
+            for(int capa=0;capa<2;capa++)for(int lado=-1;lado<=1;lado+=2){
+                float angulo=giro+lado*(23+3*i);
+                var tramo=Quaternion.Euler(0,0,angulo)*Vector3.right;
+                MarcaRumbo(centro+(Vector2)tramo*(lado*largo*.5f),angulo,
+                    largo+(capa==0?12:7)*escala,(capa==0?12:7)*escala,capa==0?ink:color);
+            }
+        }
+    }
     void Guide(){
+        if(!assist && power>=.12f){
+            // El tejo se desplaza con la mano. Dejar un margen sobre el disco
+            // y comprimir las tres flechas en pantallas cortas.
+            var disco=Project(start);
+            float escala=Mathf.Clamp(H/1380f,.46f,.66f);
+            FlechasRumbo(disco,Tiro.Pendiente(SalidaFisica,target),35+17*escala,escala);
+        }
         if(assist && power>=.12f){
             // La línea muestra la dirección que prepara el dedo. La aguja indica la corrección.
             var vuelo=Tiro.Vuelo.Crear(SalidaFisica,Tiro.Apuntar(lateral,power));

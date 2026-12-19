@@ -21,6 +21,17 @@ public static class PruebasTiro {
         return t;
     }
     public static void Verificar(){
+        foreach(float lado in new[]{-238f,0,238})
+        foreach(float pulso in new[]{-44f,0,44})
+        foreach(float fuerza in new[]{.12f,.4f,.68f,1f})
+        foreach(var salida in new[]{new Vector3(0,.58f,-3.1f),new Vector3(-lado*.001f,.72f,-3.5f)}){
+            var meta=Tiro.Apuntar(lado+pulso,fuerza);
+            var avance=Tiro.Vuelo.Crear(salida,meta).En(.1f)-salida;
+            float pendiente=Tiro.Pendiente(salida,meta);
+            Exigir(avance.z>0 && Mathf.Abs(pendiente*avance.z-avance.x)<.0001f,"rumbo del tejo");
+            if(lado==0 && pulso!=0)Exigir(pendiente*pulso>0,"sentido del pulso");
+        }
+        Debug.Log("Tejo · 72 rumbos sin guía verificados");
         Exigir(Tiro.Apuntar(0,.68f)==Vector2.zero,"centro");
         Exigir(Tiro.Apuntar(-34,.7f).x<0 && Tiro.Apuntar(34,.7f).x>0,"dirección");
         var centro=Lanzar(Vector2.zero,vacio);

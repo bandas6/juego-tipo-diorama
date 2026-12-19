@@ -8,7 +8,6 @@ public static class CarrilSapo {
         var tiro=Argolla.Apuntar(lateral,fuerza,pulso);
         return tiro.x/(tiro.y-Argolla.Inicio.z);
     }
-    public static float Ritmo(float fuerza)=>Mathf.Lerp(.8f,1.85f,fuerza);
     // Las seis franjas finales forman las tres marcas de reposo del tapete.
     public static void OcultarMarcas(Mesh m,bool ocultar){
         var tramo=m.GetSubMesh(0);
