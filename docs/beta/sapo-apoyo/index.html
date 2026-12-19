@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es-CO"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sapo · Apoyo y dirección</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1c0e25;color:#fff2d4;font:16px/1.43 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:26px 20px 40px}
+header{margin-bottom:22px}h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3.55rem);line-height:1.12;color:#ffcf24;letter-spacing:-.045em;margin:8px 0}h2{font-size:1.52rem;margin-bottom:8px}
+small,output{color:#6df1d9;font-weight:750;letter-spacing:.04em}section{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+article{padding:21px;border-radius:23px;background:#341e40;box-shadow:0 7px #110a18}
+.board{margin:16px 0;position:relative;overflow:hidden;background:#067366;border-radius:16px}
+svg{width:100%;display:block;touch-action:pan-y}button{cursor:pointer;border:0;background:#523658;color:#fff;font:inherit;font-size:.9rem;border-radius:12px;padding:10px;margin:4px 0;font-weight:bold}
+button.chosen{background:#ffce2d;color:#21132b}input[type=range]{width:100%;accent-color:#ffd027;margin:12px 0;cursor:pointer}label{display:flex;justify-content:space-between;gap:6px}
+table{border-spacing:0;width:100%;margin-top:8px}th,td{text-align:left;border-bottom:1px solid #63416d;padding:12px 2px}td{color:#ffdf75}
+.direction{max-width:332px;margin:12px auto;touch-action:none;cursor:crosshair}#vista{touch-action:none}
+.note{font-size:.92rem;color:#e8d9ec;margin-top:14px}
+kbd{font:inherit;font-weight:700;color:#ffcf28}
+@media(max-width:760px){section{grid-template-columns:1fr}main{padding:20px 12px}article{padding:15px}}
+</style>
+<main>
+<header><small>DE PATIO EN PATIO　/　LABORATORIO DE SAPO</small>
+<h1>¿Entra o se queda al borde?</h1>
+<p>Maqueta interactiva para evaluar dos cambios. La versión de Android sigue igual.</p></header>
+<section>
+<article>
+<h2>01　Apoyo en la tabla</h2>
+<p>Mové la argolla desde el centro hacia el borde. El porcentaje mide cuánto metal queda sobre el vacío.</p>
+<div class="board">
+<svg viewBox="0 0 400 284" aria-label="Vista superior de una argolla y un hueco de la tabla">
+<defs>
+<linearGradient id="oro" x2="1" y2="1"><stop stop-color="#fff5b5"/><stop offset=".28" stop-color="#ffd32d"/><stop offset=".72" stop-color="#ff9c12"/><stop offset="1" stop-color="#ffdb28"/></linearGradient>
+<pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.2" fill="#15534b"/></pattern>
+</defs>
+<rect width="400" height="284" fill="url(#dots)"/>
+<circle cx="148" cy="128" r="109" fill="#e3a931" stroke="#452033" stroke-width="5"/>
+<circle cx="148" cy="128" r="101.2" fill="#180e23"/>
+<path d="M135 128H161M148 115V141" stroke="#9e85a7" stroke-width="2"/>
+<g id="ring"><circle r="42.35" fill="none" stroke="#78301d" stroke-width="27" cy="2"/><circle r="42.35" fill="none" stroke="url(#oro)" stroke-width="25.3"/>
+<circle r="5.3" fill="#fff6db" stroke="#33132d" stroke-width="2"/><path d="M0 10V77" stroke="white" stroke-dasharray="4 4" stroke-width="2"/></g>
+<text id="pct" x="360" y="52" text-anchor="end" fill="#fffcec" font-weight="900" font-size="27"></text>
+<text x="200" y="266" fill="#fff2cb" font-size="14" text-anchor="middle">El punto blanco marca el centro de la argolla.</text>
+</svg></div>
+<label for="offset">Posición de la argolla <output id="metal"></output></label>
+<input id="offset" type="range" min="0" max="145" step=".01" value="42.39">
+<div id="cases"><button data-d="42.39">Caso real</button> <button data-d="77.2">Apoyo mínimo</button> <button data-d="83.28">Mitad</button> <button data-d="116">Roce</button></div>
+<table><tr><th>Juego actual</th><td id="actual"></td></tr><tr><th>Propuesta</th><td id="nueva"></td></tr></table>
+<p class="note">Para una pieza sola y casi quieta. Si apenas conserva apoyo, el último impulso decide. Una argolla rápida puede cruzar el borde y rebotar.</p>
+</article>
+<article>
+<h2>02　Rumbo sin guía</h2>
+<p>Arrastrá hacia abajo y a un lado. El abanico gira en sentido contrario al dedo. Su largo es fijo.</p>
+<div class="board direction" id="touch">
+<svg id="vista" viewBox="0 276 432 575" aria-label="Propuesta de cono de dirección sobre el carril de Siloé">
+<defs><linearGradient id="fan" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#fff3aa" stop-opacity=".85"/><stop offset="1" stop-color="#ffce13" stop-opacity=".15"/></linearGradient></defs>
+<image href="sapo.jpg" width="432" height="960"/>
+<g id="cone" transform="translate(216,759)">
+<path d="M-9 -35 L-38 -161 Q0 -171 38 -161 L9 -35 Q0 -39 -9 -35" fill="url(#fan)"/>
+<path d="M-9 -35L-38 -161 M9 -35L38 -161 M-38 -161Q0 -171 38 -161" stroke="#282031" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M-9 -35L-38 -161 M9 -35L38 -161 M-38 -161Q0 -171 38 -161" stroke="#ffde48" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M-13 -104L0 -118L13 -104" fill="none" stroke="#29182b" stroke-width="9" stroke-linejoin="round"/>
+<path d="M-13 -104L0 -118L13 -104" fill="none" stroke="#fffae3" stroke-width="5" stroke-linejoin="round"/>
+</g></svg></div>
+<label for="dir">Rumbo <output id="sentido"></output></label>
+<input type="range" id="dir" min="-100" max="100" value="52">
+<button id="center">Centrar</button> <button id="toggle" aria-pressed="true" class="chosen">Con cono</button>
+<p class="note">Recorte de una partida real. El cono es la propuesta superpuesta. En el juego aparecería al tensar, incorporaría el pulso y desaparecería al soltar. Las flechas fijas del paño se atenuarían mientras esté visible.</p>
+</article>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function lens(d,b){
+ const R=92;
+ if(d+b<=R)return Math.PI*b*b;
+ if(d>=R+b)return 0;
+ let x=(d*d+b*b-R*R)/(2*d);
+ return b*b*Math.acos(x/b)+R*R*Math.acos((d-x)/R)-d*Math.sqrt(Math.max(0,b*b-x*x));
+}
+function show(){
+ const d=+el('offset').value,f=(lens(d,50)-lens(d,27))/(Math.PI*(2500-729));
+ const pc=(f*100).toLocaleString('es-CO',{maximumFractionDigits:1})+' %';
+ el('pct').textContent=el('metal').textContent=pc;
+ el('ring').setAttribute('transform','translate('+(148+1.1*d)+',128)');
+ el('actual').textContent=d<=42?'Entra':'Se queda en la tabla';
+ el('nueva').textContent=d<=42?'Entra directamente':d*d+2500<8464?'Se inclina y cae':f>=.50?'Decide el impulso':'Conserva apoyo';
+ document.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('chosen',+b.dataset.d===d));
+}
+el('offset').oninput=show;
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{el('offset').value=b.dataset.d;show()});
+function aim(){
+ let x=+el('dir').value;
+ el('cone').setAttribute('transform','translate(216,759) rotate('+(x*.19)+')');
+ el('sentido').textContent=x<0?'Izquierda':x>0?'Derecha':'Centro';
+}
+el('dir').oninput=aim;el('center').onclick=()=>{el('dir').value=0;aim()};
+el('toggle').onclick=e=>{const on=e.currentTarget.classList.toggle('chosen');el('cone').style.display=on?'':'none';e.currentTarget.textContent=on?'Con cono':'Sin cono';e.currentTarget.setAttribute('aria-pressed',String(on))};
+let start;
+el('touch').onpointerdown=e=>{start=e.clientX;el('touch').setPointerCapture(e.pointerId)};
+el('touch').onpointermove=e=>{if(el('touch').hasPointerCapture(e.pointerId)){el('dir').value=300*(start-e.clientX)/el('touch').clientWidth;aim()}};
+show();aim()
+</script></html>
