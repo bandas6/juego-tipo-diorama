@@ -1,6 +1,6 @@
 # De Patio en Patio · Primera prueba cerrada
 
-Bandsoft Group creó la aplicación gratuita en español de Latinoamérica. El canal elegido es **Prueba cerrada – Alpha**. Play Console confirmó que guardó el AAB y las notas de la versión en borrador. No se ha enviado a revisión, invitado a participantes ni habilitado descargas. La prueba interna queda fuera del plan.
+Bandsoft Group creó la aplicación gratuita en español de Latinoamérica. El canal elegido es **Prueba cerrada – Alpha**. En la última consulta a Play Console el código 3 figuraba en revisión con una lista de correo ya seleccionada. Confirmar el estado actual y el acceso antes de compartir el enlace. La prueba interna queda fuera del plan.
 
 ## Material para Alpha
 
@@ -33,11 +33,11 @@ Las ocho imágenes guardadas en la ficha provienen de la beta USB en el 2201117T
 - Público objetivo de 13 a 15 años, de 16 a 17 y desde 18 años. El resumen de [IARC](https://web.iarcservices.com/terms) mostró 3+ en «Resto del mundo». Esta valoración clasifica el contenido y puede cambiar tras la revisión.
 - Categoría Casuales. Etiquetas Billar, Casuales, Deportes, Mesa y Minijuegos. Se aplica el estado de comerciante de Bandsoft Group.
 - Juego sin anuncios, cuentas ni acceso restringido. Declaraciones de gobierno, salud y servicios financieros completadas. En [Seguridad de los datos](https://support.google.com/googleplay/android-developer/answer/10787469?hl=es-419) se declaró que el juego no recopila datos ni los comparte con terceros. Revisar si cambia el manifiesto o se integran servicios.
-- Alpha se limita a Colombia. La vista previa del código 3 estimó una descarga de 55,6 MB. Mostró tres advertencias y ningún error. Faltan los participantes. Gradle tiene desactivada la ofuscación, por lo que no hay archivo de asignación de ProGuard. Para el tercer aviso se prepararon [símbolos nativos](CANDIDATO-PLAY.md#símbolos-para-diagnóstico).
+- Alpha se limita a Colombia. La vista previa inicial del código 3 estimó una descarga de 55,6 MB. Mostró tres advertencias y ningún error. La primera fue anterior a la selección de la lista de prueba. Gradle tiene desactivada la ofuscación, por lo que no hay archivo de asignación de ProGuard. Para el tercer aviso se prepararon [símbolos nativos](CANDIDATO-PLAY.md#símbolos-para-diagnóstico). Falta confirmar su carga.
 
 ## Antes de abrir Alpha
 
-1. Registrar una lista privada para este juego con una meta de 18 a 20 personas. Mantener los correos fuera del repositorio y usar las cuentas de Google Play de quienes aceptaron probarlo en Colombia.
+1. La campaña [Los primeros del patio](primeros-del-patio/README.md) busca reunir a 25 personas. Registrar en una lista privada específica para este juego las cuentas autorizadas para la prueba en Colombia. Mantener los correos fuera del repositorio.
 2. En **Probar y publicar → Pruebas → Prueba cerrada → Alpha**, revisar la versión y verificar la lista. El resumen también muestra Google Play Games en PC habilitado. La prueba se diseñó para Android móvil y falta verificar el alcance de esa opción antes de distribuir. Solicitar autorización antes de enviar a revisión, distribuir o compartir el enlace.
 3. Cuando se habilite la participación, comprobar las inscripciones reales. El borrador no inicia el plazo. Se necesitan al menos 12 participantes inscritos durante 14 días consecutivos. Seguir el [plan de la prueba cerrada](LANZAMIENTO.md).
 

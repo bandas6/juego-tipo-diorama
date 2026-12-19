@@ -17,7 +17,7 @@ El plantel incluye 16 personajes seleccionables y 4 locales. Hay nueve sellos en
 
 ## Estado del paquete
 
-[Candidato de Google Play](CANDIDATO-PLAY.md) · `com.bandsoft.depatioenpatio`, código 3, firmado y guardado como borrador en la prueba cerrada Alpha. La cuenta confirmada es **Bandsoft Group** y el correo de soporte es **admin@bandsoft.dev**.
+[Candidato de Google Play](CANDIDATO-PLAY.md) · `com.bandsoft.depatioenpatio`, código 3, firmado y en revisión en la última consulta de la prueba cerrada Alpha. La cuenta confirmada es **Bandsoft Group** y el correo de soporte es **admin@bandsoft.dev**.
 
 El APK local 726C7CBD de 58 498 201 bytes actualizó la beta del 2201117TL. [Ver el aviso de privacidad del teléfono](../../prototipo/SiloeUnity/capturas/club/Privacidad-Android.png). [Ver arranque en frío de la beta previa](../../prototipo/SiloeUnity/capturas/club/Arranque-Android.png). La beta USB usa `co.juegosdecasa.siloe.prueba`, código de versión 1, ARM64, OpenGL ES 3, Android mínimo 8.0 y [API objetivo 36](https://support.google.com/googleplay/android-developer/answer/11926878?hl=es). La compilación no declara permiso de Internet. El AAB candidato pasó bundletool, la configuración de alineación de 16 KB y la revisión de segmentos ELF de las seis bibliotecas ARM64. El APK pasó zipalign. Falta ejecutar en un [sistema con páginas de 16 KB](https://developer.android.com/guide/practices/page-sizes) y probar los APK entregados por Play. [Auditoría y capturas de la beta](AUDITORIA-UX.md).
 
@@ -46,7 +46,7 @@ El código de Unity cambia con cada compilación. **No subir Ensayo-local.aab ni
 
 Para una cuenta personal creada después del 13 de noviembre de 2023, Google exige **12 participantes como mínimo inscritos de forma continua durante los 14 días anteriores a la solicitud**. Las pruebas por USB y la pista interna quedan fuera de ese plazo. Una invitación enviada no equivale a una inscripción. [Requisitos y solicitud de acceso a producción](https://support.google.com/googleplay/android-developer/answer/14151465?hl=es-us).
 
-- **Antes del día 1** invitar a 18–20 personas, compartir el enlace de participación y comprobar en la consola que hay margen sobre el mínimo. Mantener la lista de correos fuera de Git. Pedir que permanezcan inscritos y jueguen en varias ocasiones. Usar varios tamaños de pantalla, equipos modestos y Android recientes.
+- **Antes del día 1** buscar 25 participantes con [Los primeros del patio](primeros-del-patio/README.md). Con autorización y acceso habilitado, compartir el enlace de participación y comprobar en la consola que hay margen sobre el mínimo. Mantener la lista de correos fuera de Git. Pedir que permanezcan inscritos y jueguen en varias ocasiones. Usar varios tamaños de pantalla, equipos modestos y Android recientes.
 - **Días 1 a 3** observar la primera partida sin explicar los controles. Registrar el primer toque, tiempo hasta jugar y dónde se pidió ayuda. Alternar el juego inicial. Preguntar qué esperaban encontrar en Mi Patio.
 - **Días 4 a 7** cubrir los siete juegos, rotación donde corresponda, pausa, recuperación de copas, colecciones, ruta de la finca, audio y lectura de noche. Medir calentamiento y estabilidad en sesiones de 20 minutos. [Protocolo de observación](PRUEBA-JUGADORES.md).
 - **Días 8 a 14** corregir fallos, repetir los casos afectados al actualizar y recoger motivos de regreso o abandono. Mantener la pista y comprobar la continuidad de los inscritos. Si faltan participantes elegibles, esperar hasta cumplir el mínimo efectivo.
