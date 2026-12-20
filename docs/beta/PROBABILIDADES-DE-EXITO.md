@@ -123,6 +123,37 @@ En orden de efecto por esfuerzo:
 | Empiezan solos pero no vuelven | Falta motivo de regreso | Recortar a dos juegos y trabajar el progreso |
 | No logran empezar solos | Falla la entrada | Arreglar el primer minuto antes de todo |
 
+## Segunda lectura (20 dic 2026, tras el análisis de Codex)
+
+Codex revisó este documento y las fichas de Google Play. Lo que cambia:
+
+- **Corrección de los anuncios.** La cuenta de arriba suponía 450 vistas por
+  cada 1.000 jugadores diarios, casi el triple del límite del plan (una
+  oportunidad voluntaria al día). Con 20 % de jugadores viendo un anuncio,
+  2 millones al mes solo por anuncios piden unos 25.000 jugadores diarios, no
+  10.000. Los anuncios, en este modelo, son un complemento menor.
+- **Las compras pesan más que los anuncios**, pero un paquete permanente se
+  compra una sola vez: sostener el ingreso exige colecciones nuevas cada mes.
+  Falta descontar la comisión de Google (15 % para cuentas pequeñas).
+- **Cifras públicas de Google Play:** Tejo y MiniTejo 100.000+, Rana y
+  Bolirana 10.000+, RABOTE 1.000+. RABOTE ya tiene salas en línea, torneos y
+  recorrido por barrios, y aun así va en 1.000+: el juego en línea por sí solo
+  no trae jugadores. Lo diferencial que queda es la variedad (billar, dominó,
+  parqués, canicas, cucunubá), el viaje por pueblos y Mi Patio.
+- **Recortar juegos:** la propuesta de arriba era condicional y no borraba
+  nada. Queda la versión de Codex: no quitar, sino ordenar la vitrina (tejo y
+  sapo al frente, cada juego con su video) y medir cuál atrae y cuál retiene.
+- **Mercado más ancho de lo dicho:** colombianos en el exterior y, con ajustes
+  de nombres y reglas, dominó, parqués y billar en otros países. Es una
+  hipótesis para después de validar Colombia.
+- **Patrocinio de establecimientos reales:** idea con potencial, pero solo
+  después de tener audiencia que mostrar y con permiso escrito de cada negocio.
+
+Ambos análisis coinciden en lo urgente: **congelar el contenido nuevo**,
+observar a cinco personas y terminar la prueba cerrada, para responder tres
+preguntas: ¿entienden sin explicación?, ¿vuelven solos?, ¿se lo recomendarían
+a alguien?
+
 ## Lo que no se pudo comprobar
 
 - El juego de Unity no se abrió ni se jugó para este análisis; se usaron los
