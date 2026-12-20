@@ -30,7 +30,7 @@ La aplicación abre **Cali**. Para jugar una copa, elige **Tejo**, **Sapo** o **
 - **Viajar** permite elegir una parada. También puedes deslizar el dedo hacia abajo sobre el escenario para avanzar una parada, hacia arriba para volver o tocar los letreros con flecha. El recorrido actual es Cali → Salento → Altagracia → Caldas → Medellín → Bogotá → Cartagena. El diorama continuo termina en Medellín.
 - **Mi Patio** abre tu diorama con juegos, retos, mejoras y recuerdos. Toca **Cali** para regresar a la ciudad.
 
-Desde esta carpeta, `.\Verificar.ps1 -Prueba Navegacion` compila el reproductor de Windows y comprueba los recorridos en 480 × 720 y 480 × 1025. Las capturas de prueba quedan en `Logs/Club/Ruta*.png`.
+Desde esta carpeta, `.\Verificar.ps1 -Prueba Navegacion` compila el reproductor de Windows y comprueba los recorridos en 480 × 720 y 480 × 1025. Las capturas de prueba quedan en `Logs/Club/Ruta*.png`. Al final recorre el primer tiro de tejo y sapo con un perfil nuevo y con uno de tres copas, pulsa Atrás en cada pantalla y cuenta los pasos ([línea de base](../../docs/beta/primeras-cinco/LINEA-BASE.md)).
 
 [Navegación en Android](capturas/club/Navegacion-Android.png) · [Viajes en Android](capturas/club/Destinos-Android.png) · [Pruebas y mediciones](../../docs/ux/PRUEBA.md)
 

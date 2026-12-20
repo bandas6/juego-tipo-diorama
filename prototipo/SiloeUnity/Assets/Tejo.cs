@@ -187,6 +187,14 @@ public sealed partial class Tejo : MonoBehaviour {
         Disc.SetPositionAndRotation(start,orientacion);
         Disc.localScale=Vector3.one*readyScale;
     }
+    // Atrás de Android, que Unity recibe como Escape. Todo el juego lo lee aquí
+    // para que el ensayo de Windows pueda pulsarlo durante un cuadro.
+#if PRUEBA_PATIO && UNITY_STANDALONE_WIN
+    static bool atrasSimulado;
+    static bool Atras=>Input.GetKeyDown(KeyCode.Escape) || atrasSimulado;
+#else
+    static bool Atras=>Input.GetKeyDown(KeyCode.Escape);
+#endif
     void Update(){
         ComprobarGiro();
         if(EnGiroPantalla)return;
@@ -218,7 +226,7 @@ public sealed partial class Tejo : MonoBehaviour {
         if(leccion>=0){AccionPractica(p,down,held,up);return;}
         if(paused){
             if(!ajustes)sonido.musica.Actualizar(Time.unscaledDeltaTime,false);
-            AccionPausa(p,down,Input.GetKeyDown(KeyCode.Escape));
+            AccionPausa(p,down,Atras);
             return;
         }
         if(entregar){AccionCambio(p,down,held,up);return;}
@@ -228,13 +236,13 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Billar){AccionBillar(p,down,held,up);return;}
         if(mode==Mode.Domino){GestoDomino(p,down,held,up);return;}
         if(mode==Mode.Sapo){AccionSapo(p,down,held,up);return;}
-        if(gestoRuta && !down && !held && !up && !Input.GetKeyDown(KeyCode.Escape))return;
+        if(gestoRuta && !down && !held && !up && !Atras)return;
         if(mode==Mode.Viaje && !held && !up && !down)apuntandoCanica=halandoPuerta=false;
         if(mode==Mode.Viaje){AccionViaje(p,down,up);return;}
         if(mode==Mode.Ciudad){AccionCiudad(p,down,up);return;}
         if(mode==Mode.Decorar){AccionTaller(p,down,held,up);return;}
         if(mode==Mode.Vitrina){
-            if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p)))AbrirLiga();
+            if(Atras || (down && Volver.Contains(p)))AbrirLiga();
             else if(down && PlayButton.Contains(p)){
                 if(CopasZona>0){Patio();AbrirTaller(true);}
                 else AbrirLiga();
@@ -244,13 +252,13 @@ public sealed partial class Tejo : MonoBehaviour {
         if(mode==Mode.Liga){AccionLiga(p,down);return;}
         if(mode==Mode.Presentacion || mode==Mode.Festejo){
             elapsed+=Time.deltaTime;
-            if(elapsed>(mode==Mode.Festejo?1.92f:2.55f) || (down && Omitir.Contains(p)) || Input.GetKeyDown(KeyCode.Escape)){
+            if(elapsed>(mode==Mode.Festejo?1.92f:2.55f) || (down && Omitir.Contains(p)) || Atras){
                 SalirTarima();
             }
             return;
         }
         if(mode==Mode.Seleccion){
-            if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p)))CerrarSeleccion();
+            if(Atras || (down && Volver.Contains(p)))CerrarSeleccion();
             else if(down && PlayButton.Contains(p)){
                 if(!liga.Disponible(fichaVista)){
                     zona=DestinoFicha;
@@ -274,10 +282,10 @@ public sealed partial class Tejo : MonoBehaviour {
                 else if(enLiga && points[0]>points[1])AbrirLiga();
                 else Play();
             }
-            else if((down && BackButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape))SalirDelDuelo();
+            else if((down && BackButton.Contains(p)) || Atras)SalirDelDuelo();
             return;
         }
-        if((down && PauseButton.Contains(p)) || Input.GetKeyDown(KeyCode.Escape)){
+        if((down && PauseButton.Contains(p)) || Atras){
             PausarTejo();
             return;
         }

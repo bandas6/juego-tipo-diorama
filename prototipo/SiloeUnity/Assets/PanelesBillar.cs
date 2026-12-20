@@ -11,7 +11,7 @@ public sealed partial class Tejo {
         Text(CentroAncho(y,548,tam*2),texto,tam,color);
     }
     bool AccionPanelAncho(Vector2 p,bool down,bool held,bool up){
-        bool atras=Input.GetKeyDown(KeyCode.Escape);
+        bool atras=Atras;
         if(paused){
             if(leyendoReglas){
                 if(atras || down && OpcionFinAncha(0).Contains(p))leyendoReglas=false;

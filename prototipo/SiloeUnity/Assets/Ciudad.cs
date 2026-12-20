@@ -73,7 +73,7 @@ public sealed partial class Tejo {
         else ciudad.Mostrar(ProporcionMapa);
     }
     void AccionCiudad(Vector2 p,bool down,bool up=false){
-        bool atras=Input.GetKeyDown(KeyCode.Escape);
+        bool atras=Atras;
         if(ActualizarTramo(atras))return;
         if(entrar!=0){
             if(atras && entrar>0)entrar=-entrar;

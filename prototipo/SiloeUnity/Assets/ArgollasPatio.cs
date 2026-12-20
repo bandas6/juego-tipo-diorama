@@ -57,7 +57,7 @@ public sealed partial class Tejo {
         if(mode==Mode.Sapo)VistaSapo(true);else VistaPatio();
     }
     void AccionArgollas(Vector2 p,bool down,bool held,bool up){
-        if(Input.GetKeyDown(KeyCode.Escape) || down && Volver.Contains(p)){CerrarArgollas();return;}
+        if(Atras || down && Volver.Contains(p)){CerrarArgollas();return;}
         if(down){
             if(GuardarArgolla.Contains(p)){
                 if(candidatoAro!=ligaSapo.Acabado && ligaSapo.Equipar(candidatoAro))ligaSapo.Guardar();

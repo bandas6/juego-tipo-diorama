@@ -99,14 +99,14 @@ public sealed partial class Tejo {
     }
     void AccionPatio(Vector2 p,bool down,bool held,bool up){
         if(viendoFichas){
-            if(Input.GetKeyDown(KeyCode.Escape)){
+            if(Atras){
                 if(EnRepeticion)inicioRepeticion=-1;
                 else viendoFichas=false;
             }
             else if(down && Input.touchCount<=1)TocarFichas(p);
             return;
         }
-        if(Input.GetKeyDown(KeyCode.Escape) || (down && (EnDetalle?Volver:EntradaTorneo).Contains(p))){
+        if(Atras || (down && (EnDetalle?Volver:EntradaTorneo).Contains(p))){
             if(desdeJuegos){
                 AbrirCiudad();
                 entrar=0;

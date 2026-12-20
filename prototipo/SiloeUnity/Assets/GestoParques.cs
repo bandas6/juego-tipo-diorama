@@ -20,7 +20,7 @@ public sealed partial class Tejo {
     }
     bool SobreDestino=>peonEnMano>=0 && Vector2.Distance(dedoPeon,MetaPeon(peonEnMano))<=Mathf.Max(22,Celda*.96f);
     void GestoParques(Vector2 p,bool down,bool held,bool up){
-        if(down || Input.GetKeyDown(KeyCode.Escape))CancelarGestoParques();
+        if(down || Atras)CancelarGestoParques();
         if(peonEnMano>=0){
             dedoPeon=p;
             llevandoPeon|=(p-inicioPeon).sqrMagnitude>64;

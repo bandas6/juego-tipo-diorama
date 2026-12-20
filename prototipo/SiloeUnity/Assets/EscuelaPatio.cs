@@ -56,7 +56,7 @@ public sealed partial class Tejo {
         else PracticarMesa(i,true);
     }
     void TocarEscuela(Vector2 p,bool down){
-        if(Input.GetKeyDown(KeyCode.Escape) || down && Volver.Contains(p)){SalirEscuela();return;}
+        if(Atras || down && Volver.Contains(p)){SalirEscuela();return;}
         if(!down)return;
         if(FinPractica.Contains(p)){
             int paso=ProximaClase;

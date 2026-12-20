@@ -163,7 +163,7 @@ public sealed partial class Tejo {
         revelar=DuracionLlegada;
     }
     void AccionViaje(Vector2 p,bool down,bool up=false){
-        bool atras=Input.GetKeyDown(KeyCode.Escape);
+        bool atras=Atras;
         if((canicas!=null || puertas!=null) && GestionarPausaRural(p,down,atras))return;
         if(puertas!=null){TirarPuertas(p,down,up,atras);return;}
         if(canicas!=null){AccionCanicas(p,down,up,atras);return;}
@@ -293,12 +293,12 @@ public sealed partial class Tejo {
     void AccionResultadoViaje(Vector2 p,bool down){
         if(PlazaNorte){
             if(EnMauro && down && Local.victoriasMauro>0 && RegaloMauro.Contains(p)){VerNorte(0);return;}
-            if(Input.GetKeyDown(KeyCode.Escape) || down && VerCiudades.Contains(p))CambiarEscala(escalaViaje);
+            if(Atras || down && VerCiudades.Contains(p))CambiarEscala(escalaViaje);
             else if(down && RepetirCiudad.Contains(p))IniciarEscala();
             else if(down && SiguienteEscala.Contains(p))MoverRuta(Pasaporte.Posicion(escalaViaje)+1);
             return;
         }
-        if(Input.GetKeyDown(KeyCode.Escape) || down && VerCiudades.Contains(p)){CambiarEscala(escalaViaje);return;}
+        if(Atras || down && VerCiudades.Contains(p)){CambiarEscala(escalaViaje);return;}
         if(!down)return;
         if(selloNuevo && PremioDelViaje.Contains(p)){VerRecuerdo();return;}
         if(RepetirCiudad.Contains(p))IniciarEscala();

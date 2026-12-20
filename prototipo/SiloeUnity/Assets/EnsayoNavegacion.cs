@@ -435,8 +435,174 @@ public sealed partial class Tejo {
         ReiniciarPaseo();
         Debug.Log("Recuerdos OK · práctica, premios, vitrina y guardado");
         AbrirCiudad();entrar=0;ciudad.Mostrar(ProporcionMapa);
+        yield return EnsayarPrimerTiro();
         ElegirCopa(original);zona=origen;
         Debug.Log("Navegacion OK");
+    }
+    // Atrás de Android durante un cuadro. Update lo lee como lo haría en el teléfono.
+    IEnumerator PulsarAtras(){
+        while(bienvenida>0 || revelar>0 || entrar!=0)yield return null;
+        atrasSimulado=true;
+        yield return null;
+        atrasSimulado=false;
+    }
+    // Bloque 1 del plan: del mapa al primer tiro, salida y regreso. Perfil nuevo en tejo y sapo
+    // y perfil que vuelve con tres copas guardadas. Cuenta los toques y las pulsaciones de Atrás
+    // que necesita una persona; la espera automática de la presentación no cuenta como paso.
+    IEnumerator EnsayarPrimerTiro(){
+        void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Primer tiro · "+caso);}
+        int toques=0;
+        void Tocar(Rect r){
+            toques++;
+            if(mode==Mode.Ciudad)AccionCiudad(r.center,true);
+            else if(mode==Mode.Patio)AccionPatio(r.center,true,true,false);
+            else if(paused)AccionPausa(r.center,true,false);
+            else Ver(false,"toque sin pantalla en "+mode);
+        }
+        void TirarTejo(){
+            Ver(mode==Mode.Ready && turn==0 && !paused && leccion<0,"turno propio de tejo");
+            power=.68f;target=Tiro.Apuntar(0,power);PositionDisc();Fire();
+            for(int j=0;mode==Mode.Flying && j<3000;j++)Simulate();
+            Ver(mode==Mode.Impact,"tejo resuelto");
+        }
+        void TirarArgolla(){
+            Ver(mode==Mode.Sapo && faseSapo==FaseSapo.Listo && Humano && !paused && leccion<0,"turno propio de sapo");
+            power=.65f;target=Argolla.ApuntarJugador(0,power,0,true,tipoMesa);SoltarArgolla();
+            for(int j=0;faseSapo==FaseSapo.Vuelo && j<4000;j++)AccionSapo(default,false,false,false);
+            Ver(faseSapo==FaseSapo.Resultado,"argolla resuelta");
+        }
+        bool EnMapa()=>mode==Mode.Ciudad && entrar==0 && panelRuta==PanelRuta.Mapa;
+        int TresCopas()=>liga.Copas(0)+liga.Copas(1)+liga.Copas(2);
+        var perfil=liga;
+        var perfilSapo=ligaSapo;
+        int practicaPrevia=practicados,miId=jugador,zonaPrevia=zona,juegoPrevio=juegoCali;
+
+        // Perfil nuevo · tejo.
+        liga=LigaSiloe.Leer("");
+        ligaSapo=LigaSapo.Leer("");
+        practicados=0;
+        if(!liga.Disponible(jugador))jugador=0;
+        AbrirCiudad();entrar=0;ciudad.Mostrar(ProporcionMapa);
+        Ver(EnMapa() && cantidadDuelos==0 && TresCopas()==0,"mapa de perfil nuevo");
+        Tocar(PieCali(0));
+        Ver(panelRuta==PanelRuta.Juegos,"abrir Juegos");
+        yield return PulsarAtras();
+        Ver(EnMapa(),"Atrás cierra Juegos");
+        toques=0;
+        Tocar(PieCali(0));
+        Tocar(FilaMenu(0));
+        Ver(mode==Mode.Patio && lugar==EstacionesPatio.Lugar.Tejo && desdeJuegos && !EnMovimiento,"mesa de tejo desde Juegos");
+        Tocar(PlayButton);
+        float espera=0;
+        while(mode==Mode.Presentacion){
+            espera+=Time.unscaledDeltaTime;
+            Ver(espera<6,"presentación sin fin");
+            yield return null;
+        }
+        Ver(mode==Mode.Ready && leccion==0,"lección de tejo para perfil nuevo");
+        yield return Captura("PrimerTiroLeccion");
+        toques++;AccionPractica(FinPractica.center,true,true,false);
+        Ver(leccion<0 && (practicados&1)!=0,"cerrar la lección de tejo");
+        int pasosTejo=toques;
+        TirarTejo();
+        yield return Captura("PrimerTiroTejo");
+        Ver(pasosTejo<=4,"toques hasta el primer tejo: "+pasosTejo);
+        yield return PulsarAtras();
+        Ver(paused,"Atrás pausa el tejo");
+        yield return PulsarAtras();
+        Ver(!paused && PausaDeJuego,"Atrás en la pausa reanuda");
+        // Salir y volver a Juegos por el camino más corto.
+        toques=0;
+        int atras=1;
+        yield return PulsarAtras();
+        Ver(paused,"pausa antes de salir");
+        Tocar(BackButton);
+        Ver(mode==Mode.Patio && !paused,"salir del tejo al patio");
+        var llegadaTejo=lugar;
+        atras++;
+        yield return PulsarAtras();
+        while(entrar!=0)yield return null;
+        Ver(EnMapa(),"Atrás del patio al mapa");
+        Tocar(PieCali(0));
+        Ver(panelRuta==PanelRuta.Juegos,"volver a Juegos");
+        int volverTejo=toques+atras;
+
+        // Perfil nuevo · sapo, desde Juegos. Atrás también cierra su lección.
+        yield return PulsarAtras();
+        Ver(EnMapa(),"cerrar Juegos otra vez");
+        toques=0;
+        Tocar(PieCali(0));
+        Tocar(FilaMenu(1));
+        Ver(mode==Mode.Patio && lugar==EstacionesPatio.Lugar.Sapo && desdeJuegos && !EnMovimiento,"mesa de sapo desde Juegos");
+        Tocar(PlayButton);
+        Ver(mode==Mode.Sapo && leccion==1,"lección de sapo para perfil nuevo");
+        yield return PulsarAtras();
+        Ver(mode==Mode.Sapo && leccion<0 && !paused && (practicados&2)!=0,"Atrás cierra la lección de sapo");
+        int pasosSapo=toques+1;
+        TirarArgolla();
+        yield return Captura("PrimerTiroSapo");
+        Ver(pasosSapo<=4,"pasos hasta la primera argolla: "+pasosSapo);
+        elapsed=2;AccionSapo(default,false,false,false);
+        yield return PulsarAtras();
+        Ver(paused && mode==Mode.Sapo,"Atrás pausa el sapo");
+        Tocar(BackButton);
+        Ver(mode==Mode.Patio,"salir del sapo al patio");
+        var llegadaSapo=lugar;
+        yield return PulsarAtras();
+        while(entrar!=0)yield return null;
+        Ver(EnMapa() && TresCopas()==0,"volver sin premios de copa");
+
+        // Perfil que vuelve con tres copas guardadas: sin lección, revancha sin premio doble.
+        liga=LigaSiloe.Leer("");
+        liga.copas=liga.copasPlaza=liga.copasTerraza=1;
+        liga.negocio.jugados|=3;
+        liga=LigaSiloe.Leer(JsonUtility.ToJson(liga));
+        ligaSapo=LigaSapo.Leer("");
+        practicados=0;
+        Ver(TresCopas()==3 && liga.Abierta(1) && liga.Abierta(2),"leer tres copas guardadas");
+        AbrirCiudad();entrar=0;ciudad.Mostrar(ProporcionMapa);
+        toques=0;
+        Tocar(PieCali(0));
+        Tocar(FilaMenu(0));
+        Tocar(PlayButton);
+        int pasosVuelta=toques;
+        while(mode==Mode.Presentacion && elapsed<.3f)yield return null;
+        yield return PulsarAtras();
+        Ver(mode==Mode.Ready && leccion<0,"Atrás salta la presentación y no hay lección");
+        for(int k=0;k<20 && mode!=Mode.Festejo;k++){
+            if(turn==0)TirarTejo();
+            else{
+                elapsed=3;yield return null;
+                for(int j=0;mode==Mode.Flying && j<3000;j++)Simulate();
+                Ver(mode==Mode.Impact,"tejo del rival");
+            }
+            elapsed=2;yield return null;
+        }
+        Ver(mode==Mode.Festejo,"duelo libre completo");
+        yield return PulsarAtras();
+        Ver(mode==Mode.Finished && !enLiga && TresCopas()==3,"resultado del duelo libre");
+        yield return Captura("PrimerTiroRevancha");
+        int xp=liga.experiencia;
+        var guardado=JsonUtility.ToJson(liga);
+        // El botón principal del resultado libre es la revancha: Update llama a Play().
+        Play();
+        Ver(mode==Mode.Presentacion && points[0]+points[1]==0 && JsonUtility.ToJson(liga)==guardado,"revancha sin premio repetido");
+        yield return PulsarAtras();
+        TirarTejo();
+        yield return PulsarAtras();
+        Tocar(BackButton);
+        Ver(mode==Mode.Patio && liga.experiencia>=xp && TresCopas()==3,"abandonar la revancha conserva el progreso");
+        yield return PulsarAtras();
+        while(entrar!=0)yield return null;
+        Ver(EnMapa(),"volver al mapa con tres copas");
+
+        liga=perfil;ligaSapo=perfilSapo;
+        practicados=practicaPrevia;DatosLocales.SetInt(ClavePractica,practicados);
+        jugador=miId;zona=zonaPrevia;juegoCali=juegoPrevio;
+        GuardarLocal();ligaSapo.Guardar();
+        AbrirCiudad();entrar=0;ciudad.Mostrar(ProporcionMapa);
+        Debug.Log($"Primer tiro OK · perfil nuevo: tejo {pasosTejo} toques y sapo {pasosSapo} pasos hasta el primer tiro, "+
+            $"salir y volver a Juegos {volverTejo} acciones (llega a {llegadaTejo} y {llegadaSapo}); tres copas: {pasosVuelta} toques, revancha sin premio doble");
     }
     IEnumerator EnsayarSalento(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Salento · "+caso);}

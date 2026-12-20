@@ -108,7 +108,7 @@ public sealed partial class Tejo {
         if(borrador.flores==0)borrador.flores=3;
     }
     void AccionTaller(Vector2 p,bool down,bool held,bool up){
-        bool atras=Input.GetKeyDown(KeyCode.Escape);
+        bool atras=Atras;
         if(vistaTiro){
             if(down || atras){
                 vistaTiro=false;

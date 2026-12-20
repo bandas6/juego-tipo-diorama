@@ -80,7 +80,7 @@ public sealed partial class Tejo {
         hoja=Hoja.Codigo;
     }
     void AccionRetos(Vector2 p,bool down,bool held,bool up){
-        bool atras=Input.GetKeyDown(KeyCode.Escape) || down && Volver.Contains(p);
+        bool atras=Atras || down && Volver.Contains(p);
         if(atras && hoja==Hoja.Digitar && EditandoGrupo){SeleccionarGrupo();return;}
         if(atras || down && OtraPostal.Contains(p)){
             if(hoja==Hoja.Retos)Patio();

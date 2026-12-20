@@ -115,7 +115,7 @@ public sealed partial class Tejo {
         elapsed=0;
     }
     void AccionSapo(Vector2 p,bool down,bool held,bool up){
-        bool atras=Input.GetKeyDown(KeyCode.Escape);
+        bool atras=Atras;
         if(ConsultarPuntos(p,down,atras))return;
         if(faseSapo==FaseSapo.Final){
             if(retoIndividual){AccionFinReto(p,down);return;}

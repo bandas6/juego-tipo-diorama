@@ -85,7 +85,7 @@ public sealed partial class Tejo {
     void AccionDomino(Vector2 p,bool down){
         bool fin=domino.Estado!=Domino.Fin.EnJuego;
         if(fin && contandoMesa){
-            if(Input.GetKeyDown(KeyCode.Escape) || (down && CerrarCuenta.Contains(p)))contandoMesa=false;
+            if(Atras || (down && CerrarCuenta.Contains(p)))contandoMesa=false;
             return;
         }
         if(fin && down && VerCuenta.Contains(p)){contandoMesa=true;return;}
@@ -94,7 +94,7 @@ public sealed partial class Tejo {
             else AccionResultadoViaje(p,down);
             return;
         }
-        if(Input.GetKeyDown(KeyCode.Escape) || (down && PausaMesa.Contains(p))){
+        if(Atras || (down && PausaMesa.Contains(p))){
             if(fin){VolverDeMesa();return;}
             OcultarManoLocal();
             paused=true;sonido.Pausar(true);return;

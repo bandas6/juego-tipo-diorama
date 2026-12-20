@@ -21,7 +21,7 @@ public sealed partial class Tejo {
         return elegido;
     }
     void GestoDomino(Vector2 p,bool down,bool held,bool up){
-        if(down || Input.GetKeyDown(KeyCode.Escape))CancelarArrastreFicha();
+        if(down || Atras)CancelarArrastreFicha();
         if(sujetandoFicha){
             dedoFicha=p;
             arrastrandoFicha|=(p-inicioFicha).sqrMagnitude>81;

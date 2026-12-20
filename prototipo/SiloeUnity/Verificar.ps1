@@ -34,7 +34,7 @@ function Invoke-PruebaUnity {
     $marcas=if($Registro -like 'portadas*'){
         'Portadas OK','PortadaPatioA','PortadaPatioB','PortadaPatioC'
     }elseif($Registro -like 'navegacion*'){
-        'Privacidad OK','Navegacion OK','Salento OK','Norte OK','Recuerdos OK','Vida OK','Sabana OK','Ayuda de ruta OK'
+        'Privacidad OK','Navegacion OK','Salento OK','Norte OK','Recuerdos OK','Vida OK','Sabana OK','Ayuda de ruta OK','Primer tiro OK'
     }elseif($Registro -like 'parques*'){
         'Arrastre de peones OK','Familia OK'
         if($Registro -notlike 'parquesAncho*'){'Peones OK','Colecciones OK','Fiestas OK',('Parqu'+[char]0xE9+'s jugable OK')}

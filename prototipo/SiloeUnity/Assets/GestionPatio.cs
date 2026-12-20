@@ -73,11 +73,11 @@ public sealed partial class Tejo {
     void AccionNegocio(Vector2 p,bool down){
         if(Time.unscaledTime>=actualizarMetas)RevisarFecha(Negocio.Hoy);
         if(viendoAbono){
-            if(Input.GetKeyDown(KeyCode.Escape) || down && (Volver.Contains(p) || CerrarAbono.Contains(p)))viendoAbono=false;
+            if(Atras || down && (Volver.Contains(p) || CerrarAbono.Contains(p)))viendoAbono=false;
             return;
         }
         if(!confirmarObra && down && VerAbono.Contains(p)){viendoAbono=true;return;}
-        if(Input.GetKeyDown(KeyCode.Escape) || (down && Volver.Contains(p))){
+        if(Atras || (down && Volver.Contains(p))){
             if(confirmarObra){confirmarObra=false;return;}
             mode=Mode.Patio;VistaPatio();return;
         }

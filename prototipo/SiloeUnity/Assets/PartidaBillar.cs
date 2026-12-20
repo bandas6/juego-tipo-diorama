@@ -201,11 +201,11 @@ public sealed partial class Tejo {
     void AccionBillar(Vector2 p,bool down,bool held,bool up){
         bool fin=faseBillar==FaseBillar.Final;
         if(retoIndividual && fin){AccionFinReto(p,down);return;}
-        if(leccionBillar && (Input.GetKeyDown(KeyCode.Escape) || down && SalirEnsayo.Contains(p))){
+        if(leccionBillar && (Atras || down && SalirEnsayo.Contains(p))){
             FinEnsayo();return;
         }
-        if(eligiendoEfecto && Input.GetKeyDown(KeyCode.Escape)){CerrarEfecto();return;}
-        if(Input.GetKeyDown(KeyCode.Escape) || down && PausaMesa.Contains(p)){
+        if(eligiendoEfecto && Atras){CerrarEfecto();return;}
+        if(Atras || down && PausaMesa.Contains(p)){
             if(fin){Patio();return;}
             CancelarTaco();
             paused=true;sonido.Pausar(true);

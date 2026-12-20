@@ -75,7 +75,7 @@ public sealed partial class Tejo {
         sonido.musica.Final(marcaReto,meta);
     }
     void AccionFinReto(Vector2 p,bool down){
-        if(Input.GetKeyDown(KeyCode.Escape) || down && CerrarPostal.Contains(p)){SalirRetoIndividual(false);return;}
+        if(Atras || down && CerrarPostal.Contains(p)){SalirRetoIndividual(false);return;}
         if(!down)return;
         if(MostrarPostal.Contains(p))SalirRetoIndividual(true);
         else if(RepetirPostal.Contains(p))RepetirDesafio();

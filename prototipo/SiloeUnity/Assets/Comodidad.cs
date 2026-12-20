@@ -41,7 +41,7 @@ public sealed partial class Tejo {
         Button(FinPractica,"VOLVER A AJUSTES",gold,18);
     }
     void AccionAyudas(Vector2 p,bool down){
-        if(Input.GetKeyDown(KeyCode.Escape) || down && FinPractica.Contains(p)){viendoAyudas=false;return;}
+        if(Atras || down && FinPractica.Contains(p)){viendoAyudas=false;return;}
         if(!down)return;
         for(int i=0;i<opcionesVista.Length;i++){
             if(!AyudaJuego(i).Contains(p))continue;

@@ -207,12 +207,12 @@ public sealed partial class Tejo {
         Button(FinPractica,"VOLVER A LA ROCOLA",gold,17);
     }
     void AccionPreferencias(Vector2 p,bool down){
-        if(paginaDatos>=0){TocarAviso(p,down,Input.GetKeyDown(KeyCode.Escape));return;}
+        if(paginaDatos>=0){TocarAviso(p,down,Atras);return;}
         if(escuela){TocarEscuela(p,down);return;}
         if(viendoAyudas){AccionAyudas(p,down);return;}
         if(down && PrivacidadAjustes.Contains(p)){AbrirAviso();return;}
         if(down && AbrirAyudas.Contains(p)){viendoAyudas=true;return;}
-        if(Input.GetKeyDown(KeyCode.Escape) || (down && FinPractica.Contains(p))){ajustes=false;return;}
+        if(Atras || (down && FinPractica.Contains(p))){ajustes=false;return;}
         if(!down)return;
         for(int i=0;i<3;i++){
             if(Calidad(i).Contains(p)){
@@ -255,7 +255,7 @@ public sealed partial class Tejo {
         leccion=-1;tensando=false;
     }
     void AccionPractica(Vector2 p,bool down,bool held,bool up){
-        if(Input.GetKeyDown(KeyCode.Escape) || (!tensando && down && FinPractica.Contains(p))){
+        if(Atras || (!tensando && down && FinPractica.Contains(p))){
             SalirPractica();return;
         }
         if(leccion==2){

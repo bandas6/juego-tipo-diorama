@@ -179,10 +179,10 @@ public sealed partial class Tejo {
     }
     void AccionParques(Vector2 p,bool down){
         if(retoIndividual && cierreParques){AccionFinReto(p,down);return;}
-        if(leccionParques && (Input.GetKeyDown(KeyCode.Escape) || down && SalirEnsayo.Contains(p))){
+        if(leccionParques && (Atras || down && SalirEnsayo.Contains(p))){
             FinEnsayo();return;
         }
-        if(Input.GetKeyDown(KeyCode.Escape) || down && PausaMesa.Contains(p)){
+        if(Atras || down && PausaMesa.Contains(p)){
             if(cierreParques){Patio();return;}
             paused=true;sonido.Pausar(true);return;
         }

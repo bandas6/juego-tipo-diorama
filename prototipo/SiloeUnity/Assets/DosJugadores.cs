@@ -71,7 +71,7 @@ public sealed partial class Tejo {
     // Una pulsación iniciada antes del relevo o arrastrada fuera del botón
     // nunca descubre las fichas. La acción se confirma al soltar.
     void AccionCambio(Vector2 p,bool down,bool held,bool up){
-        if(Input.GetKeyDown(KeyCode.Escape) || (down && BackButton.Contains(p))){
+        if(Atras || (down && BackButton.Contains(p))){
             recibiendo=false;
             paused=true;sonido.Pausar(true);return;
         }

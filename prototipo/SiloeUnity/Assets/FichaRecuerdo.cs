@@ -65,7 +65,7 @@ public sealed partial class Tejo {
         if(mode==Mode.Viaje)VistaViaje();
     }
     void AccionRecuerdo(Vector2 p,bool down,bool held,bool up){
-        if(Input.GetKeyDown(KeyCode.Escape) || down && Volver.Contains(p)){CerrarRecuerdo();return;}
+        if(Atras || down && Volver.Contains(p)){CerrarRecuerdo();return;}
         if(down && piezaNorte>=0 && TocarRecuerdoNorte(p))return;
         if(down && piezaNorte<0 && SalidaViaje.Contains(p)){
             CerrarRecuerdo();

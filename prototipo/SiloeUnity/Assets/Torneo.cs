@@ -49,7 +49,7 @@ public sealed partial class Tejo {
         if(mapaSapo)PrepararCopaSapo();
     }
     void AccionLiga(Vector2 p,bool down){
-        if(Input.GetKeyDown(KeyCode.Escape) || (down && (Volver.Contains(p)||BackButton.Contains(p)))){
+        if(Atras || (down && (Volver.Contains(p)||BackButton.Contains(p)))){
             AbrirCiudad();return;
         }
         if(!down)return;
