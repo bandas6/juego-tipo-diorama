@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>De patio en patio · Prueba de navegación</title>
+<style>
+@font-face{font-family:Bungee;src:url('../../prototipo/SiloeUnity/Assets/Resources/Bungee.ttf')}
+*{box-sizing:border-box}
+:root{--tinta:#201325;--sol:#ffcd31;--crema:#fff1ca;--uva:#42274d;--verde:#007a6e;color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at top,#432150,#160e23 82%);color:var(--crema);font:16px/1.3 system-ui,sans-serif}
+main{width:min(100%,440px);margin:auto;min-height:540px;height:100dvh;display:flex;flex-direction:column;background:#28152d;overflow:auto;box-shadow:0 0 55px #10051680}
+h1,h2,strong,button,.tag,small,summary{font-family:Bungee,system-ui;font-weight:400;line-height:1.2}
+h1,h2,p{margin:0}h1{font-size:clamp(20px,6vw,26px)}h2{font-size:21px}
+button{font-size:15px;cursor:pointer;min-height:46px;color:inherit;background:var(--uva);border:0;border-radius:13px;box-shadow:0 4px 0 #180e25;touch-action:manipulation;padding:9px 12px}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid white;outline-offset:-4px}
+button img{width:21px;height:21px;vertical-align:middle;object-fit:contain}
+.notice{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;display:flex;background:#150f21;justify-content:center;color:#e6cfec;letter-spacing:.35px;font-size:12px}
+#view{flex:1;display:flex;flex-direction:column;position:relative}
+.map{background:#30194b url('cali-maqueta.webp') center/100% 100%;position:relative;touch-action:pan-x pinch-zoom;user-select:none;flex:1;min-height:245px;display:flex;flex-direction:column}
+.map .logo{width:27%;max-height:72px;object-fit:contain;margin-top:4px;pointer-events:none}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;z-index:1}
+.bar button{font-size:12px;color:var(--crema);background:#201325ef;max-width:35%}
+.bar .next{background:var(--verde)}.bar .num{color:var(--sol);font-size:15px}
+.sign{position:absolute;font-size:clamp(12px,3.6vw,15px);background:#331839;transform:rotate(-3deg);border:2px solid var(--tinta);box-shadow:0 4px 0 #13091d;min-width:33%;padding:6px 9px}
+.sign:active{transform:rotate(-3deg) translateY(2px)}
+.sign img{margin-right:4px}.sign.on{color:var(--tinta);background:var(--sol)}
+.sign.on img{filter:brightness(.1)}.sign[data-a="zone0"]{bottom:5%;left:6%}
+.sign[data-a="zone1"]{bottom:30%;right:5%}.sign[data-a="zone2"]{top:31%;left:5%}.sign.patio{bottom:5%;right:5%;background:var(--verde)}
+.content{background:#371b3f;border-top:4px solid #e67b33;border-radius:23px 23px 0 0;margin-top:-5px;position:relative;padding:12px 16px 14px}
+.tag,small{color:var(--sol);font-size:12px;display:block}small{margin-bottom:6px}
+.line{display:flex;align-items:center;gap:11px;min-height:66px}
+.line .portrait{width:60px;height:60px;object-fit:contain}
+.copy{flex:1}.copy p{font-size:14px;margin-top:4px}.line h2{font-size:18px}
+.line .more{background:transparent;box-shadow:none;font-size:12px;padding:6px 1px;color:var(--sol)}
+.cta{margin:12px 0 0;width:100%;background:var(--sol);color:var(--tinta);box-shadow:0 5px #b34819,inset 0 4px #ffe780;min-height:59px;font-size:19px;border-radius:17px}
+nav{display:flex;gap:8px;background:#28152d;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:grid;justify-items:center;align-content:center;gap:4px;background:transparent;box-shadow:none;font-size:13px;padding:6px 2px;min-height:56px}
+nav button:first-child{background:var(--verde)}nav img{filter:brightness(0) invert(1)}
+header{display:flex;gap:12px;align-items:center;padding:15px 16px}
+header button{font-size:25px;width:48px;background:var(--crema);color:var(--tinta)}
+.page{display:flex;flex-direction:column;flex:1;padding:0 16px 20px}
+.page>p{margin:0 0 14px;color:#efdff4}.list{display:grid;gap:10px}
+.row{display:flex;align-items:center;text-align:left;gap:12px;width:100%;min-height:63px;background:#432751}
+.row:after{content:'›';font:800 25px system-ui;color:var(--sol);margin-left:auto}
+.row span{display:block;font:14px/1.3 system-ui;color:#f5ddef;margin-top:4px}
+.row strong{font-size:17px}.avatar{flex-shrink:0;height:42px;width:42px;border-radius:50%;object-fit:contain}
+.badge{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--verde);color:white;flex:none;font-size:16px}
+.list .row:nth-child(3n+2) .badge{background:#a83251}.list .row:nth-child(3n) .badge{background:#27609e}
+.page .tag{margin:20px 0 10px}.page .cta{margin-top:auto}.spacer{height:18px}
+.row[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--sol);background:#522f56}
+.row[aria-pressed=true]:after{content:'✓'}
+.station{display:flex;flex-direction:column;flex:1;justify-content:center;align-items:center;text-align:center;gap:15px;padding:16px 22px;background:radial-gradient(ellipse at 50% 100%,var(--tinte),#251936);border-radius:0 0 22px 22px}
+.station .flag{width:173px;max-height:56px;object-fit:contain}
+.station h1{color:var(--sol);font-size:30px;text-shadow:0 4px var(--tinta)}
+.station p{font-size:17px;max-width:330px}
+.station .host{border-radius:14px;padding:14px 18px;background:#201325bd}
+.station small{color:var(--crema)}
+.place{background:none}.place .bar button{max-width:48%}
+.end{margin:auto 0;padding:27px 20px;border-radius:24px;background:var(--uva);text-align:center}.end h2{margin:13px 0 9px;color:var(--sol)}
+.end p+p{margin-top:20px;font-size:14px}
+@media(max-height:690px){.content{padding:9px 13px 10px}.line{min-height:58px}.line .portrait{width:47px;height:47px}.cta{min-height:52px;font-size:17px;margin-top:7px}nav{padding-top:6px}.map .logo{max-height:51px}}
+@media(max-width:365px){.bar button{padding:7px;font-size:11px}.copy h2{font-size:15px}.line{gap:6px}.line .more{font-size:11px}.sign{padding:4px 6px}.sign img{width:16px}.row strong{font-size:15px}.cta{font-size:16px}.line .portrait{width:41px;height:41px}}
+@media(min-width:540px){body{display:grid;min-height:100dvh;place-items:center}main{height:min(920px,96dvh);border:4px solid #0f0b18;border-radius:28px}}
+.switch{display:flex;gap:4px;margin:-4px -6px 7px;background:var(--tinta);border-radius:14px;padding:3px}
+.switch button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;padding:4px;box-shadow:none;background:none;font-size:13px;gap:6px}
+.switch button[aria-pressed=true]{background:var(--sol);color:var(--tinta)}
+svg{width:26px;height:26px;vertical-align:middle;flex:none}nav svg{height:21px}
+.switch svg{width:20px;height:20px}.badge svg{width:23px;height:23px}
+.notice{line-height:1.2}.place .bar{flex-wrap:wrap}.row span{font-size:15px}
+@media(max-height:630px){
+ .content{padding:8px 12px 9px}.switch{margin-bottom:1px}.line{min-height:53px}
+ .line .copy p{font-size:12px;margin-top:2px}.line h2{font-size:15px}
+ .line small{font-size:11px;margin-bottom:2px}.cta{min-height:48px;margin-top:4px}
+ nav{padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}nav button{min-height:48px;font-size:12px}
+ .map .bar{padding-top:3px}.sign{min-height:44px}
+}
+@media(max-width:365px){.switch button{font-size:11px;gap:3px}.bar button{max-width:38%}.bar .num{font-size:12px}.place .bar button{max-width:50%}}
+@media(max-height:700px){.station{padding:8px 14px;gap:7px}.station h1{font-size:23px}.station .flag{display:none}.station p{font-size:15px}.station .host{padding:9px 12px}}
+</style>
+<main><div class="notice">Maqueta de navegación · Sin partidas reales</div><div id="view" aria-live="polite"></div></main>
+<script>
+const root=document.querySelector('#view'),frame=document.querySelector('main')
+const art=id=>'../../prototipo/SiloeUnity/Assets/Resources/Verbena/'+id+'.png'
+const icon=(id,cls='')=>'<img draggable="false" alt="" class="'+cls+'" src="'+art(id)+'">'
+const btn=(a,name,css='')=>'<button type="button" data-a="'+a+'" class="'+css+'">'+name+'</button>'
+const row=(a,name,info,badge)=>btn(a,(badge||'')+'<div><strong>'+name+'</strong><span>'+info+'</span></div>','row')
+const badge=text=>'<b class="badge">'+text+'</b>'
+const games=[
+ ['Tejo','Duelo libre · 5 rondas'],['Sapo','Duelo libre · 6 argollas por turno'],
+ ['Dominó','Clásico · Cerrado · Puntas de 5'],['Billar','Bola 8 · Bola 9 · Carambolas'],
+ ['Parqués','Rápida · Tradicional'],['Canicas','Propuesta · El círculo de Caldas']]
+const route=[
+ ['Cali','Valle del Cauca','Copas de barrio','Tejo','El Flaco',''],
+ ['Salento','Quindío · Pueblo','El zaguán de Inés','Tejo','Inés, la rotulista','Balcón de madera, flores y una cancha detrás del taller.','#125d87'],
+ ['Altagracia','Pereira · Corregimiento','La terraza del mirador','Sapo','Mauro, el del mirador','Terraza abierta al cafetal. Se apaga el molino y suenan las argollas.','#13745c'],
+ ['Caldas','Antioquia · Municipio','El pasaje de Vera','Canicas','Vera, la ceramista','Círculo de tiza bajo el alero. Afuera llueve sobre la calle.','#91365b'],
+ ['Medellín','Antioquia · Ciudad','Mirador de Flores','Sapo','Javier el Paisa','El cable cruza sobre el patio. Un reto de seis argollas.','#136966'],
+ ['Bogotá','Distrito Capital · Ciudad','Patio del Cerro','Tejo','Doña Luz','Un duelo de cinco rondas en la terraza.','#445c96'],
+ ['Cartagena','Bolívar · Ciudad','Balcón de la Bahía','Dominó','El Coste','Una mano por parejas frente al mar.','#b4492d']]
+const modes=[['Duelo libre'],['Duelo libre'],['Clásico','Cerrado','Puntas de 5'],['Bola 8','Bola 9','Carambola libre','Tres bandas'],['Rápida','Tradicional'],['El círculo']]
+const barrios=['Siloé','Alameda','San Antonio']
+const pending=[['Sapo · Alameda','Ronda 2 de 3 · La Caleña',1],['Dominó · Siloé','Duelo 1 de 5 · Don Efra',0]]
+const shapes=[
+ '<ellipse cx="12" cy="15" rx="10" ry="5"/><path d="M2 15l3-8c2-3 12-3 14 0l3 8"/><ellipse cx="12" cy="8" rx="6" ry="2.6"/>',
+ '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M4 9C-4 22 28 22 20 9M7 13q5 4 10 0"/>',
+ '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 12h12M10 7h.1M14 7h.1M10 15h.1M14 19h.1M12 17h.1"/>',
+ '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="2.6"/><circle cx="12" cy="15" r="3.2"/>',
+ '<path d="M4 3h16v18H4zM12 3v18M4 12h16"/><circle cx="8" cy="7.5" r="1.6"/><circle cx="16" cy="16.5" r="1.6"/>',
+ '<circle cx="12" cy="12" r="10"/><path d="M5 5q-1 10 10 7 6-2 3 8M7 9l2-2"/>',
+ '<path d="M2 14L4 8Q5 4 9 6h6q4-2 5 2l2 7c1 6-3 6-7 1H9q-9 9-7-2zM6 11h5M8.5 8.5v5M15 11h.1M18 9h.1"/>'
+]
+const pic=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+shapes[i]+'</svg>'
+const gameTabs=(current,label)=>'<div class="switch" role="group" aria-label="'+label+'">'+games.slice(0,3).map(([name],i)=>btn('sport'+i,pic(i)+name).replace('<button','<button aria-pressed="'+(i===current)+'"')).join('')+'</div>'
+const nav=()=>'<nav>'+btn('games',pic(6)+'Juegos')+btn('travel',icon('mapa')+'Viajar')+btn('patio',icon('casa')+'Mi Patio')+'</nav>'
+let state={page:'map',place:0,zone:0,sport:0},trail=[]
+const header=title=>'<header>'+btn('back','<span aria-hidden="true">←</span>')+'<h1>'+title+'</h1></header>'
+const page=(title,content)=>header(title)+'<div class="page">'+content+'</div>'
+const list=items=>'<div class="list">'+items.join('')+'</div>'
+const play=name=>btn('start',name,'cta')
+function go(next){trail.push({...state});state={...state,...next};draw()}
+function back(){if(trail.length){state=trail.pop();draw()}}
+function visit(place){if(state.page==='map'&&place===state.place)return;trail=[];state={page:'map',place,zone:0,sport:state.sport,travelGame:games.findIndex(g=>g[0]===route[place][3])};draw()}
+function routeMap(){
+ const {place,zone}=state,[name,dept,venue,game,person,detail,color]=route[place]
+ const resume=btn('saved','Continuar <span class="num">(2)</span>')
+ const next=place<route.length-1?btn('next','↓ '+route[place+1][0],'next'):btn('home','Ir a Cali','next')
+ const localGame=place>=4?games[state.travelGame][0]:game
+ const visitTabs=place>=4?gameTabs(state.travelGame,'Juegos del destino'):''
+ const localText=localGame===game?detail:localGame==='Tejo'?'Un duelo de cinco rondas.':localGame==='Dominó'?'Una mano por parejas.':'Seis argollas por turno.'
+ if(place)return '<section class="map place"><div class="bar">'+btn('prev','↑ '+route[place-1][0])+next+'</div><div class="station" style="--tinte:'+color+'">'+icon('banderas','flag')+'<div><small>'+dept+'</small><h1>'+name+'</h1></div><p>'+localText+'</p><div class="host"><small>Patio propuesto</small><strong>'+venue+'</strong></div></div></section><div class="content">'+visitTabs+'<div class="line"><div class="copy"><small>Reto local</small><h2>'+person+'</h2></div>'+resume+'</div>'+play('Jugar '+localGame+' aquí')+'</div>'+nav()
+ const signs=barrios.map((b,i)=>btn('zone'+i,icon(i===2?'llave':'copa')+b,'sign'+(i===zone?' on':''))).join('')
+ const sport=state.sport,title=games[sport][0]
+ const rivals=[['El Flaco','Lucho'],['El Mono','Nina'],['El Flaco y El Mono','Nina y Lucho']]
+ const current=sport===1&&zone===1||sport===2&&zone===0
+ const tabs=gameTabs(sport,'Copas de barrio')
+ const main=zone===2?'<div class="line">'+icon('llave','portrait')+'<div class="copy"><small>San Antonio · '+title+'</small><h2>Gana la copa de Alameda</h2></div></div>'+btn('zone1','Ir a Alameda','cta'):'<div class="line">'+icon('medalla'+[[2,7],[3,6],[2,6]][sport][zone],'portrait')+'<div class="copy"><small>Copa de '+title+' · '+barrios[zone]+'</small><h2>'+rivals[sport][zone]+'</h2><p>'+(current?'En curso':'Duelo 1 de 5')+'</p></div>'+btn('rivals','Ver rivales ›','more')+'</div>'+play((current?'Seguir ':'Jugar ')+title+' en '+barrios[zone])
+ return '<section class="map"><div class="bar">'+resume+icon('cali','logo')+next+'</div>'+signs+btn('patio',icon('casa')+'Mi Patio','sign patio')+'</section><div class="content">'+tabs+main+'</div>'+nav()
+}
+function draw(){
+ const {page:p,game:g,mode:m,zone,place}=state
+ let html=''
+ if(p==='map')html=routeMap()
+ if(p==='games'||p==='patio'){
+   const patio=p==='patio'
+   const items=games.slice(0,patio?5:6).map(([name,info],i)=>row('game'+i,name,info,badge(pic(i))))
+   html=page(patio?'Mi Patio':'Todos los juegos','<p>'+(patio?'Elige una mesa para jugar en casa.':'Elige qué quieres jugar. Luego eliges la modalidad.')+'</p>'+list(items)+'<span class="tag">'+(patio?'Mi colección':'También puedes competir')+'</span>'+list(patio?[row('shelf','Vitrina y decoración','Premios, recuerdos y estilo',icon('pincel','avatar'))]:[row('cups','Copas de Cali','Tejo, sapo y dominó por parejas',icon('copa','avatar'))]))
+ }
+ if(p==='mode'){
+   const title=games[g][0]
+   html=page(title,'<p>'+(g===5?'Caldas · Reto propuesto':'Mi Patio · Partida libre')+'</p><span class="tag">Modalidad</span>'+list(modes[g].map((x,i)=>btn('mode'+i,'<strong>'+x+'</strong>','row').replace('<button','<button aria-pressed="'+(m===i)+'"')))+(g<3?'<span class="tag">En torneo</span>'+row('cup'+g,'Copa de '+title,'Cali · Elegir barrio',icon('copa','avatar')):'')+'<div class="spacer"></div>'+play('Jugar '+(modes[g].length===1?title:modes[g][m])))
+ }
+ if(p==='travel')html=page('Viajar','<p>Elige un destino o desliza el mapa hacia abajo para avanzar.</p>'+list(route.map(([name,dept,venue,game],i)=>row('visit'+i,name,dept+' · '+(i?game:'Copas'),badge(i===place?'✓':i+1)))))
+ if(p==='saved')html=page('Continuar','<p>Partidas de ejemplo</p>'+list(pending.map(([x,d,i],k)=>row('resume'+k,x,d,icon('medalla'+i,'avatar')))))
+ if(p==='rivals'){
+   const lineup=zone?['Lucho','El Coste','El Tureño','Javier el Paisa','Nina']:['El Flaco','El Mono','Don Gilberto','Doña Marleny','La Caleña']
+   if(state.sport===1)lineup.unshift(lineup.splice(zone?4:1,1)[0])
+   if(state.sport===2)lineup[0]=zone?'Nina y Lucho':'El Flaco y El Mono'
+   html=page('Copa de '+barrios[zone],'<p>'+games[state.sport][0]+' · Cinco duelos de ejemplo</p>'+list(lineup.map((x,i)=>'<div class="line">'+badge(i+1)+'<strong>'+x+'</strong></div>'))+play('Ir al duelo'))
+ }
+ if(p==='cups')html=page('Copas de Cali',list(games.slice(0,3).map(([name],i)=>row('cup'+i,name,i===2?'Por parejas':'Individual',icon('copa','avatar')))))
+ if(p==='cup')html=page('Copa de '+games[g][0],'<p>Elige el barrio de la copa.</p>'+list(barrios.map((x,i)=>row('match'+i,x,i===2?'Gana antes en Alameda':'Duelo 1 de 5',icon(i===2?'llave':'copa','avatar')))))
+ if(p==='end')html=page('Fin de la prueba','<div class="end"><small>Elegiste</small><h2>'+state.result+'</h2><p>En el juego se abriría esta actividad.</p><p>Esta maqueta solo prueba los recorridos. No se guardan datos.</p></div>'+btn('home','Volver a Cali','cta'))
+ root.innerHTML=html
+ const backButton=root.querySelector('[data-a=back]')
+ if(backButton)backButton.setAttribute('aria-label','Volver')
+ frame.scrollTop=0
+}
+function act(action){
+ const {page:p,place,zone,game:g,mode:m}=state
+ const i=Number(action.slice(-1))
+ if(action==='back')return back()
+ if(action==='home')return visit(0)
+ if(action==='next'||action==='prev')return visit(place+(action==='next'?1:-1))
+ if(action.startsWith('visit'))return visit(i)
+ if(action.startsWith('sport')){if(state.place>=4)state.travelGame=i;else state.sport=i;draw();return}
+ if(action.startsWith('zone')){state.zone=i;draw();return}
+ if(/^game\d$/.test(action))return go({page:'mode',game:i,mode:0})
+ if(/^mode\d$/.test(action)){state.mode=i;draw();return}
+ if(/^cup\d$/.test(action))return go({page:'cup',game:i})
+ if(action==='match2')return go({page:'map',place:0,zone:2,sport:g})
+ let result
+ if(action.startsWith('match'))result='Copa de '+games[g][0]+' · '+barrios[i]
+ if(action.startsWith('resume'))result='Continuar '+pending[i][0]+' · '+pending[i][1]
+ if(action==='shelf')result='Vitrina de Mi Patio'
+ if(action==='start')result=p==='mode'?games[g][0]+' · '+modes[g][m]:place?(place>=4?games[state.travelGame][0]:route[place][3])+' · '+route[place][0]:'Copa de '+games[state.sport][0]+' · '+barrios[zone]
+ if(result)return go({page:'end',result})
+ if(['saved','rivals','games','travel','patio','cups'].includes(action))go({page:action})
+}
+let drag=null,ignore=false
+root.addEventListener('pointerdown',e=>{
+ ignore=false
+ if(!e.isPrimary){drag=null;ignore=true;return}
+ if(e.target.closest('.map')&&!e.target.closest('.bar'))drag={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false}
+})
+root.addEventListener('pointermove',e=>{
+ if(drag&&drag.id===e.pointerId&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)drag.moved=true
+})
+window.addEventListener('pointerup',e=>{
+ if(!drag||e.pointerId!==drag.id)return
+ let dy=e.clientY-drag.y,dx=e.clientX-drag.x
+ ignore=drag.moved||Math.hypot(dx,dy)>10
+ drag=null
+ if(Math.abs(dy)>50&&Math.abs(dy)>Math.abs(dx)*1.4){
+    visit(Math.min(route.length-1,Math.max(0,state.place+(dy>0?1:-1))))
+ }
+})
+window.addEventListener('pointercancel',()=>{drag=null;ignore=true})
+window.addEventListener('blur',()=>{drag=null;ignore=true})
+root.addEventListener('click',e=>{if(ignore&&e.detail){ignore=false;return}const target=e.target.closest('button');if(target)act(target.dataset.a)})
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(trail.length)back();else if(state.place)visit(0)}})
+draw()
+</script>
+</html>

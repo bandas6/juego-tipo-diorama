@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cali a Salento · Mapas en Blender</title>
+<style>
+@font-face{font-family:Barrio;src:url("../../../prototipo/SiloeUnity/Assets/Resources/Bungee.ttf")}
+*{box-sizing:border-box}
+:root{font-family:system-ui,sans-serif;color:#fff1d0;background:#1f1127;color-scheme:dark;--oro:#ffcd32}
+body{margin:0;display:grid;grid-template-rows:auto 1fr auto;min-height:100vh;height:100dvh;padding:16px clamp(10px,2.7vw,46px);gap:14px;background:radial-gradient(ellipse at top,#482344,transparent 75%)}
+header,footer,main{max-width:1740px;width:100%;margin:auto}
+header,footer,nav,.bar{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between}
+h1,h2,button,b{font:400 18px/1.15 Barrio,system-ui}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,2.1vw,32px);color:var(--oro)}
+small{font-size:13px;color:#ebc4cc}
+main{display:flex;justify-content:center;gap:clamp(7px,1vw,20px);min-height:0;height:100%;margin:0 auto;touch-action:none;user-select:none;cursor:grab}
+main:active{cursor:grabbing}
+article{flex:1;min-width:0;max-width:calc((100dvh - 210px)*.4842);display:flex;flex-direction:column;justify-content:center;gap:8px}
+h2{display:flex;gap:9px;align-items:center;justify-content:center;font-size:clamp(11px,1.07vw,19px)}
+b{color:#25132b;background:var(--oro);border-radius:9px;padding:5px 8px;font-size:16px}
+picture{aspect-ratio:460/950;position:relative;border-radius:16px;overflow:hidden;box-shadow:0 3px 0 #0d0914;width:100%}
+video,img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;position:absolute;inset:0}
+video{background:#392137}
+body:not(.overview) img{display:none}
+button{border:0;border-radius:13px;background:#542b57;color:inherit;min-height:45px;font-size:14px;padding:10px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #31d0bd}
+button[aria-pressed=true],button:hover{background:var(--oro);color:#29132e}
+#go{background:#047e72;min-width:136px}
+.bar{flex:1;max-width:840px}
+.bar button{font-size:13px;background:none;padding:2px;color:#fff1d0}
+input{min-width:65px;flex:1;accent-color:var(--oro);height:41px;cursor:pointer}
+footer{justify-content:center;flex-wrap:wrap;gap:5px 16px}
+footer p{width:100%;text-align:center;color:#edc8cf;font-size:14px}
+nav{display:none}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+ body{padding:max(env(safe-area-inset-top),7px) 12px max(env(safe-area-inset-bottom),9px);gap:6px}
+ nav{display:flex;gap:4px}
+ nav button{height:44px;width:44px;padding:4px}
+ header{gap:5px;max-width:530px}
+ h1{font-size:15px}small{font-size:11px}
+ article{max-width:calc((100dvh - 218px)*.4842)}
+ article:not(.selected){display:none}
+ h2{font-size:15px}h2 b{display:none}
+ footer{max-width:550px;gap:1px 10px}footer p{font-size:12px}
+ .bar{order:-1;flex-basis:100%}
+ button{font-size:13px;padding:8px 12px}
+}
+@media(max-height:540px){body{height:610px}article{max-width:180px}}
+</style>
+<body class="overview">
+<header><div><h1>Cali a Salento</h1><small>Maquetas de Blender</small></div><nav aria-label="Propuesta"></nav></header>
+<main aria-label="Desliza los mapas"></main>
+<footer>
+<button id="full" aria-pressed="true">Vista general</button>
+<div class="bar"><button id="start">Cali</button><input type="range" value="0" min="0" max="192" aria-label="Recorrido entre Cali y Salento"><button id="end">Salento</button></div>
+<button id="go">Reproducir</button>
+<p>Arrastra hacia abajo para viajar y hacia arriba para volver.</p>
+</footer>
+<script>
+const $=id=>document.getElementById(id),main=document.querySelector('main'),bar=document.querySelector('input')
+const names=['Colombia en miniatura','La ruta de los juegos','Colombia viva','De patio en patio']
+let frame=0,active=0,timer=0,drag=null
+const maps=names.map((name,i)=>{
+ const id='ABCD'[i]
+ const panel=document.createElement('article')
+ panel.innerHTML='<h2><b>'+id+'</b>'+name+'</h2><picture><video muted playsinline preload="auto" src="'+id+'.mp4"></video><img draggable="false" src="'+id+'.png" alt="'+name+'"></picture>'
+ main.append(panel)
+ const button=document.createElement('button')
+ button.textContent=id;button.setAttribute('aria-label',id+' · '+name)
+ document.querySelector('nav').append(button)
+ button.onclick=()=>select(i)
+ const video=panel.querySelector('video')
+ video.onloadedmetadata=()=>{video.currentTime=frame/24}
+ return {panel,video,button}
+})
+function select(i){
+ active=i
+ maps.forEach(({panel,button},j)=>{
+  panel.classList.toggle('selected',j===i)
+  button.setAttribute('aria-pressed',j===i)
+ })
+}
+function overview(value){
+ document.body.classList.toggle('overview',value)
+ $('full').setAttribute('aria-pressed',value)
+}
+function stop(){
+ cancelAnimationFrame(timer);timer=0
+ maps.forEach(({video})=>video.pause())
+ $('go').textContent='Reproducir'
+}
+function at(n){
+ stop()
+ frame=Math.min(192,Math.max(0,Math.round(n)))
+ bar.value=frame
+ maps.forEach(({video})=>{if(video.readyState)video.currentTime=frame/24})
+ overview(false)
+}
+$('full').onclick=()=>{stop();overview(!document.body.classList.contains('overview'))}
+$('start').onclick=()=>at(0)
+$('end').onclick=()=>at(192)
+bar.oninput=()=>at(bar.value)
+$('go').onclick=()=>{
+ if(timer){stop();return}
+ at(frame>=191?0:frame)
+ $('go').textContent='Pausar'
+ maps.forEach(({video})=>video.play().catch(()=>{}))
+ function tick(){
+  const v=maps[active].video
+  frame=Math.min(192,Math.round(v.currentTime*24));bar.value=frame
+  if(v.ended||frame===192)at(192)
+  else timer=requestAnimationFrame(tick)
+ }
+ timer=requestAnimationFrame(tick)
+}
+main.onpointerdown=e=>{
+ if(!e.isPrimary)return
+ stop()
+ main.setPointerCapture(e.pointerId)
+ drag={y:e.clientY,frame}
+}
+main.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return
+ let dy=e.clientY-drag.y
+ if(Math.abs(dy)>3)at(drag.frame+dy*245/main.clientHeight)
+}
+main.onpointerup=main.onpointercancel=main.onlostpointercapture=()=>drag=null
+main.onwheel=e=>{e.preventDefault();at(frame-Math.sign(e.deltaY)*Math.max(3,Math.abs(e.deltaY)*.14))}
+window.onkeydown=e=>{
+ if(e.target===bar)return
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at(frame+(e.key==='ArrowUp'?8:-8))}
+ if('abcd'.includes(e.key.toLowerCase()))select('abcd'.indexOf(e.key.toLowerCase()))
+}
+select(0)
+</script></body></html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Patio en Patio · Pruebas de identidad</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 28px 18px;max-width:1060px;background:#201329;color:#fff3d6;font-family:"Segoe UI",sans-serif}
+header,section,nav,footer,.muestras{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:19px 0 20px}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.1;margin:0}
+h1{font-size:32px}
+h2{font-size:23px}
+nav{border-radius:26px;padding:4px;background:#392341;gap:2px}
+button{border:0;color:inherit;cursor:pointer;background:transparent;font:700 15px "Segoe UI",sans-serif;padding:9px 18px;border-radius:25px}
+button[aria-pressed=true]{background:#ffd24a;color:#231328}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+article{background:#392341;border-radius:21px;overflow:hidden}
+section{padding:12px 14px;gap:14px}
+span{display:block;font-size:12px;font-weight:800;color:#ffcf4e;letter-spacing:.1em;margin-bottom:3px;text-transform:uppercase}
+img{display:block}
+.icono{width:60px;border-radius:14px}
+.portada{width:100%;border-radius:18px}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:3px solid #4cfada;outline-offset:-3px}
+footer{font-size:14px;color:#d9c6db;padding-top:16px}
+.muestras{display:none;justify-content:space-evenly;padding:24px 0;background:#f9ebd4}
+.muestras img{border-radius:24%}
+.muestras img:nth-child(2){border-radius:50%}
+[data-vista="iconos"] .portada{display:none}
+[data-vista="iconos"] .muestras{display:flex}
+[data-vista="iconos"] .icono{display:none}
+.grande{display:none}
+[data-vista="iconos"] .grande{display:block;width:100%}
+[data-lamina] nav,[data-lamina] footer div{display:none}
+[data-lamina] header{min-height:85px}
+[data-lamina] header:after{content:"PORTADAS   /   MAPA DE CALI";font-size:14px;font-weight:bold;letter-spacing:.12em;color:#ffcf4e}
+[data-lamina][data-vista="iconos"] header:after{content:"ICONOS   /   64, 48 Y 32 PX"}
+@media(max-width:810px){
+ body{padding:0 12px 24px}
+ main{gap:10px}h2{font-size:18px}section{padding:10px;gap:9px}.icono{width:46px}
+}
+@media(max-width:690px){
+ body{max-width:440px}header{justify-content:center}main{grid-template-columns:1fr;gap:24px}
+ nav{width:100%;justify-content:center}button{font-size:14px;flex:1;padding:10px 6px}
+ h2{font-size:24px}.icono{width:58px}section{gap:14px}
+}
+</style>
+<header>
+<h1>De Patio en Patio</h1>
+<nav aria-label="Tamaño de vista">
+<button data-id="alta" aria-pressed="true">Alta</button>
+<button data-id="compacta" aria-pressed="false">Compacta</button>
+<button data-id="iconos" aria-pressed="false">Iconos</button>
+</nav>
+</header>
+<main>
+<article>
+  <section>
+    <a href="icono-A.png"><img class="icono" src="icono-A.png" alt="Icono A"></a>
+    <a href="logo-A.png"><span>Propuesta A</span><h2>La tienda</h2></a>
+  </section>
+  <a href="portada-A.png"><img class="portada" data-letra="A" src="portada-A.png" alt="Portada A en Unity"></a>
+  <a href="icono-A.png"><img class="grande" src="icono-A.png" alt="Icono A a sangre"></a>
+  <div class="muestras" aria-label="Icono a 64, 48 y 32 píxeles"><img src="icono-A.png" width="64" alt=""><img src="icono-A.png" width="48" alt=""><img src="icono-A.png" width="32" alt=""></div>
+</article>
+<article>
+  <section>
+    <a href="icono-B.png"><img class="icono" src="icono-B.png" alt="Icono B"></a>
+    <a href="logo-B.png"><span>Propuesta B</span><h2>Rótulo caleño</h2></a>
+  </section>
+  <a href="portada-B.png"><img class="portada" data-letra="B" src="portada-B.png" alt="Portada B en Unity"></a>
+  <a href="icono-B.png"><img class="grande" src="icono-B.png" alt="Icono B a sangre"></a>
+  <div class="muestras" aria-label="Icono a 64, 48 y 32 píxeles"><img src="icono-B.png" width="64" alt=""><img src="icono-B.png" width="48" alt=""><img src="icono-B.png" width="32" alt=""></div>
+</article>
+<article>
+  <section>
+    <a href="icono-C.png"><img class="icono" src="icono-C.png" alt="Icono C"></a>
+    <a href="logo-C.png"><span>Propuesta C</span><h2>El sapo</h2></a>
+  </section>
+  <a href="portada-C.png"><img class="portada" data-letra="C" src="portada-C.png" alt="Portada C en Unity"></a>
+  <a href="icono-C.png"><img class="grande" src="icono-C.png" alt="Icono C a sangre"></a>
+  <div class="muestras" aria-label="Icono a 64, 48 y 32 píxeles"><img src="icono-C.png" width="64" alt=""><img src="icono-C.png" width="48" alt=""><img src="icono-C.png" width="32" alt=""></div>
+</article>
+</main>
+<footer><b>Maquetas en Unity para Windows · Mapa del juego</b><div>Toca el nombre para ver el rótulo completo.</div></footer>
+<script>
+function mostrar(vista){
+ document.body.dataset.vista=vista;
+ document.querySelector('footer b').textContent=vista==='iconos'?'Pruebas de lectura en tamaño reducido':'Maquetas en Unity para Windows · Mapa del juego';
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===vista));
+ document.querySelectorAll('.portada').forEach(img=>{
+   const archivo=(vista==='compacta'?'compacta-':'portada-')+img.dataset.letra+'.png';
+   img.src=archivo;
+   img.parentElement.href=archivo;
+ });
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>mostrar(b.dataset.id));
+const vista=location.hash.slice(1).split('-');
+if(vista.includes('lamina'))document.body.dataset.lamina='';
+if(['iconos','compacta'].includes(vista[0]))mostrar(vista[0]);
+
+</script>
+</html>

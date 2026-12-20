@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es-CO">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>De Patio en Patio · Simulador mensual</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#281932;background:#fff5dd;font:16px/1.4 system-ui,sans-serif}main{max-width:1020px;margin:auto;padding:34px 22px}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,5vw,46px);line-height:1.05;letter-spacing:-1.4px;max-width:780px}h2{font-size:21px}p{margin:.85em 0}
+header{border-top:7px solid #048371;padding-top:16px}small{font-size:13px;font-weight:800;letter-spacing:1.1px;color:#006050}header small{display:block;margin-bottom:10px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:22px}form,article{border-radius:22px;padding:24px;background:#fffdf8}
+article{color:#fff4dd;background:#211327;align-self:start}article small,strong{color:#ffcb32}article h2{margin-bottom:14px}
+label,dt,dd{font-weight:650}label{display:grid;grid-template-columns:auto 118px;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ebdfca;font-size:15px}
+input,button{color:inherit;font:inherit;border:1px solid #c6bcae;background:#fffcf6;border-radius:10px;padding:10px;text-align:right;width:100%;min-height:46px}
+button{margin-top:18px;font-weight:700;border:0;text-align:center;background:#007564;color:white;cursor:pointer}
+output{display:block;font-size:clamp(27px,4vw,41px);font-weight:850;font-variant-numeric:tabular-nums}
+dl{margin:12px 0}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 0}dd{margin:0}#barra{background:#4fc5aa;border-radius:8px;overflow:hidden;height:15px}#barra i{display:block;background:#ffcb32;height:100%}
+aside{padding:14px 16px;background:#412445;border-radius:15px;margin:16px 0 6px}aside p{margin:.3em 0}footer{font-size:14px}a{color:#006555}#detalle{font-size:14px}
+@media(max-width:750px){main{padding:20px 13px}section{grid-template-columns:1fr;gap:14px}form,article{padding:18px}label{grid-template-columns:auto 105px}}
+</style>
+<main>
+<header><small>DE PATIO EN PATIO &nbsp; / &nbsp; LABORATORIO · COP</small>
+<h1>¿Qué aporta cada opción al mes?</h1>
+<p>Ejemplo inventado para comparar dos formas de financiar el juego. Sustituye los valores por datos del piloto cuando estén disponibles. La beta actual no genera ingresos.</p></header>
+<section><form id="datos" onsubmit="return false">
+<h2>Supuestos de un mes</h2>
+<label>Personas que visitan Decorar y aún no tienen el paquete<input id="visitas" type="number" min="0" max="100000000" value="1000"></label>
+<label>Porcentaje que compra el paquete<input id="compra" type="number" min="0" max="100" step="any" value="1"></label>
+<label>Ingreso neto por venta en COP<input id="neto" type="number" min="0" max="100000000" step="any" value="4000"></label>
+<label>Porcentaje de quienes no compran que ven anuncios<input id="acepta" type="number" min="0" max="100" step="any" value="20"></label>
+<label>Impresiones remuneradas al mes por espectador<input id="veces" type="number" min="0" max="31" step="any" value="4"></label>
+<label>Ingreso por mil impresiones en COP (eCPM)<input id="ecpm" type="number" min="0" max="100000000" step="any" value="10000"></label>
+<label>Costes mensuales en COP<input id="coste" type="number" min="0" max="10000000000" step="any" value="0"></label>
+<button type="reset">Restaurar el ejemplo</button></form>
+<article aria-live="polite"><small>INGRESOS DEL ESCENARIO</small>
+<output id="total"></output>
+<p id="detalle"></p>
+<div id="barra" aria-hidden="true"><i id="peso"></i></div>
+<dl><div><dt style="color:#ffcb32">Colecciones</dt><dd id="ventas"></dd></div>
+<div><dt style="color:#4fc5aa">Publicidad voluntaria</dt><dd id="anuncios"></dd></div>
+<div><dt>Tras costes indicados</dt><dd id="saldo"></dd></div></dl>
+<aside><strong>Una venta equivale a…</strong><p id="equivalencia"></p></aside>
+<p id="prueba"></p>
+</article></section>
+<footer><p>Modelo de una colección permanente y una oportunidad voluntaria diaria. Separamos compradores y espectadores para simplificar. Redondeamos participantes e impresiones. Usa el ingreso por venta después de deducciones. Incluye en costes los gastos que quieras evaluar, sin contarlos dos veces. Un coste cero deja sin evaluar la rentabilidad.</p>
+<a href="REFERENCIAS-MONETIZACION.md">Ver fuentes y método de prueba</a></footer></main>
+<script>
+const el=id=>document.getElementById(id);
+const moneda=new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0,minimumFractionDigits:0});
+function modelo(visitas,compra,neto,acepta,veces,ecpm,coste){
+ const pedidos=Math.round(visitas*compra/100);
+ const espectadores=Math.round((visitas-pedidos)*acepta/100);
+ const impresiones=Math.round(espectadores*veces);
+ const ventas=pedidos*neto,anuncios=impresiones*ecpm/1000,total=ventas+anuncios;
+ return {pedidos,espectadores,impresiones,ventas,anuncios,total,saldo:total-coste,equivalente:ecpm&&neto?Math.ceil(neto*1000/ecpm):null};
+}
+function calcular(){
+ const entradas=Array.from(el('datos').querySelectorAll('input'));
+ const valida=entradas.every(c=>c.value!==''&&c.validity.valid);
+ const ver=(clave,v)=>el(clave).textContent=v;
+ if(!valida){
+ for(const clave of ['total','ventas','anuncios','saldo','equivalencia','prueba'])ver(clave,'—');
+ ver('detalle','Completa todos los campos. Usa porcentajes de 0 a 100 y hasta 31 impresiones por persona.');el('barra').hidden=true;return;
+ }
+ const x=modelo(...entradas.map(c=>c.valueAsNumber));
+ for(const clave of ['total','ventas','anuncios','saldo'])ver(clave,moneda.format(x[clave]));
+ el('barra').hidden=!x.total;
+ el('peso').style.width=(x.total?100*x.ventas/x.total:0)+'%';
+ ver('detalle',x.pedidos+' compras · '+x.espectadores+' espectadores · '+x.impresiones+' impresiones remuneradas');
+ ver('equivalencia',x.equivalente===null?'Se necesitan ingresos positivos en ambas tarifas para comparar.':x.equivalente+' impresiones remuneradas para igualar o superar el ingreso neto de una venta.');
+ ver('prueba','Para el siguiente mes, descuenta a quienes ya tienen la colección. Ajusta también cuántas personas regresan al taller.');
+}
+el('datos').addEventListener('input',calcular);
+el('datos').addEventListener('reset',()=>setTimeout(calcular,0));calcular();
+</script>
+</html>

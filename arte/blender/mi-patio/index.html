@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi Patio · Cuatro maquetas de Blender</title>
+<style>
+@font-face{font-family:Bungee;src:url(../../../prototipo/SiloeUnity/Assets/Resources/Bungee.ttf)}
+*{box-sizing:border-box}
+body{margin:0;color:#fff1c8;background:#190f21;font:17px/1.45 system-ui,sans-serif}
+main{width:min(95%,1390px);margin:auto;padding:22px 0 48px}
+header,nav,.links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,button{margin:0;font:26px/1.2 Bungee,system-ui}
+h1{color:#ffcb36;font-size:36px}
+small{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.13em;color:#ebbbcb;font-weight:700}
+nav{gap:7px}
+a{color:#ffc83e;text-decoration-thickness:1px;text-underline-offset:4px}
+button{font-size:17px;color:#ffedc1;min-width:48px;min-height:48px;border:2px solid #70425e;border-radius:13px;background:#3b233e;padding:0 13px;cursor:pointer}
+button[aria-pressed=true]{color:#22142d;background:#ffcb36;border-color:#ffcb36}
+:focus-visible{outline:3px solid #79ecdf;outline-offset:3px}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:22px 0}
+article{background:#2a1a30;border-radius:19px;overflow:hidden}
+img{display:block;width:100%;height:auto;aspect-ratio:1200/1410;object-fit:contain}
+article>a{display:block;background:#0c080f}
+article>div{padding:21px}
+h2{font-size:clamp(19px,2.2vw,27px)}
+b{color:#ffcb36;margin-right:7px}
+p{margin:.6em 0 1em;color:#f4dfea}
+.links{justify-content:start;gap:26px;font-size:15px;font-weight:bold}
+.solo{grid-template-columns:1fr}
+.solo article:not([hidden]){display:grid;grid-template-columns: minmax(0,1.42fr) minmax(0,1fr);align-items:center}
+.solo img{max-height:78svh}
+.solo article>div{padding:clamp(20px,3vw,48px)}
+footer{color:#ebbbcb;font-size:14px}
+@media(max-width:760px){
+  main{padding-top:13px}nav{width:100%}button{flex:1;padding:0 6px}h1{font-size:29px}
+  section{grid-template-columns:1fr;margin-top:15px}
+  .solo article:not([hidden]){display:block}
+  article>div{padding:16px}
+}
+</style>
+<main>
+<header>
+<div><small>Cali · Estudio de Blender</small><h1>Mi Patio</h1></div>
+<nav aria-label="Ver propuesta">
+<button data-id="" aria-pressed="true">Todas</button>
+<button data-id="A">A</button><button data-id="B">B</button>
+<button data-id="C">C</button><button data-id="D">D</button>
+</nav>
+</header>
+<section aria-live="polite">
+<article id="A">
+<a href="A-Abuela.png"><img src="A-Abuela.png" width="1200" height="1410" alt="Casa amarilla con jardín, mango, cachorro, tejo, sapo y dominó"></a>
+<div><h2><b>A</b> El patio de la abuela</h2>
+<p>El camino de piedra deja espacio para encontrarse frente a la casa. La mesa de dominó queda junto al jardín.</p>
+<div class="links"><a href="A-Abuela.png">Ampliar imagen</a><a href="A-Abuela.blend" download>Archivo de Blender</a></div></div>
+</article>
+<article id="B">
+<a href="B-Esquina.png"><img src="B-Esquina.png" width="1200" height="1410" alt="Tienda iluminada con toldo rojo, rocola y cuatro juegos"></a>
+<div><h2><b>B</b> La esquina</h2>
+<p>La rocola y el aviso encendido marcan la entrada al estadero. El sapo y el billar comparten un lado. El tejo y el dominó ocupan el otro.</p>
+<div class="links"><a href="B-Esquina.png">Ampliar imagen</a><a href="B-Esquina.blend" download>Archivo de Blender</a></div></div>
+</article>
+<article id="C">
+<a href="C-Club.png"><img src="C-Club.png" width="1200" height="1410" alt="Tribunas, copa, tres juegos y una parcela marcada con un signo más"></a>
+<div><h2><b>C</b> El club del barrio</h2>
+<p>Las gradas enmarcan la copa del barrio. El signo más señala dónde podría instalarse el siguiente juego.</p>
+<div class="links"><a href="C-Club.png">Ampliar imagen</a><a href="C-Club.blend" download>Archivo de Blender</a></div></div>
+</article>
+<article id="D">
+<a href="D-Mi-Patio.png"><img src="D-Mi-Patio.png" width="1200" height="1410" alt="Tienda bajo el mango, cuatro juegos, materas y cachorro"></a>
+<div><h2><b>D</b> Mi Patio</h2>
+<p>El jardín y la tienda enmarcan las cuatro estaciones. La propuesta es empezar con tejo y sapo e ir sumando mesas por módulos.</p>
+<nav aria-label="Etapa del patio combinado" style="justify-content:start;margin:1em 0">
+<button data-etapa="D-Inicio" aria-pressed="false">Inicio</button>
+<button data-etapa="D-Mi-Patio" aria-pressed="true">Completo</button>
+</nav>
+<div class="links"><a href="D-Mi-Patio.png">Ampliar imagen</a><a href="D-Mi-Patio.blend" download>Archivo de Blender</a></div></div>
+</article>
+</section>
+<footer>Maquetas de distribución. Solo el tejo está implementado en el juego. &nbsp; <a href="Comparativa.jpg">Ver las cuatro en una imagen</a></footer>
+</main>
+<script>
+const buttons = [...document.querySelectorAll('[data-id]')]
+function show(id){
+  for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.id===id))
+  for(const article of document.querySelectorAll('article')) article.hidden=Boolean(id && article.id!==id)
+  document.querySelector('section').classList.toggle('solo',Boolean(id))
+}
+const etapas = document.querySelectorAll('[data-etapa]')
+const dibujo = document.querySelector('#D img')
+const alt = dibujo.alt
+for(const etapa of etapas)etapa.onclick = ()=>{
+  for(const b of etapas)b.setAttribute('aria-pressed',String(b===etapa))
+  dibujo.src = etapa.dataset.etapa+'.png'
+  dibujo.alt = etapa===etapas[0]?'Patio con tejo, sapo, dos sillas y espacio para ampliar':alt
+  dibujo.parentElement.href = dibujo.src
+  document.querySelector('#D .links a').href = dibujo.src
+}
+for(const button of buttons)button.onclick=()=>show(button.dataset.id)
+document.addEventListener('keydown', e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  const i=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')
+  show(buttons[(i+(e.key==='ArrowRight'?1:buttons.length-1))%buttons.length].dataset.id)
+})
+show(matchMedia('(max-width:760px)').matches?'A':'')
+</script>
+</html>

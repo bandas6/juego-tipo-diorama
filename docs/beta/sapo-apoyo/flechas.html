@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-CO">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sapo · Comparar flechas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1b1028;color:#fff2cd;font:700 18px system-ui}
+main{max-width:1200px;margin:auto;padding:22px 24px}
+header,footer,h2{display:flex;align-items:center;gap:14px}
+header{justify-content:space-between;margin-bottom:18px}
+strong{font-size:25px;color:#ffcc31}
+small{font-size:15px}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+article{border-radius:19px;overflow:hidden;background:#372043}
+h2{font-size:20px;margin:12px 16px}
+b{background:#ffcc31;color:#23122e;width:34px;text-align:center;border-radius:10px;line-height:34px}
+svg{display:block;width:100%}
+footer{justify-content:center;margin-top:18px}
+input{width:35%;accent-color:#ffcc31}
+@media(max-width:700px){section{display:flex;overflow:auto;scroll-snap-type:x mandatory}article{flex:0 0 92%;scroll-snap-align:center}header{flex-wrap:wrap}main{padding:12px}footer{font-size:14px}}
+</style>
+<main>
+<header><strong>SAPO · Sin guía</strong><small>MAQUETAS SOBRE CAPTURA REAL · 2201117TL</small></header>
+<section></section>
+<footer><label for="angulo">Gira las flechas</label><input id="angulo" type="range" min="-18" max="18" value="-12"><output>−12°</output></footer>
+</main>
+<script>
+const slider=document.querySelector('input')
+const variantes=[
+  ['A','Una flecha',[64],28],
+  ['B','Tres en fila',[51,83,115],21],
+  ['C','Rastro corto',[46,70,94,118,142,166],15]
+]
+for(const [letra,nombre,distancias,r] of variantes){
+  const marcas=distancias.map((d,i)=>{
+    const trazo='M '+(-r)+' 7 L 0 '+(-r*.45)+' L '+r+' 7'
+    const color=i===distancias.length-1?'#ffcf32':'#fff7d8'
+    return '<g transform="translate(0 -'+d+')" opacity="'+(1-i*.055)+'"><path d="'+trazo+'" stroke="#28102c" stroke-width="'+(r*.34+6)+'"/><path d="'+trazo+'" stroke="'+color+'" stroke-width="'+r*.34+'"/></g>'
+  }).join('')
+  document.querySelector('section').insertAdjacentHTML('beforeend','<article><h2><b>'+letra+'</b>'+nombre+'</h2><svg viewBox="0 263 405 500"><image href="carril.jpg" width="405" height="900"/><g class="rumbo" fill="none" stroke-linejoin="round" stroke-linecap="round">'+marcas+'</g></svg></article>')
+}
+function girar(){
+  for(const g of document.querySelectorAll('.rumbo'))g.setAttribute('transform','translate(202.5 712) rotate('+slider.value+')')
+  document.querySelector('output').textContent=slider.value+'°'
+}
+slider.oninput=girar
+girar()
+</script>
+</html>
