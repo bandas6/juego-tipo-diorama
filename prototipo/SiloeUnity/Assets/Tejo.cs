@@ -368,7 +368,16 @@ public sealed partial class Tejo : MonoBehaviour {
         if(retoMesa){Patio();AbrirRetos();return;}
         if(EnGira){CambiarEscala(escalaViaje);return;}
         if(mesaDesdeCali){VolverDeMesa();return;}
-        if(enLiga)AbrirCiudad();else Patio();
+        if(enLiga){AbrirCiudad();return;}
+        // Un duelo libre abierto desde Juegos vuelve a su mesa; desde ahí Atrás lleva a Juegos.
+        bool juegos=desdeJuegos;
+        var mesa=lugar;
+        Patio();
+        if(!juegos || mesa==EstacionesPatio.Lugar.Patio)return;
+        Visitar(mesa);
+        desdeJuegos=true;
+        acercamiento=1;
+        VistaPatio();
     }
     // La barra de notificaciones puede quitar el foco sin pausar Unity.
     // Un dedo que quedó fuera del juego no debe lanzar ni elegir una mesa.

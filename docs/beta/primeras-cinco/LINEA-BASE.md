@@ -41,13 +41,14 @@ navegación. Usa perfiles temporales en memoria y al final restaura el perfil an
 
 1. **Perfil nuevo · tejo.** Mapa → Juegos → Atrás cierra Juegos → Juegos → Tejo → Jugar →
    presentación automática → lección → cerrar lección → primer tiro → Atrás pausa →
-   Atrás reanuda → Atrás pausa → Volver al patio → Atrás al mapa → Juegos.
+   Atrás reanuda → Atrás pausa → Volver al patio, que deja en la mesa de tejo → Atrás a Juegos.
 2. **Perfil nuevo · sapo.** Juegos → Sapo → Jugar → Atrás cierra la lección → primera
-   argolla → Atrás pausa → Volver al patio → Atrás al mapa. Sin copas ganadas.
+   argolla → Atrás pausa → Volver al patio (mesa de sapo) → Atrás a Juegos → Atrás al mapa.
+   Sin copas ganadas.
 3. **Perfil con tres copas guardadas** (Siloé, Alameda y San Antonio en tejo, leídas de un
    guardado). Juegos → Tejo → Jugar → Atrás salta la presentación, sin lección → duelo
    completo → Atrás salta la celebración → resultado. **Revancha**: no cambia el guardado.
-   Primer tiro de la revancha → salir. Conserva la experiencia y las tres copas.
+   Primer tiro de la revancha → salir a la mesa. Conserva la experiencia y las tres copas.
 
 El botón Atrás se prueba de verdad: `Atras` reúne las 38 lecturas de Escape del juego y
 el ensayo la activa durante un cuadro, así que `Update` la recibe como en Android. En la
@@ -59,18 +60,19 @@ compilación de Android `Atras` es exactamente `Input.GetKeyDown(KeyCode.Escape)
 |---|---|
 | Perfil nuevo, mapa → primer tejo | 4 toques (Juegos, Tejo, Jugar, cerrar lección) + el tiro. Además, unos 2,5 s de presentación. |
 | Perfil nuevo, mapa → primera argolla | 3 toques + Atrás o un toque para cerrar la lección + el tiro |
-| Salir del tejo y volver a Juegos | 4 (Atrás, Volver al patio, Atrás, Juegos) |
+| Salir del tejo y volver a Juegos | 3 (Atrás, Volver al patio, Atrás). Antes eran 4. |
 | Perfil con tres copas, mapa → primer tejo | 3 toques + el tiro |
 
-El ensayo falla si el primer tiro pide más de 4 pasos.
+El ensayo falla si el primer tiro pide más de 4 pasos o si volver a Juegos pide más de 3.
 
 ## Hallazgos de la lectura del código
 
-- **La salida no regresa a donde se entró.** Al abrir un duelo libre desde Juegos y salir,
-  `Patio()` limpia `desdeJuegos` y deja a la persona en la vista general de Mi Patio, no en
-  la mesa del juego ni en Juegos. Volver a Juegos cuesta 4 acciones. Propuesta pendiente
-  del dueño: al salir, volver a la mesa del mismo juego y que Atrás lleve a Juegos. No
-  agrega pantallas.
+- **La salida ahora regresa a donde se entró** (aprobado por el dueño el 2026-12-20). Antes,
+  al salir de un duelo libre abierto desde Juegos, `Patio()` limpiaba `desdeJuegos` y dejaba
+  a la persona en la vista general de Mi Patio. Ahora `SalirDelDuelo()` vuelve a la mesa del
+  mismo juego, y Atrás lleva a Juegos. Vale para los cinco juegos del catálogo y para el
+  duelo en un mismo teléfono. Si se entró desde el patio, todo sigue igual. En dominó, la
+  mesa vuelve a mostrar la modalidad inicial, igual que al entrar desde Juegos.
 - **La acción primaria ya existe.** En duelo libre el resultado muestra «REVANCHA» como
   botón principal y «VOLVER AL PATIO» como salida. En las copas muestra «SIGUIENTE DUELO»,
   «REINTENTAR» o «VER MI COPA». El sapo de copa ofrece «SIGUIENTE DUELO», «REVANCHA» o

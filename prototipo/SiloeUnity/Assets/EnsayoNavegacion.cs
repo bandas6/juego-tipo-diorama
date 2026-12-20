@@ -517,15 +517,13 @@ public sealed partial class Tejo {
         yield return PulsarAtras();
         Ver(paused,"pausa antes de salir");
         Tocar(BackButton);
-        Ver(mode==Mode.Patio && !paused,"salir del tejo al patio");
-        var llegadaTejo=lugar;
+        Ver(mode==Mode.Patio && !paused && lugar==EstacionesPatio.Lugar.Tejo && desdeJuegos && !EnMovimiento,"salir del tejo a su mesa");
+        yield return Captura("PrimerTiroSalida");
         atras++;
         yield return PulsarAtras();
-        while(entrar!=0)yield return null;
-        Ver(EnMapa(),"Atrás del patio al mapa");
-        Tocar(PieCali(0));
-        Ver(panelRuta==PanelRuta.Juegos,"volver a Juegos");
+        Ver(mode==Mode.Ciudad && entrar==0 && panelRuta==PanelRuta.Juegos,"Atrás de la mesa a Juegos");
         int volverTejo=toques+atras;
+        Ver(volverTejo<=3,"acciones para volver a Juegos: "+volverTejo);
 
         // Perfil nuevo · sapo, desde Juegos. Atrás también cierra su lección.
         yield return PulsarAtras();
@@ -546,10 +544,10 @@ public sealed partial class Tejo {
         yield return PulsarAtras();
         Ver(paused && mode==Mode.Sapo,"Atrás pausa el sapo");
         Tocar(BackButton);
-        Ver(mode==Mode.Patio,"salir del sapo al patio");
-        var llegadaSapo=lugar;
+        Ver(mode==Mode.Patio && lugar==EstacionesPatio.Lugar.Sapo && desdeJuegos,"salir del sapo a su mesa");
         yield return PulsarAtras();
-        while(entrar!=0)yield return null;
+        Ver(mode==Mode.Ciudad && panelRuta==PanelRuta.Juegos,"Atrás de la mesa de sapo a Juegos");
+        yield return PulsarAtras();
         Ver(EnMapa() && TresCopas()==0,"volver sin premios de copa");
 
         // Perfil que vuelve con tres copas guardadas: sin lección, revancha sin premio doble.
@@ -591,9 +589,10 @@ public sealed partial class Tejo {
         TirarTejo();
         yield return PulsarAtras();
         Tocar(BackButton);
-        Ver(mode==Mode.Patio && liga.experiencia>=xp && TresCopas()==3,"abandonar la revancha conserva el progreso");
+        Ver(mode==Mode.Patio && lugar==EstacionesPatio.Lugar.Tejo && liga.experiencia>=xp && TresCopas()==3,"abandonar la revancha conserva el progreso");
         yield return PulsarAtras();
-        while(entrar!=0)yield return null;
+        Ver(panelRuta==PanelRuta.Juegos,"de la mesa a Juegos con tres copas");
+        yield return PulsarAtras();
         Ver(EnMapa(),"volver al mapa con tres copas");
 
         liga=perfil;ligaSapo=perfilSapo;
@@ -602,7 +601,7 @@ public sealed partial class Tejo {
         GuardarLocal();ligaSapo.Guardar();
         AbrirCiudad();entrar=0;ciudad.Mostrar(ProporcionMapa);
         Debug.Log($"Primer tiro OK · perfil nuevo: tejo {pasosTejo} toques y sapo {pasosSapo} pasos hasta el primer tiro, "+
-            $"salir y volver a Juegos {volverTejo} acciones (llega a {llegadaTejo} y {llegadaSapo}); tres copas: {pasosVuelta} toques, revancha sin premio doble");
+            $"salir a la mesa y volver a Juegos {volverTejo} acciones; tres copas: {pasosVuelta} toques, revancha sin premio doble");
     }
     IEnumerator EnsayarSalento(){
         void Ver(bool ok,string caso){if(!ok)throw new System.Exception("Salento · "+caso);}
