@@ -116,3 +116,16 @@ precisión, progreso ni acceso a las ciudades.
 
 **Requiere autorización del titular:** publicar, difundir la convocatoria,
 gastar e integrar cualquier forma de cobro.
+
+## 9. Forma de trabajo: la IA avanza, el dueño dirige (20 dic 2026)
+Los asistentes de IA escriben el código, el arte, las pruebas y la
+documentación. El dueño dirige la parte creativa, prueba en su teléfono y
+aprueba lo que cambia el rumbo, como dice [`AGENTS.md`](../AGENTS.md).
+
+**Por qué:** el plan original era aprender programando por pasos pequeños.
+Con la beta de Unity hecha en dos días, el dueño prefirió mantener ese ritmo.
+
+**Se conserva:** explicar en lenguaje sencillo el porqué de cada cambio
+importante, y pedir autorización para publicar, difundir, gastar, cobrar o
+cambiar la dirección visual.
+

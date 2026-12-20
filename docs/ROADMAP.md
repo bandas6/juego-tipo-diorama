@@ -32,6 +32,7 @@ Actualizado el 20 de diciembre de 2026 con el trabajo de la rama
 - [x] Ficha de Play, política de privacidad y 8 capturas reales
 - [x] Borradores de la convocatoria «Los primeros del patio» (sin publicar)
 - [x] Plan para validar la monetización (sin integrar nada)
+- [x] Forma de trabajo: la IA avanza y el dueño dirige (decisión 9, 20 dic)
 
 ## Sigue, en orden
 1. [ ] Confirmar en Play Console que Alpha pasó la revisión
@@ -48,11 +49,10 @@ regiones, más juegos, torneos y cualquier modo en línea. El alcance
 recomendado para la 1.0 termina en la Finca del Telar.
 
 ### Del plan original, todavía sin hacer
-- [ ] Boceto en papel de la pantalla del lanzamiento (ejercicio 1). El juego ya resolvió esa pantalla, pero el ejercicio sirve para aprender
+- [ ] Boceto en papel de la pantalla del lanzamiento (ejercicio 1). Quedó opcional: el juego ya resolvió esa pantalla
 - [ ] Marcar un lugar real en un mapa y compartir la cancha por enlace. El mapa actual es ilustrativo y sin conexión
 
 ## Decisiones pendientes
-- **Forma de trabajo:** cómo combinar el aprendizaje del dueño, que escribe código, con el avance autónomo de la IA.
 - **Monetización:** se evalúa decoración permanente de pago más anuncios voluntarios. Nada está integrado.
 - **Prioridad frente al juego de sigilo** (gunma-cuarentena): ¿antes, después o en paralelo?
 - **Dirección visual del juego:** Rótulo de barrio (decisión 4) frente a la ilustración Verbena del juego en Unity. El juego conserva contornos, letreros y la noche con bombillos, pero sus personajes y escenarios siguen otra línea. Ver la [comparación](diseno/el-patio-claude/README.md).

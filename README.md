@@ -52,7 +52,6 @@ monetización, publicar o difundir y los cambios destructivos. Los asistentes
 de IA avanzan en arte, código, música, pruebas y documentación, y muestran
 capturas reales del juego. Ver [`AGENTS.md`](AGENTS.md).
 
-Al empezar, el proyecto también era para aprender programando: el dueño
-escribía el código y la IA lo explicaba. Hoy la IA escribe la mayor parte.
-Cómo combinar las dos formas es una decisión pendiente del
-[roadmap](docs/ROADMAP.md).
+Al empezar, el proyecto también era para aprender programando. El 20 de
+diciembre el dueño decidió que la IA avance y él dirija
+([decisión 9](docs/DECISIONES.md)).
