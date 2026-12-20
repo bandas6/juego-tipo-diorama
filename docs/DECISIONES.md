@@ -67,3 +67,52 @@ principal tiene que seguir siendo la única roja y grande de cada pantalla.
 
 **Pendiente:** un modo noche de Rótulo de barrio (la idea de los bombillos de
 Greda oscura se puede reutilizar).
+
+**Después (18 dic 2026):** el prototipo web llevó Rótulo a la noche. El juego
+en Unity conserva la noche con bombillos, los letreros y los contornos, pero
+usa la ilustración Verbena: personajes caricaturizados y escenarios 3D de
+Blender. Falta decidir si la dirección oficial es Rótulo, Verbena o una
+mezcla (ver el [roadmap](ROADMAP.md)).
+
+---
+
+Las decisiones 5 a 8 se tomaron durante el trabajo con Codex del 17 y 18 de
+diciembre. Aquí se registran a partir de su bitácora, sus commits y
+[`AGENTS.md`](../AGENTS.md).
+
+## 5. Motor: Unity 6 para Android (17 dic 2026)
+El juego está en [`prototipo/SiloeUnity/`](../prototipo/SiloeUnity/), con Unity
+6000.3. Se compila con `BuildSiloe.Android` y su recorrido se prueba con
+`Verificar.ps1`. El arte se modela en Blender y Krita.
+
+**Por qué:** era una de las dos opciones del roadmap (Unity o Godot con C#).
+Con Unity se llegó en dos días a una beta en Android que corre estable a unos
+30 FPS en un teléfono modesto (el 2201117TL).
+
+**A vigilar:** la carpeta, el APK de pruebas y el paquete de pruebas
+`co.juegosdecasa.siloe.prueba` conservan nombres antiguos por compatibilidad.
+
+## 6. Identidad: «A · La tienda» con el sapo de latón (18 dic 2026)
+Se compararon tres identidades en el mapa de Unity
+([`beta/identidad-patio/`](beta/identidad-patio/README.md)). La tienda es el
+rótulo y el ícono de Android. El sapo de la propuesta C saluda en la portada
+y acompaña las guías de los siete juegos.
+
+## 7. Nombre visible: De Patio en Patio, de Bandsoft Group (18 dic 2026)
+El juego se presenta como **De Patio en Patio: Tejo y Sapo** y lo publica
+**Bandsoft Group**, que tiene su política de privacidad en bandsoft.dev.
+«Juegos de casa» queda como nombre de trabajo del proyecto.
+
+## 8. Primera salida: prueba cerrada Alpha en Google Play, sin cobros (18 dic 2026)
+Paquete `com.bandsoft.depatioenpatio`, versión 1.0 (3), gratuito y en español
+de Latinoamérica ([`beta/PRUEBA-CERRADA.md`](beta/PRUEBA-CERRADA.md)).
+No tiene compras, anuncios, cuenta, permiso de internet ni seguimiento. La
+progresión solo da recompensas cosméticas.
+
+**Por qué:** primero hay que saber si la gente entiende el juego y vuelve.
+Cobrar se decide después, con entrevistas
+([`beta/MONETIZACION.md`](beta/MONETIZACION.md)). Nunca se venden tiros,
+precisión, progreso ni acceso a las ciudades.
+
+**Requiere autorización del titular:** publicar, difundir la convocatoria,
+gastar e integrar cualquier forma de cobro.
